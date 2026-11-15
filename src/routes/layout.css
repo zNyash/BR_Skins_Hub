@@ -326,7 +326,18 @@
 	animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-::view-transition-group(navbar),
 ::view-transition-group(profile-header) {
 	animation-duration: 150ms;
+}
+
+/* The navbar shows its live new state with no morph: after a page change it un-floats with its own
+   300ms transition (the new page starts at the top), and a morph between the compact and the wide
+   snapshot on top of that showed the bar twice and made it pulse. */
+::view-transition-old(navbar) {
+	display: none;
+}
+
+::view-transition-new(navbar),
+::view-transition-group(navbar) {
+	animation: none;
 }
