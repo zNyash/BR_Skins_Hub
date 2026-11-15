@@ -89,7 +89,7 @@
 			{#if filter.settings.length}
 				<Popover motion="fade" class="max-h-90 w-72 overflow-auto p-3">
 					{#snippet trigger(props)}
-						<button {...props} type="button" class={cn(CHIP, "hover:bg-layer-3")}>
+						<button {...props} type="button" class={cn(CHIP, "popover-trigger hover:bg-layer-3")}>
 							{@render chipBody(filter)}
 						</button>
 					{/snippet}
@@ -115,7 +115,7 @@
 					<button
 						{...props}
 						type="button"
-						class={cn(CHIP, "text-text-muted hover:bg-layer-3")}
+						class={cn(CHIP, "popover-trigger text-text-muted hover:bg-layer-3")}
 						aria-label="{hidden.length} more filters"
 					>
 						+{hidden.length}

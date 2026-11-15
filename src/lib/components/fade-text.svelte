@@ -30,6 +30,9 @@
 
 <Popover hover={overflowing} pin={overflowing} class="max-w-80 px-2 py-1">
 	{#snippet trigger(props)}
+		<!-- The outer span is the trigger: it doesn't clip, so the popover-trigger box can show
+		     around it. The inner one clips and fades the text. `class` goes on both: layout (flex-1)
+		     matters outside, the text style and `trim` matter on the text itself. -->
 		<span
 			{...props}
 			{...overflowing ? { role: "button", tabindex: 0 } : {}}
@@ -39,15 +42,19 @@
 					event.currentTarget.click();
 				}
 			}}
-			{@attach watch}
-			class={cn(
-				// The padding gives descenders room inside the clip (and the fade mask) without taking up space.
-				"-my-[0.5em] block min-w-0 overflow-hidden py-[0.5em] whitespace-nowrap",
-				overflowing && "cursor-default fade",
-				className
-			)}
+			class={cn("block min-w-0", overflowing && "popover-trigger cursor-default", className)}
 		>
-			{text}{@render children?.()}
+			<span
+				{@attach watch}
+				class={cn(
+					// The padding gives descenders room inside the clip (and the fade mask) without taking up space.
+					"-my-[0.5em] block min-w-0 overflow-hidden py-[0.5em] whitespace-nowrap",
+					overflowing && "fade",
+					className
+				)}
+			>
+				{text}{@render children?.()}
+			</span>
 		</span>
 	{/snippet}
 	{text}

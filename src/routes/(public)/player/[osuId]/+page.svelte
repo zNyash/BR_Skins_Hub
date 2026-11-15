@@ -73,7 +73,7 @@
 			{#if player.previous_usernames && player.previous_usernames.length > 0}
 				<Popover class="px-2 py-1">
 					{#snippet trigger(props)}
-						<button {...props} type="button" class="pb-1 text-start">
+						<button {...props} type="button" class="popover-trigger mb-1 text-start">
 							<h1 class="text-page-title">{player.name}</h1>
 						</button>
 					{/snippet}

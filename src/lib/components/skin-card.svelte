@@ -28,10 +28,6 @@
 		observer.observe(el);
 		return () => observer.disconnect();
 	});
-
-	/** Dashed accent outline on the text whose popover is showing (hover or keyboard focus). */
-	const HOVER_OUTLINE =
-		"rounded-none outline-1 outline-offset-2 outline-transparent outline-dashed hover:outline-accent-color focus-visible:outline-accent-color";
 </script>
 
 <div
@@ -57,7 +53,7 @@
 		{#if nameCut}
 			<Popover class="px-2 py-1">
 				{#snippet trigger(props)}
-					<button {...props} type="button" class={cn("w-fit max-w-full text-start", HOVER_OUTLINE)}>
+					<button {...props} type="button" class="popover-trigger w-fit max-w-full text-start">
 						<p bind:this={nameEl} class="truncate">{skin.name}</p>
 					</button>
 				{/snippet}
@@ -79,11 +75,7 @@
 			<!-- Created At -->
 			<Popover class="px-2 py-1">
 				{#snippet trigger(props)}
-					<button
-						{...props}
-						type="button"
-						class={cn("ml-auto text-start leading-0", HOVER_OUTLINE)}
-					>
+					<button {...props} type="button" class="popover-trigger ml-auto text-start leading-0">
 						<RelativeTime class="text-xs text-text-muted" timestamp={skin._creationTime} />
 					</button>
 				{/snippet}
