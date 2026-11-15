@@ -32,7 +32,7 @@
 						{...props}
 						role="img"
 						aria-label="Active area of {tablet.area_w} by {tablet.area_h} mm. {caption}"
-						class="relative rounded-md border border-layer-5 bg-layer-3"
+						class="relative rounded-md border border-layer-3 bg-layer-1"
 						style={fitStyle}
 					>
 						<div
