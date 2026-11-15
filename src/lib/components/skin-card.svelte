@@ -14,6 +14,23 @@
 	let { skin, hidden = false }: { skin: Doc<"skins">; hidden?: boolean } = $props();
 
 	const clipboard = useCopyLink();
+
+	// The name's popover is only for names cut off by the card's width.
+	let nameEl = $state<HTMLElement>();
+	let nameCut = $state(false);
+	$effect(() => {
+		const el = nameEl;
+		if (!el) return;
+		const check = () => (nameCut = el.scrollWidth > el.clientWidth);
+		check();
+		const observer = new ResizeObserver(check);
+		observer.observe(el);
+		return () => observer.disconnect();
+	});
+
+	/** Dashed accent outline on the text whose popover is showing (hover or keyboard focus). */
+	const HOVER_OUTLINE =
+		"rounded-xs outline-1 outline-offset-2 outline-transparent outline-dashed hover:outline-accent-color focus-visible:outline-accent-color";
 </script>
 
 <div
@@ -35,10 +52,14 @@
 
 	<div class={cn("flex w-full flex-col p-1 px-2 pb-1", hidden && "opacity-60")}>
 		<!-- Skin Name -->
-		<Popover class="px-2 py-1">
+		<Popover class="popover-rise px-2 py-1" hover={nameCut} pin={nameCut}>
 			{#snippet trigger(props)}
-				<button {...props} type="button" class="w-fit max-w-full text-start">
-					<p class="truncate">{skin.name}</p>
+				<button
+					{...props}
+					type="button"
+					class={cn("w-fit max-w-full text-start", nameCut ? HOVER_OUTLINE : "cursor-text")}
+				>
+					<p bind:this={nameEl} class="truncate">{skin.name}</p>
 				</button>
 			{/snippet}
 			<p>{skin.name}</p>
@@ -54,9 +75,13 @@
 			</span>
 
 			<!-- Created At -->
-			<Popover class="px-2 py-1">
+			<Popover class="popover-rise px-2 py-1">
 				{#snippet trigger(props)}
-					<button {...props} type="button" class="ml-auto text-start leading-0">
+					<button
+						{...props}
+						type="button"
+						class={cn("ml-auto text-start leading-0", HOVER_OUTLINE)}
+					>
 						<Time class="text-xs text-text-muted" live relative timestamp={skin._creationTime} />
 					</button>
 				{/snippet}
@@ -76,3 +101,23 @@
 		</span>
 	</div>
 </div>
+
+<style>
+	/* The skin card's popovers rise into place: from one popover-height below, fading in, with a
+	   quick ease-out. Pure CSS: @starting-style gives the values the popover starts from when the
+	   browser opens it. Only the way in is animated; closing stays instant. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.popover-rise:popover-open) {
+			transition:
+				opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
+				translate 150ms cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		@starting-style {
+			:global(.popover-rise:popover-open) {
+				opacity: 0;
+				translate: 0 100%;
+			}
+		}
+	}
+</style>
