@@ -1,5 +1,7 @@
 import type { Doc, Id } from "$convex/_generated/dataModel";
 import { DEVICE_LABELS } from "$lib/devices";
+import { PLAYER_LIST, SKIN_LIST } from "$lib/hooks/list-query.svelte";
+import type { Field, ListConfig } from "$lib/search/types";
 import { presentCards } from "$lib/setup";
 import type { Device, SkinWithPlayers } from "$lib/types";
 import { DEVICE_TYPES, type DeviceType } from "$convex/validators";
@@ -63,14 +65,46 @@ export const DEVICE_FILTERS: readonly {
 	test: (d: Device) => d.type === type
 }));
 
-export function parseFilter(kind: "players", v: string | null): PlayerFilter | null;
-export function parseFilter(kind: "skins", v: string | null): SkinFilter | null;
-export function parseFilter(kind: "devices", v: string | null): DeviceFilter | null;
-export function parseFilter(kind: "players" | "skins" | "devices", v: string | null) {
-	const filters =
-		kind === "players" ? PLAYER_FILTERS : kind === "skins" ? SKIN_FILTERS : DEVICE_FILTERS;
-	return filters.find((f) => f.id === v)?.id ?? null;
-}
+export type PlayerListCtx = { skinCounts: Map<Id<"players">, number>; now: number };
+
+/** The public players list plus `is:` (the filter chips); newest edits first. */
+export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = {
+	...PLAYER_LIST,
+	fields: [
+		// Safe: the public list has no enum fields, the only kind that reads the context.
+		...(PLAYER_LIST.fields as readonly Field<Doc<"players">, PlayerListCtx>[]),
+		{
+			key: "is",
+			kind: "enum",
+			values: PLAYER_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test }))
+		}
+	],
+	defaultSort: "updated",
+	// The layouts add an href that keeps `?q=`; the public page link doesn't belong here.
+	href: undefined
+};
+
+/** Also finds skins by author and by the players using them (old usernames too). */
+export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers> = {
+	...SKIN_LIST,
+	keys: ["name", "author", "tags", "players.name", "players.previous_usernames"],
+	fields: [
+		...SKIN_LIST.fields,
+		{
+			key: "is",
+			kind: "enum",
+			values: SKIN_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test }))
+		},
+		{
+			key: "player",
+			kind: "text",
+			get: (s) => s.players.flatMap((p) => [p.name, ...(p.previous_usernames ?? [])])
+		}
+	],
+	defaultSort: "updated",
+	// The layouts add an href that keeps `?q=`; the public page link doesn't belong here.
+	href: undefined
+};
 
 export function parseTab(v: string | null): EditorTab {
 	return TABS.find((t) => t === v) ?? "profile";

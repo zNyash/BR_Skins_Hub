@@ -20,7 +20,13 @@ const base: ListConfig<Item> = {
 		}
 	],
 	sorts: [
-		{ key: "name", label: "Name", dir: "asc", compare: (a, b) => a.name.localeCompare(b.name) },
+		{
+			key: "name",
+			label: "Name",
+			dir: "asc",
+			words: { asc: "A–Z", desc: "Z–A" },
+			compare: (a, b) => a.name.localeCompare(b.name)
+		},
 		{ key: "updated", label: "Updated", dir: "desc", compare: () => 0 }
 	],
 	defaultSort: "name"
@@ -48,6 +54,20 @@ describe("suggest filters", () => {
 		]);
 	});
 
+	it("captions sorts with direction words and marks the default", () => {
+		const labels = suggest("sort:", 5, base, items, undefined).filters.map((f) => f.label);
+		expect(labels).toEqual(["A–Z · default", "Z–A", "descending", "ascending"]);
+	});
+
+	it("describes keys", () => {
+		const r = suggest("", 0, base, items, undefined).filters;
+		const label = (insert: string) =>
+			r.find((f) => f.kind === "filter" && f.insert === insert)?.label;
+		expect(label("sort:")).toBe("change the order");
+		expect(label("updated:")).toBe("a date, e.g. updated:>2026-10");
+		expect(label("is:")).toBe("no-skins, hidden");
+	});
+
 	it("suggests enum values", () => {
 		expect(inserts(suggest("is:no", 5, base, items, undefined))).toEqual(["is:no-skins"]);
 	});
@@ -55,7 +75,10 @@ describe("suggest filters", () => {
 	it("hints for dates and numbers", () => {
 		const r = suggest("updated:", 8, base, items, undefined);
 		expect(r.filters).toHaveLength(1);
-		expect(r.filters[0].kind).toBe("hint");
+		expect(r.filters[0]).toMatchObject({
+			kind: "hint",
+			examples: ["2026-10", ">2026-10-01", "<2026"]
+		});
 		expect(suggest("downloads:", 10, base, items, undefined).filters[0].kind).toBe("hint");
 	});
 

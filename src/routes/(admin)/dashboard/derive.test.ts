@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { Doc, Id } from "$convex/_generated/dataModel";
 import type { SkinWithPlayers } from "$lib/types";
+import { apply } from "$lib/search/apply";
+import { resolve } from "$lib/search/parse";
 import {
+	DASHBOARD_PLAYER_LIST,
+	DASHBOARD_SKIN_LIST,
 	PLAYER_FILTERS,
 	formatArea,
 	syncSummary,
 	SKIN_FILTERS,
 	isStale,
 	onlyTabChanged,
-	parseFilter,
 	parseTab,
 	shouldBlock,
 	recentlyEdited,
@@ -117,16 +120,39 @@ describe("filters", () => {
 	});
 });
 
-describe("parseFilter", () => {
-	it("accepts known filters of the right kind", () => {
-		expect(parseFilter("players", "no-skins")).toBe("no-skins");
-		expect(parseFilter("skins", "no-images")).toBe("no-images");
+describe("DASHBOARD_PLAYER_LIST", () => {
+	const a = player({ _id: "a" });
+	const b = player({ _id: "b" });
+	const ctx = { skinCounts: new Map([[b._id, 1]]), now: NOW };
+
+	it("resolves is:no-skins and filters with ctx", () => {
+		const r = resolve("is:no-skins", DASHBOARD_PLAYER_LIST);
+		expect(r.tokens.map((t) => t.status)).toEqual(["filter"]);
+		expect(apply([a, b], r, DASHBOARD_PLAYER_LIST, ctx)).toEqual([a]);
 	});
 
-	it("rejects unknown values, null and the other kind's filters", () => {
-		expect(parseFilter("players", "bogus")).toBeNull();
-		expect(parseFilter("players", null)).toBeNull();
-		expect(parseFilter("skins", "no-skins")).toBeNull();
+	it("marks an unknown is: value invalid and defaults to updated", () => {
+		const r = resolve("is:bogus", DASHBOARD_PLAYER_LIST);
+		expect(r.tokens[0].status).toBe("invalid");
+		expect(r.sort).toEqual({ key: "updated", dir: "desc" });
+	});
+});
+
+describe("DASHBOARD_SKIN_LIST", () => {
+	const user = player({ _id: "u", name: "Rafis", previous_usernames: ["oldnick"] });
+	const s1 = skin({ _id: "s1", players: [user] });
+	const s2 = skin({ _id: "s2" });
+
+	it("filters by is: and player: (old usernames too)", () => {
+		const q = (text: string) =>
+			apply([s1, s2], resolve(text, DASHBOARD_SKIN_LIST), DASHBOARD_SKIN_LIST, undefined);
+		expect(q("is:no-players")).toEqual([s2]);
+		expect(q("player:raf")).toEqual([s1]);
+		expect(q("player:oldn")).toEqual([s1]);
+	});
+
+	it("defaults to updated", () => {
+		expect(resolve("", DASHBOARD_SKIN_LIST).sort.key).toBe("updated");
 	});
 });
 
@@ -231,11 +257,6 @@ describe("device helpers", () => {
 		updated: 1,
 		skipped: [],
 		...extra
-	});
-
-	it("parses device filters", () => {
-		expect(parseFilter("devices", "mouse")).toBe("mouse");
-		expect(parseFilter("devices", "pen")).toBeNull();
 	});
 
 	it("formats a tablet's full area", () => {

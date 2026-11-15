@@ -1,17 +1,23 @@
 import { apply } from "./apply";
 import { resolve, tokenAt } from "./parse";
-import type { ListConfig } from "./types";
+import type { Dir, Field, ListConfig, Sort } from "./types";
 
 export type Suggestion =
 	| { kind: "filter"; label: string; insert: string }
-	| { kind: "hint"; label: string };
+	| { kind: "hint"; label: string; examples: string[] };
 
-const FIELD_LABELS: Record<string, string> = {
-	date: "date",
-	number: "number",
-	text: "text",
-	enum: "choice"
-};
+function describe<T, C>(f: Field<T, C>): string {
+	if (f.kind === "date") return `a date, e.g. ${f.key}:>2026-10`;
+	if (f.kind === "number") return `a number, e.g. ${f.key}:>100`;
+	if (f.kind === "enum") return f.values.map((v) => v.value).join(", ");
+	return "contains text";
+}
+
+function sortCaption<T>(s: Sort<T>, dir: Dir, isDefault: boolean): string {
+	const word = s.words?.[dir] ?? (dir === "asc" ? "ascending" : "descending");
+	return isDefault ? `${word} · default` : word;
+}
+
 const MAX_ITEMS = 5;
 const MAX_VALUES = 8;
 
@@ -48,11 +54,11 @@ function filterSuggestions<T, C>(
 		const prefix = raw.toLowerCase();
 		const out: Suggestion[] = [];
 		if (!negated && "sort".startsWith(prefix)) {
-			out.push({ kind: "filter", label: "order results", insert: "sort:" });
+			out.push({ kind: "filter", label: "change the order", insert: "sort:" });
 		}
 		for (const f of config.fields) {
 			if (!f.key.toLowerCase().startsWith(prefix)) continue;
-			out.push({ kind: "filter", label: FIELD_LABELS[f.kind], insert: `${neg}${f.key}:` });
+			out.push({ kind: "filter", label: describe(f), insert: `${neg}${f.key}:` });
 		}
 		return out;
 	}
@@ -71,14 +77,15 @@ function filterSuggestions<T, C>(
 		for (const s of config.sorts) {
 			if (!s.key.toLowerCase().includes(value)) continue;
 			const opposite = s.dir === "asc" ? "desc" : "asc";
+			const isDefault = s.key === config.defaultSort;
 			out.push({
 				kind: "filter",
-				label: `${s.label}, ${s.dir === "asc" ? "ascending" : "descending"}`,
+				label: sortCaption(s, s.dir, isDefault),
 				insert: `sort:${s.key}`
 			});
 			out.push({
 				kind: "filter",
-				label: `${s.label}, ${opposite === "asc" ? "ascending" : "descending"}`,
+				label: sortCaption(s, opposite, false),
 				insert: `sort:${s.key}-${opposite}`
 			});
 		}
@@ -89,11 +96,21 @@ function filterSuggestions<T, C>(
 	if (!field) return [];
 	if (field.kind === "date") {
 		return [
-			{ kind: "hint", label: "year, month or day: 2026, 2026-10, 2026-10-31 (also > < >= <=)" }
+			{
+				kind: "hint",
+				label: "A date: a year, month or day. Add > < >= <= to compare.",
+				examples: ["2026-10", ">2026-10-01", "<2026"]
+			}
 		];
 	}
 	if (field.kind === "number") {
-		return [{ kind: "hint", label: "a number (also > < >= <=)" }];
+		return [
+			{
+				kind: "hint",
+				label: "A number. Add > < >= <= to compare.",
+				examples: [">100", "<10", "50"]
+			}
+		];
 	}
 	if (field.kind === "enum") {
 		return field.values

@@ -1,27 +1,39 @@
 <script lang="ts">
-	// Test-only: a SearchToolbar over three named items with one sort option.
+	// Test-only: a SearchToolbar over three named items with an href, an `is:` enum and a date.
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
+	import type { ListConfig } from "$lib/search/types";
 	import SearchToolbar from "./search-toolbar.svelte";
 
-	let { total }: { total?: number } = $props();
+	type Item = { name: string; hidden: boolean; updated: number };
 
-	type Item = { name: string };
-	const items: Item[] = [{ name: "Alpha" }, { name: "Bravo" }, { name: "Charlie" }];
+	let { total, onPick }: { total?: number; onPick?: (item: Item) => void } = $props();
 
-	const list = useListQuery(() => items, {
+	const items: Item[] = [
+		{ name: "Alpha", hidden: false, updated: 0 },
+		{ name: "Bravo", hidden: true, updated: 0 },
+		{ name: "Charlie", hidden: false, updated: 0 }
+	];
+
+	const config: ListConfig<Item> = {
 		keys: ["name"],
-		sortOptions: [
+		fields: [
+			{ key: "updated", kind: "date", get: (i) => i.updated },
 			{
-				value: "name",
-				label: "Name",
-				ascIcon: "arrow-down-a-z",
-				descIcon: "arrow-up-a-z",
-				compare: (a: Item, b: Item) => a.name.localeCompare(b.name)
+				key: "is",
+				kind: "enum",
+				values: [{ value: "hidden", label: "Hidden", test: (i) => i.hidden }]
 			}
 		],
+		sorts: [
+			{ key: "name", label: "Name", dir: "asc", compare: (a, b) => a.name.localeCompare(b.name) }
+		],
 		defaultSort: "name",
-		defaultOrder: "asc"
-	});
+		href: (i) => `/items/${i.name}`,
+		label: (i) => i.name
+	};
+
+	const query = $state({ value: "" });
+	const list = useListQuery(() => items, config, query);
 </script>
 
-<SearchToolbar {list} {total} placeholder="Search items" />
+<SearchToolbar {list} {total} {onPick} placeholder="Search items" />

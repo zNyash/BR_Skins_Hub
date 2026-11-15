@@ -1,154 +1,174 @@
-import Fuse, { type IFuseOptions } from "fuse.js";
+import { resolve as resolvePath } from "$app/paths";
 import type { Doc } from "$convex/_generated/dataModel";
-import type { Device, PlayerSkin, SkinWithPlayers } from "$lib/types";
+import { DEVICE_TYPES } from "$convex/validators";
+import { DEVICE_LABELS } from "$lib/devices";
+import { osuAvatar } from "$lib/osu";
+import { apply } from "$lib/search/apply";
+import { resolve } from "$lib/search/parse";
+import type { Field, ListConfig, Sort } from "$lib/search/types";
+import type { Device, PlayerSkin } from "$lib/types";
 
-// --- Types ---
-
-export type OrderBy = "asc" | "desc";
-
-export type SortOption<T> = {
-	value: string;
-	label: string;
-	ascIcon: string;
-	descIcon: string;
-	compare: (a: T, b: T) => number;
-};
-
-export type ListConfig<T> = {
-	/** Fields the search box looks at. */
-	keys: IFuseOptions<T>["keys"];
-	threshold?: number;
-	sortOptions: readonly SortOption<T>[];
-	defaultSort: string;
-	defaultOrder: OrderBy;
-};
-
-export type ListQuery<T> = ReturnType<typeof useListQuery<T>>;
+export type ListQuery<T, C = void> = ReturnType<typeof useListQuery<T, C>>;
 
 // --- Hook ---
 
-/** Search (fuzzy) + sort state for a list, with the visible results derived from it. */
-export function useListQuery<T>(list: () => T[], config: ListConfig<T>) {
-	let query = $state("");
-	let sortBy = $state(config.defaultSort);
-	let orderBy = $state<OrderBy>(config.defaultOrder);
-
-	const results = $derived.by(() => {
-		const q = query.trim();
-		const found = q
-			? new Fuse(list(), { keys: config.keys, threshold: config.threshold ?? 0.4 })
-					.search(q)
-					.map((r) => r.item)
-			: list();
-
-		const option = config.sortOptions.find((o) => o.value === sortBy);
-		const direction = orderBy === "asc" ? 1 : -1;
-		return [...found].sort((a, b) => (option?.compare(a, b) ?? 0) * direction);
-	});
+/** The visible results of a list for a query text (`key:value` filters, `sort:`, fuzzy free text). */
+export function useListQuery<T, C = void>(
+	list: () => readonly T[],
+	config: ListConfig<T, C>,
+	query: { value: string },
+	ctx?: () => C
+) {
+	const resolved = $derived(resolve(query.value, config));
+	const results = $derived(apply(list(), resolved, config, ctx?.() as C));
 
 	return {
-		get query() {
-			return query;
-		},
-		set query(value) {
-			query = value;
-		},
-		get sortBy() {
-			return sortBy;
-		},
-		set sortBy(value) {
-			sortBy = value;
-		},
-		get orderBy() {
-			return orderBy;
-		},
-		set orderBy(value) {
-			orderBy = value;
-		},
 		get results() {
 			return results;
 		},
-		sortOptions: config.sortOptions
+		get resolved() {
+			return resolved;
+		},
+		/** The whole list and the filter context, for the toolbar's suggestions. */
+		get items() {
+			return list();
+		},
+		get ctx() {
+			return ctx?.() as C;
+		},
+		config,
+		query
 	};
 }
 
-// --- Configs ---
-
-const byName = {
-	value: "name",
-	label: "Name",
-	ascIcon: "arrow-down-a-z",
-	descIcon: "arrow-up-a-z",
-	compare: (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
-};
-
-const byDate = {
-	value: "date",
-	label: "Date",
-	ascIcon: "calendar-arrow-down",
-	descIcon: "calendar-arrow-up",
-	compare: (a: { _creationTime: number }, b: { _creationTime: number }) =>
-		a._creationTime - b._creationTime
-};
+// --- Shared fields and sorts ---
 
 type Timestamps = { _creationTime: number; updated_at?: number };
+// Older documents have no updated_at yet, so fall back to when they were created.
+const updatedAt = (d: Timestamps) => d.updated_at ?? d._creationTime;
+
+const NEWEST = { asc: "oldest first", desc: "newest first" };
+
+const byName = {
+	key: "name",
+	label: "Name",
+	dir: "asc",
+	words: { asc: "A–Z", desc: "Z–A" },
+	compare: (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
+} satisfies Sort<{ name: string }>;
+
 const byUpdated = {
-	value: "updated",
+	key: "updated",
 	label: "Updated",
-	ascIcon: "clock-arrow-down",
-	descIcon: "clock-arrow-up",
-	// Older documents have no updated_at yet, so fall back to when they were created.
-	compare: (a: Timestamps, b: Timestamps) =>
-		(a.updated_at ?? a._creationTime) - (b.updated_at ?? b._creationTime)
-};
+	dir: "desc",
+	words: NEWEST,
+	compare: (a: Timestamps, b: Timestamps) => updatedAt(a) - updatedAt(b)
+} satisfies Sort<Timestamps>;
+
+/** When it was added to the site (`added` for players, `uploaded` for skins). */
+const byCreated = (key: string, label: string) =>
+	({
+		key,
+		label,
+		dir: "desc",
+		words: NEWEST,
+		compare: (a: Timestamps, b: Timestamps) => a._creationTime - b._creationTime
+	}) satisfies Sort<Timestamps>;
 
 const byDownloads = {
-	value: "downloads",
+	key: "downloads",
 	label: "Downloads",
-	ascIcon: "arrow-down-0-1",
-	descIcon: "arrow-up-0-1",
+	dir: "desc",
+	words: { asc: "fewest first", desc: "most first" },
 	compare: (a: Doc<"skins">, b: Doc<"skins">) => a.download_count - b.download_count
-};
+} satisfies Sort<Doc<"skins">>;
+
+/** The player's own order (the server sends each skin's place). */
+const byCustom = {
+	key: "custom",
+	label: "Custom",
+	dir: "asc",
+	words: { asc: "first to last", desc: "last to first" },
+	compare: (a: PlayerSkin, b: PlayerSkin) => a.order - b.order
+} satisfies Sort<PlayerSkin>;
+
+const updatedField = {
+	key: "updated",
+	kind: "date",
+	get: updatedAt
+} satisfies Field<Timestamps>;
+
+const createdField = (key: string) =>
+	({ key, kind: "date", get: (d: Timestamps) => d._creationTime }) satisfies Field<Timestamps>;
+
+const tagField = {
+	key: "tag",
+	kind: "text",
+	get: (d: { tags?: string[] }) => d.tags
+} satisfies Field<{ tags?: string[] }>;
+
+// --- Configs ---
 
 export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	keys: ["name", "osu_id", "previous_usernames", "tags"],
-	sortOptions: [byName, byDate, byUpdated],
+	fields: [createdField("added"), updatedField, tagField],
+	sorts: [byName, byCreated("added", "Added"), byUpdated],
 	defaultSort: "name",
-	defaultOrder: "asc"
+	href: (p) => resolvePath("/(public)/player/[osuId]", { osuId: String(p.osu_id) }),
+	label: (p) => p.name,
+	image: (p) => ({ src: osuAvatar(p.osu_id), shape: "avatar" }),
+	caption: (p, text) => {
+		// A player found by an old username shows that name, so the match makes sense.
+		const needle = text.trim().toLowerCase();
+		if (!needle || p.name.toLowerCase().includes(needle)) return undefined;
+		const old = p.previous_usernames?.find((n) => n.toLowerCase().includes(needle));
+		return old ? `was ${old}` : undefined;
+	},
+	itemsHeading: "Players"
 };
 
 export const SKIN_LIST: ListConfig<Doc<"skins">> = {
 	keys: ["name", "tags"],
-	sortOptions: [byName, byDate, byUpdated, byDownloads],
-	defaultSort: "date",
-	defaultOrder: "desc"
-};
-
-/** A player's page: the player's own order first ("Custom"; the server sends each skin's place). */
-const byCustom = {
-	value: "custom",
-	label: "Custom",
-	ascIcon: "arrow-down-1-0",
-	descIcon: "arrow-up-1-0",
-	compare: (a: PlayerSkin, b: PlayerSkin) => a.order - b.order
-};
-
-export const DEVICE_LIST: ListConfig<Device> = {
-	keys: ["name", "otd_path"],
-	sortOptions: [byName, byUpdated],
-	defaultSort: "name",
-	defaultOrder: "asc"
+	fields: [
+		createdField("uploaded"),
+		updatedField,
+		{ key: "downloads", kind: "number", get: (s) => s.download_count },
+		tagField,
+		{ key: "author", kind: "text", get: (s) => s.author }
+	],
+	sorts: [byCreated("uploaded", "Uploaded"), byName, byUpdated, byDownloads],
+	defaultSort: "uploaded",
+	href: (s) => resolvePath("/(public)/skins/[skinId]", { skinId: s._id }),
+	label: (s) => s.name,
+	image: (s) => ({ src: s.preview_images[0], shape: "thumb" }),
+	caption: (s) => {
+		const downloads = `${s.download_count.toLocaleString("en-US")} downloads`;
+		return s.author ? `by ${s.author} · ${downloads}` : downloads;
+	},
+	itemsHeading: "Skins"
 };
 
 export const PLAYER_SKIN_LIST: ListConfig<PlayerSkin> = {
 	...SKIN_LIST,
-	sortOptions: [byCustom, ...SKIN_LIST.sortOptions],
-	defaultSort: "custom",
-	defaultOrder: "asc"
+	sorts: [byCustom, ...SKIN_LIST.sorts],
+	defaultSort: "custom"
 };
 
-/** The dashboard also finds skins by author and by the players using them. */
-export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers> = {
-	...SKIN_LIST,
-	keys: ["name", "author", "tags", "players.name", "players.previous_usernames"]
+export const DEVICE_LIST: ListConfig<Device> = {
+	keys: ["name", "otd_path"],
+	fields: [
+		{
+			key: "type",
+			kind: "enum",
+			// The same choices as the dashboard's DEVICE_FILTERS chips.
+			values: DEVICE_TYPES.map((type) => ({
+				value: type,
+				label: DEVICE_LABELS[type].many,
+				test: (d: Device) => d.type === type
+			}))
+		},
+		updatedField
+	],
+	sorts: [byName, byUpdated],
+	defaultSort: "name"
 };
