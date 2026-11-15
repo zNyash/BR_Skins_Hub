@@ -94,6 +94,29 @@ describe("resolve", () => {
 		expect(r.tokens[0].status).toBe("invalid");
 	});
 
+	it("resolves asc sort suffix and rejects negated sort", () => {
+		expect(resolve("sort:name-asc", config).sort).toEqual({ key: "name", dir: "asc" });
+		expect(resolve("sort:updated-asc", config).sort).toEqual({ key: "updated", dir: "asc" });
+		const r = resolve("-sort:updated", config);
+		expect(r.sort).toEqual({ key: "name", dir: "asc" });
+		expect(r.tokens[0].status).toBe("invalid");
+	});
+
+	it("rejects invalid and non-decimal numbers", () => {
+		for (const v of ["abc", "0x10", "1e3", ""]) {
+			const r = resolve(`downloads:${v}`, config);
+			expect(r.filters).toEqual([]);
+			expect(r.tokens[0].status).toBe("invalid");
+		}
+		expect(resolve("downloads:-1.5", config).filters).toHaveLength(1);
+	});
+
+	it("rejects comparison ops on enum and text fields", () => {
+		expect(resolve("is:>no-skins", config).tokens[0].status).toBe("invalid");
+		expect(resolve("name:>foo", config).tokens[0].status).toBe("invalid");
+		expect(resolve("name:>foo", config).filters).toEqual([]);
+	});
+
 	it("joins text tokens", () => {
 		expect(resolve("white sort:name cat", config).text).toBe("white cat");
 	});
@@ -118,6 +141,7 @@ describe("dateRange", () => {
 	it("rejects invalid dates", () => {
 		expect(dateRange("2026-02-30")).toBeNull();
 		expect(dateRange("x")).toBeNull();
+		expect(dateRange("0026")).toBeNull();
 	});
 });
 

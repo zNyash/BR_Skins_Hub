@@ -67,6 +67,7 @@ export function dateRange(value: string): [start: number, end: number] | null {
 	const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(value);
 	if (!m) return null;
 	const year = Number(m[1]);
+	if (year < 100) return null;
 	const month = m[2] ? Number(m[2]) : undefined;
 	const day = m[3] ? Number(m[3]) : undefined;
 	if (month !== undefined && (month < 1 || month > 12)) return null;
@@ -118,14 +119,16 @@ export function resolve<T, C>(text: string, config: ListConfig<T, C>): Resolved<
 
 		let canonical: string | undefined;
 		if (field.kind === "enum") {
-			canonical = field.values.find((v) => v.value.toLowerCase() === value)?.value;
+			canonical =
+				token.op === ":"
+					? field.values.find((v) => v.value.toLowerCase() === value)?.value
+					: undefined;
 		} else if (field.kind === "date") {
 			canonical = dateRange(token.value) ? token.value : undefined;
 		} else if (field.kind === "number") {
-			canonical =
-				token.value.trim() !== "" && Number.isFinite(Number(token.value)) ? token.value : undefined;
+			canonical = /^-?\d+(\.\d+)?$/.test(token.value) ? token.value : undefined;
 		} else {
-			canonical = token.value || undefined;
+			canonical = token.op === ":" ? token.value || undefined : undefined;
 		}
 
 		if (canonical === undefined) {
