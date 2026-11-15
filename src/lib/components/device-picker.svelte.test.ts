@@ -29,6 +29,17 @@ describe("DevicePicker", () => {
 		await expect.element(page.getByText("Wacom CTL-472")).toBeVisible();
 	});
 
+	it("floats over the content below instead of pushing it down", async () => {
+		render(Harness);
+		const below = page.getByTestId("query").element();
+		const before = below.getBoundingClientRect().top;
+		await page.getByRole("combobox").click();
+		await expect.element(page.getByText("Huion H420X")).toBeVisible();
+		expect(below.getBoundingClientRect().top).toBe(before);
+		// In the top layer, so a dialog's scroll box can't clip it.
+		expect(document.querySelector("[popover]:popover-open")).not.toBeNull();
+	});
+
 	it("opens on click but not on focus", async () => {
 		render(Harness);
 		const input = page.getByRole("combobox");
