@@ -1,5 +1,5 @@
 import { browser } from "$app/environment";
-import { afterNavigate, replaceState } from "$app/navigation";
+import { afterNavigate, beforeNavigate, replaceState } from "$app/navigation";
 import { page } from "$app/state";
 
 const DEBOUNCE_MS = 300;
@@ -28,6 +28,16 @@ export function useUrlQuery(param = "q") {
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		replaceState(url, page.state);
 	}
+
+	// Leaving the page with a write still waiting: save it on the page being left, so going back
+	// restores what was typed, and so the timer can't fire later on the destination page.
+	beforeNavigate(() => {
+		if (timer === undefined) return;
+		clearTimeout(timer);
+		write();
+	});
+
+	$effect(() => () => clearTimeout(timer));
 
 	// Links and back/forward bring their own `q`; a write still waiting would undo it.
 	afterNavigate(() => {

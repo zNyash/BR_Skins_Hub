@@ -1,10 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 
 // The router isn't running in a component test: stand in for it with the History API.
+const nav = vi.hoisted(() => ({
+	before: [] as (() => void)[],
+	after: [] as (() => void)[]
+}));
 vi.mock("$app/navigation", () => ({
-	afterNavigate: () => {},
+	beforeNavigate: (fn: () => void) => void nav.before.push(fn),
+	afterNavigate: (fn: () => void) => void nav.after.push(fn),
 	replaceState: (url: URL | string) => window.history.replaceState({}, "", url)
 }));
 vi.mock("$app/state", () => ({
@@ -21,6 +26,11 @@ import Harness from "./url-query-harness.svelte";
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe("useUrlQuery", () => {
+	beforeEach(() => {
+		nav.before.length = 0;
+		nav.after.length = 0;
+	});
+
 	it("writes ?q= after a pause in typing and removes it when cleared", async () => {
 		window.history.replaceState({}, "", "/");
 		render(Harness);
@@ -40,5 +50,30 @@ describe("useUrlQuery", () => {
 		render(Harness);
 		await expect.element(page.getByRole("textbox")).toHaveValue("sort:new");
 		await expect.element(page.getByRole("link")).toHaveAttribute("href", "/x?q=sort%3Anew");
+	});
+
+	it("saves a pending write on the page being left and leaves the destination alone", async () => {
+		window.history.replaceState({}, "", "/skins");
+		const screen = render(Harness);
+		await userEvent.fill(page.getByRole("textbox"), "abc");
+		nav.before.forEach((fn) => fn());
+		expect(window.location.search).toBe("?q=abc");
+
+		// The click went through: the destination page is showing and the component is gone.
+		window.history.replaceState({}, "", "/skins/xyz");
+		screen.unmount();
+		await wait(450);
+		expect(window.location.href).toMatch(/\/skins\/xyz$/);
+	});
+
+	it("re-reads q after a navigation and drops a write that was waiting", async () => {
+		window.history.replaceState({}, "", "/");
+		render(Harness);
+		await userEvent.fill(page.getByRole("textbox"), "abc");
+		window.history.replaceState({}, "", "/?q=back");
+		nav.after.forEach((fn) => fn());
+		await expect.element(page.getByRole("textbox")).toHaveValue("back");
+		await wait(450);
+		expect(window.location.search).toBe("?q=back");
 	});
 });
