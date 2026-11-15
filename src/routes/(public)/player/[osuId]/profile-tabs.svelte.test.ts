@@ -146,6 +146,30 @@ describe("ProfileTabs", () => {
 		await expect.element(page.getByText(/to drag skins/)).toBeVisible();
 	});
 
+	it("reads ?q= on the Skins tab and hides drag handles for a sorted query", async () => {
+		const skin = (id: string, order: number) => ({
+			_id: id,
+			_creationTime: 0,
+			name: `Skin ${id}`,
+			preview_images: [],
+			download_count: 0,
+			hidden: false,
+			order
+		});
+		const withSkins = {
+			...player,
+			skins: [skin("a", 0), skin("b", 1)]
+		} as unknown as PlayerWithSkins;
+		fakePage.url.searchParams.set("q", "sort:name");
+		try {
+			render(ProfileTabs, { player: withSkins, isOwner: true, canEdit: true, editing: true });
+			await expect.element(page.getByText(/to drag skins/)).toBeVisible();
+			expect(page.getByRole("button", { name: /to reorder/ }).elements()).toHaveLength(0);
+		} finally {
+			fakePage.url.searchParams.delete("q");
+		}
+	});
+
 	it("gives visitors no skin handles", async () => {
 		const withSkins = {
 			...player,
