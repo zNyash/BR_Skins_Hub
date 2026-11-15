@@ -11,7 +11,7 @@
 
 <nav
 	class="flex h-11 w-full items-center justify-center transition-all duration-300 [view-transition-name:navbar] {isFloating
-		? 'max-w-5xl rounded-b-md bg-surface/75 backdrop-blur-md'
+		? 'max-w-5xl rounded-b-md bg-surface/75 shadow-[0_1px_8px_var(--crust)] backdrop-blur-md'
 		: 'max-w-[100vw] bg-surface'}"
 >
 	<div class="flex w-full max-w-5xl items-center justify-between px-2 transition-all duration-300">
@@ -39,9 +39,3 @@
 		</div>
 	</div>
 </nav>
-
-<style>
-	nav {
-		box-shadow: 0px 1px 0.5rem 0px var(--crust);
-	}
-</style>
