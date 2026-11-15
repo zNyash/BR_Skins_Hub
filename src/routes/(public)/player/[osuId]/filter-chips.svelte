@@ -119,7 +119,7 @@
 					<button
 						{...props}
 						type="button"
-						class={cn(CHIP, "text-text-muted popover-trigger hover:bg-layer-3")}
+						class={cn(CHIP, "text-text-muted hover:bg-layer-3")}
 						aria-label="{hidden.length} more filters"
 					>
 						+{hidden.length}
