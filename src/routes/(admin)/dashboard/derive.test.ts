@@ -15,7 +15,7 @@ import {
 	parseTab,
 	shouldBlock,
 	recentlyEdited,
-	setParam,
+	editorTabHref,
 	setupFilled,
 	skinCountByPlayer,
 	timeAgo
@@ -188,6 +188,12 @@ describe("onlyTabChanged", () => {
 		);
 	});
 
+	it("ignores a changed q (typing doesn't update the router's URL)", () => {
+		expect(
+			onlyTabChanged(url(base), url("/dashboard/players/1?tab=links&filter=no-skins&q=x"))
+		).toBe(true);
+	});
+
 	it("is false for another id or another filter", () => {
 		expect(onlyTabChanged(url(base), url("/dashboard/players/2?tab=skins&filter=no-skins"))).toBe(
 			false
@@ -234,14 +240,17 @@ describe("timeAgo", () => {
 	});
 });
 
-describe("setParam", () => {
-	const params = new URLSearchParams("filter=no-skins&tab=links&q=x");
+describe("editorTabHref", () => {
+	const url = new URL("http://x/dashboard/players/1?tab=links&q=old&x=1");
 
-	it("sets, replaces or removes one key and keeps the rest", () => {
-		expect(setParam(params, "tab", "setup")).toBe("?filter=no-skins&tab=setup&q=x");
-		expect(setParam(params, "filter", null)).toBe("?tab=links&q=x");
-		expect(setParam(new URLSearchParams("filter=a"), "filter", null)).toBe("");
-		expect(params.get("tab")).toBe("links"); // the input isn't changed
+	it("sets the tab and replaces a stale q with the current one", () => {
+		expect(editorTabHref(url, "setup", "is:no-skins")).toBe(
+			"/dashboard/players/1?tab=setup&q=is%3Ano-skins&x=1"
+		);
+	});
+
+	it("drops q when the search is empty", () => {
+		expect(editorTabHref(url, "skins", "")).toBe("/dashboard/players/1?tab=skins&x=1");
 	});
 });
 

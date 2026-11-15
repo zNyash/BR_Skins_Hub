@@ -49,6 +49,8 @@
 
 	// The query follows you between skins (`?q=` on every link).
 	const q = useUrlQuery();
+	// The editor reads it for its tab links (page.url lags behind typing).
+	setContext("dashboard-query", q);
 	const skinHref = (id: string) => q.hrefWith(resolve(`/dashboard/skins/${id}`));
 	const listQuery = useListQuery(
 		() => data.skins,

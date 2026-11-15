@@ -68,6 +68,8 @@
 
 	// The query follows you between devices (`?q=` on every link).
 	const q = useUrlQuery();
+	// The editor reads it for its tab links (page.url lags behind typing).
+	setContext("dashboard-query", q);
 	const deviceHref = (id: string) => q.hrefWith(resolve(`/dashboard/devices/${id}`));
 	const listQuery = useListQuery(
 		() => data.devices,

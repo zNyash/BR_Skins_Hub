@@ -54,6 +54,8 @@
 	// The query follows you between players (`?q=` on every link); the tab resets so a new player
 	// opens on Profile.
 	const q = useUrlQuery();
+	// The editor reads it for its tab links (page.url lags behind typing).
+	setContext("dashboard-query", q);
 	const playerHref = (id: string) => q.hrefWith(resolve(`/dashboard/players/${id}`));
 	const listQuery = useListQuery(
 		() => data.players,

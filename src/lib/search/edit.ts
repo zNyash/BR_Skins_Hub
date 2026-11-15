@@ -16,14 +16,18 @@ function chipTokens(text: string, key: string) {
 	);
 }
 
-/** The value of the single plain `key:` token, or null when absent, repeated or unknown. */
+/**
+ * Which chip a query selects: the value of its single plain `key:value` token; null when it has no
+ * `key:` token (the "All" chip); "" when no single chip stands for it (several tokens, an unknown
+ * value or another operator), so no chip shows selected.
+ */
 export function chipValue(text: string, key: string, values: readonly string[]): string | null {
 	const tokens = chipTokens(text, key);
-	if (tokens.length !== 1) return null;
+	if (tokens.length === 0) return null;
 	const [token] = tokens;
-	if (token.kind !== "pair" || token.op !== ":") return null;
+	if (tokens.length > 1 || token.kind !== "pair" || token.op !== ":") return "";
 	const value = token.value.toLowerCase();
-	return values.find((v) => v.toLowerCase() === value) ?? null;
+	return values.find((v) => v.toLowerCase() === value) ?? "";
 }
 
 /** Replaces every non-negated `key:` token with one `key:value` (or removes them when null). */

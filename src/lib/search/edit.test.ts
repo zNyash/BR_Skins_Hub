@@ -19,11 +19,14 @@ describe("chipValue", () => {
 	it("reads a single token", () => {
 		expect(chipValue("x is:no-skins", "is", values)).toBe("no-skins");
 	});
-	it("is null for several, negated-only, unknown or missing tokens", () => {
-		expect(chipValue("is:no-skins is:no-links", "is", values)).toBeNull();
-		expect(chipValue("-is:no-skins", "is", values)).toBeNull();
-		expect(chipValue("is:other", "is", values)).toBeNull();
+	it("is null (All) when there's no token of the key", () => {
 		expect(chipValue("x", "is", values)).toBeNull();
+		expect(chipValue("-is:no-skins", "is", values)).toBeNull();
+	});
+	it("is empty (no chip) for several, unknown or non-`:` tokens", () => {
+		expect(chipValue("is:no-skins is:no-links", "is", values)).toBe("");
+		expect(chipValue("is:other", "is", values)).toBe("");
+		expect(chipValue("is:>no-skins", "is", values)).toBe("");
 	});
 	it("ignores negated tokens, like setChip does", () => {
 		expect(chipValue("is:no-skins -is:no-links", "is", values)).toBe("no-skins");

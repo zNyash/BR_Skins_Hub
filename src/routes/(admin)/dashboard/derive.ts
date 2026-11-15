@@ -127,12 +127,17 @@ export function recentlyEdited(
 	return all.sort((a, b) => (time(a) < time(b) ? 1 : time(a) > time(b) ? -1 : 0)).slice(0, n);
 }
 
-/** Same page and params, only `?tab=` differs (switching tabs shouldn't reset the editor). */
+/**
+ * Same page and params, only `?tab=` (or `?q=`) differs: switching tabs shouldn't reset the editor.
+ * `?q=` is ignored because typing rewrites it with a shallow replaceState, which leaves the router's
+ * idea of the current URL (the `from` side) behind.
+ */
 export function onlyTabChanged(from: URL, to: URL): boolean {
 	if (from.pathname !== to.pathname) return false;
 	const strip = (u: URL) => {
 		const p = new URLSearchParams(u.search);
 		p.delete("tab");
+		p.delete("q");
 		p.sort();
 		return p.toString();
 	};
@@ -169,17 +174,16 @@ export function timeAgo(time: number, now: number): string {
 	return mo < 12 ? `${mo} mo ago` : `${Math.floor(d / 365)} y ago`;
 }
 
-/** Query string of `params` with `key` set to `value`, or removed when `value` is null. */
-export function setParam(params: URLSearchParams, key: string, value: string | null): string {
-	const next = new URLSearchParams(params);
-	if (value === null) next.delete(key);
-	else next.set(key, value);
-	return toQuery(next);
-}
-
-function toQuery(params: URLSearchParams): string {
-	const s = params.toString();
-	return s ? `?${s}` : "";
+/**
+ * The link to another editor tab of the page at `url`, carrying the list's current search. `url`
+ * can be stale on `?q=` (a shallow replaceState doesn't update `page.url`), so `query` replaces it.
+ */
+export function editorTabHref(url: URL, tab: EditorTab, query: string): string {
+	const params = new URLSearchParams(url.search);
+	if (query) params.set("q", query);
+	else params.delete("q");
+	params.set("tab", tab);
+	return `${url.pathname}?${params}`;
 }
 
 /** A tablet's full area, "152 × 95 mm", or null when a size is missing. */

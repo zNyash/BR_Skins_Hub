@@ -15,6 +15,18 @@ describe("FilterChips", () => {
 			.toHaveAttribute("aria-checked", "true");
 	});
 
+	it("selects nothing, not All, for a value that matches no chip", async () => {
+		render(Harness, { value: "" });
+		await expect
+			.element(page.getByRole("radio", { name: /All/ }))
+			.toHaveAttribute("aria-checked", "false");
+		await expect
+			.element(page.getByRole("radio", { name: /No setup/ }))
+			.toHaveAttribute("aria-checked", "false");
+		await page.getByRole("radio", { name: /No setup/ }).click();
+		expect(calls.at(-1)).toBe("no-setup");
+	});
+
 	it("reports the clicked filter", async () => {
 		render(Harness, { value: null });
 		await page.getByRole("radio", { name: /No setup/ }).click();
