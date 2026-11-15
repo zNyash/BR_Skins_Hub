@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_OSK_BYTES } from "$lib/osk";
 import {
 	bio,
+	description,
 	deviceType,
 	hue,
 	oskSize,
@@ -31,6 +32,15 @@ describe("playerSkins", () => {
 
 	it("rejects bare ids", () => {
 		expect(v.safeParse(playerSkins, ["a"]).success).toBe(false);
+	});
+});
+
+describe("description", () => {
+	it("allows up to 60,000 characters, like an osu! userpage", () => {
+		expect(v.safeParse(description, "a".repeat(60_000)).success).toBe(true);
+		const result = v.safeParse(description, "a".repeat(60_001));
+		expect(result.success).toBe(false);
+		expect(result.issues?.[0].message).toBe("must be at most 60,000 characters");
 	});
 });
 

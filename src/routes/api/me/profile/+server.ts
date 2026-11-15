@@ -2,12 +2,12 @@ import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import { requireUser } from "$lib/server/auth";
 import { mutate } from "$lib/server/convex";
-import { bio, hue, links, tabOrder } from "$lib/server/schemas";
+import { bio, description, hue, links, tabOrder } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 
 const ProfileBody = v.object({
-	description: v.optional(v.string()),
+	description: v.optional(description),
 	bio: v.optional(bio),
 	links: v.optional(links),
 	tab_order: v.optional(tabOrder),

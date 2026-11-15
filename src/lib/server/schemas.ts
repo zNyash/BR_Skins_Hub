@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { DESCRIPTION_MAX } from "$lib/limits";
 import type { Id } from "$convex/_generated/dataModel";
 import { MAX_OSK_BYTES } from "$lib/osk";
 import { normalizeTags } from "$lib/tags";
@@ -52,6 +53,15 @@ export const playerSkins = v.pipe(
 
 /** The short plain-text bio shown in the profile sidebar. */
 export const bio = v.pipe(v.string(), v.trim(), v.maxLength(200, "must be at most 200 characters"));
+
+/** The About tab's text (raw markup). Same cap as an osu! userpage. */
+export const description = v.pipe(
+	v.string(),
+	v.maxLength(
+		DESCRIPTION_MAX,
+		`must be at most ${DESCRIPTION_MAX.toLocaleString("en-US")} characters`
+	)
+);
 
 const PROFILE_TABS = ["skins", "about", "setup"] as const;
 

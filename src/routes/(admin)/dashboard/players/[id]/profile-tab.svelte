@@ -3,6 +3,7 @@
 	import { Input } from "$comp/ui/input";
 	import { Textarea } from "$comp/ui/textarea";
 	import TagInput from "../../dialogs/tag-input.svelte";
+	import { DESCRIPTION_MAX } from "$lib/limits";
 	import type { PlayerDraft } from "./player-fields";
 
 	let { draft = $bindable(), tagSuggestions }: { draft: PlayerDraft; tagSuggestions: string[] } =
@@ -10,6 +11,7 @@
 
 	const BIO_MAX = 200;
 	const bioLength = $derived(draft.player.bio.trim().length);
+	const descriptionLength = $derived(draft.player.description?.length ?? 0);
 
 	const setHue = (hue: number) => (draft.player.hue = hue);
 </script>
@@ -54,7 +56,16 @@
 	</div>
 
 	<div class="full flex flex-col gap-2">
-		<label for="player-description" class="text-label">Description (About tab)</label>
+		<div class="flex items-end justify-between">
+			<label for="player-description" class="text-label">Description (About tab)</label>
+			<span
+				class="text-caption tabular-nums {descriptionLength > DESCRIPTION_MAX
+					? 'text-error'
+					: 'text-text-muted'}"
+			>
+				{descriptionLength.toLocaleString("en-US")}/{DESCRIPTION_MAX.toLocaleString("en-US")}
+			</span>
+		</div>
 		<Textarea
 			id="player-description"
 			class="bg-layer-2"

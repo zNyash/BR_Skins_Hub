@@ -8,6 +8,7 @@
 	import type { PlayerWithSkins } from "$lib/types";
 	import { errorMessage, saveProfile } from "./save-profile";
 	import { guardUnsaved } from "./unsaved-guard.svelte";
+	import { DESCRIPTION_MAX } from "$lib/limits";
 
 	let { player, isOwner }: { player: PlayerWithSkins; isOwner: boolean } = $props();
 
@@ -42,6 +43,13 @@
 	{#if editing}
 		<div class="flex flex-col gap-3">
 			<div class="flex items-center gap-2">
+				<span
+					class="text-caption tabular-nums {draft.length > DESCRIPTION_MAX
+						? 'text-error'
+						: 'text-text-muted'}"
+				>
+					{draft.length.toLocaleString("en-US")}/{DESCRIPTION_MAX.toLocaleString("en-US")}
+				</span>
 				<Button variant="secondary" class="ml-auto" onclick={() => (editing = false)}>Cancel</Button
 				>
 				<Button disabled={saving} onclick={save}>
