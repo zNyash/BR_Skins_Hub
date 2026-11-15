@@ -53,18 +53,19 @@
 
 	<div class={cn("flex w-full flex-col p-1 px-2 pb-1", hidden && "opacity-60")}>
 		<!-- Skin Name -->
-		<Popover class="popover-rise px-2 py-1" hover={nameCut} pin={nameCut}>
-			{#snippet trigger(props)}
-				<button
-					{...props}
-					type="button"
-					class={cn("w-fit max-w-full text-start", nameCut ? HOVER_OUTLINE : "cursor-text")}
-				>
-					<p bind:this={nameEl} class="truncate">{skin.name}</p>
-				</button>
-			{/snippet}
-			<p>{skin.name}</p>
-		</Popover>
+		<!-- Only a cut-off name is a button (for its popover): text in a button can't be selected. -->
+		{#if nameCut}
+			<Popover class="popover-rise px-2 py-1">
+				{#snippet trigger(props)}
+					<button {...props} type="button" class={cn("w-fit max-w-full text-start", HOVER_OUTLINE)}>
+						<p bind:this={nameEl} class="truncate">{skin.name}</p>
+					</button>
+				{/snippet}
+				<p>{skin.name}</p>
+			</Popover>
+		{:else}
+			<p bind:this={nameEl} class="truncate">{skin.name}</p>
+		{/if}
 
 		<Separator class="mt-1 mb-2 bg-layer-5" />
 
