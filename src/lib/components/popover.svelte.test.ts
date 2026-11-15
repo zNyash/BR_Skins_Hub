@@ -12,7 +12,7 @@ describe("Popover", () => {
 		await expect.element(page.getByText("Inside")).toBeVisible();
 		await page.getByRole("button", { name: "Outside" }).hover();
 		await wait(200);
-		await expect.element(page.getByText("Inside")).not.toBeVisible();
+		await expect.element(page.getByText("Inside")).not.toBeInTheDocument();
 	});
 
 	it("pins on click and closes on outside click", async () => {
@@ -22,7 +22,7 @@ describe("Popover", () => {
 		await wait(200);
 		await expect.element(page.getByText("Inside")).toBeVisible();
 		await page.getByRole("button", { name: "Outside" }).click();
-		await expect.element(page.getByText("Inside")).not.toBeVisible();
+		await expect.element(page.getByText("Inside")).not.toBeInTheDocument();
 	});
 
 	it("closes when the trigger is clicked again", async () => {
@@ -32,7 +32,7 @@ describe("Popover", () => {
 		await expect.element(page.getByText("Inside")).toBeVisible();
 		await open.click();
 		await wait(50);
-		await expect.element(page.getByText("Inside")).not.toBeVisible();
+		await expect.element(page.getByText("Inside")).not.toBeInTheDocument();
 	});
 
 	it("closes on Escape", async () => {
@@ -40,7 +40,7 @@ describe("Popover", () => {
 		await page.getByRole("button", { name: "Open" }).click();
 		await expect.element(page.getByText("Inside")).toBeVisible();
 		await userEvent.keyboard("{Escape}");
-		await expect.element(page.getByText("Inside")).not.toBeVisible();
+		await expect.element(page.getByText("Inside")).not.toBeInTheDocument();
 	});
 
 	it("doesn't render its content while closed", async () => {
@@ -57,6 +57,6 @@ describe("Popover", () => {
 		await wait(200);
 		await expect.element(page.getByText("Inside")).toBeVisible();
 		await userEvent.keyboard("{Escape}");
-		await expect.element(page.getByText("Inside")).not.toBeVisible();
+		await expect.element(page.getByText("Inside")).not.toBeInTheDocument();
 	});
 });
