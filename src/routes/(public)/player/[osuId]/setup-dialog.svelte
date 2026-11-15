@@ -282,7 +282,7 @@
 					class="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-layer-4 text-text-muted"
 				>
 					{#if linked?.image_url}
-						<img src={linked.image_url} alt="" class="size-full object-cover" />
+						<img src={linked.image_url} alt="" class="size-full object-contain" />
 					{:else}
 						<Icon name={DEVICE_ICONS[type]} class="size-5" />
 					{/if}

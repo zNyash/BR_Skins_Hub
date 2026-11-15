@@ -96,7 +96,7 @@
 			aria-hidden="true"
 		>
 			{#if image}
-				<img src={image} alt="" class="size-full object-cover" />
+				<img src={image} alt="" class="size-full object-contain" />
 			{:else}
 				<Icon name={CARD_INFO[id].icon} class="size-6" />
 			{/if}
@@ -149,7 +149,7 @@
 								<img
 									src={player.devices.keyboard.image_url}
 									alt=""
-									class="size-full object-cover"
+									class="size-full object-contain"
 								/>
 							{:else}
 								<Icon name={CARD_INFO.keyboard.icon} class="size-8" />

@@ -61,7 +61,7 @@
 			class="flex size-10 items-center justify-center overflow-hidden rounded-md bg-layer-3 text-text-muted"
 		>
 			{#if device.image_url}
-				<img src={device.image_url} alt="" class="size-full object-cover" />
+				<img src={device.image_url} alt="" class="size-full object-contain" />
 			{:else}
 				<Icon name={DEVICE_ICONS[device.type]} class="size-5" />
 			{/if}
