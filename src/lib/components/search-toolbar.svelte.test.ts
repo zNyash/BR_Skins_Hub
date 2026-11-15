@@ -42,6 +42,44 @@ describe("SearchToolbar", () => {
 		expect((input.element() as HTMLInputElement).selectionStart).toBe(15);
 	});
 
+	it("Tab through a field the user didn't touch leaves the query alone", async () => {
+		render(Harness, { total: 3, initial: "tag:anime" });
+		const input = page.getByPlaceholder("Search items");
+		const el = input.element() as HTMLInputElement;
+		// Tabbing in: focus with the caret at the end, but no typing or clicking.
+		el.focus();
+		el.setSelectionRange(el.value.length, el.value.length);
+		await userEvent.keyboard("{Tab}");
+		await expect.element(input).toHaveValue("tag:anime");
+		await expect.element(input).not.toHaveFocus();
+	});
+
+	it("Tab on a complete text value keeps it and adds a space", async () => {
+		render(Harness, { total: 3 });
+		const input = page.getByPlaceholder("Search items");
+		await input.click();
+		await userEvent.keyboard("tag:anime");
+		await expect.element(page.getByRole("option", { name: /tag:anime-style/ })).toBeVisible();
+		await userEvent.keyboard("{Tab}");
+		await expect.element(input).toHaveValue("tag:anime ");
+		await expect.element(input).toHaveFocus();
+	});
+
+	it("shows the open key hint only when there are items to open", async () => {
+		render(Harness, { total: 3 });
+		await page.getByPlaceholder("Search items").click();
+		await userEvent.keyboard("Charlie");
+		await expect.element(page.getByText(/Enter open/)).toBeInTheDocument();
+	});
+
+	it("leaves the open key hint out for a list without links", async () => {
+		render(Harness, { total: 3, noHref: true });
+		await page.getByPlaceholder("Search items").click();
+		await userEvent.keyboard("tag:");
+		await expect.element(page.getByText(/Esc close/)).toBeInTheDocument();
+		expect(page.getByText(/Esc close/).element().textContent).not.toMatch(/open/);
+	});
+
 	it("Tab with nothing to complete moves focus as usual", async () => {
 		render(Harness, { total: 3 });
 		const input = page.getByPlaceholder("Search items");

@@ -89,6 +89,19 @@ describe("suggest filters", () => {
 		]);
 	});
 
+	it("ranks text values exact first, then by prefix, then the rest", () => {
+		const tagged: Item[] = [
+			{ name: "a", tags: ["neo-anime"] },
+			{ name: "b", tags: ["anime-style"] },
+			{ name: "c", tags: ["anime"] }
+		];
+		expect(inserts(suggest("tag:anime", 9, base, tagged, undefined))).toEqual([
+			"tag:anime",
+			"tag:anime-style",
+			"tag:neo-anime"
+		]);
+	});
+
 	it("keeps the negation prefix", () => {
 		expect(inserts(suggest("-is:no", 6, base, items, undefined))).toEqual(["-is:no-skins"]);
 	});

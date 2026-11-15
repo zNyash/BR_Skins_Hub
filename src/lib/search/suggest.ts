@@ -125,7 +125,14 @@ function filterSuggestions<T, C>(
 			if (v && v.toLowerCase().includes(value)) seen.add(v);
 		}
 	}
+	// What's typed exactly first, then values starting with it, then the rest: so Tab on a complete
+	// `tag:anime` keeps `anime` rather than switching to `anime-style`.
+	const rank = (v: string) => {
+		const lower = v.toLowerCase();
+		return lower === value ? 0 : lower.startsWith(value) ? 1 : 2;
+	};
 	return [...seen]
+		.sort((a, b) => rank(a) - rank(b))
 		.slice(0, MAX_VALUES)
 		.map((v) => ({ kind: "filter", label: v, insert: `${neg}${field.key}:${quote(v)}` }));
 }

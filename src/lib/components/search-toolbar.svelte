@@ -1,6 +1,7 @@
 <script lang="ts" generics="T, C">
 	import type { Snippet } from "svelte";
 	import { tick } from "svelte";
+	import { browser } from "$app/environment";
 	import { goto } from "$app/navigation";
 	import { Command as CommandPrimitive } from "bits-ui";
 	import Icon from "$comp/icon.svelte";
@@ -11,6 +12,7 @@
 	import { replaceToken } from "$lib/search/edit";
 	import { tokenAt } from "$lib/search/parse";
 	import { suggest, type Suggestion } from "$lib/search/suggest";
+	import { modKey } from "$lib/platform";
 	import { cn } from "$lib/utils";
 
 	let {
@@ -39,6 +41,8 @@
 	let scrollLeft = $state(0);
 
 	const text = $derived(list.query.value);
+	// The hints only show in the open panel, so the server's "Ctrl" never needs to match.
+	const openKeys = `${modKey(browser ? navigator : undefined)}+Enter`;
 
 	const suggestions = $derived(
 		open
@@ -134,18 +138,19 @@
 		input?.focus();
 	}
 
-	/** Tab: the highlighted (else first) filter suggestion, or a space after a complete filter. */
+	/**
+	 * Tab: the highlighted (else first) filter suggestion, or a space after a complete filter. Only
+	 * while the suggestions are open: tabbing through a field the user didn't touch moves focus on.
+	 */
 	function complete(): boolean {
+		if (!open) return false;
 		const at = tokenAt(text, caret);
 		// Nothing typed at the caret: Tab keeps moving focus.
 		if (!at.raw) return false;
-		const filters = suggest(text, caret, list.config, list.items, list.ctx).filters.filter(
-			(s) => s.kind === "filter"
-		);
-		const chosen =
-			(open && filters.find((s) => highlighted === `filter-${s.insert}`)) || filters[0];
-		// A suggestion equal to what's typed is nothing to complete (e.g. `sort:name`).
-		if (chosen && chosen.insert !== at.raw) {
+		const filters = suggestions.filters.filter((s) => s.kind === "filter");
+		const chosen = filters.find((s) => highlighted === `filter-${s.insert}`) || filters[0];
+		// A suggestion equal to what's typed is nothing to complete (e.g. `sort:name`, `tag:anime`).
+		if (chosen && chosen.insert.toLowerCase() !== at.raw.toLowerCase()) {
 			pickFilter(chosen.insert);
 			open = true;
 			return true;
@@ -255,6 +260,7 @@
 								}}
 								onpointerdown={() => (open = true)}
 								onkeydown={handleKeydown}
+								onfocus={sync}
 								onkeyup={sync}
 								onclick={sync}
 								onselect={sync}
@@ -326,7 +332,7 @@
 											<span
 												class="hidden shrink-0 rounded-sm bg-layer-3 px-1 text-caption text-text-muted pointer-fine:group-data-selected/command-item:inline"
 											>
-												Ctrl+Enter
+												{openKeys}
 											</span>
 										</Command.Item>
 									{/each}
@@ -374,7 +380,9 @@
 					<p
 						class="mt-1 hidden border-t border-layer-3 px-2 pt-2 pb-1 text-caption text-text-muted pointer-fine:block"
 					>
-						Tab complete · Enter search · Ctrl+Enter open · Esc close
+						Tab complete · Enter search ·
+						{#if suggestions.items.length}{openKeys} open ·{/if}
+						Esc close
 					</p>
 				</div>
 			{/if}
