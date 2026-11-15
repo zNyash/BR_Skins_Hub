@@ -6,18 +6,31 @@
 	type Props = {
 		tags: string[];
 		/** Every tag already used on any player or skin, offered as autocomplete. */
-		suggestions: string[];
+		suggestions?: string[];
 		id: string;
+		label?: string;
+		hint?: string;
+		placeholder?: string;
+		/** Cleans the list after an add; tags are lowercased, names keep their case. */
+		normalize?: (values: string[]) => string[];
 	};
 
-	let { tags = $bindable(), suggestions, id }: Props = $props();
+	let {
+		tags = $bindable(),
+		suggestions = [],
+		id,
+		label = "Tags",
+		hint = "(search only, not shown publicly)",
+		placeholder = "Type a tag and press Enter",
+		normalize = normalizeTags
+	}: Props = $props();
 
 	let input = $state("");
 	const unusedSuggestions = $derived(suggestions.filter((tag) => !tags.includes(tag)));
 
 	function addTag() {
 		// normalizeTags also dedupes, so re-adding an existing tag is a no-op.
-		tags = normalizeTags([...tags, input]);
+		tags = normalize([...tags, input]);
 		input = "";
 	}
 
@@ -35,12 +48,13 @@
 
 <div class="flex flex-col gap-2">
 	<label for={id} class="text-label">
-		Tags <span class="text-caption text-text-muted">(search only, not shown publicly)</span>
+		{label}
+		{#if hint}<span class="text-caption text-text-muted">{hint}</span>{/if}
 	</label>
 	<Input
 		{id}
 		list="{id}-suggestions"
-		placeholder="Type a tag and press Enter"
+		{placeholder}
 		autocomplete="off"
 		class="bg-layer-2"
 		bind:value={input}

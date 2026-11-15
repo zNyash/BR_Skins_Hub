@@ -14,6 +14,9 @@
 	const descriptionLength = $derived(draft.player.description?.length ?? 0);
 
 	const setHue = (hue: number) => (draft.player.hue = hue);
+
+	// Usernames keep their case; only blanks and exact repeats go.
+	const cleanNames = (names: string[]) => [...new Set(names.map((n) => n.trim()).filter(Boolean))];
 </script>
 
 <div class="form-grid">
@@ -49,6 +52,17 @@
 
 	<div class="flex flex-col gap-2">
 		<HuePicker value={draft.player.hue ?? 0} onPick={setHue} onSlide={setHue} />
+	</div>
+
+	<div class="full">
+		<TagInput
+			id="player-previous-usernames"
+			label="Previous usernames"
+			hint="(searchable, shown on the profile)"
+			placeholder="Type a name and press Enter"
+			normalize={cleanNames}
+			bind:tags={draft.player.previous_usernames}
+		/>
 	</div>
 
 	<div class="full">
