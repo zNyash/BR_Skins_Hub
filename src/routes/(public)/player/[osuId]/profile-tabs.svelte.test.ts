@@ -160,13 +160,15 @@ describe("ProfileTabs", () => {
 			...player,
 			skins: [skin("a", 0), skin("b", 1)]
 		} as unknown as PlayerWithSkins;
-		fakePage.url.searchParams.set("q", "sort:name");
+		// useUrlQuery reads the real address bar, so set that rather than the faked page.url.
+		const before = location.pathname + location.search;
+		history.replaceState(null, "", "?tab=skins&q=sort:name");
 		try {
 			render(ProfileTabs, { player: withSkins, isOwner: true, canEdit: true, editing: true });
 			await expect.element(page.getByText(/to drag skins/)).toBeVisible();
 			expect(page.getByRole("button", { name: /to reorder/ }).elements()).toHaveLength(0);
 		} finally {
-			fakePage.url.searchParams.delete("q");
+			history.replaceState(null, "", before);
 		}
 	});
 
