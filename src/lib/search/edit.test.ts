@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { chipValue, replaceToken, setChip } from "./edit";
+
+describe("replaceToken", () => {
+	it("replaces the token at the caret", () => {
+		expect(replaceToken("whitecat upd foo", 12, "updated:")).toEqual({
+			text: "whitecat updated: foo",
+			caret: 17
+		});
+	});
+
+	it("inserts a new token after a trailing space", () => {
+		expect(replaceToken("foo ", 4, "updated:")).toEqual({ text: "foo updated:", caret: 12 });
+	});
+});
+
+describe("chipValue", () => {
+	const values = ["no-skins", "no-links"];
+	it("reads a single token", () => {
+		expect(chipValue("x is:no-skins", "is", values)).toBe("no-skins");
+	});
+	it("is null for several, negated, unknown or missing tokens", () => {
+		expect(chipValue("is:no-skins is:no-links", "is", values)).toBeNull();
+		expect(chipValue("-is:no-skins", "is", values)).toBeNull();
+		expect(chipValue("is:other", "is", values)).toBeNull();
+		expect(chipValue("x", "is", values)).toBeNull();
+	});
+});
+
+describe("setChip", () => {
+	it("replaces all tokens of the key with one", () => {
+		expect(setChip("x is:a is:b", "is", "c")).toBe("x is:c");
+	});
+	it("removes tokens when null", () => {
+		expect(setChip("x is:a is:b", "is", null)).toBe("x");
+		expect(setChip("is:a x", "is", null)).toBe("x");
+	});
+	it("appends when absent", () => {
+		expect(setChip("x", "is", "c")).toBe("x is:c");
+		expect(setChip("", "is", "c")).toBe("is:c");
+	});
+});
