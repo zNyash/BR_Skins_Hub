@@ -103,7 +103,7 @@
 		{#if hidden.length}
 			<Popover
 				class={cn(
-					"max-h-90 max-w-[calc(100vw-1rem)]",
+					"max-h-90 max-w-[calc(100vw-1rem)] ring ring-layer-3",
 					hidden.length > 1
 						? "w-120 grid-cols-[11rem_1fr] overflow-hidden open:grid max-[480px]:grid-cols-1"
 						: "w-72 overflow-auto p-3"
