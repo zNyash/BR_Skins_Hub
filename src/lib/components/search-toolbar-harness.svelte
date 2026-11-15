@@ -1,23 +1,24 @@
 <script lang="ts">
-	// Test-only: a SearchToolbar over three named items with an href, an `is:` enum and a date.
+	// Test-only: a SearchToolbar over three named items with an href, an `is:` enum, a date and a number.
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
 	import type { ListConfig } from "$lib/search/types";
 	import SearchToolbar from "./search-toolbar.svelte";
 
-	type Item = { name: string; hidden: boolean; updated: number };
+	type Item = { name: string; hidden: boolean; updated: number; downloads: number };
 
 	let { total, onPick }: { total?: number; onPick?: (item: Item) => void } = $props();
 
 	const items: Item[] = [
-		{ name: "Alpha", hidden: false, updated: 0 },
-		{ name: "Bravo", hidden: true, updated: 0 },
-		{ name: "Charlie", hidden: false, updated: 0 }
+		{ name: "Alpha", hidden: false, updated: 0, downloads: 0 },
+		{ name: "Bravo", hidden: true, updated: 0, downloads: 0 },
+		{ name: "Charlie", hidden: false, updated: 0, downloads: 0 }
 	];
 
 	const config: ListConfig<Item> = {
 		keys: ["name"],
 		fields: [
 			{ key: "updated", kind: "date", get: (i) => i.updated },
+			{ key: "downloads", kind: "number", get: (i) => i.downloads },
 			{
 				key: "is",
 				kind: "enum",

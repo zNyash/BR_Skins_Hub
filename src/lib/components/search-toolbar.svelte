@@ -134,8 +134,50 @@
 		input?.focus();
 	}
 
+	/** Tab: the highlighted (else first) filter suggestion, or a space after a complete filter. */
+	function complete(): boolean {
+		const at = tokenAt(text, caret);
+		// Nothing typed at the caret: Tab keeps moving focus.
+		if (!at.raw) return false;
+		const filters = suggest(text, caret, list.config, list.items, list.ctx).filters.filter(
+			(s) => s.kind === "filter"
+		);
+		const chosen =
+			(open && filters.find((s) => highlighted === `filter-${s.insert}`)) || filters[0];
+		// A suggestion equal to what's typed is nothing to complete (e.g. `sort:name`).
+		if (chosen && chosen.insert !== at.raw) {
+			pickFilter(chosen.insert);
+			open = true;
+			return true;
+		}
+		const token = list.resolved.tokens.find((t) => t.start < caret && caret <= t.end);
+		if (token?.status !== "filter" || /\s/.test(text[token.end] ?? "")) return false;
+		list.query.value = text.slice(0, token.end) + " " + text.slice(token.end);
+		tick().then(() => {
+			input?.setSelectionRange(token.end + 1, token.end + 1);
+			sync();
+		});
+		return true;
+	}
+
+	/** Ctrl/Cmd+Enter: the highlighted item, or the first one when a filter row is highlighted. */
+	function openItem() {
+		const items = suggest(text, caret, list.config, list.items, list.ctx).items;
+		const index = open && highlighted.startsWith("item-") ? Number(highlighted.slice(5)) : 0;
+		const item = items[index] ?? items[0];
+		if (item) pickItem(item);
+	}
+
 	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === "Escape") {
+		if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.altKey) {
+			if (complete()) event.preventDefault();
+		} else if (event.key === "Enter") {
+			// Keep the Command from picking the row: Enter only shows the (already live) results.
+			event.preventDefault();
+			event.stopPropagation();
+			if (event.ctrlKey || event.metaKey) openItem();
+			else open = false;
+		} else if (event.key === "Escape") {
 			// Only an empty, closed field lets Escape through, e.g. to close a dialog around it.
 			// stopPropagation is needed: bits-ui's escape layer ignores defaultPrevented.
 			if (!showPanel && !text) return;
@@ -165,7 +207,8 @@
 			vimBindings={false}
 			class="overflow-visible rounded-none bg-transparent p-0"
 		>
-			<InputGroup.Root class="flex-1">
+			<!-- No flex-1: in the Command's column it would set the height to 0 and squash the field. -->
+			<InputGroup.Root>
 				<InputGroup.Addon>
 					<Icon name="search" class="size-4" />
 				</InputGroup.Addon>
@@ -281,9 +324,9 @@
 												{/if}
 											</div>
 											<span
-												class="hidden rounded-sm bg-layer-3 px-1 text-caption text-text-muted group-data-selected/command-item:inline"
+												class="hidden shrink-0 rounded-sm bg-layer-3 px-1 text-caption text-text-muted pointer-fine:group-data-selected/command-item:inline"
 											>
-												Enter
+												Ctrl+Enter
 											</span>
 										</Command.Item>
 									{/each}
@@ -327,8 +370,11 @@
 							</CommandPrimitive.Group>
 						{/if}
 					</Command.List>
-					<p class="mt-1 border-t border-layer-3 px-2 pt-2 pb-1 text-caption text-text-muted">
-						↑↓ move · Enter open / add · Esc close
+					<!-- Keyboard hints only where there is a keyboard-and-mouse setup (phones have no Tab/Ctrl). -->
+					<p
+						class="mt-1 hidden border-t border-layer-3 px-2 pt-2 pb-1 text-caption text-text-muted pointer-fine:block"
+					>
+						Tab complete · Enter search · Ctrl+Enter open · Esc close
 					</p>
 				</div>
 			{/if}
