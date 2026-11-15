@@ -66,8 +66,10 @@ describe("PLAYER_LIST", () => {
 	it("links to the player page and says which old name matched", () => {
 		const p = player({ name: "Rafis", osu_id: 42, previous_usernames: ["OldNick"] });
 		expect(PLAYER_LIST.href!(p)).toBe("/player/42");
-		expect(PLAYER_LIST.caption!(p, "oldn")).toBe("was OldNick");
+		expect(PLAYER_LIST.caption!(p, "oldn")).toBe("aka OldNick");
 		expect(PLAYER_LIST.caption!(p, "raf")).toBeUndefined();
+		expect(PLAYER_LIST.caption!(p, "oldnik")).toBe("aka OldNick");
+		expect(PLAYER_LIST.caption!(p, "")).toBeUndefined();
 	});
 });
 

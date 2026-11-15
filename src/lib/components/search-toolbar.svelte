@@ -296,7 +296,7 @@
 								<CommandPrimitive.GroupItems>
 									{#each suggestions.items as item, i (i)}
 										{@const image = list.config.image?.(item)}
-										{@const caption = list.config.caption?.(item, list.resolved.text)}
+										{@const caption = list.caption(item)}
 										<Command.Item
 											value="item-{i}"
 											class="min-h-9 px-2 py-1"

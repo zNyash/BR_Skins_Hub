@@ -1,4 +1,5 @@
 import { resolve as resolvePath } from "$app/paths";
+import Fuse from "fuse.js";
 import type { Doc } from "$convex/_generated/dataModel";
 import { DEVICE_TYPES } from "$convex/validators";
 import { DEVICE_LABELS } from "$lib/devices";
@@ -36,6 +37,8 @@ export function useListQuery<T, C = void>(
 		get ctx() {
 			return ctx?.() as C;
 		},
+		/** The config's caption for an item under the current free text (e.g. a matched old username). */
+		caption: (item: T) => config.caption?.(item, resolved.text),
 		config,
 		query
 	};
@@ -119,10 +122,11 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	image: (p) => ({ src: osuAvatar(p.osu_id), shape: "avatar" }),
 	caption: (p, text) => {
 		// A player found by an old username shows that name, so the match makes sense.
-		const needle = text.trim().toLowerCase();
-		if (!needle || p.name.toLowerCase().includes(needle)) return undefined;
-		const old = p.previous_usernames?.find((n) => n.toLowerCase().includes(needle));
-		return old ? `was ${old}` : undefined;
+		// Same fuzzy matching as the search: the old name is shown only when it beats the current one.
+		const needle = text.trim();
+		if (!needle || !p.previous_usernames?.length) return undefined;
+		const best = new Fuse([p.name, ...p.previous_usernames], { threshold: 0.4 }).search(needle)[0];
+		return best && best.refIndex > 0 ? `aka ${best.item}` : undefined;
 	},
 	itemsHeading: "Players"
 };

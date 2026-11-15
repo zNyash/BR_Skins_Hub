@@ -8,8 +8,16 @@
 		player,
 		href,
 		skinCount,
-		current
-	}: { player: Doc<"players">; href: string; skinCount: number; current: boolean } = $props();
+		current,
+		caption
+	}: {
+		player: Doc<"players">;
+		href: string;
+		skinCount: number;
+		current: boolean;
+		/** Why the search matched, e.g. "aka OldNick". */
+		caption?: string;
+	} = $props();
 
 	const filled = $derived(setupFilled(player));
 </script>
@@ -18,7 +26,12 @@
 	{#snippet leading()}
 		<Avatar osuId={player.osu_id} size="sm" />
 	{/snippet}
-	<p class="truncate text-body-strong">{player.name}</p>
+	<p class="flex min-w-0 items-baseline gap-2">
+		<span class="truncate text-body-strong">{player.name}</span>
+		{#if caption}
+			<span class="shrink-0 text-caption text-text-muted">{caption}</span>
+		{/if}
+	</p>
 	{#snippet trailing()}
 		<div class="flex flex-col items-end gap-1">
 			<div class="flex items-center gap-2">

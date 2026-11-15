@@ -29,7 +29,13 @@
 					{#snippet leading()}
 						<Avatar size="sm" osuId={player.osu_id} />
 					{/snippet}
-					<p class="truncate text-name text-text">{player.name}</p>
+					{@const caption = players.caption(player)}
+					<p class="flex min-w-0 items-baseline gap-2">
+						<span class="truncate text-name text-text">{player.name}</span>
+						{#if caption}
+							<span class="shrink-0 text-caption text-text-muted">{caption}</span>
+						{/if}
+					</p>
 				</ListRow>
 			{/each}
 		</div>

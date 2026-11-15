@@ -96,6 +96,7 @@
 						href={playerHref(player._id)}
 						skinCount={skinCounts.get(player._id) ?? 0}
 						current={player._id === page.params.id}
+						caption={listQuery.caption(player)}
 					/>
 				</li>
 			{:else}
