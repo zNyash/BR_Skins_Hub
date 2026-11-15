@@ -19,7 +19,7 @@ whitecat sort:downloads updated:>2026-10
 - **Plain text keeps working like today.** Typing an old username still finds the player:
   free text is fuzzy-matched over the same fields as now (`previous_usernames` included).
 - **Visitors don't learn the syntax first.** They tap the bar and type; a dropdown suggests
-  matching players/skins (Enter goes straight to that page) and filters (`upd` → `updated:`).
+  matching players/skins (Ctrl+Enter or a tap goes straight to that page) and filters (`upd` → `updated:`).
   The suggestions teach the syntax.
 
 ## Goals
@@ -147,14 +147,18 @@ The user picked 1.
 - Built on the installed shadcn **Command** (as `device-picker.svelte`), restyled to the Design
   System popover: rise/fade 150ms, layer tokens, 4px grid.
 - Dropdown opens on focus/typing, groups:
-  1. **Items** (lists with `href` only): the top 5 items the current query matches; Enter or tap
+  1. **Items** (lists with `href` only): the top 5 items the current query matches; Ctrl+Enter or tap
      opens that page.
   2. **Filters**: when the caret token has no `:`, keys that start with it (`upd` → `updated:`);
      after `key:`, its values (enum values, sort names with directions; for dates and numbers a
      hint row with the format, e.g. `>2026-10`, `2026-10-01`; for `tag:` / `author:` /
      `player:` the distinct values in the loaded list that contain what's typed).
-  Picking a filter replaces the caret token and keeps focus. Enter with nothing highlighted just
-  closes the dropdown (results are already live). Escape closes, a second Escape clears.
+  Picking a filter replaces the caret token and keeps focus. Keys (decided with the user after
+  trying it): **Tab** applies the highlighted (or first) filter suggestion (`down` → `downloads:`);
+  on a complete, understood filter with nothing to suggest it adds a trailing space; with nothing to
+  complete it moves focus as usual. **Enter** closes the dropdown (results are already live).
+  **Ctrl/Cmd+Enter** opens the highlighted (or first) item. Escape closes, a second Escape clears.
+  The field is always the standard control height (36px, 44px below 900px), empty or not.
 - Known filter tokens are shown highlighted in the input (accent color) so people see what was
   understood; free text stays plain.
 
@@ -172,7 +176,7 @@ The DS `SearchToolbar` entry is updated to drop the sort Select/order button.
   key/value/item groups.
 - Existing `list-query.test.ts` and `derive.test.ts` adapted.
 - Browser test (`search-toolbar.svelte.test.ts`): typing shows suggestions, picking a key inserts
-  it, Enter on an item navigates, Escape behaviour, chip toggles its token.
+  it, Tab completes, Enter closes, Ctrl+Enter on an item navigates, Escape behaviour, chip toggles its token.
 
 ## Left to the builder
 
