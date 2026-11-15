@@ -215,23 +215,15 @@
 	overflow-y: auto;
 }
 
-/* What a hover popover belongs to: a square, dashed accent box around the trigger while it's hovered or
-   keyboard-focused. A box of its own (not `outline`) so it stays square on rounded chips too.
-   Elements that clip their overflow use the outline version instead (see fade-text.svelte). */
+/* What a hover popover belongs to: a dashed accent outline around the trigger while it's hovered or
+   keyboard-focused. It follows the element's corners: square on text, rounded on chips. */
 @utility popover-trigger {
-	position: relative;
+	outline: 1px dashed transparent;
+	outline-offset: 2px;
 
-	&::after {
-		content: "";
-		position: absolute;
-		inset: -3px;
-		border: 1px dashed transparent;
-		pointer-events: none;
-	}
-
-	&:hover::after,
-	&:focus-visible::after {
-		border-color: var(--accent-color);
+	&:hover,
+	&:focus-visible {
+		outline-color: var(--accent-color);
 	}
 }
 
