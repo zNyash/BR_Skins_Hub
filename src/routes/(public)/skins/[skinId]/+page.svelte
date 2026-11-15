@@ -1,5 +1,6 @@
 <script lang="ts">
-	import Time from "svelte-time/Time.svelte";
+	import RelativeTime from "$comp/relative-time.svelte";
+	import { formatDay } from "$lib/dates";
 	import { resolve } from "$app/paths";
 	import Avatar from "$comp/avatar.svelte";
 	import Card from "$comp/card.svelte";
@@ -59,7 +60,10 @@
 
 						<span class="flex items-center gap-1 text-caption text-text-muted">
 							<Icon name="cloud-upload" class="size-4" />
-							<Time relative live timestamp={data.skin._creationTime} />
+							<RelativeTime
+								timestamp={data.skin._creationTime}
+								title={formatDay(data.skin._creationTime)}
+							/>
 						</span>
 					</span>
 				</div>

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Time from "svelte-time/Time.svelte";
 	import Icon from "$comp/icon.svelte";
+	import RelativeTime from "$comp/relative-time.svelte";
 	import ImageCarousel from "$comp/image-carousel.svelte";
 	import Popover from "$comp/popover.svelte";
 	import Badge from "$comp/ui/badge/badge.svelte";
@@ -8,6 +8,7 @@
 	import Separator from "$comp/ui/separator/separator.svelte";
 	import type { Doc } from "$convex/_generated/dataModel";
 	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
+	import { formatDay } from "$lib/dates";
 	import { cn } from "$lib/utils";
 
 	/** `hidden`: the player hid this skin from their page; shown dimmed when revealed. */
@@ -82,10 +83,10 @@
 						type="button"
 						class={cn("ml-auto text-start leading-0", HOVER_OUTLINE)}
 					>
-						<Time class="text-xs text-text-muted" live relative timestamp={skin._creationTime} />
+						<RelativeTime class="text-xs text-text-muted" timestamp={skin._creationTime} />
 					</button>
 				{/snippet}
-				<p>{new Date(skin._creationTime).toLocaleString()}</p>
+				<p>{formatDay(skin._creationTime)}</p>
 			</Popover>
 
 			<Button
