@@ -28,7 +28,7 @@ beforeEach(() => {
 
 describe("ProfileTabs", () => {
 	it("tab triggers stay sortable and follow ?tab=", async () => {
-		render(ProfileTabs, { player, isOwner: true, canEdit: true });
+		render(ProfileTabs, { player, isOwner: true, canEdit: true, editing: true });
 
 		const skins = page.getByRole("tab", { name: /Skins/ });
 		const about = page.getByRole("tab", { name: "About" });
@@ -55,7 +55,7 @@ describe("ProfileTabs", () => {
 
 	it("stays on the current tab when the navigation is cancelled", async () => {
 		navigation.cancelled = true; // e.g. "Keep editing" on the unsaved-changes prompt
-		render(ProfileTabs, { player, isOwner: true, canEdit: true });
+		render(ProfileTabs, { player, isOwner: true, canEdit: true, editing: true });
 
 		const skins = page.getByRole("tab", { name: /Skins/ });
 		const about = page.getByRole("tab", { name: "About" });
@@ -74,5 +74,46 @@ describe("ProfileTabs", () => {
 		for (const tab of page.getByRole("tab").elements()) {
 			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
 		}
+	});
+
+	it("shows the owner the visitor view until Edit is on, and remembers it", async () => {
+		document.cookie = "profile_editing=0; path=/";
+		render(ProfileTabs, { player, isOwner: true, canEdit: true });
+
+		const toggle = page.getByRole("button", { name: "Edit" });
+		await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
+		// Off: no empty tabs to fill in, no dragging, but Settings stays.
+		await expect.element(page.getByRole("tab", { name: "About" })).not.toBeInTheDocument();
+		await expect.element(page.getByRole("tab", { name: "Setup" })).not.toBeInTheDocument();
+		await expect.element(page.getByRole("tab", { name: "Settings" })).toBeVisible();
+		for (const tab of page.getByRole("tab").elements()) {
+			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
+		}
+
+		await toggle.click();
+		const on = page.getByRole("button", { name: "Editing" });
+		await expect.element(on).toHaveAttribute("aria-pressed", "true");
+		await expect.element(page.getByRole("tab", { name: "Setup" })).toBeVisible();
+		await expect.element(page.getByRole("tab", { name: "About" })).toBeVisible();
+		expect(document.cookie).toContain("profile_editing=1");
+	});
+
+	it("gives admins the toggle but not the Settings tab", async () => {
+		render(ProfileTabs, { player, isOwner: false, canEdit: true });
+
+		await page.getByRole("button", { name: "Edit" }).click();
+		await expect.element(page.getByRole("tab", { name: "Setup" })).toBeVisible();
+		await expect.element(page.getByRole("tab", { name: "Settings" })).not.toBeInTheDocument();
+		// Tab order is the owner's: admins never drag.
+		for (const tab of page.getByRole("tab").elements()) {
+			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
+		}
+	});
+
+	it("gives visitors no toggle", async () => {
+		render(ProfileTabs, { player, isOwner: false, canEdit: false });
+
+		await expect.element(page.getByRole("tab", { name: /Skins/ })).toBeVisible();
+		await expect.element(page.getByRole("button", { name: /Edit/ })).not.toBeInTheDocument();
 	});
 });

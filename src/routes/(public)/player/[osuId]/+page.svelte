@@ -14,6 +14,10 @@
 	const isOwner = $derived(data.user?.player_id === player._id);
 	// Admins can fill in anyone's Setup tab, e.g. for players who never log in.
 	const canEdit = $derived(isOwner || Boolean(data.user?.isAdmin));
+	// The Edit toggle (remembered in a cookie). Off, editors see the page the way visitors do.
+	// svelte-ignore state_referenced_locally
+	let editing = $state(data.editMode);
+	const ownerEditing = $derived(isOwner && editing);
 
 	// Remembers which cover failed, not just "a cover failed": moving to another player's page
 	// (same component, new data) must not hide their banner too.
@@ -51,7 +55,7 @@
 				<div
 					class="flex size-full items-center justify-center bg-linear-120 from-accent-color/15 to-transparent to-60%"
 				>
-					{#if isOwner}
+					{#if ownerEditing}
 						<p class="text-body">Log in again to update your banner.</p>
 					{/if}
 				</div>
@@ -81,7 +85,7 @@
 	</header>
 
 	<div class="mt-4 flex w-full max-w-6xl flex-wrap items-start gap-7 px-2">
-		<ProfileSidebar {player} {isOwner} onReadMore={() => openTab("about")} />
-		<ProfileTabs {player} {isOwner} {canEdit} />
+		<ProfileSidebar {player} editable={ownerEditing} onReadMore={() => openTab("about")} />
+		<ProfileTabs {player} {isOwner} {canEdit} bind:editing />
 	</div>
 </main>

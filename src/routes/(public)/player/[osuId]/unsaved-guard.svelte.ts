@@ -68,3 +68,21 @@ export function guardUnsaved(isDirty: () => boolean, discard: () => void) {
 		return () => window.removeEventListener("beforeunload", warn);
 	});
 }
+
+/**
+ * Before something that closes every editor (the Edit toggle going off): asks once if any has
+ * unsaved text, and throws those drafts away on Discard. Resolves to false on "Keep editing".
+ */
+export async function discardUnsaved(): Promise<boolean> {
+	const dirty = [...editors].filter((e) => e.isDirty());
+	if (dirty.length === 0) return true;
+	const confirmed = await askConfirm({
+		title: "Discard your unsaved changes?",
+		description: "What you typed hasn't been saved yet.",
+		confirmLabel: "Discard",
+		cancelLabel: "Keep editing",
+		destructive: true
+	});
+	if (confirmed) dirty.forEach((e) => e.discard());
+	return confirmed;
+}

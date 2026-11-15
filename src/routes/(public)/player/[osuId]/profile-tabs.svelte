@@ -4,6 +4,8 @@
 	import { page } from "$app/state";
 	import Icon from "$comp/icon.svelte";
 	import * as Tabs from "$comp/ui/tabs";
+	import { Toggle } from "$comp/ui/toggle";
+	import { rememberEditMode } from "$lib/edit-mode";
 	import SearchToolbar from "$comp/search-toolbar.svelte";
 	import SkinCard from "$comp/skin-card.svelte";
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
@@ -27,12 +29,29 @@
 	import SettingsTab from "./settings-tab.svelte";
 	import SetupDialog from "./setup-dialog.svelte";
 	import SetupPanel from "./setup-panel.svelte";
+	import { discardUnsaved } from "./unsaved-guard.svelte";
 
 	let {
 		player,
 		isOwner,
-		canEdit
-	}: { player: PlayerWithSkins; isOwner: boolean; canEdit: boolean } = $props();
+		canEdit,
+		editing = $bindable(false)
+	}: {
+		player: PlayerWithSkins;
+		isOwner: boolean;
+		canEdit: boolean;
+		/** The Edit toggle. Off, editors see the page the way visitors do. */
+		editing?: boolean;
+	} = $props();
+
+	const ownerEditing = $derived(isOwner && editing);
+	const editorEditing = $derived(canEdit && editing);
+
+	async function setEditing(on: boolean) {
+		if (!on && !(await discardUnsaved())) return;
+		editing = on;
+		rememberEditMode(on);
+	}
 
 	const LABELS: Record<ProfileTab, string> = { skins: "Skins", about: "About", setup: "Setup" };
 
@@ -43,16 +62,16 @@
 	$effect(() => {
 		order = resolveTabs(player.tab_order);
 	});
-	// Editors (owner or admin) always see Setup, so they can fill it in.
+	// While editing, editors (owner or admin) always see Setup, so they can fill it in.
 	const visible = $derived(
 		visibleTabs(
 			order,
 			{
 				skins: true,
 				about: hasDescription(player.description),
-				setup: canEdit || hasSetup(player.setup)
+				setup: editorEditing || hasSetup(player.setup)
 			},
-			isOwner
+			ownerEditing
 		)
 	);
 
@@ -104,15 +123,15 @@
 		>
 			<div
 				class="flex flex-wrap gap-4"
-				use:sortable={{ onMove: moveTab, onDrop: saveOrder, disabled: !isOwner }}
+				use:sortable={{ onMove: moveTab, onDrop: saveOrder, disabled: !ownerEditing }}
 			>
 				{#each visible as tab (tab)}
 					<div data-sortable-item animate:flip={{ duration: 150 }} class={SORTABLE_GHOST_CLASS}>
 						<Tabs.Trigger
 							value={tab}
-							data-sortable-handle={isOwner || undefined}
-							title={isOwner ? "Drag to reorder" : undefined}
-							class={cn(isOwner && "cursor-grab touch-manipulation")}
+							data-sortable-handle={ownerEditing || undefined}
+							title={ownerEditing ? "Drag to reorder" : undefined}
+							class={cn(ownerEditing && "cursor-grab touch-manipulation")}
 						>
 							{LABELS[tab]}
 							{#if tab === "skins"}
@@ -122,11 +141,26 @@
 					</div>
 				{/each}
 			</div>
-			{#if isOwner}
-				<Tabs.Trigger value="settings" title="Only you can see this tab" class="ml-auto flex-none">
-					<Icon name="settings" />
-					Settings
-				</Tabs.Trigger>
+			{#if canEdit}
+				<div class="ml-auto flex items-center gap-2">
+					<!-- A toggle, not a tab: it never changes the open tab, only shows the edit controls. -->
+					<Toggle
+						pressed={editing}
+						onPressedChange={setEditing}
+						title="Show the edit controls on this page"
+						class="h-11 gap-2 px-3 text-body-strong text-text-muted hover:bg-layer-1 hover:text-text aria-pressed:bg-accent-color/15 aria-pressed:text-accent-color min-[900px]:h-8"
+					>
+						<Icon name="pencil" />
+						{editing ? "Editing" : "Edit"}
+						{#if editing}<span class="size-2 rounded-full bg-accent-color"></span>{/if}
+					</Toggle>
+					{#if isOwner}
+						<Tabs.Trigger value="settings" title="Only you can see this tab" class="flex-none">
+							<Icon name="settings" />
+							Settings
+						</Tabs.Trigger>
+					{/if}
+				</div>
 			{/if}
 		</Tabs.List>
 	</Tabs.Root>
@@ -157,9 +191,9 @@
 			</div>
 		</div>
 	{:else if active === "about"}
-		<AboutPanel {player} {isOwner} />
+		<AboutPanel {player} editable={ownerEditing} />
 	{:else if active === "setup"}
-		<SetupPanel {player} {canEdit} onEdit={(card) => (editingCard = card)} />
+		<SetupPanel {player} canEdit={editorEditing} onEdit={(card) => (editingCard = card)} />
 		<SetupDialog {player} card={editingCard} onClose={() => (editingCard = null)} />
 	{:else if active === "settings"}
 		<SettingsTab {player} {order} {visible} onReorder={reorder} />

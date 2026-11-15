@@ -12,9 +12,14 @@
 
 	let {
 		player,
-		isOwner,
+		editable,
 		onReadMore
-	}: { player: PlayerWithSkins; isOwner: boolean; onReadMore: () => void } = $props();
+	}: {
+		player: PlayerWithSkins;
+		/** The owner with the Edit toggle on. */
+		editable: boolean;
+		onReadMore: () => void;
+	} = $props();
 
 	const BIO_MAX = 200;
 	const links = $derived(player.links ?? []);
@@ -42,6 +47,11 @@
 		}
 	}
 
+	// Switching the Edit toggle off closes the editor (after asking, if it had unsaved text).
+	$effect(() => {
+		if (!editable) editing = false;
+	});
+
 	guardUnsaved(
 		() => editing && draft !== (player.bio ?? ""),
 		() => (editing = false)
@@ -49,17 +59,17 @@
 </script>
 
 <aside aria-label="Player" class="flex max-w-80 shrink-0 grow basis-64 flex-col gap-4 pt-4">
-	{#if player.bio || hasDescription(player.description) || isOwner}
+	{#if player.bio || hasDescription(player.description) || editable}
 		<Card title="Bio" level={2}>
 			{#snippet trailing()}
-				{#if isOwner && !editing && player.bio}
+				{#if editable && !editing && player.bio}
 					<Button variant="ghost" size="icon-sm" aria-label="Edit bio" onclick={startEditing}>
 						<Icon name="pencil" />
 					</Button>
 				{/if}
 			{/snippet}
 
-			{#if editing}
+			{#if editable && editing}
 				<Textarea aria-label="Bio" rows={4} class="bg-layer-2" bind:value={draft} />
 				<div class="flex items-center gap-2">
 					<span class="text-caption {length > BIO_MAX ? 'text-error' : 'text-text-muted'}">
@@ -75,7 +85,7 @@
 				</div>
 			{:else if player.bio}
 				<p class="text-body whitespace-pre-line">{player.bio}</p>
-			{:else if isOwner}
+			{:else if editable}
 				<button
 					type="button"
 					class="w-fit text-body text-text-muted hover:text-text"
@@ -85,7 +95,7 @@
 				</button>
 			{/if}
 
-			{#if !editing && hasDescription(player.description)}
+			{#if !(editable && editing) && hasDescription(player.description)}
 				<button
 					type="button"
 					class="w-fit text-body-strong text-accent-color hover:underline"

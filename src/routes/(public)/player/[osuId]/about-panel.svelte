@@ -10,7 +10,11 @@
 	import { guardUnsaved } from "./unsaved-guard.svelte";
 	import { DESCRIPTION_MAX } from "$lib/limits";
 
-	let { player, isOwner }: { player: PlayerWithSkins; isOwner: boolean } = $props();
+	let {
+		player,
+		editable
+	}: { player: PlayerWithSkins; /** The owner with the Edit toggle on. */ editable: boolean } =
+		$props();
 
 	let editing = $state(false);
 	let draft = $state("");
@@ -33,6 +37,11 @@
 		}
 	}
 
+	// Switching the Edit toggle off closes the editor (after asking, if it had unsaved text).
+	$effect(() => {
+		if (!editable) editing = false;
+	});
+
 	guardUnsaved(
 		() => editing && draft !== (player.description ?? ""),
 		() => (editing = false)
@@ -40,7 +49,7 @@
 </script>
 
 <div role="tabpanel">
-	{#if editing}
+	{#if editable && editing}
 		<div class="flex flex-col gap-3">
 			<div class="flex items-center gap-2">
 				<span
@@ -68,11 +77,11 @@
 		{/snippet}
 		<Card
 			class="max-w-3xl"
-			trailing={isOwner && hasDescription(player.description) ? editButton : undefined}
+			trailing={editable && hasDescription(player.description) ? editButton : undefined}
 		>
 			{#if hasDescription(player.description)}
 				<p class="text-body whitespace-pre-wrap">{player.description}</p>
-			{:else}
+			{:else if editable}
 				<button
 					type="button"
 					class="w-fit text-body text-text-muted hover:text-text"
