@@ -77,12 +77,16 @@
 		<span class="text-body trim text-text-muted">No filters</span>
 	</div>
 {:else}
-	<div {@attach fit} class="relative flex h-7 min-w-0 items-center gap-2 overflow-hidden">
-		<div data-measure aria-hidden="true" inert class="invisible absolute flex gap-2">
-			{#each filters as filter, i (i)}
-				<span class={CHIP}>{@render chipBody(filter)}</span>
-			{/each}
-			<span class={CHIP}>+{filters.length}</span>
+	<!-- No overflow clip on the row: it would cut the chips' popover-trigger outline. Only the
+	     measuring copy (wider than the row) is clipped, by its own box. -->
+	<div {@attach fit} class="relative flex h-7 min-w-0 items-center gap-2">
+		<div aria-hidden="true" class="pointer-events-none invisible absolute inset-0 overflow-hidden">
+			<div data-measure inert class="flex w-max gap-2">
+				{#each filters as filter, i (i)}
+					<span class={CHIP}>{@render chipBody(filter)}</span>
+				{/each}
+				<span class={CHIP}>+{filters.length}</span>
+			</div>
 		</div>
 
 		{#each filters.slice(0, count) as filter, i (i)}
@@ -115,7 +119,7 @@
 					<button
 						{...props}
 						type="button"
-						class={cn(CHIP, "popover-trigger text-text-muted hover:bg-layer-3")}
+						class={cn(CHIP, "text-text-muted popover-trigger hover:bg-layer-3")}
 						aria-label="{hidden.length} more filters"
 					>
 						+{hidden.length}
