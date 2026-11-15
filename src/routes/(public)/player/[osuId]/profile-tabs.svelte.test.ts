@@ -127,7 +127,10 @@ describe("ProfileTabs", () => {
 			hidden: false,
 			order
 		});
-		const withSkins = { ...player, skins: [skin("a", 0), skin("b", 1)] } as PlayerWithSkins;
+		const withSkins = {
+			...player,
+			skins: [skin("a", 0), skin("b", 1)]
+		} as unknown as PlayerWithSkins;
 
 		render(ProfileTabs, { player: withSkins, isOwner: true, canEdit: true, editing: true });
 		await expect
