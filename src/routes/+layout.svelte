@@ -30,13 +30,22 @@
 		if (!document.startViewTransition) return;
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		return new Promise((resolve) => {
+			let started = false;
 			const transition = document.startViewTransition(async () => {
+				started = true;
 				resolve();
 				await navigation.complete;
 			});
 			// A skipped transition (hidden tab, a second click mid-fade) still navigates; only its
 			// `ready` promise rejects, so don't let that surface as an uncaught error.
 			transition.ready.catch(() => {});
+			// The transition starts on the next frame. A tab that draws no frames (in the background)
+			// would hold the navigation forever, so after 100ms it goes ahead without the fade.
+			setTimeout(() => {
+				if (started) return;
+				transition.skipTransition();
+				resolve();
+			}, 100);
 		});
 	});
 </script>
