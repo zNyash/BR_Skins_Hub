@@ -1,0 +1,51 @@
+import type { IFuseOptions } from "fuse.js";
+
+export type Op = ":" | ">" | "<" | ">=" | "<=";
+export type Dir = "asc" | "desc";
+
+export type Token =
+	| { kind: "text"; start: number; end: number; value: string }
+	| {
+			kind: "pair";
+			start: number;
+			end: number;
+			negated: boolean;
+			key: string;
+			op: Op;
+			value: string;
+	  };
+
+export type Field<T, C = void> =
+	| { key: string; kind: "date" | "number"; get: (item: T) => number }
+	| { key: string; kind: "text"; get: (item: T) => string | readonly string[] | undefined }
+	| {
+			key: string;
+			kind: "enum";
+			values: readonly { value: string; label: string; test: (item: T, ctx: C) => boolean }[];
+	  };
+
+export type Sort<T> = {
+	key: string;
+	label: string;
+	dir: Dir;
+	compare: (a: T, b: T) => number;
+};
+
+export type ListConfig<T, C = void> = {
+	keys: IFuseOptions<T>["keys"];
+	threshold?: number;
+	fields: readonly Field<T, C>[];
+	sorts: readonly Sort<T>[];
+	defaultSort: string;
+	href?: (item: T) => string;
+	label?: (item: T) => string;
+};
+
+export type Filter<T, C> = { field: Field<T, C>; op: Op; value: string; negated: boolean };
+export type TokenState = { start: number; end: number; status: "text" | "filter" | "invalid" };
+export type Resolved<T, C> = {
+	text: string;
+	filters: Filter<T, C>[];
+	sort: { key: string; dir: Dir };
+	tokens: TokenState[];
+};
