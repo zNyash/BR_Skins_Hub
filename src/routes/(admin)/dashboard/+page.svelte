@@ -189,21 +189,21 @@
 								</div>
 							</div>
 							<div class="flex shrink-0 gap-2">
-								{#if !group.closest}
-									<Button
-										type="button"
-										variant="ghost"
-										class="h-11 min-[900px]:h-8"
-										onclick={() => createFor(group)}
-									>
-										<Icon name="plus" />
-										Create device
-									</Button>
-								{/if}
+								<!-- Buttons on a layer-2 row step up to layer-3. A close match can still be a
+								     different device (Akko FUN60 HE vs TAC75 HE), so Create is always offered. -->
 								<Button
 									type="button"
 									variant="secondary"
-									class="h-11 min-[900px]:h-8"
+									class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
+									onclick={() => createFor(group)}
+								>
+									<Icon name="plus" />
+									Create device
+								</Button>
+								<Button
+									type="button"
+									variant="secondary"
+									class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
 									onclick={() => (linking = group)}
 								>
 									Choose…
