@@ -37,7 +37,9 @@
 <main class="main">
 	<header class="w-full max-w-6xl px-2">
 		<!-- osu! profile covers are 2400×640, so the banner keeps that shape and only scales. -->
-		<div class="relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none">
+		<div
+			class="relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
+		>
 			{#if showCover}
 				<img
 					src={player.cover_url}
@@ -46,7 +48,9 @@
 					onerror={() => (failedCover = player.cover_url ?? null)}
 				/>
 			{:else}
-				<div class="flex size-full items-center justify-center bg-accent-color/25">
+				<div
+					class="flex size-full items-center justify-center bg-linear-120 from-accent-color/15 to-transparent to-60%"
+				>
 					{#if isOwner}
 						<p class="text-body">Log in again to update your banner.</p>
 					{/if}
