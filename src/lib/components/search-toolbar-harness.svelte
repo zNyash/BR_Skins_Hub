@@ -37,3 +37,9 @@
 </script>
 
 <SearchToolbar {list} {total} {onPick} placeholder="Search items" />
+<!-- Changes the query from outside, like ?q= on load or a dashboard chip tap. -->
+<button
+	type="button"
+	onmousedown={(e) => e.preventDefault()}
+	onclick={() => (query.value = "is:hidden")}>Set from outside</button
+>

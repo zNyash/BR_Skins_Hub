@@ -105,6 +105,12 @@
 		scrollLeft = input.scrollLeft;
 	}
 
+	// The query also changes from outside (?q= on load, chip taps): re-read caret and scroll then.
+	$effect(() => {
+		void text;
+		sync();
+	});
+
 	async function pickFilter(insert: string) {
 		const next = replaceToken(text, caret, insert);
 		list.query.value = next.text;
@@ -130,7 +136,11 @@
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === "Escape") {
+			// Only an empty, closed field lets Escape through, e.g. to close a dialog around it.
+			// stopPropagation is needed: bits-ui's escape layer ignores defaultPrevented.
+			if (!showPanel && !text) return;
 			event.preventDefault();
+			event.stopPropagation();
 			if (showPanel) open = false;
 			else list.query.value = "";
 		} else if (event.key === "Home" || event.key === "End") {
