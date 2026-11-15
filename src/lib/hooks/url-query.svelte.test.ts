@@ -4,11 +4,11 @@ import { render } from "vitest-browser-svelte";
 
 // The router isn't running in a component test: stand in for it with the History API.
 const nav = vi.hoisted(() => ({
-	before: [] as (() => void)[],
+	before: [] as ((nav: { type: string }) => void)[],
 	after: [] as (() => void)[]
 }));
 vi.mock("$app/navigation", () => ({
-	beforeNavigate: (fn: () => void) => void nav.before.push(fn),
+	beforeNavigate: (fn: (nav: { type: string }) => void) => void nav.before.push(fn),
 	afterNavigate: (fn: () => void) => void nav.after.push(fn),
 	replaceState: (url: URL | string) => window.history.replaceState({}, "", url)
 }));
@@ -57,7 +57,7 @@ describe("useUrlQuery", () => {
 		window.history.replaceState({}, "", "/skins");
 		const screen = render(Harness);
 		await userEvent.fill(page.getByRole("textbox"), "abc");
-		nav.before.forEach((fn) => fn());
+		nav.before.forEach((fn) => fn({ type: "link" }));
 		expect(window.location.search).toBe("?q=abc");
 
 		// The click went through: the destination page is showing and the component is gone.
@@ -65,6 +65,19 @@ describe("useUrlQuery", () => {
 		screen.unmount();
 		await wait(450);
 		expect(window.location.href).toMatch(/\/skins\/xyz$/);
+	});
+
+	it("drops a pending write on back/forward instead of stamping it on the destination", async () => {
+		window.history.replaceState({}, "", "/skins");
+		render(Harness);
+		await userEvent.fill(page.getByRole("textbox"), "whitecat");
+		// Back was pressed: by the time beforeNavigate runs, the address bar shows the destination.
+		window.history.replaceState({}, "", "/");
+		nav.before.forEach((fn) => fn({ type: "popstate" }));
+		expect(window.location.href).toMatch(/\/$/);
+		// Nor does the timer fire later.
+		await wait(450);
+		expect(window.location.href).toMatch(/\/$/);
 	});
 
 	it("re-reads q after a navigation and drops a write that was waiting", async () => {

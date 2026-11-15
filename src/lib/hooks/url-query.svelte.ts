@@ -35,10 +35,13 @@ export function useUrlQuery(param = "q") {
 
 	// Leaving the page with a write still waiting: save it on the page being left, so going back
 	// restores what was typed, and so the timer can't fire later on the destination page.
-	beforeNavigate(() => {
+	// Back/forward is the exception: the address bar already shows the destination by then, so a
+	// write would land on the wrong history entry. That write is dropped instead.
+	beforeNavigate((nav) => {
 		if (timer === undefined) return;
 		clearTimeout(timer);
-		write();
+		timer = undefined;
+		if (nav.type !== "popstate") write();
 	});
 
 	$effect(() => () => clearTimeout(timer));
