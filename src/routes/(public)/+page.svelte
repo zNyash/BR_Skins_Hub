@@ -32,7 +32,7 @@
 					{#snippet leading()}
 						<Avatar size="sm" osuId={player.osu_id} />
 					{/snippet}
-					<p class="truncate text-body-strong text-text">{player.name}</p>
+					<p class="truncate text-name text-text">{player.name}</p>
 				</ListRow>
 			{/each}
 		</div>

@@ -14,6 +14,8 @@ export const twMergeConfig = {
 						"page-title",
 						"section-title",
 						"card-title",
+						"tab",
+						"name",
 						"body",
 						"body-strong",
 						"label",

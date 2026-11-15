@@ -116,8 +116,7 @@
 						>
 							{LABELS[tab]}
 							{#if tab === "skins"}
-								<span class="text-caption text-text-muted">{player.skins.length - hiddenCount}</span
-								>
+								<span class="text-body text-text-muted">{player.skins.length - hiddenCount}</span>
 							{/if}
 						</Tabs.Trigger>
 					</div>
