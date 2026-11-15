@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { afterNavigate } from "$app/navigation";
+	import { afterNavigate, onNavigate } from "$app/navigation";
 	import { page } from "$app/state";
 	import ConfirmDialog from "$comp/confirm-dialog.svelte";
 	import { Toaster } from "$comp/ui/sonner";
@@ -22,6 +22,23 @@
 
 	// A color the owner was trying out never follows them to another page.
 	afterNavigate(() => (huePreview.value = null));
+
+	// Pages and profile tabs dissolve into each other with the browser's View Transitions: it fades
+	// snapshots of the old and new screen on the GPU, so nothing re-renders during the fade.
+	// Older browsers and reduced motion just switch. The timing lives in layout.css.
+	onNavigate((navigation) => {
+		if (!document.startViewTransition) return;
+		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		return new Promise((resolve) => {
+			const transition = document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+			// A skipped transition (hidden tab, a second click mid-fade) still navigates; only its
+			// `ready` promise rejects, so don't let that surface as an uncaught error.
+			transition.ready.catch(() => {});
+		});
+	});
 </script>
 
 <svelte:head>

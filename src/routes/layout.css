@@ -317,3 +317,16 @@
 @utility duration-base {
 	transition-duration: 150ms;
 }
+
+/* Page and tab changes (see onNavigate in +layout.svelte): a quick dissolve. The navbar and the
+   profile header have their own names, so they stay put instead of fading with the page. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 150ms;
+	animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-group(navbar),
+::view-transition-group(profile-header) {
+	animation-duration: 150ms;
+}

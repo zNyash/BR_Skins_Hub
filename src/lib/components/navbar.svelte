@@ -10,7 +10,7 @@
 </script>
 
 <nav
-	class="flex h-11 w-full items-center justify-center transition-all duration-300 {isFloating
+	class="flex h-11 w-full items-center justify-center transition-all duration-300 [view-transition-name:navbar] {isFloating
 		? 'max-w-5xl rounded-b-md bg-surface/75 backdrop-blur-md'
 		: 'max-w-[100vw] bg-surface'}"
 >
