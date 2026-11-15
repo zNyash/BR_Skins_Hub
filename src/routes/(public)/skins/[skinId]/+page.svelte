@@ -31,7 +31,7 @@
 	<!-- Preview -->
 	<section class="section">
 		<div class="overflow-hidden rounded-lg">
-			<ImageCarousel skin={data.skin} linked={false} />
+			<ImageCarousel skin={data.skin} linked={false} eager />
 		</div>
 	</section>
 

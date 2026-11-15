@@ -3,6 +3,7 @@
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import type { Doc } from "$convex/_generated/dataModel";
+	import { SvelteSet } from "svelte/reactivity";
 
 	type Radius = "top" | "bottom" | "left" | "right" | "full" | "none";
 
@@ -18,11 +19,14 @@
 	let {
 		skin,
 		linked = true,
-		radius = "top"
+		radius = "top",
+		eager = false
 	}: {
 		skin: Doc<"skins">;
 		linked?: boolean;
 		radius?: Radius;
+		/** Load the first image right away (a page's main image). Lists leave it lazy. */
+		eager?: boolean;
 	} = $props();
 
 	let currentIndex = $state(0);
@@ -31,9 +35,28 @@
 	// Both wrap around: previous from the first image goes to the last, and vice versa.
 	const prev = () => (currentIndex = (currentIndex - 1 + total) % total);
 	const next = () => (currentIndex = (currentIndex + 1) % total);
+
+	// Only the images someone may look at get a src: the first one, then the shown one and its
+	// neighbours once the carousel is hovered, focused or flipped. A list of skins would otherwise
+	// fetch and decode every full-size preview of every skin at once.
+	const wanted = new SvelteSet([0]);
+	function warmUp() {
+		if (total === 0) return;
+		wanted.add(currentIndex);
+		wanted.add((currentIndex + 1) % total);
+		wanted.add((currentIndex - 1 + total) % total);
+	}
+	$effect(() => {
+		if (currentIndex !== 0) warmUp();
+	});
 </script>
 
-<div class="relative aspect-video overflow-hidden {RADIUS_CLASS[radius]}">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+	class="relative aspect-video overflow-hidden {RADIUS_CLASS[radius]}"
+	onpointerenter={warmUp}
+	onfocusin={warmUp}
+>
 	<div
 		class="flex size-full radius-t-inherit transition-transform duration-300 ease-in-out"
 		style="transform: translateX(-{currentIndex * 100}%);"
@@ -42,10 +65,12 @@
 			href={linked ? resolve("/(public)/skins/[skinId]", { skinId: skin._id }) : undefined}
 			class="contents"
 		>
-			{#each skin.preview_images as image (image)}
+			{#each skin.preview_images as image, i (image)}
 				<img
-					src={image}
-					alt={skin.name}
+					src={wanted.has(i) ? image : undefined}
+					alt={wanted.has(i) ? skin.name : ""}
+					loading={eager && i === 0 ? "eager" : "lazy"}
+					decoding="async"
 					class="size-full shrink-0 {linked ? 'cursor-pointer' : ''} radius-inherit object-cover"
 				/>
 			{/each}
