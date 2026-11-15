@@ -3,7 +3,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
 import { adminMutation, fail, isAdmin, serverMutation } from "./lib/functions";
 import { deleteRelations, setPlayerSkins } from "./lib/relations";
-import { sortPlayerSkins } from "./lib/order";
+import { isSameSet, sortPlayerSkins } from "./lib/order";
 import { applySetupPatch } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
@@ -158,6 +158,42 @@ export const updateOwnProfile = serverMutation({
 			...(links !== undefined && { links: links.filter((link) => link.value.trim() !== "") }),
 			updated_at: Date.now()
 		});
+	}
+});
+
+/**
+ * A player dragging their own skins into a new order. `skin_ids` must be all of their skins
+ * (hidden ones too), first shows first; anything else means the page was stale.
+ */
+export const reorderOwnSkins = serverMutation({
+	args: { actor_osu_id: v.number(), skin_ids: v.array(v.id("skins")) },
+	handler: async (ctx, { actor_osu_id, skin_ids }) => {
+		const authUser = await ctx.db
+			.query("authUsers")
+			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
+			.unique();
+		const playerId = authUser?.player_id ?? fail(403, "You can only reorder your own skins");
+
+		const rows = await ctx.db
+			.query("playerSkins")
+			.withIndex("by_player", (q) => q.eq("player_id", playerId))
+			.collect();
+		if (
+			!isSameSet(
+				rows.map((r) => r.skin_id),
+				skin_ids
+			)
+		) {
+			fail(409, "Your skins changed since the page loaded. Reload and try again");
+		}
+
+		const rowOf = new Map(rows.map((r) => [r.skin_id, r]));
+		await Promise.all(
+			skin_ids.map((id, position) => {
+				const row = rowOf.get(id)!;
+				if (row.position !== position) return ctx.db.patch(row._id, { position });
+			})
+		);
 	}
 });
 

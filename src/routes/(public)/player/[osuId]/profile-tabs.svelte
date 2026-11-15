@@ -11,7 +11,6 @@
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import {
 		hasDescription,
-		moveVisibleTab,
 		pickTab,
 		resolveTabs,
 		visibleTabs,
@@ -19,7 +18,9 @@
 		type ProfileTab,
 		type TabId
 	} from "$lib/profile-tabs";
-	import { SORTABLE_GHOST_CLASS, sortable } from "$lib/sortable";
+	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "$lib/sortable";
+	import { invalidate } from "$app/navigation";
+	import { request } from "$lib/api";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { cn } from "$lib/utils";
 	import AboutPanel from "./about-panel.svelte";
@@ -83,7 +84,7 @@
 
 	// The bar shows only the visible tabs, but the stored order has all of them.
 	function moveTab(from: number, to: number) {
-		order = moveVisibleTab(order, visible, from, to);
+		order = moveVisible(order, visible, from, to);
 	}
 
 	/** The Settings tab's ↑/↓ list: apply its new order and save it. */
@@ -106,10 +107,44 @@
 	// Filtering before the list query keeps search from finding them while they're hidden.
 	let showHidden = $state(false);
 	const hiddenCount = $derived(player.skins.filter((s) => s.hidden).length);
+	// A local copy of the player's order (hidden skins too), so a drag shows right away; it follows
+	// the saved order whenever that changes.
+	// svelte-ignore state_referenced_locally
+	let skinOrder = $state(player.skins);
+	$effect(() => {
+		skinOrder = player.skins;
+	});
 	const skins = useListQuery(
-		() => (showHidden ? player.skins : player.skins.filter((s) => !s.hidden)),
+		() => (showHidden ? skinOrder : skinOrder.filter((s) => !s.hidden)),
 		PLAYER_SKIN_LIST
 	);
+
+	// Dragging only makes sense on the player's own order, unfiltered: Custom, first to last.
+	const customOrder = $derived(
+		skins.sortBy === "custom" && skins.orderBy === "asc" && skins.query.trim() === ""
+	);
+	const canDragSkins = $derived(ownerEditing && customOrder);
+
+	function moveSkin(from: number, to: number) {
+		// Hidden skins keep their slots while the shown ones move around them.
+		skinOrder = moveVisible(skinOrder, skins.results, from, to).map((s, order) => ({
+			...s,
+			order
+		}));
+	}
+
+	async function saveSkinOrder() {
+		try {
+			await request("/api/me/skins", {
+				method: "PATCH",
+				body: { skin_ids: skinOrder.map((s) => s._id) }
+			});
+			await invalidate(`app:player:${player.osu_id}`);
+		} catch (err) {
+			skinOrder = player.skins;
+			toast.error(err instanceof Error ? err.message : "Couldn't save the skin order");
+		}
+	}
 </script>
 
 <section aria-label="Profile content" class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4">
@@ -173,6 +208,11 @@
 				total={showHidden ? player.skins.length : player.skins.length - hiddenCount}
 			>
 				{#snippet countAction()}
+					{#if ownerEditing && !customOrder}
+						<span class="text-caption text-text-muted">
+							Sort by Custom, first to last, with no search to drag skins
+						</span>
+					{/if}
 					{#if hiddenCount > 0}
 						<button
 							type="button"
@@ -186,9 +226,30 @@
 					{/if}
 				{/snippet}
 			</SearchToolbar>
-			<div class="common-grid">
+			<div
+				class="common-grid"
+				use:sortable={{ onMove: moveSkin, onDrop: saveSkinOrder, disabled: !canDragSkins }}
+			>
 				{#each skins.results as skin (skin._id)}
-					<SkinCard {skin} hidden={skin.hidden} />
+					<div
+						data-sortable-item
+						animate:flip={{ duration: 150 }}
+						class={cn("relative", SORTABLE_GHOST_CLASS)}
+					>
+						<SkinCard {skin} hidden={skin.hidden} />
+						{#if canDragSkins}
+							<!-- The card is mostly links, which never start a drag, so it gets a handle. -->
+							<button
+								type="button"
+								data-sortable-handle
+								aria-label="Drag {skin.name} to reorder"
+								title="Drag to reorder"
+								class="absolute top-2 left-2 z-10 flex size-8 cursor-grab touch-none items-center justify-center rounded-md bg-overlay text-text"
+							>
+								<Icon name="grip-vertical" />
+							</button>
+						{/if}
+					</div>
 				{/each}
 			</div>
 		</div>

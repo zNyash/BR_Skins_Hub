@@ -80,7 +80,7 @@
 				</p>
 			{/if}
 			{#if countAction}
-				<div class="ml-auto">{@render countAction()}</div>
+				<div class="ml-auto flex items-center gap-3">{@render countAction()}</div>
 			{/if}
 		</div>
 	{/if}

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import { moveVisibleTab, type ProfileTab } from "$lib/profile-tabs";
+	import { type ProfileTab } from "$lib/profile-tabs";
+	import { moveVisible } from "$lib/sortable";
 	import Card from "$comp/card.svelte";
 
 	let {
@@ -16,7 +17,7 @@
 
 	const LABELS: Record<ProfileTab, string> = { skins: "Skins", about: "About", setup: "Setup" };
 
-	const move = (from: number, to: number) => onReorder(moveVisibleTab(order, visible, from, to));
+	const move = (from: number, to: number) => onReorder(moveVisible(order, visible, from, to));
 </script>
 
 <Card title="Tab order" level={2}>

@@ -116,4 +116,43 @@ describe("ProfileTabs", () => {
 		await expect.element(page.getByRole("tab", { name: /Skins/ })).toBeVisible();
 		await expect.element(page.getByRole("button", { name: /Edit/ })).not.toBeInTheDocument();
 	});
+
+	it("gives the owner a drag handle per skin in edit mode, on the Custom order only", async () => {
+		const skin = (id: string, order: number) => ({
+			_id: id,
+			_creationTime: 0,
+			name: `Skin ${id}`,
+			preview_images: [],
+			download_count: 0,
+			hidden: false,
+			order
+		});
+		const withSkins = { ...player, skins: [skin("a", 0), skin("b", 1)] } as PlayerWithSkins;
+
+		render(ProfileTabs, { player: withSkins, isOwner: true, canEdit: true, editing: true });
+		await expect
+			.element(page.getByRole("button", { name: "Drag Skin a to reorder" }))
+			.toBeVisible();
+		expect(page.getByRole("button", { name: /to reorder/ }).elements()).toHaveLength(2);
+
+		// A search hides the handles: a filtered list has no place in the full order.
+		await page.getByPlaceholder("Search skins by name...").fill("Skin a");
+		await expect
+			.element(page.getByRole("button", { name: "Drag Skin a to reorder" }))
+			.not.toBeInTheDocument();
+		await expect.element(page.getByText(/to drag skins/)).toBeVisible();
+	});
+
+	it("gives visitors no skin handles", async () => {
+		const withSkins = {
+			...player,
+			skins: [
+				{ _id: "a", _creationTime: 0, name: "A", preview_images: [], hidden: false, order: 0 }
+			]
+		} as unknown as PlayerWithSkins;
+		render(ProfileTabs, { player: withSkins, isOwner: false, canEdit: false });
+
+		await expect.element(page.getByText("A", { exact: true })).toBeVisible();
+		await expect.element(page.getByRole("button", { name: /to reorder/ })).not.toBeInTheDocument();
+	});
 });

@@ -1,12 +1,6 @@
+import { moveVisible } from "$lib/sortable";
 import { describe, expect, it } from "vitest";
-import {
-	hasDescription,
-	moveVisibleTab,
-	pickTab,
-	resolveTabs,
-	visibleTabs,
-	withSettings
-} from "./profile-tabs";
+import { hasDescription, pickTab, resolveTabs, visibleTabs, withSettings } from "./profile-tabs";
 
 describe("resolveTabs", () => {
 	it("defaults when nothing is stored", () => {
@@ -72,15 +66,15 @@ describe("withSettings", () => {
 	});
 });
 
-describe("moveVisibleTab", () => {
+describe("moveVisible", () => {
 	it("moves within the full order when nothing is hidden", () => {
 		const all = ["skins", "about", "setup"] as const;
-		expect(moveVisibleTab(all, all, 0, 2)).toEqual(["about", "setup", "skins"]);
+		expect(moveVisible(all, all, 0, 2)).toEqual(["about", "setup", "skins"]);
 	});
 
 	it("keeps a hidden tab in place", () => {
 		// setup is hidden from the bar, sitting between the two visible tabs
-		expect(moveVisibleTab(["skins", "setup", "about"], ["skins", "about"], 1, 0)).toEqual([
+		expect(moveVisible(["skins", "setup", "about"], ["skins", "about"], 1, 0)).toEqual([
 			"about",
 			"setup",
 			"skins"
@@ -88,7 +82,7 @@ describe("moveVisibleTab", () => {
 	});
 
 	it("ignores out-of-range moves", () => {
-		expect(moveVisibleTab(["skins", "about", "setup"], ["skins", "about"], 1, 2)).toEqual([
+		expect(moveVisible(["skins", "about", "setup"], ["skins", "about"], 1, 2)).toEqual([
 			"skins",
 			"about",
 			"setup"

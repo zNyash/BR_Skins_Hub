@@ -48,6 +48,31 @@ const DROP_MS = 150;
 const LIFT_TRANSFORM = "rotate(-2deg) scale(1.03)";
 const LIFT_SHADOW = "0 12px 28px rgb(0 0 0 / 0.45)";
 
+/**
+ * Moves an item of the shown part of a list (`from`/`to` index `visible`) and returns the new full
+ * list. Only the slots the shown items occupy are reordered, so a hidden item never moves.
+ * Used for profile tabs (empty ones hidden) and a player's skins (hidden skins left out).
+ */
+export function moveVisible<T>(
+	all: readonly T[],
+	visible: readonly T[],
+	from: number,
+	to: number
+): T[] {
+	const inRange = (i: number) => i >= 0 && i < visible.length;
+	if (!inRange(from) || !inRange(to)) return [...all];
+
+	const slots = all.flatMap((item, i) => (visible.includes(item) ? [i] : []));
+	const moved = moveItem(
+		all.filter((item) => visible.includes(item)),
+		from,
+		to
+	);
+	const next = [...all];
+	slots.forEach((slot, i) => (next[slot] = moved[i]));
+	return next;
+}
+
 /** Returns a copy of `list` with the item at `from` moved to `to`. Out-of-range indexes change nothing. */
 export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
 	const copy = [...list];

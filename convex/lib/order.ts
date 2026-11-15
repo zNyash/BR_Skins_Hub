@@ -14,3 +14,13 @@ export function sortPlayerSkins<T extends { position?: number; skin: { _creation
 		return b.skin._creationTime - a.skin._creationTime;
 	});
 }
+
+/** True when `wanted` lists exactly the ids in `current`, each once, in any order. */
+export function isSameSet<T>(current: readonly T[], wanted: readonly T[]): boolean {
+	const set = new Set(wanted);
+	return (
+		set.size === wanted.length &&
+		wanted.length === current.length &&
+		current.every((id) => set.has(id))
+	);
+}
