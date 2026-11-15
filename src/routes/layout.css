@@ -215,14 +215,15 @@
 	overflow-y: auto;
 }
 
-/* What a hover popover belongs to: a dashed accent outline around the trigger while it's hovered or
-   keyboard-focused. It follows the element's corners: square on text, rounded on chips. */
+/* What a hover popover belongs to: a dashed accent outline around the trigger while it's hovered,
+   keyboard-focused, or its popover is open. It follows the element's corners: square on text, rounded on chips. */
 @utility popover-trigger {
 	outline: 1px dashed transparent;
 	outline-offset: 2px;
 
 	&:hover,
-	&:focus-visible {
+	&:focus-visible,
+	&[data-open] {
 		outline-color: var(--accent-color);
 	}
 }

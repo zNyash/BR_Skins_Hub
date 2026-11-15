@@ -140,6 +140,8 @@
 		onblur: onfocusout,
 		onclick,
 		"aria-expanded": pin ? pinned : undefined,
+		// Lets the trigger style itself while the popover shows (popover-trigger keeps its outline).
+		"data-open": open ? "" : undefined,
 		"aria-describedby": hover ? id : undefined
 	});
 </script>

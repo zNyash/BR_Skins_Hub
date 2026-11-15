@@ -59,4 +59,15 @@ describe("Popover", () => {
 		await userEvent.keyboard("{Escape}");
 		await expect.element(page.getByText("Inside")).not.toBeInTheDocument();
 	});
+
+	it("marks the trigger data-open only while the popover is open", async () => {
+		render(Harness);
+		const open = page.getByRole("button", { name: "Open" });
+		await expect.element(open).not.toHaveAttribute("data-open");
+		await open.click();
+		await page.getByRole("button", { name: "Outside" }).hover();
+		await expect.element(open).toHaveAttribute("data-open");
+		await page.getByRole("button", { name: "Outside" }).click();
+		await expect.element(open).not.toHaveAttribute("data-open");
+	});
 });
