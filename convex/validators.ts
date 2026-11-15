@@ -3,6 +3,7 @@ import { v } from "convex/values";
 export const playerLink = v.object({
 	type: v.union(
 		v.literal("twitch"),
+		v.literal("kick"),
 		v.literal("twitter"),
 		v.literal("youtube"),
 		v.literal("github"),

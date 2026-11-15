@@ -5,6 +5,7 @@ export type LinkType = NonNullable<Doc<"players">["links"]>[number]["type"];
 export const LINK_ICONS: Record<LinkType, string> = {
 	twitter: "simple-icons:x",
 	twitch: "simple-icons:twitch",
+	kick: "simple-icons:kick",
 	youtube: "simple-icons:youtube",
 	github: "simple-icons:github",
 	discord: "simple-icons:discord",
@@ -23,6 +24,7 @@ const PLATFORMS: Record<
 		label: (u) => `@${u}`
 	},
 	twitch: { hosts: ["twitch.tv"], url: (u) => `https://twitch.tv/${u}`, label: (u) => u },
+	kick: { hosts: ["kick.com"], url: (u) => `https://kick.com/${u}`, label: (u) => u },
 	youtube: {
 		hosts: ["youtube.com"],
 		url: (u) => `https://youtube.com/@${u}`,

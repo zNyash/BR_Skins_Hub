@@ -12,7 +12,15 @@
 		children
 	}: { links: { type: LinkType; value: string }[]; children?: Snippet } = $props();
 
-	const LINK_TYPES: LinkType[] = ["twitter", "twitch", "youtube", "github", "discord", "custom"];
+	const LINK_TYPES: LinkType[] = [
+		"twitter",
+		"twitch",
+		"kick",
+		"youtube",
+		"github",
+		"discord",
+		"custom"
+	];
 </script>
 
 {#each links as link, i (i)}

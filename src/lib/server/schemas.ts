@@ -33,7 +33,7 @@ export const hue = v.nullish(
 export const links = v.pipe(
 	v.array(
 		v.object({
-			type: v.picklist(["twitch", "twitter", "youtube", "github", "discord", "custom"]),
+			type: v.picklist(["twitch", "kick", "twitter", "youtube", "github", "discord", "custom"]),
 			value: v.pipe(v.string(), v.trim())
 		})
 	),
