@@ -1,3 +1,4 @@
+import { SvelteURLSearchParams } from "svelte/reactivity";
 import { browser } from "$app/environment";
 import { afterNavigate, beforeNavigate, replaceState } from "$app/navigation";
 import { page } from "$app/state";
@@ -11,19 +12,22 @@ const DEBOUNCE_MS = 300;
  * entries). Call while a component initializes.
  */
 export function useUrlQuery(param = "q") {
-	const read = () => page.url.searchParams.get(param) ?? "";
+	// In the browser the address bar is the truth: a shallow replaceState rewrites it, but going back
+	// to that entry hands us SvelteKit's own copy of the URL, which has no `q`. The server only has page.url.
+	const search = () => (browser ? location.search : page.url.search);
+	const read = () => new SvelteURLSearchParams(search()).get(param) ?? "";
 
 	let value = $state(read());
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
 	function write() {
 		timer = undefined;
-		// A plain copy for a one-off edit, never read reactively.
-		// eslint-disable-next-line svelte/prefer-svelte-reactivity
-		const url = new URL(page.url);
-		if (value) url.searchParams.set(param, value);
-		else url.searchParams.delete(param);
-		if (url.href === page.url.href) return;
+		const params = new SvelteURLSearchParams(search());
+		if (value) params.set(param, value);
+		else params.delete(param);
+		const query = params.toString();
+		const url = location.pathname + (query ? `?${query}` : "") + location.hash;
+		if (url === location.pathname + location.search + location.hash) return;
 		// The URL is the current page's own, already resolved.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		replaceState(url, page.state);

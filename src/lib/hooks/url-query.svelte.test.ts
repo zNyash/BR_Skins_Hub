@@ -14,8 +14,9 @@ vi.mock("$app/navigation", () => ({
 }));
 vi.mock("$app/state", () => ({
 	page: {
+		// Like SvelteKit after going back: its own copy of the URL, without a shallow-written q.
 		get url() {
-			return new URL(window.location.href);
+			return new URL(window.location.origin + window.location.pathname);
 		},
 		state: {}
 	}
@@ -75,5 +76,24 @@ describe("useUrlQuery", () => {
 		await expect.element(page.getByRole("textbox")).toHaveValue("back");
 		await wait(450);
 		expect(window.location.search).toBe("?q=back");
+	});
+
+	it("reads q from the address bar when SvelteKit's page.url lacks it (back button)", async () => {
+		window.history.replaceState({}, "", "/skins?q=sort%3Adownloads");
+		render(Harness);
+		await expect.element(page.getByRole("textbox")).toHaveValue("sort:downloads");
+
+		window.history.replaceState({}, "", "/skins?q=sort%3Anew");
+		nav.after.forEach((fn) => fn());
+		await expect.element(page.getByRole("textbox")).toHaveValue("sort:new");
+	});
+
+	it("keeps other params and the hash when writing q", async () => {
+		window.history.replaceState({}, "", "/?a=1#top");
+		render(Harness);
+		await userEvent.fill(page.getByRole("textbox"), "x y");
+		await wait(450);
+		expect(window.location.search).toBe("?a=1&q=x+y");
+		expect(window.location.hash).toBe("#top");
 	});
 });
