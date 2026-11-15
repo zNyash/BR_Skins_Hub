@@ -16,7 +16,7 @@
 	const canEdit = $derived(isOwner || Boolean(data.user?.isAdmin));
 	// The Edit toggle (remembered in a cookie). Off, editors see the page the way visitors do.
 	// svelte-ignore state_referenced_locally
-	let editing = $state(data.editMode);
+	let editing = $state(data.editMode === true);
 	const ownerEditing = $derived(isOwner && editing);
 
 	// Remembers which cover failed, not just "a cover failed": moving to another player's page
@@ -39,7 +39,8 @@
 	image={osuAvatar(player.osu_id)}
 />
 <main class="main">
-	<header class="w-full max-w-6xl px-2">
+	<!-- Named so it stays put while the tabs below dissolve (see layout.css). -->
+	<header class="w-full max-w-6xl px-2 [view-transition-name:profile-header]">
 		<!-- osu! profile covers are 2400×640, so the banner keeps that shape and only scales. -->
 		<div
 			class="relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
