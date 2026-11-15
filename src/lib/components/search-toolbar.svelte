@@ -10,8 +10,16 @@
 		list,
 		placeholder,
 		total,
+		countAction,
 		children
-	}: { list: ListQuery<T>; placeholder: string; total?: number; children?: Snippet } = $props();
+	}: {
+		list: ListQuery<T>;
+		placeholder: string;
+		total?: number;
+		/** A small control on the right of the "x of y shown" line, e.g. "Show hidden skins". */
+		countAction?: Snippet;
+		children?: Snippet;
+	} = $props();
 
 	const currentOption = $derived(list.sortOptions.find((o) => o.value === list.sortBy));
 	const sortIcon = $derived(
@@ -64,8 +72,17 @@
 			<Icon name={sortIcon} />
 		</Button>
 	</div>
-	{#if total !== undefined}
-		<p class="text-caption text-text-muted tabular-nums">{list.results.length} of {total} shown</p>
+	{#if total !== undefined || countAction}
+		<div class="flex items-center justify-between gap-2">
+			{#if total !== undefined}
+				<p class="text-caption text-text-muted tabular-nums">
+					{list.results.length} of {total} shown
+				</p>
+			{/if}
+			{#if countAction}
+				<div class="ml-auto">{@render countAction()}</div>
+			{/if}
+		</div>
 	{/if}
 	{@render children?.()}
 </div>

@@ -172,17 +172,19 @@
 				placeholder="Search skins by name..."
 				total={showHidden ? player.skins.length : player.skins.length - hiddenCount}
 			>
-				{#if hiddenCount > 0}
-					<button
-						type="button"
-						class="flex w-fit items-center gap-1 text-caption text-text-muted transition-colors duration-fast hover:text-text"
-						aria-pressed={showHidden}
-						onclick={() => (showHidden = !showHidden)}
-					>
-						<Icon name={showHidden ? "eye-off" : "eye"} class="size-3" />
-						{showHidden ? "Hide hidden skins" : `Show hidden skins (${hiddenCount})`}
-					</button>
-				{/if}
+				{#snippet countAction()}
+					{#if hiddenCount > 0}
+						<button
+							type="button"
+							class="flex w-fit items-center gap-1 text-caption text-text-muted transition-colors duration-fast hover:text-text"
+							aria-pressed={showHidden}
+							onclick={() => (showHidden = !showHidden)}
+						>
+							<Icon name={showHidden ? "eye-off" : "eye"} class="size-3" />
+							{showHidden ? "Hide hidden skins" : `Show hidden skins (${hiddenCount})`}
+						</button>
+					{/if}
+				{/snippet}
 			</SearchToolbar>
 			<div class="common-grid">
 				{#each skins.results as skin (skin._id)}
