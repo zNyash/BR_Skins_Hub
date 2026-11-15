@@ -118,12 +118,12 @@
 		const rows = [
 			...PLAYER_FILTERS.map((f) => ({
 				label: PLAYER_LABELS[f.id],
-				href: `${resolve("/dashboard/players")}?filter=${f.id}`,
+				href: `${resolve("/dashboard/players")}?q=is:${f.id}`,
 				count: data.players.filter((p) => f.test(p, { skinCounts, now })).length
 			})),
 			...SKIN_FILTERS.map((f) => ({
 				label: SKIN_LABELS[f.id],
-				href: `${resolve("/dashboard/skins")}?filter=${f.id}`,
+				href: `${resolve("/dashboard/skins")}?q=is:${f.id}`,
 				count: data.skins.filter((s) => f.test(s)).length
 			}))
 		];
@@ -160,7 +160,7 @@
 	</div>
 {/snippet}
 
-<!-- Needs attention links are resolve() plus a ?filter query, which the rule can't follow. -->
+<!-- Needs attention links are resolve() plus a ?q= query, which the rule can't follow. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
 <div class="h-full overflow-y-auto p-4 md:p-6">

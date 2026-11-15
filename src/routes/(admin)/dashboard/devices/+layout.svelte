@@ -21,7 +21,9 @@
 	import Button from "$comp/ui/button/button.svelte";
 	import { request } from "$lib/api";
 	import { DEVICE_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
-	import { DEVICE_FILTERS, parseFilter, setParam, syncSummary } from "../derive";
+	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { chipValue, setChip } from "$lib/search/edit";
+	import { DEVICE_FILTERS, syncSummary } from "../derive";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
 	import ListPane from "../list-pane.svelte";
 	import { unsaved } from "../unsaved.svelte";
@@ -54,44 +56,43 @@
 
 	const sync = $derived(syncSummary(data.deviceSync, Date.now()));
 
-	const filter = $derived(parseFilter("devices", page.url.searchParams.get("filter")));
-
-	// Chip counts and the filtered list share one pass over the filters.
+	// The chips count over the whole list, whatever the search says.
 	const chips = $derived(
-		DEVICE_FILTERS.map((f) => ({ id: f.id, label: f.label, matches: data.devices.filter(f.test) }))
+		DEVICE_FILTERS.map((f) => ({
+			id: f.id,
+			label: f.label,
+			count: data.devices.filter(f.test).length
+		}))
 	);
-	const filtered = $derived(chips.find((c) => c.id === filter)?.matches ?? data.devices);
+	const chipIds = DEVICE_FILTERS.map((f) => f.id);
 
-	const listQuery = useListQuery(() => filtered, DEVICE_LIST);
-
-	// --- URLs ---
-	function filterQuery(): string {
-		return filter ? `?filter=${filter}` : "";
-	}
-
-	function chipHref(id: string | null): string {
-		return page.url.pathname + setParam(page.url.searchParams, "filter", id);
-	}
-
-	function deviceHref(id: string): string {
-		return resolve(`/dashboard/devices/${id}`) + filterQuery();
-	}
+	// The query follows you between devices (`?q=` on every link).
+	const q = useUrlQuery();
+	const deviceHref = (id: string) => q.hrefWith(resolve(`/dashboard/devices/${id}`));
+	const listQuery = useListQuery(
+		() => data.devices,
+		{
+			...DEVICE_LIST,
+			href: (d) => deviceHref(d._id)
+		},
+		q
+	);
 
 	setContext<DevicesContext>("devices-list", {
 		get results() {
 			return listQuery.results;
 		},
 		openCreator,
-		listHref: () => resolve("/dashboard/devices") + filterQuery()
+		listHref: () => q.hrefWith(resolve("/dashboard/devices"))
 	});
 </script>
 
-<!-- URLs here are resolve() plus a query string (or the current path with a new query), which the rule can't follow. -->
+<!-- URLs here are resolve() plus a ?q= query string, which the rule can't follow. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
 <ListPane
 	hasItem={page.params.id !== undefined}
-	onClose={() => goto(resolve("/dashboard/devices") + filterQuery())}
+	onClose={() => goto(q.hrefWith(resolve("/dashboard/devices")))}
 >
 	{#snippet list()}
 		{@render header()}
@@ -138,17 +139,13 @@
 		<SearchToolbar list={listQuery} placeholder="Search devices" total={data.devices.length}>
 			<FilterChips
 				label="Filter devices"
-				chips={chips.map((c) => ({ id: c.id, label: c.label, count: c.matches.length }))}
-				value={filter}
+				{chips}
+				value={chipValue(q.value, "type", chipIds)}
 				total={data.devices.length}
-				onchange={(id) =>
-					goto(chipHref(id), { replaceState: true, noScroll: true, keepFocus: true })}
+				onchange={(id) => (q.value = setChip(q.value, "type", id))}
 			/>
 		</SearchToolbar>
 	</div>
 {/snippet}
 
-<DeviceCreatorDialog
-	bind:open={creatorOpen}
-	onCreated={(id) => goto(resolve(`/dashboard/devices/${id}`) + filterQuery())}
-/>
+<DeviceCreatorDialog bind:open={creatorOpen} onCreated={(id) => goto(deviceHref(id))} />

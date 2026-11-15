@@ -26,7 +26,10 @@
 	let hideAssigned = $state(true);
 	const selected = new SvelteSet<Id<"players">>();
 
-	const players = useListQuery(() => allPlayers, PLAYER_LIST);
+	// The search lives only in the dialog (no URL), and picking a suggested player shouldn't open
+	// their page, so the config drops `href` (no Items group).
+	const query = $state({ value: "" });
+	const players = useListQuery(() => allPlayers, { ...PLAYER_LIST, href: undefined }, query);
 
 	const assignedSet = $derived(new Set(assignedIds));
 	const visiblePlayers = $derived(
@@ -38,7 +41,7 @@
 		if (!open) return;
 		untrack(() => {
 			selected.clear();
-			players.query = "";
+			query.value = "";
 		});
 	});
 
