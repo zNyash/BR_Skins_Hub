@@ -83,4 +83,34 @@ describe("linkGroups", () => {
 		);
 		expect(groups.map((g) => g.label)).toEqual(["CCC", "AAA", "BBB"]);
 	});
+
+	it("splits ignored cards into their own group", () => {
+		const groups = linkGroups(
+			[
+				player("a", { tablet: { model: "ctl 4100", ignored: true } }),
+				player("b", { tablet: { model: "CTL4100" } })
+			],
+			[]
+		);
+		const split = groups.map((g) => [g.ignored, g.cards.map((c) => c.player_id)]);
+		expect(split).toHaveLength(2);
+		expect(split).toContainEqual([null, ["b"]]);
+		expect(split).toContainEqual(["cards", ["a"]]);
+	});
+
+	it("puts every card of a model ignored forever in one group", () => {
+		const groups = linkGroups(
+			[
+				player("a", { mouse: { model: "chinese mouse", ignored: true } }),
+				player("b", { mouse: { model: "Chinese Mouse" } }),
+				player("c", { tablet: { model: "chinese mouse" } })
+			],
+			[],
+			[{ type: "mouse", key: "chinesemouse" }]
+		);
+		expect(groups.map((g) => [g.type, g.ignored, g.cards.length])).toEqual([
+			["mouse", "forever", 2],
+			["tablet", null, 1]
+		]);
+	});
 });

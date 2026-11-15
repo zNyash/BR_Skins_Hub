@@ -75,6 +75,18 @@ describe("linkPatch", () => {
 				devices
 			)
 		).toEqual({ patch: { tablet: { model: "ctl472", link: "manual" } } }));
+	it("drops the dashboard's ignored flag on save", () =>
+		expect(
+			linkPatch(
+				{ mouse: { model: "chinese mouse", ignored: true } },
+				{ mouse: { model: "chinese mouse", ignored: true } },
+				devices
+			)
+		).toEqual({ patch: { mouse: { model: "chinese mouse" } } }));
+	it("drops the ignored flag on a manual card too", () =>
+		expect(
+			linkPatch({ tablet: { model: "x", link: "manual", ignored: true } }, undefined, devices)
+		).toEqual({ patch: { tablet: { model: "x", link: "manual" } } }));
 	it("leaves null cards and non-linkable cards alone", () =>
 		expect(linkPatch({ tablet: null, pc: { cpu: "R7" } }, undefined, devices)).toEqual({
 			patch: { tablet: null, pc: { cpu: "R7" } }

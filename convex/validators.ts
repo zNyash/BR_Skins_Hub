@@ -72,6 +72,8 @@ export const keyboardCard = v.object({
 	device_id: v.optional(v.id("devices")),
 	/** "manual" = the player chose to keep the typed model unlinked; auto-matching skips the card. */
 	link: v.optional(v.literal("manual")),
+	/** Hidden from the dashboard's "Setups to link" by an admin, until the player saves the card again. */
+	ignored: v.optional(v.literal(true)),
 	switch: v.optional(v.string()),
 	actuation: v.optional(v.number()),
 	rapid_trigger: v.optional(
@@ -89,6 +91,8 @@ export const tabletCard = v.object({
 	device_id: v.optional(v.id("devices")),
 	/** "manual" = the player chose to keep the typed model unlinked; auto-matching skips the card. */
 	link: v.optional(v.literal("manual")),
+	/** Hidden from the dashboard's "Setups to link" by an admin, until the player saves the card again. */
+	ignored: v.optional(v.literal(true)),
 	area_w: v.optional(v.number()),
 	area_h: v.optional(v.number()),
 	center_x: v.optional(v.number()),
@@ -114,6 +118,8 @@ export const mouseCard = v.object({
 	device_id: v.optional(v.id("devices")),
 	/** "manual" = the player chose to keep the typed model unlinked; auto-matching skips the card. */
 	link: v.optional(v.literal("manual")),
+	/** Hidden from the dashboard's "Setups to link" by an admin, until the player saves the card again. */
+	ignored: v.optional(v.literal(true)),
 	dpi: v.optional(v.number()),
 	polling_hz: v.optional(v.number())
 });
@@ -124,6 +130,8 @@ export const monitorCard = v.object({
 	device_id: v.optional(v.id("devices")),
 	/** "manual" = the player chose to keep the typed model unlinked; auto-matching skips the card. */
 	link: v.optional(v.literal("manual")),
+	/** Hidden from the dashboard's "Setups to link" by an admin, until the player saves the card again. */
+	ignored: v.optional(v.literal(true)),
 	refresh_hz: v.optional(v.number()),
 	res_w: v.optional(v.number()),
 	res_h: v.optional(v.number()),

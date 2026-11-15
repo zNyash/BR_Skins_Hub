@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from "$app/navigation";
+	import { goto, invalidate } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import Avatar from "$comp/avatar.svelte";
 	import Card from "$comp/card.svelte";
@@ -19,6 +19,10 @@
 	import PlayerCreatorDialog from "./dialogs/player-creator-dialog.svelte";
 	import SkinCreatorDialog from "./dialogs/skin-creator-dialog.svelte";
 	import { linkGroups, type LinkGroup } from "./setup-link-groups";
+	import * as DropdownMenu from "$comp/ui/dropdown-menu";
+	import { request } from "$lib/api";
+	import { cn } from "$lib/utils";
+	import { toast } from "svelte-sonner";
 	import Button from "$comp/ui/button/button.svelte";
 	import { DEVICE_ICONS } from "$lib/devices";
 	import { getContext } from "svelte";
@@ -35,15 +39,60 @@
 	let creatingFor = $state<LinkGroup | null>(null);
 	let deviceDialogOpen = $state(false);
 
-	const groups = $derived(linkGroups(data.players, data.devices));
+	const allGroups = $derived(linkGroups(data.players, data.devices, data.ignoredModels));
+	const groups = $derived(allGroups.filter((g) => !g.ignored));
+	const ignoredGroups = $derived(allGroups.filter((g) => g.ignored));
+	let showIgnored = $state(false);
+	const ROW =
+		"flex flex-col gap-3 rounded-md bg-layer-2 p-3 min-[900px]:flex-row min-[900px]:items-center";
 	const groupSetups = $derived(groups.reduce((sum, g) => sum + g.cards.length, 0));
 
 	function groupCaption(g: LinkGroup) {
 		const n = g.cards.length;
 		const count = `${n} ${n === 1 ? "setup" : "setups"}`;
+		if (g.ignored === "forever") return `${count} · ignored forever`;
+		if (g.ignored) return `${count} · ignored until the player saves it again`;
 		if (g.allKept) return `${count} · the player removed the link, kept as typed`;
 		if (!g.closest) return `${count} · not in the catalog`;
 		return `${count} · typed as ${g.variants.map((v) => `“${v}”`).join(", ")}`;
+	}
+
+	// "Ignore" flags the group's cards (a player's next save of the card clears it); "Ignore forever"
+	// stores the typed model, which hides every card typed that way.
+	async function ignore(g: LinkGroup, forever: boolean) {
+		try {
+			if (forever) {
+				await request("/api/setup-links/ignore-model", {
+					method: "POST",
+					body: { type: g.type, model: g.variants[0] }
+				});
+				await invalidate("app:ignored-models");
+			} else {
+				await request("/api/setup-links/ignore", { method: "POST", body: { cards: g.cards } });
+				await invalidate("app:players");
+			}
+			toast.success(`Ignored ${g.label}${forever ? " forever" : ""}`);
+		} catch (e) {
+			toast.error((e as Error).message);
+		}
+	}
+
+	async function unignore(g: LinkGroup) {
+		try {
+			if (g.ignored === "forever") {
+				await request("/api/setup-links/ignore-model", {
+					method: "DELETE",
+					body: { type: g.type, key: g.key }
+				});
+				await invalidate("app:ignored-models");
+			} else {
+				await request("/api/setup-links/ignore", { method: "DELETE", body: { cards: g.cards } });
+				await invalidate("app:players");
+			}
+			toast.success(`${g.label} is back in the list`);
+		} catch (e) {
+			toast.error((e as Error).message);
+		}
 	}
 
 	function createFor(g: LinkGroup) {
@@ -81,6 +130,35 @@
 		return rows.filter((r) => r.count > 0);
 	});
 </script>
+
+{#snippet groupInfo(group: LinkGroup)}
+	<div class={cn("flex min-w-0 flex-1 items-center gap-3", group.ignored && "opacity-60")}>
+		<div
+			class="flex size-10 shrink-0 items-center justify-center rounded-md bg-layer-3 text-text-muted"
+		>
+			<Icon name={DEVICE_ICONS[group.type]} />
+		</div>
+		<div class="flex min-w-0 flex-col gap-1">
+			<span class="truncate text-body-strong">{group.label}</span>
+			<span class="text-caption text-text-muted">{groupCaption(group)}</span>
+			{#if group.closest}
+				<span class="flex min-w-0 items-center gap-2 text-caption text-text-muted">
+					Closest:
+					<span
+						class="flex h-5 w-8 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-layer-4"
+					>
+						{#if group.closest.image_url}
+							<img src={group.closest.image_url} alt="" class="size-full object-contain" />
+						{:else}
+							<Icon name={DEVICE_ICONS[group.type]} class="size-3" />
+						{/if}
+					</span>
+					<span class="truncate text-text">{group.closest.name}</span>
+				</span>
+			{/if}
+		</div>
+	</div>
+{/snippet}
 
 <!-- Needs attention links are resolve() plus a ?filter query, which the rule can't follow. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
@@ -144,7 +222,7 @@
 			{/if}
 		</Card>
 
-		{#if groups.length > 0}
+		{#if groups.length > 0 || ignoredGroups.length > 0}
 			<Card title="Setups to link" icon="link" level={2}>
 				{#snippet trailing()}
 					<span class="text-caption text-text-muted">
@@ -152,66 +230,97 @@
 						{groups.length === 1 ? "group" : "groups"} · {groupSetups}
 						{groupSetups === 1 ? "setup" : "setups"}
 					</span>
-				{/snippet}
-				<ul class="flex flex-col gap-2">
-					{#each groups as group (group.type + group.key)}
-						<li
-							class="flex flex-col gap-3 rounded-md bg-layer-2 p-3 min-[900px]:flex-row min-[900px]:items-center"
+					{#if ignoredGroups.length > 0}
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							aria-pressed={showIgnored}
+							class="h-8 text-text-muted aria-pressed:bg-layer-3 aria-pressed:text-text"
+							onclick={() => (showIgnored = !showIgnored)}
 						>
-							<div class="flex min-w-0 flex-1 items-center gap-3">
-								<div
-									class="flex size-10 shrink-0 items-center justify-center rounded-md bg-layer-3 text-text-muted"
-								>
-									<Icon name={DEVICE_ICONS[group.type]} />
+							<Icon name="eye-off" />
+							{ignoredGroups.length} ignored
+						</Button>
+					{/if}
+				{/snippet}
+				{#if groups.length === 0}
+					<p class="text-caption text-text-muted">Nothing left to link.</p>
+				{:else}
+					<ul class="flex flex-col gap-2">
+						{#each groups as group (group.type + group.key)}
+							<li class={ROW}>
+								{@render groupInfo(group)}
+								<div class="flex shrink-0 gap-2">
+									<!-- Buttons on a layer-2 row step up to layer-3. A close match can still be a
+									     different device (Akko FUN60 HE vs TAC75 HE), so Create is always offered. -->
+									<Button
+										type="button"
+										variant="secondary"
+										class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
+										onclick={() => createFor(group)}
+									>
+										<Icon name="plus" />
+										Create device
+									</Button>
+									<Button
+										type="button"
+										variant="secondary"
+										class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
+										onclick={() => (linking = group)}
+									>
+										Choose…
+									</Button>
+									<DropdownMenu.Root>
+										<DropdownMenu.Trigger>
+											{#snippet child({ props })}
+												<Button
+													{...props}
+													type="button"
+													variant="secondary"
+													aria-label="More actions for {group.label}"
+													class="size-11 bg-layer-3 p-0 hover:bg-layer-4 min-[900px]:size-8"
+												>
+													<Icon name="ellipsis" />
+												</Button>
+											{/snippet}
+										</DropdownMenu.Trigger>
+										<DropdownMenu.Content align="end">
+											<DropdownMenu.Item onSelect={() => ignore(group, false)}>
+												<Icon name="eye-off" class="size-4" />
+												Ignore
+											</DropdownMenu.Item>
+											<DropdownMenu.Item onSelect={() => ignore(group, true)}>
+												<Icon name="ban" class="size-4" />
+												Ignore forever
+											</DropdownMenu.Item>
+										</DropdownMenu.Content>
+									</DropdownMenu.Root>
 								</div>
-								<div class="flex min-w-0 flex-col gap-1">
-									<span class="truncate text-body-strong">{group.label}</span>
-									<span class="text-caption text-text-muted">{groupCaption(group)}</span>
-									{#if group.closest}
-										<span class="flex min-w-0 items-center gap-2 text-caption text-text-muted">
-											Closest:
-											<span
-												class="flex h-5 w-8 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-layer-4"
-											>
-												{#if group.closest.image_url}
-													<img
-														src={group.closest.image_url}
-														alt=""
-														class="size-full object-cover"
-													/>
-												{:else}
-													<Icon name={DEVICE_ICONS[group.type]} class="size-3" />
-												{/if}
-											</span>
-											<span class="truncate text-text">{group.closest.name}</span>
-										</span>
-									{/if}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+				{#if showIgnored && ignoredGroups.length > 0}
+					<ul class="flex flex-col gap-2">
+						{#each ignoredGroups as group (group.type + group.key + group.ignored)}
+							<li class={ROW}>
+								{@render groupInfo(group)}
+								<div class="flex shrink-0 gap-2">
+									<Button
+										type="button"
+										variant="secondary"
+										class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
+										onclick={() => unignore(group)}
+									>
+										<Icon name="undo-2" />
+										Unignore
+									</Button>
 								</div>
-							</div>
-							<div class="flex shrink-0 gap-2">
-								<!-- Buttons on a layer-2 row step up to layer-3. A close match can still be a
-								     different device (Akko FUN60 HE vs TAC75 HE), so Create is always offered. -->
-								<Button
-									type="button"
-									variant="secondary"
-									class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
-									onclick={() => createFor(group)}
-								>
-									<Icon name="plus" />
-									Create device
-								</Button>
-								<Button
-									type="button"
-									variant="secondary"
-									class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
-									onclick={() => (linking = group)}
-								>
-									Choose…
-								</Button>
-							</div>
-						</li>
-					{/each}
-				</ul>
+							</li>
+						{/each}
+					</ul>
+				{/if}
 			</Card>
 		{/if}
 

@@ -17,36 +17,56 @@ export type LinkGroup = {
 	allKept: boolean;
 	/** Best Fuse match among the type's devices. */
 	closest: Device | null;
+	/** Hidden by an admin: "cards" = these cards until re-saved, "forever" = the typed model itself. */
+	ignored: "cards" | "forever" | null;
 };
+
+/** What an "Ignore forever" row needs: the type and normalized model. */
+export type IgnoredModel = { type: string; key: string };
 
 /**
  * Unlinked setup cards with a typed model, grouped by (type, normalized model). A card flagged
  * "manual" is listed even when its text confidently matches; an unflagged confident match is not
  * (it is linked, or the re-check will link it).
+ *
+ * Ignored cards are grouped apart: a model ignored forever takes all its cards; otherwise cards
+ * flagged `ignored` form their own group, so a card its player re-saved shows up again on its own.
  */
-export function linkGroups(players: Doc<"players">[], devices: Device[]): LinkGroup[] {
+export function linkGroups(
+	players: Doc<"players">[],
+	devices: Device[],
+	ignoredModels: IgnoredModel[] = []
+): LinkGroup[] {
+	const forever = new Set(ignoredModels.map((m) => `${m.type}:${m.key}`));
 	type Draft = {
 		type: LinkableCard;
 		key: string;
 		typed: Map<string, number>;
 		cards: LinkGroup["cards"];
 		kept: number;
+		ignored: LinkGroup["ignored"];
 	};
 	const drafts = new Map<string, Draft>();
 
 	for (const player of players) {
 		for (const card of LINKABLE_CARDS) {
-			const value = player.setup?.[card] as { model?: string; device_id?: string; link?: "manual" };
+			const value = player.setup?.[card] as {
+				model?: string;
+				device_id?: string;
+				link?: "manual";
+				ignored?: true;
+			};
 			if (!value || value.device_id) continue;
 			const model = value.model?.trim() ?? "";
 			const key = normalizeModel(model);
 			if (key === "") continue;
 			if (value.link !== "manual" && confidentMatch(model, card, devices)) continue;
 
-			const id = `${card}:${key}`;
+			const ignored = forever.has(`${card}:${key}`) ? "forever" : value.ignored ? "cards" : null;
+			const id = `${card}:${key}:${ignored}`;
 			let draft = drafts.get(id);
 			if (!draft) {
-				draft = { type: card, key, typed: new Map(), cards: [], kept: 0 };
+				draft = { type: card, key, typed: new Map(), cards: [], kept: 0, ignored };
 				drafts.set(id, draft);
 			}
 			draft.typed.set(model, (draft.typed.get(model) ?? 0) + 1);
@@ -71,7 +91,8 @@ export function linkGroups(players: Doc<"players">[], devices: Device[]): LinkGr
 				variants,
 				cards: d.cards,
 				allKept: d.kept === d.cards.length,
-				closest
+				closest,
+				ignored: d.ignored
 			};
 		})
 		.sort((a, b) => b.cards.length - a.cards.length || a.label.localeCompare(b.label));

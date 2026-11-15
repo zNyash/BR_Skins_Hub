@@ -9,7 +9,7 @@ export type LinkableCard = (typeof LINKABLE_CARDS)[number];
 
 export type LinkDevice = { _id: Id<"devices">; name: string; type: DeviceType; otd_path?: string };
 
-type LinkFields = { model?: string; device_id?: Id<"devices">; link?: "manual" };
+type LinkFields = { model?: string; device_id?: Id<"devices">; link?: "manual"; ignored?: true };
 
 /**
  * Applies the link rules to the cards of a setup change:
@@ -19,6 +19,7 @@ type LinkFields = { model?: string; device_id?: Id<"devices">; link?: "manual" }
  *    flagged and the model changed;
  * 3. otherwise a card whose typed model confidently matches one device gets linked.
  * A card already linked and still carrying its device_id keeps it (rule 1 covers it).
+ * Every saved card loses the dashboard's `ignored` flag: saving it again puts it back in the list.
  */
 export function linkPatch(
 	patch: SetupPatch,
@@ -27,8 +28,10 @@ export function linkPatch(
 ): { patch: SetupPatch } | { status: 400; message: string } {
 	const next: SetupPatch = { ...patch };
 	for (const card of LINKABLE_CARDS) {
-		const value = patch[card] as LinkFields | null | undefined;
-		if (!value) continue;
+		const raw = patch[card] as LinkFields | null | undefined;
+		if (!raw) continue;
+		const value = { ...raw };
+		delete value.ignored;
 		const { link, ...rest } = value;
 
 		if (rest.device_id) {

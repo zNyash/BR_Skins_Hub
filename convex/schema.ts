@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { deviceFields, playerLink, profileTab, setup } from "./validators";
+import { deviceFields, deviceType, playerLink, profileTab, setup } from "./validators";
 
 export default defineSchema({
 	/* ------- */
@@ -71,6 +71,16 @@ export default defineSchema({
 	})
 		.index("by_otd_path", ["otd_path"])
 		.index("by_type", ["type"]),
+
+	/** Typed models the dashboard's "Setups to link" hides for every player ("Ignore forever"). */
+	ignoredModels: defineTable({
+		type: deviceType,
+		/** normalizeModel() of the typed model: the key setup groups use. */
+		key: v.string(),
+		/** The group label when it was ignored, for showing it. */
+		label: v.string(),
+		ignored_at: v.number()
+	}).index("by_type_key", ["type", "key"]),
 
 	/** The last OpenTabletDriver sync's outcome (one row), shown on the Devices page. */
 	deviceSync: defineTable({

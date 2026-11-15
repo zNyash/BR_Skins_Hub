@@ -252,17 +252,36 @@ export const positiveMm = v.optional(
 );
 
 /** Dashboard: link these players' cards to one catalog device. */
+const setupCardRefs = v.pipe(
+	v.array(
+		v.object({
+			player_id: v.pipe(v.string("must be a string"), v.minLength(1, "must not be empty")),
+			card: v.picklist(LINKABLE_CARDS, "must be keyboard, tablet, mouse or monitor")
+		}),
+		"must be a list"
+	),
+	v.minLength(1, "must not be empty"),
+	v.maxLength(500, "must have at most 500 items")
+);
+
 export const setupLinkBody = v.object({
 	device_id: v.pipe(v.string("must be a string"), v.minLength(1, "must not be empty")),
-	cards: v.pipe(
-		v.array(
-			v.object({
-				player_id: v.pipe(v.string("must be a string"), v.minLength(1, "must not be empty")),
-				card: v.picklist(LINKABLE_CARDS, "must be keyboard, tablet, mouse or monitor")
-			}),
-			"must be a list"
-		),
-		v.minLength(1, "must not be empty"),
-		v.maxLength(500, "must have at most 500 items")
-	)
+	cards: setupCardRefs
+});
+
+/** Dashboard: Ignore / Unignore these players' cards in "Setups to link". */
+export const setupIgnoreBody = v.object({ cards: setupCardRefs });
+
+const linkableType = v.picklist(LINKABLE_CARDS, "must be keyboard, tablet, mouse or monitor");
+
+/** Dashboard: Ignore forever a typed model. */
+export const ignoreModelBody = v.object({
+	type: linkableType,
+	model: v.pipe(v.string("must be a string"), v.trim(), v.minLength(1, "must not be empty"))
+});
+
+/** Dashboard: stop ignoring a typed model (by its normalized key). */
+export const unignoreModelBody = v.object({
+	type: linkableType,
+	key: v.pipe(v.string("must be a string"), v.minLength(1, "must not be empty"))
 });
