@@ -30,7 +30,7 @@
 
 	/** Dashed accent outline on the text whose popover is showing (hover or keyboard focus). */
 	const HOVER_OUTLINE =
-		"rounded-xs outline-1 outline-offset-2 outline-transparent outline-dashed hover:outline-accent-color focus-visible:outline-accent-color";
+		"rounded-none outline-1 outline-offset-2 outline-transparent outline-dashed hover:outline-accent-color focus-visible:outline-accent-color";
 </script>
 
 <div
