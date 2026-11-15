@@ -1,5 +1,7 @@
 import type { Doc, Id } from "$convex/_generated/dataModel";
 import { DEVICE_LABELS } from "$lib/devices";
+import { PLAYER_LIST, SKIN_LIST } from "$lib/hooks/list-query.svelte";
+import type { Field, ListConfig } from "$lib/search/types";
 import { presentCards } from "$lib/setup";
 import type { Device, SkinWithPlayers } from "$lib/types";
 import { DEVICE_TYPES, type DeviceType } from "$convex/validators";
@@ -63,14 +65,46 @@ export const DEVICE_FILTERS: readonly {
 	test: (d: Device) => d.type === type
 }));
 
-export function parseFilter(kind: "players", v: string | null): PlayerFilter | null;
-export function parseFilter(kind: "skins", v: string | null): SkinFilter | null;
-export function parseFilter(kind: "devices", v: string | null): DeviceFilter | null;
-export function parseFilter(kind: "players" | "skins" | "devices", v: string | null) {
-	const filters =
-		kind === "players" ? PLAYER_FILTERS : kind === "skins" ? SKIN_FILTERS : DEVICE_FILTERS;
-	return filters.find((f) => f.id === v)?.id ?? null;
-}
+export type PlayerListCtx = { skinCounts: Map<Id<"players">, number>; now: number };
+
+/** The public players list plus `is:` (the filter chips); newest edits first. */
+export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = {
+	...PLAYER_LIST,
+	fields: [
+		// Safe: the public list has no enum fields, the only kind that reads the context.
+		...(PLAYER_LIST.fields as readonly Field<Doc<"players">, PlayerListCtx>[]),
+		{
+			key: "is",
+			kind: "enum",
+			values: PLAYER_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test }))
+		}
+	],
+	defaultSort: "updated",
+	// The layouts add an href that keeps `?q=`; the public page link doesn't belong here.
+	href: undefined
+};
+
+/** Also finds skins by author and by the players using them (old usernames too). */
+export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers> = {
+	...SKIN_LIST,
+	keys: ["name", "author", "tags", "players.name", "players.previous_usernames"],
+	fields: [
+		...SKIN_LIST.fields,
+		{
+			key: "is",
+			kind: "enum",
+			values: SKIN_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test }))
+		},
+		{
+			key: "player",
+			kind: "text",
+			get: (s) => s.players.flatMap((p) => [p.name, ...(p.previous_usernames ?? [])])
+		}
+	],
+	defaultSort: "updated",
+	// The layouts add an href that keeps `?q=`; the public page link doesn't belong here.
+	href: undefined
+};
 
 export function parseTab(v: string | null): EditorTab {
 	return TABS.find((t) => t === v) ?? "profile";
@@ -93,12 +127,17 @@ export function recentlyEdited(
 	return all.sort((a, b) => (time(a) < time(b) ? 1 : time(a) > time(b) ? -1 : 0)).slice(0, n);
 }
 
-/** Same page and params, only `?tab=` differs (switching tabs shouldn't reset the editor). */
+/**
+ * Same page and params, only `?tab=` (or `?q=`) differs: switching tabs shouldn't reset the editor.
+ * `?q=` is ignored because typing rewrites it with a shallow replaceState, which leaves the router's
+ * idea of the current URL (the `from` side) behind.
+ */
 export function onlyTabChanged(from: URL, to: URL): boolean {
 	if (from.pathname !== to.pathname) return false;
 	const strip = (u: URL) => {
 		const p = new URLSearchParams(u.search);
 		p.delete("tab");
+		p.delete("q");
 		p.sort();
 		return p.toString();
 	};
@@ -135,17 +174,16 @@ export function timeAgo(time: number, now: number): string {
 	return mo < 12 ? `${mo} mo ago` : `${Math.floor(d / 365)} y ago`;
 }
 
-/** Query string of `params` with `key` set to `value`, or removed when `value` is null. */
-export function setParam(params: URLSearchParams, key: string, value: string | null): string {
-	const next = new URLSearchParams(params);
-	if (value === null) next.delete(key);
-	else next.set(key, value);
-	return toQuery(next);
-}
-
-function toQuery(params: URLSearchParams): string {
-	const s = params.toString();
-	return s ? `?${s}` : "";
+/**
+ * The link to another editor tab of the page at `url`, carrying the list's current search. `url`
+ * can be stale on `?q=` (a shallow replaceState doesn't update `page.url`), so `query` replaces it.
+ */
+export function editorTabHref(url: URL, tab: EditorTab, query: string): string {
+	const params = new URLSearchParams(url.search);
+	if (query) params.set("q", query);
+	else params.delete("q");
+	params.set("tab", tab);
+	return `${url.pathname}?${params}`;
 }
 
 /** A tablet's full area, "152 × 95 mm", or null when a size is missing. */

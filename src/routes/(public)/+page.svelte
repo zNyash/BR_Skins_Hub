@@ -5,14 +5,11 @@
 	import ListRow from "$comp/list-row.svelte";
 	import SearchToolbar from "$comp/search-toolbar.svelte";
 	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
+	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 
 	let { data } = $props();
-	const players = useListQuery(() => data.players, PLAYER_LIST);
-
-	export const snapshot = {
-		capture: () => ({ query: players.query, sortBy: players.sortBy, orderBy: players.orderBy }),
-		restore: (value) => Object.assign(players, value)
-	};
+	const q = useUrlQuery();
+	const players = useListQuery(() => data.players, PLAYER_LIST, q);
 </script>
 
 <PageHeading title="Players Listing" />
@@ -20,7 +17,7 @@
 	<section class="section">
 		<SearchToolbar
 			list={players}
-			placeholder="Search players by name or ID..."
+			placeholder="Search players, e.g. sort:updated"
 			total={data.players.length}
 		/>
 		<div class="common-grid">

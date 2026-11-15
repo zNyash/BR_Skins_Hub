@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { Snippet } from "svelte";
+	import { getContext, type Snippet } from "svelte";
 	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
 	import Icon from "$comp/icon.svelte";
 	import Popover from "$comp/popover.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import * as Tabs from "$comp/ui/tabs";
-	import { setParam, type EditorTab } from "./derive";
+	import { editorTabHref, type EditorTab } from "./derive";
 
 	/** The editor card: header (avatar, name, ⋯ menu), optional tab bar, scrolling body. */
 	let {
@@ -41,8 +41,11 @@
 	// Remembers which cover failed, so a different item's cover still shows.
 	let failedCover = $state<string | null>(null);
 
+	// The list layout's search, so tab links keep what was just typed.
+	const query = getContext<{ value: string }>("dashboard-query");
+
 	function tabHref(id: EditorTab): string {
-		return page.url.pathname + setParam(page.url.searchParams, "tab", id);
+		return editorTabHref(page.url, id, query.value);
 	}
 
 	// The bar always shows ?tab=: a click only navigates, so a blocked navigation doesn't move it.

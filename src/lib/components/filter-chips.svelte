@@ -9,6 +9,7 @@
 		label
 	}: {
 		chips: { id: string; label: string; count: number }[];
+		/** A chip's id selects it; null selects "All"; anything else (e.g. "") selects nothing. */
 		value: string | null;
 		total: number;
 		onchange: (id: string | null) => void;

@@ -5,26 +5,27 @@
 	import Button from "$comp/ui/button/button.svelte";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
+	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 
 	let { data } = $props();
 
-	const skins = useListQuery(() => data.skins, SKIN_LIST);
+	const q = useUrlQuery();
+	const skins = useListQuery(() => data.skins, SKIN_LIST, q);
 	// Draws 24 cards at a time: drawing every card at once is what made this page slow to appear.
 	const shown = useShowMore(
 		() => skins.results,
-		() => [skins.query, skins.sortBy, skins.orderBy]
+		() => [q.value]
 	);
-
-	export const snapshot = {
-		capture: () => ({ query: skins.query, sortBy: skins.sortBy, orderBy: skins.orderBy }),
-		restore: (value) => Object.assign(skins, value)
-	};
 </script>
 
 <PageHeading title="Skins Listing" />
 <main class="main">
 	<section class="section">
-		<SearchToolbar list={skins} placeholder="Search skins by name..." total={data.skins.length} />
+		<SearchToolbar
+			list={skins}
+			placeholder="Search skins, e.g. downloads:>100"
+			total={data.skins.length}
+		/>
 		<div class="common-grid">
 			{#each shown.shown as skin (skin._id)}
 				<SkinCard {skin} />

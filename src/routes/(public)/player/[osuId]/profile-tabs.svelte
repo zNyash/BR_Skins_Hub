@@ -11,6 +11,7 @@
 	import Button from "$comp/ui/button/button.svelte";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
+	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 	import {
 		hasDescription,
 		pickTab,
@@ -27,6 +28,7 @@
 	import { cn } from "$lib/utils";
 	import AboutPanel from "./about-panel.svelte";
 	import { openTab } from "./open-tab";
+	import { canDragSkins } from "./skin-drag";
 	import { saveProfile } from "./save-profile";
 	import { hasSetup, type CardId } from "$lib/setup";
 	import SettingsTab from "./settings-tab.svelte";
@@ -116,22 +118,22 @@
 	$effect(() => {
 		skinOrder = player.skins;
 	});
+	// Only the Skins tab reads `?q=`; it stays in the URL when switching tabs.
+	const q = useUrlQuery();
 	const skins = useListQuery(
 		() => (showHidden ? skinOrder : skinOrder.filter((s) => !s.hidden)),
-		PLAYER_SKIN_LIST
+		PLAYER_SKIN_LIST,
+		q
 	);
 
 	// Draws 24 cards at a time; "Load more" adds the next 24.
 	const shownSkins = useShowMore(
 		() => skins.results,
-		() => [skins.query, skins.sortBy, skins.orderBy, showHidden]
+		() => [q.value, showHidden]
 	);
 
-	// Dragging only makes sense on the player's own order, unfiltered: Custom, first to last.
-	const customOrder = $derived(
-		skins.sortBy === "custom" && skins.orderBy === "asc" && skins.query.trim() === ""
-	);
-	const canDragSkins = $derived(ownerEditing && customOrder);
+	const customOrder = $derived(canDragSkins(skins.resolved));
+	const dragEnabled = $derived(ownerEditing && customOrder);
 
 	function moveSkin(from: number, to: number) {
 		// Hidden skins keep their slots while the shown ones move around them.
@@ -157,8 +159,12 @@
 
 <section aria-label="Profile content" class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4">
 	<!-- The URL is the only source of truth: a click asks openTab to change ?tab=, and the bar
-	     follows `active`, so a cancelled navigation (unsaved changes) leaves it where it was. -->
-	<Tabs.Root bind:value={() => active, (tab) => openTab(tab as TabId)} activationMode="manual">
+	     follows `active`, so a cancelled navigation (unsaved changes) leaves it where it was.
+	     The search goes along, as typed, even if it hasn't reached the address bar yet. -->
+	<Tabs.Root
+		bind:value={() => active, (tab) => openTab(tab as TabId, q.value)}
+		activationMode="manual"
+	>
 		<Tabs.List
 			variant="line"
 			aria-label="Profile sections"
@@ -236,7 +242,7 @@
 			</SearchToolbar>
 			<div
 				class="common-grid"
-				use:sortable={{ onMove: moveSkin, onDrop: saveSkinOrder, disabled: !canDragSkins }}
+				use:sortable={{ onMove: moveSkin, onDrop: saveSkinOrder, disabled: !dragEnabled }}
 			>
 				{#each shownSkins.shown as skin (skin._id)}
 					<div
@@ -245,7 +251,7 @@
 						class={cn("relative", SORTABLE_GHOST_CLASS)}
 					>
 						<SkinCard {skin} hidden={skin.hidden} />
-						{#if canDragSkins}
+						{#if dragEnabled}
 							<!-- The card is mostly links, which never start a drag, so it gets a handle. -->
 							<button
 								type="button"

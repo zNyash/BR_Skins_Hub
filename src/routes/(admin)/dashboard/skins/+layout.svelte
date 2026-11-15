@@ -18,8 +18,10 @@
 	import Icon from "$comp/icon.svelte";
 	import SearchToolbar from "$comp/search-toolbar.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import { DASHBOARD_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
-	import { SKIN_FILTERS, parseFilter, setParam } from "../derive";
+	import { useListQuery } from "$lib/hooks/list-query.svelte";
+	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { chipValue, setChip } from "$lib/search/edit";
+	import { DASHBOARD_SKIN_LIST, SKIN_FILTERS } from "../derive";
 	import SkinCreatorDialog from "../dialogs/skin-creator-dialog.svelte";
 	import ListPane from "../list-pane.svelte";
 	import { unsaved } from "../unsaved.svelte";
@@ -35,50 +37,45 @@
 		else creatorOpen = true;
 	}
 
-	const filter = $derived(parseFilter("skins", page.url.searchParams.get("filter")));
-
-	// Chip counts and the filtered list share one pass over the filters.
+	// The chips count over the whole list, whatever the search says.
 	const chips = $derived(
-		SKIN_FILTERS.map((f) => ({ id: f.id, label: f.label, matches: data.skins.filter(f.test) }))
+		SKIN_FILTERS.map((f) => ({
+			id: f.id,
+			label: f.label,
+			count: data.skins.filter(f.test).length
+		}))
 	);
-	const filtered = $derived(chips.find((c) => c.id === filter)?.matches ?? data.skins);
+	const chipIds = SKIN_FILTERS.map((f) => f.id);
 
-	const listQuery = useListQuery(() => filtered, {
-		...DASHBOARD_SKIN_LIST,
-		defaultSort: "updated",
-		defaultOrder: "desc"
-	});
-
-	// --- URLs ---
-	// The filter follows you between skins. Only a known filter is carried over.
-	function filterQuery(): string {
-		return filter ? `?filter=${filter}` : "";
-	}
-
-	// FilterChips already turns "All" and a re-click of the selected chip into null.
-	function chipHref(id: string | null): string {
-		return page.url.pathname + setParam(page.url.searchParams, "filter", id);
-	}
-
-	function skinHref(id: string): string {
-		return resolve(`/dashboard/skins/${id}`) + filterQuery();
-	}
+	// The query follows you between skins (`?q=` on every link).
+	const q = useUrlQuery();
+	// The editor reads it for its tab links (page.url lags behind typing).
+	setContext("dashboard-query", q);
+	const skinHref = (id: string) => q.hrefWith(resolve(`/dashboard/skins/${id}`));
+	const listQuery = useListQuery(
+		() => data.skins,
+		{
+			...DASHBOARD_SKIN_LIST,
+			href: (s) => skinHref(s._id)
+		},
+		q
+	);
 
 	setContext<SkinsContext>("skins-list", {
 		get results() {
 			return listQuery.results;
 		},
 		openCreator,
-		listHref: () => resolve("/dashboard/skins") + filterQuery()
+		listHref: () => q.hrefWith(resolve("/dashboard/skins"))
 	});
 </script>
 
-<!-- URLs here are resolve() plus a query string (or the current path with a new query), which the rule can't follow. -->
+<!-- URLs here are resolve() plus a ?q= query string, which the rule can't follow. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
 <ListPane
 	hasItem={page.params.id !== undefined}
-	onClose={() => goto(resolve("/dashboard/skins") + filterQuery())}
+	onClose={() => goto(q.hrefWith(resolve("/dashboard/skins")))}
 >
 	{#snippet list()}
 		{@render header()}
@@ -109,17 +106,13 @@
 		<SearchToolbar list={listQuery} placeholder="Search skins" total={data.skins.length}>
 			<FilterChips
 				label="Filter skins"
-				chips={chips.map((c) => ({ id: c.id, label: c.label, count: c.matches.length }))}
-				value={filter}
+				{chips}
+				value={chipValue(q.value, "is", chipIds)}
 				total={data.skins.length}
-				onchange={(id) =>
-					goto(chipHref(id), { replaceState: true, noScroll: true, keepFocus: true })}
+				onchange={(id) => (q.value = setChip(q.value, "is", id))}
 			/>
 		</SearchToolbar>
 	</div>
 {/snippet}
 
-<SkinCreatorDialog
-	bind:open={creatorOpen}
-	onCreated={(id) => goto(resolve(`/dashboard/skins/${id}`) + filterQuery())}
-/>
+<SkinCreatorDialog bind:open={creatorOpen} onCreated={(id) => goto(skinHref(id))} />

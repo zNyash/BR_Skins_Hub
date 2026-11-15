@@ -1,18 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { Doc, Id } from "$convex/_generated/dataModel";
 import type { SkinWithPlayers } from "$lib/types";
+import { apply } from "$lib/search/apply";
+import { resolve } from "$lib/search/parse";
 import {
+	DASHBOARD_PLAYER_LIST,
+	DASHBOARD_SKIN_LIST,
 	PLAYER_FILTERS,
 	formatArea,
 	syncSummary,
 	SKIN_FILTERS,
 	isStale,
 	onlyTabChanged,
-	parseFilter,
 	parseTab,
 	shouldBlock,
 	recentlyEdited,
-	setParam,
+	editorTabHref,
 	setupFilled,
 	skinCountByPlayer,
 	timeAgo
@@ -117,16 +120,39 @@ describe("filters", () => {
 	});
 });
 
-describe("parseFilter", () => {
-	it("accepts known filters of the right kind", () => {
-		expect(parseFilter("players", "no-skins")).toBe("no-skins");
-		expect(parseFilter("skins", "no-images")).toBe("no-images");
+describe("DASHBOARD_PLAYER_LIST", () => {
+	const a = player({ _id: "a" });
+	const b = player({ _id: "b" });
+	const ctx = { skinCounts: new Map([[b._id, 1]]), now: NOW };
+
+	it("resolves is:no-skins and filters with ctx", () => {
+		const r = resolve("is:no-skins", DASHBOARD_PLAYER_LIST);
+		expect(r.tokens.map((t) => t.status)).toEqual(["filter"]);
+		expect(apply([a, b], r, DASHBOARD_PLAYER_LIST, ctx)).toEqual([a]);
 	});
 
-	it("rejects unknown values, null and the other kind's filters", () => {
-		expect(parseFilter("players", "bogus")).toBeNull();
-		expect(parseFilter("players", null)).toBeNull();
-		expect(parseFilter("skins", "no-skins")).toBeNull();
+	it("marks an unknown is: value invalid and defaults to updated", () => {
+		const r = resolve("is:bogus", DASHBOARD_PLAYER_LIST);
+		expect(r.tokens[0].status).toBe("invalid");
+		expect(r.sort).toEqual({ key: "updated", dir: "desc" });
+	});
+});
+
+describe("DASHBOARD_SKIN_LIST", () => {
+	const user = player({ _id: "u", name: "Rafis", previous_usernames: ["oldnick"] });
+	const s1 = skin({ _id: "s1", players: [user] });
+	const s2 = skin({ _id: "s2" });
+
+	it("filters by is: and player: (old usernames too)", () => {
+		const q = (text: string) =>
+			apply([s1, s2], resolve(text, DASHBOARD_SKIN_LIST), DASHBOARD_SKIN_LIST, undefined);
+		expect(q("is:no-players")).toEqual([s2]);
+		expect(q("player:raf")).toEqual([s1]);
+		expect(q("player:oldn")).toEqual([s1]);
+	});
+
+	it("defaults to updated", () => {
+		expect(resolve("", DASHBOARD_SKIN_LIST).sort.key).toBe("updated");
 	});
 });
 
@@ -160,6 +186,12 @@ describe("onlyTabChanged", () => {
 		expect(onlyTabChanged(url(base), url("/dashboard/players/1?tab=links&filter=no-skins"))).toBe(
 			true
 		);
+	});
+
+	it("ignores a changed q (typing doesn't update the router's URL)", () => {
+		expect(
+			onlyTabChanged(url(base), url("/dashboard/players/1?tab=links&filter=no-skins&q=x"))
+		).toBe(true);
 	});
 
 	it("is false for another id or another filter", () => {
@@ -208,14 +240,17 @@ describe("timeAgo", () => {
 	});
 });
 
-describe("setParam", () => {
-	const params = new URLSearchParams("filter=no-skins&tab=links&q=x");
+describe("editorTabHref", () => {
+	const url = new URL("http://x/dashboard/players/1?tab=links&q=old&x=1");
 
-	it("sets, replaces or removes one key and keeps the rest", () => {
-		expect(setParam(params, "tab", "setup")).toBe("?filter=no-skins&tab=setup&q=x");
-		expect(setParam(params, "filter", null)).toBe("?tab=links&q=x");
-		expect(setParam(new URLSearchParams("filter=a"), "filter", null)).toBe("");
-		expect(params.get("tab")).toBe("links"); // the input isn't changed
+	it("sets the tab and replaces a stale q with the current one", () => {
+		expect(editorTabHref(url, "setup", "is:no-skins")).toBe(
+			"/dashboard/players/1?tab=setup&q=is%3Ano-skins&x=1"
+		);
+	});
+
+	it("drops q when the search is empty", () => {
+		expect(editorTabHref(url, "skins", "")).toBe("/dashboard/players/1?tab=skins&x=1");
 	});
 });
 
@@ -231,11 +266,6 @@ describe("device helpers", () => {
 		updated: 1,
 		skipped: [],
 		...extra
-	});
-
-	it("parses device filters", () => {
-		expect(parseFilter("devices", "mouse")).toBe("mouse");
-		expect(parseFilter("devices", "pen")).toBeNull();
 	});
 
 	it("formats a tablet's full area", () => {

@@ -19,8 +19,10 @@
 	import Icon from "$comp/icon.svelte";
 	import SearchToolbar from "$comp/search-toolbar.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
-	import { PLAYER_FILTERS, parseFilter, setParam, skinCountByPlayer } from "../derive";
+	import { useListQuery } from "$lib/hooks/list-query.svelte";
+	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { chipValue, setChip } from "$lib/search/edit";
+	import { DASHBOARD_PLAYER_LIST, PLAYER_FILTERS, skinCountByPlayer } from "../derive";
 	import PlayerCreatorDialog from "../dialogs/player-creator-dialog.svelte";
 	import ListPane from "../list-pane.svelte";
 	import { unsaved } from "../unsaved.svelte";
@@ -36,41 +38,34 @@
 		else creatorOpen = true;
 	}
 
-	const filter = $derived(parseFilter("players", page.url.searchParams.get("filter")));
 	const skinCounts = $derived(skinCountByPlayer(data.skins));
 
-	// Chip counts and the filtered list share one pass over the filters.
+	// The chips count over the whole list, whatever the search says.
 	const chips = $derived.by(() => {
 		const ctx = { skinCounts, now: Date.now() };
-		return PLAYER_FILTERS.map((f) => {
-			const matches = data.players.filter((p) => f.test(p, ctx));
-			return { id: f.id, label: f.label, matches };
-		});
+		return PLAYER_FILTERS.map((f) => ({
+			id: f.id,
+			label: f.label,
+			count: data.players.filter((p) => f.test(p, ctx)).length
+		}));
 	});
-	const filtered = $derived(chips.find((c) => c.id === filter)?.matches ?? data.players);
+	const chipIds = PLAYER_FILTERS.map((f) => f.id);
 
-	const listQuery = useListQuery(() => filtered, {
-		...PLAYER_LIST,
-		defaultSort: "updated",
-		defaultOrder: "desc"
-	});
-
-	// --- URLs ---
-	// The filter follows you between players; the tab resets so a new player opens on Profile.
-
-	// Only a known filter is carried over; an unknown value means no filter.
-	function filterQuery(): string {
-		return filter ? `?filter=${filter}` : "";
-	}
-
-	// FilterChips already turns "All" and a re-click of the selected chip into null.
-	function chipHref(id: string | null): string {
-		return page.url.pathname + setParam(page.url.searchParams, "filter", id);
-	}
-
-	function playerHref(id: string): string {
-		return resolve(`/dashboard/players/${id}`) + filterQuery();
-	}
+	// The query follows you between players (`?q=` on every link); the tab resets so a new player
+	// opens on Profile.
+	const q = useUrlQuery();
+	// The editor reads it for its tab links (page.url lags behind typing).
+	setContext("dashboard-query", q);
+	const playerHref = (id: string) => q.hrefWith(resolve(`/dashboard/players/${id}`));
+	const listQuery = useListQuery(
+		() => data.players,
+		{
+			...DASHBOARD_PLAYER_LIST,
+			href: (p) => playerHref(p._id)
+		},
+		q,
+		() => ({ skinCounts, now: Date.now() })
+	);
 
 	setContext<PlayersContext>("players-list", {
 		get results() {
@@ -80,16 +75,16 @@
 			return skinCounts;
 		},
 		openCreator,
-		listHref: () => resolve("/dashboard/players") + filterQuery()
+		listHref: () => q.hrefWith(resolve("/dashboard/players"))
 	});
 </script>
 
-<!-- URLs here are resolve() plus a query string (or the current path with a new query), which the rule can't follow. -->
+<!-- URLs here are resolve() plus a ?q= query string, which the rule can't follow. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
 <ListPane
 	hasItem={page.params.id !== undefined}
-	onClose={() => goto(resolve("/dashboard/players") + filterQuery())}
+	onClose={() => goto(q.hrefWith(resolve("/dashboard/players")))}
 >
 	{#snippet list()}
 		{@render header()}
@@ -125,17 +120,13 @@
 		<SearchToolbar list={listQuery} placeholder="Search players" total={data.players.length}>
 			<FilterChips
 				label="Filter players"
-				chips={chips.map((c) => ({ id: c.id, label: c.label, count: c.matches.length }))}
-				value={filter}
+				{chips}
+				value={chipValue(q.value, "is", chipIds)}
 				total={data.players.length}
-				onchange={(id) =>
-					goto(chipHref(id), { replaceState: true, noScroll: true, keepFocus: true })}
+				onchange={(id) => (q.value = setChip(q.value, "is", id))}
 			/>
 		</SearchToolbar>
 	</div>
 {/snippet}
 
-<PlayerCreatorDialog
-	bind:open={creatorOpen}
-	onCreated={(id) => goto(resolve(`/dashboard/players/${id}`) + filterQuery())}
-/>
+<PlayerCreatorDialog bind:open={creatorOpen} onCreated={(id) => goto(playerHref(id))} />
