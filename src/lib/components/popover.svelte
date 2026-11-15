@@ -14,6 +14,9 @@
 	 * keep only one pinned popover open. Clicking the trigger again closes it.
 	 *
 	 * `trigger` gets props to spread onto your own trigger element.
+	 *
+	 * Opening is animated in CSS (`motion`): "rise" slides up from one popover-height below while
+	 * fading in; "fade" only fades in. Closing stays instant.
 	 */
 	let {
 		trigger,
@@ -21,6 +24,7 @@
 		hover = true,
 		pin = true,
 		class: className = "",
+		motion = "rise",
 		onopen
 	}: {
 		trigger: Snippet<[props: HTMLAttributes<HTMLElement>]>;
@@ -28,6 +32,7 @@
 		hover?: boolean;
 		pin?: boolean;
 		class?: string;
+		motion?: "rise" | "fade";
 		onopen?: () => void;
 	} = $props();
 
@@ -145,6 +150,7 @@
 	bind:this={popoverEl}
 	{id}
 	popover="manual"
+	data-motion={motion}
 	role={pin ? "dialog" : "tooltip"}
 	class={cn(
 		"fixed inset-auto m-0 rounded-md bg-layer-2 text-text shadow-float",
@@ -164,3 +170,26 @@
 		{@render children()}
 	{/if}
 </div>
+
+<style>
+	/* @starting-style gives the values the popover starts from when the browser opens it; the
+	   transition takes it to its resting place with a quick ease-out. */
+	@media (prefers-reduced-motion: no-preference) {
+		[popover]:popover-open {
+			transition:
+				opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
+				translate 150ms cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		@starting-style {
+			[data-motion="rise"]:popover-open {
+				opacity: 0;
+				translate: 0 100%;
+			}
+
+			[data-motion="fade"]:popover-open {
+				opacity: 0;
+			}
+		}
+	}
+</style>

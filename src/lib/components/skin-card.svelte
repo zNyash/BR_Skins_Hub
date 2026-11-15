@@ -55,7 +55,7 @@
 		<!-- Skin Name -->
 		<!-- Only a cut-off name is a button (for its popover): text in a button can't be selected. -->
 		{#if nameCut}
-			<Popover class="popover-rise px-2 py-1">
+			<Popover class="px-2 py-1">
 				{#snippet trigger(props)}
 					<button {...props} type="button" class={cn("w-fit max-w-full text-start", HOVER_OUTLINE)}>
 						<p bind:this={nameEl} class="truncate">{skin.name}</p>
@@ -77,7 +77,7 @@
 			</span>
 
 			<!-- Created At -->
-			<Popover class="popover-rise px-2 py-1">
+			<Popover class="px-2 py-1">
 				{#snippet trigger(props)}
 					<button
 						{...props}
@@ -103,23 +103,3 @@
 		</span>
 	</div>
 </div>
-
-<style>
-	/* The skin card's popovers rise into place: from one popover-height below, fading in, with a
-	   quick ease-out. Pure CSS: @starting-style gives the values the popover starts from when the
-	   browser opens it. Only the way in is animated; closing stays instant. */
-	@media (prefers-reduced-motion: no-preference) {
-		:global(.popover-rise:popover-open) {
-			transition:
-				opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
-				translate 150ms cubic-bezier(0.16, 1, 0.3, 1);
-		}
-
-		@starting-style {
-			:global(.popover-rise:popover-open) {
-				opacity: 0;
-				translate: 0 100%;
-			}
-		}
-	}
-</style>

@@ -87,7 +87,7 @@
 
 		{#each filters.slice(0, count) as filter, i (i)}
 			{#if filter.settings.length}
-				<Popover class="max-h-90 w-72 overflow-auto p-3">
+				<Popover motion="fade" class="max-h-90 w-72 overflow-auto p-3">
 					{#snippet trigger(props)}
 						<button {...props} type="button" class={cn(CHIP, "hover:bg-layer-3")}>
 							{@render chipBody(filter)}
@@ -102,6 +102,7 @@
 
 		{#if hidden.length}
 			<Popover
+				motion="fade"
 				class={cn(
 					"max-h-90 max-w-[calc(100vw-1rem)] ring ring-layer-3",
 					hidden.length > 1
