@@ -8,6 +8,8 @@
 	import { rememberEditMode } from "$lib/edit-mode";
 	import SearchToolbar from "$comp/search-toolbar.svelte";
 	import SkinCard from "$comp/skin-card.svelte";
+	import Button from "$comp/ui/button/button.svelte";
+	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import {
 		hasDescription,
@@ -117,6 +119,12 @@
 	const skins = useListQuery(
 		() => (showHidden ? skinOrder : skinOrder.filter((s) => !s.hidden)),
 		PLAYER_SKIN_LIST
+	);
+
+	// Draws 24 cards at a time; "Load more" adds the next 24.
+	const shownSkins = useShowMore(
+		() => skins.results,
+		() => [skins.query, skins.sortBy, skins.orderBy, showHidden]
 	);
 
 	// Dragging only makes sense on the player's own order, unfiltered: Custom, first to last.
@@ -230,7 +238,7 @@
 				class="common-grid"
 				use:sortable={{ onMove: moveSkin, onDrop: saveSkinOrder, disabled: !canDragSkins }}
 			>
-				{#each skins.results as skin (skin._id)}
+				{#each shownSkins.shown as skin (skin._id)}
 					<div
 						data-sortable-item
 						animate:flip={{ duration: 150 }}
@@ -252,6 +260,11 @@
 					</div>
 				{/each}
 			</div>
+			{#if shownSkins.remaining > 0}
+				<Button variant="secondary" class="self-center" onclick={shownSkins.more}>
+					Load more <span class="text-text-muted tabular-nums">({shownSkins.remaining} left)</span>
+				</Button>
+			{/if}
 		</div>
 	{:else if active === "about"}
 		<AboutPanel {player} editable={ownerEditing} />
