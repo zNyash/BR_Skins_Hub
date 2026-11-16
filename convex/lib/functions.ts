@@ -21,9 +21,20 @@ export function parseAdminIds(raw: string | undefined): Set<number> {
 	return new Set(ids.filter((id) => Number.isInteger(id) && id > 0));
 }
 
+/** Compares every character even after a mismatch, so response time doesn't hint at how much matched. */
+export function secretsMatch(given: string, expected: string): boolean {
+	if (!expected) return false;
+	let diff = given.length ^ expected.length;
+	for (let i = 0; i < expected.length; i++) {
+		diff |= (given.charCodeAt(i) || 0) ^ expected.charCodeAt(i);
+	}
+	return diff === 0;
+}
+
 function checkSecret(secret: string) {
-	const expected = process.env.CONVEX_SERVER_SECRET;
-	if (!expected || secret !== expected) fail(401, "Invalid server secret");
+	if (!secretsMatch(secret, process.env.CONVEX_SERVER_SECRET ?? "")) {
+		fail(401, "Invalid server secret");
+	}
 }
 
 export function isAdmin(osuId: number): boolean {

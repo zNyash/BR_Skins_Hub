@@ -14,6 +14,8 @@ vi.mock("$lib/server/convex", () => ({ mutate }));
 vi.mock("$lib/server/auth", () => ({
 	createSessionToken: async () => "token",
 	SESSION_COOKIE: "__Host-session",
+	OAUTH_STATE_COOKIE: "__Host-oauth_state",
+	POST_LOGIN_REDIRECT_COOKIE: "__Host-post_login_redirect",
 	COOKIE_OPTIONS: { path: "/", httpOnly: true, secure: true, sameSite: "lax" }
 }));
 
@@ -47,14 +49,14 @@ beforeEach(() => {
 
 describe("GET /auth/callback", () => {
 	it("logs in when the state matches the cookie, and clears the cookie", async () => {
-		const { event, jar } = callback("code=c&state=abc", { oauth_state: "abc" });
+		const { event, jar } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" });
 		expect(await location(event)).toBe("/");
 		expect(jar.get("__Host-session")).toBe("token");
-		expect(jar.has("oauth_state")).toBe(false);
+		expect(jar.has("__Host-oauth_state")).toBe(false);
 	});
 
 	it("restarts the login when the state doesn't match", async () => {
-		const { event, jar } = callback("code=c&state=evil", { oauth_state: "abc" });
+		const { event, jar } = callback("code=c&state=evil", { "__Host-oauth_state": "abc" });
 		expect(await location(event)).toBe("/auth/login");
 		expect(authorize).not.toHaveBeenCalled();
 		expect(jar.has("__Host-session")).toBe(false);
@@ -64,5 +66,22 @@ describe("GET /auth/callback", () => {
 		const { event } = callback("code=c&state=abc", {});
 		expect(await location(event)).toBe("/auth/login");
 		expect(authorize).not.toHaveBeenCalled();
+	});
+
+	it("goes back to the page the login started from", async () => {
+		const { event, jar } = callback("code=c&state=abc", {
+			"__Host-oauth_state": "abc",
+			"__Host-post_login_redirect": "https://brskins.com/skins"
+		});
+		expect(await location(event)).toBe("https://brskins.com/skins");
+		expect(jar.has("__Host-post_login_redirect")).toBe(false);
+	});
+
+	it("ignores a redirect cookie pointing at another site", async () => {
+		const { event } = callback("code=c&state=abc", {
+			"__Host-oauth_state": "abc",
+			"__Host-post_login_redirect": "https://evil.com/phish"
+		});
+		expect(await location(event)).toBe("/");
 	});
 });
