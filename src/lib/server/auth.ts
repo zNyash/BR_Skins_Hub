@@ -9,6 +9,9 @@ type SessionUser = { osu_id: number };
 
 /** `__Host-` makes browsers only accept it from this exact host, over https, for the whole site. */
 export const SESSION_COOKIE = "__Host-session";
+/** Short-lived cookies for one login: the OAuth state, and where to go back afterwards. */
+export const OAUTH_STATE_COOKIE = "__Host-oauth_state";
+export const POST_LOGIN_REDIRECT_COOKIE = "__Host-post_login_redirect";
 
 /** Shared by every cookie the auth flow sets. */
 export const COOKIE_OPTIONS = { path: "/", httpOnly: true, secure: true, sameSite: "lax" } as const;

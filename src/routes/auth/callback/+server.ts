@@ -2,7 +2,14 @@ import { type RequestEvent } from "@sveltejs/kit";
 import { redirect } from "@sveltejs/kit";
 import { auth } from "osu-api-extended";
 import { OSU_CLIENT_ID, OSU_CLIENT_SECRET, CURRENT_DOMAIN } from "$env/static/private";
-import { COOKIE_OPTIONS, createSessionToken, SESSION_COOKIE } from "$lib/server/auth";
+import {
+	COOKIE_OPTIONS,
+	createSessionToken,
+	OAUTH_STATE_COOKIE,
+	POST_LOGIN_REDIRECT_COOKIE,
+	SESSION_COOKIE
+} from "$lib/server/auth";
+import { safeRedirectTarget } from "$lib/server/redirect";
 import { mutate } from "$lib/server/convex";
 import { api } from "$convex/_generated/api";
 
@@ -12,8 +19,8 @@ export async function GET(event: RequestEvent) {
 
 	// Must match the cookie set by /auth/login in this browser (login CSRF); one use only.
 	const state = event.url.searchParams.get("state");
-	const expected = event.cookies.get("oauth_state");
-	event.cookies.delete("oauth_state", { path: "/" });
+	const expected = event.cookies.get(OAUTH_STATE_COOKIE);
+	event.cookies.delete(OAUTH_STATE_COOKIE, { path: "/" });
 	if (!state || state !== expected) redirect(302, "/auth/login");
 
 	// Fetch osu! profile
@@ -45,9 +52,12 @@ export async function GET(event: RequestEvent) {
 	// Create session token cookie
 	event.cookies.set(SESSION_COOKIE, token, { ...COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 30 }); // 30 days
 
-	// Read and clear the redirect target post login
-	const redirectTo = event.cookies.get("post_login_redirect") ?? "/";
-	event.cookies.delete("post_login_redirect", { path: "/" });
+	// Go back where the login started. Checked again here: a cookie isn't proof /auth/login set it.
+	const redirectTo = safeRedirectTarget(
+		event.cookies.get(POST_LOGIN_REDIRECT_COOKIE) ?? null,
+		CURRENT_DOMAIN
+	);
+	event.cookies.delete(POST_LOGIN_REDIRECT_COOKIE, { path: "/" });
 
 	redirect(302, redirectTo);
 }
