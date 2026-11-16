@@ -5,8 +5,8 @@
 	import { Command as CommandPrimitive } from "bits-ui";
 	import type { Id } from "$convex/_generated/dataModel";
 	import type { DeviceType } from "$convex/validators";
-	import type { PickerDevice } from "$lib/device-catalog";
-	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/devices";
+	import type { PickerDevice } from "$lib/setup/device-catalog";
+	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
 	import { cn } from "$lib/utils";
 	import { normalizeModel } from "$convex/lib/deviceMatch";
 

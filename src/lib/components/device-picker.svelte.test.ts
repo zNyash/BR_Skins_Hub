@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import Harness from "./device-picker-harness.svelte";
+import Harness from "./__tests__/device-picker-harness.svelte";
 
 describe("DevicePicker", () => {
 	it("filters rows by the typed text and updates the bound query", async () => {

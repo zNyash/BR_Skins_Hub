@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { DESCRIPTION_MAX } from "$lib/limits";
 import type { Id } from "$convex/_generated/dataModel";
-import { MAX_OSK_BYTES } from "$lib/osk";
+import { MAX_OSK_BYTES } from "$lib/osk/osk";
 import { normalizeTags } from "$lib/tags";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
 

@@ -8,9 +8,9 @@
 	import { Input } from "$comp/ui/input";
 	import type { Id } from "$convex/_generated/dataModel";
 	import { request } from "$lib/api";
-	import { uploadOsk, type OskStatus } from "$lib/drive-upload";
-	import { readOsk } from "$lib/osk";
-	import OskDropzone from "../osk-dropzone.svelte";
+	import { uploadOsk, type OskStatus } from "$lib/osk/drive-upload";
+	import { readOsk } from "$lib/osk/osk";
+	import OskDropzone from "../components/osk-dropzone.svelte";
 
 	type Props = {
 		open: boolean;

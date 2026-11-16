@@ -10,7 +10,7 @@
 	import type { SkinWithPlayers } from "$lib/types";
 	import { parseTab, setupFilled, type EditorTab } from "../../derive";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
-	import EditorFrame from "../../editor-frame.svelte";
+	import EditorFrame from "../../components/editor-frame.svelte";
 	import { registerEditor, unsaved } from "../../unsaved.svelte";
 	import type { PlayersContext } from "../+layout.svelte";
 	import LinksTab from "./links-tab.svelte";

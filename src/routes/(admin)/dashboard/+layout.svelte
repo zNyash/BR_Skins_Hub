@@ -7,10 +7,10 @@
 		serializeLayout,
 		showPinned,
 		type DashboardLayout
-	} from "$lib/dashboard-layout";
+	} from "./dashboard-layout";
 	import BottomTabs from "./shell/bottom-tabs.svelte";
 	import Rail from "./shell/rail.svelte";
-	import UnsavedBar from "./unsaved-bar.svelte";
+	import UnsavedBar from "./components/unsaved-bar.svelte";
 
 	let { data, children } = $props();
 

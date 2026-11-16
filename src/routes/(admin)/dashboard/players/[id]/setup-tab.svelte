@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import type { Doc } from "$convex/_generated/dataModel";
-	import { hasSetup, linkedDevices, type LinkedDevice } from "$lib/setup";
+	import { hasSetup, linkedDevices, type LinkedDevice } from "$lib/setup/setup";
 	import SetupPreview from "./setup-preview.svelte";
 
 	/** Read-only: the setup is edited on the player's own profile. */

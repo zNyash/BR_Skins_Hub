@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import Harness from "./unsaved-harness.svelte";
+import Harness from "./__tests__/unsaved-harness.svelte";
 import { unsaved } from "./unsaved.svelte";
 
 afterEach(() => vi.useRealTimers());

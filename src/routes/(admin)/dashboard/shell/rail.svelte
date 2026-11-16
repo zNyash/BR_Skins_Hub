@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import Icon from "$comp/icon.svelte";
-	import { resizable } from "$lib/resizable";
+	import { resizable } from "../resizable";
 	import { cn } from "$lib/utils";
 
 	let {

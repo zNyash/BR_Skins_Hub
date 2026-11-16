@@ -2,9 +2,9 @@ import { onDestroy, tick, untrack } from "svelte";
 import { toast } from "svelte-sonner";
 import { invalidate } from "$app/navigation";
 import { request } from "$lib/api";
-import { uploadOsk, type OskStatus } from "$lib/drive-upload";
+import { uploadOsk, type OskStatus } from "$lib/osk/drive-upload";
 import type { SkinWithPlayers } from "$lib/types";
-import { createUploadThing } from "$lib/uploadthing";
+import { createUploadThing } from "../../uploadthing";
 import { resolveImageUrls, type ImageItem } from "../../skin-images";
 import {
 	draftChanged,

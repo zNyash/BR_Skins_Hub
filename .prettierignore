@@ -13,3 +13,6 @@ convex/_generated
 
 # Local agent workspace
 .superpowers
+
+# Claude Code local config
+.claude

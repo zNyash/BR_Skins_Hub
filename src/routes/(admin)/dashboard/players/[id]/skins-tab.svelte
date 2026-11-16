@@ -3,7 +3,7 @@
 	import Icon from "$comp/icon.svelte";
 	import { Badge } from "$comp/ui/badge";
 	import type { Id } from "$convex/_generated/dataModel";
-	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/sortable";
+	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
 	import type { SkinWithPlayers } from "$lib/types";
 	import { cn } from "$lib/utils";
 	import AssignSkinsDialog from "../../dialogs/assign-skins-dialog.svelte";

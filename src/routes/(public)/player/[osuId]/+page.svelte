@@ -3,10 +3,10 @@
 	import PageHeading from "$comp/page-heading.svelte";
 	import Popover from "$comp/popover.svelte";
 	import { osuAvatar } from "$lib/osu";
-	import { claimView } from "$lib/views";
+	import { claimView } from "./views";
 	import { openTab } from "./open-tab";
-	import ProfileSidebar from "./profile-sidebar.svelte";
-	import ProfileTabs from "./profile-tabs.svelte";
+	import ProfileSidebar from "./components/profile-sidebar.svelte";
+	import ProfileTabs from "./components/profile-tabs.svelte";
 
 	let { data } = $props();
 
@@ -73,7 +73,7 @@
 			{#if player.previous_usernames && player.previous_usernames.length > 0}
 				<Popover class="px-2 py-1">
 					{#snippet trigger(props)}
-						<button {...props} type="button" class="popover-trigger mb-1 text-start">
+						<button {...props} type="button" class="mb-1 text-start popover-trigger">
 							<h1 class="text-page-title">{player.name}</h1>
 						</button>
 					{/snippet}

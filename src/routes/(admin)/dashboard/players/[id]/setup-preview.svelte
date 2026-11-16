@@ -13,12 +13,12 @@
 		type LinkedDevices,
 		type Setup,
 		type Shape
-	} from "$lib/setup";
+	} from "$lib/setup/setup";
 	import { cn } from "$lib/utils";
-	import FilterChips from "../../../../(public)/player/[osuId]/filter-chips.svelte";
-	import SetupCard from "../../../../(public)/player/[osuId]/setup-card.svelte";
-	import { CARD_INFO } from "../../../../(public)/player/[osuId]/setup-panel.svelte";
-	import TabletDiagram from "../../../../(public)/player/[osuId]/tablet-diagram.svelte";
+	import FilterChips from "../../../../(public)/player/[osuId]/components/tablet-filter-chips.svelte";
+	import SetupCard from "../../../../(public)/player/[osuId]/components/setup-card.svelte";
+	import { CARD_INFO } from "../../../../(public)/player/[osuId]/components/setup-panel.svelte";
+	import TabletDiagram from "../../../../(public)/player/[osuId]/components/tablet-diagram.svelte";
 
 	/**
 	 * A read-only copy of the profile's Setup tab (`setup-panel.svelte`) for the dashboard editor.

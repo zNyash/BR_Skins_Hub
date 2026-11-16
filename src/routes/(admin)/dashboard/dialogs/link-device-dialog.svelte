@@ -5,8 +5,8 @@
 	import DevicePicker from "$comp/device-picker.svelte";
 	import * as Dialog from "$comp/ui/dialog";
 	import { request } from "$lib/api";
-	import type { PickerDevice } from "$lib/device-catalog";
-	import { DEVICE_LABELS } from "$lib/devices";
+	import type { PickerDevice } from "$lib/setup/device-catalog";
+	import { DEVICE_LABELS } from "$lib/setup/devices";
 	import type { Device } from "$lib/types";
 	import type { LinkGroup } from "../setup-link-groups";
 

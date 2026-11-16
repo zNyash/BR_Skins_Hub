@@ -36,32 +36,33 @@
 **Files:** moves listed below; `.prettierignore`; `CLAUDE.md`; every importer of a moved file.
 
 **Interfaces:**
+
 - Produces: final paths used by all later tasks (table below).
 
 Moves (`git mv`, then fix imports; prefer `$lib/...` for shared code and relative imports inside a route):
 
-| From | To | Why |
-|---|---|---|
-| `src/lib/components/hold-button.svelte` | delete | no importers |
-| `src/lib/views.ts` (+test) | `src/routes/(public)/player/[osuId]/views.ts` | player page only |
-| `src/lib/edit-mode.ts` | `…/player/[osuId]/edit-mode.ts` | player page only |
-| `src/lib/profile-tabs.ts` (+test) | `…/player/[osuId]/profile-tabs.ts` | player page only |
-| `src/lib/otd.ts` (+test) | `…/player/[osuId]/otd.ts` | player page only |
-| player `.svelte` files (about-panel, colors-card, filter-chips, link-button, links-card, preferences-card, profile-sidebar, profile-tabs, settings-tab, setup-card, setup-dialog, setup-panel, tab-order-card, tablet-diagram) + `profile-tabs.svelte.test.ts` | `…/player/[osuId]/components/` | route folder would exceed ~15 files |
-| `src/lib/dashboard-layout.ts` (+test) | `src/routes/(admin)/dashboard/dashboard-layout.ts` | dashboard only |
-| `src/lib/resizable.ts` (+test) | `src/routes/(admin)/dashboard/resizable.ts` | dashboard only (my call: overrides the spec's `actions/` sketch, per the spec's "one route → route folder" rule) |
-| `src/lib/uploadthing.ts` | `src/routes/(admin)/dashboard/uploadthing.ts` | dashboard only |
-| `src/lib/components/{empty-state,tag-chip}.svelte` | `src/routes/(admin)/dashboard/components/` | dashboard only |
-| dashboard `editor-frame, list-pane (+test, harness), osk-dropzone, unsaved-bar` | `src/routes/(admin)/dashboard/components/` | dashboard root would exceed ~15 files |
-| `src/lib/constants.ts` | `src/routes/(public)/constants.ts` | `(public)` layout only |
-| `src/lib/components/{navbar,user-icon}.svelte` | `src/routes/(public)/components/` | `(public)` layout only |
-| `src/lib/sortable.ts` (+test) | `src/lib/actions/sortable.ts` | shared `use:` action |
-| `src/lib/{osk,osk-optimize,osk-optimize.worker,drive-upload}.ts` (+tests) | `src/lib/osk/` | topic |
-| `src/lib/{setup,devices,device-catalog}.ts` (+tests) | `src/lib/setup/` | topic (my call: `links`, `limits`, `tags` stay top-level; they aren't setup) |
-| `src/lib/platform.ts` (+test), `components/{search-toolbar,filter-chips}.svelte` (+tests) | `src/lib/components/search/` | topic; `platform` only serves the toolbar |
-| `components/{skin-card,image-carousel}.svelte` | `src/lib/components/skin/` | topic |
-| `src/lib/server/rateLimit.ts` (+test) | `src/lib/server/rate-limit.ts` | kebab-case |
-| every `*-harness.svelte` | `__tests__/` next to the component it serves, test files import from there | harnesses out of component folders |
+| From                                                                                                                                                                                                                                                           | To                                                                         | Why                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/lib/components/hold-button.svelte`                                                                                                                                                                                                                        | delete                                                                     | no importers                                                                                                     |
+| `src/lib/views.ts` (+test)                                                                                                                                                                                                                                     | `src/routes/(public)/player/[osuId]/views.ts`                              | player page only                                                                                                 |
+| `src/lib/edit-mode.ts`                                                                                                                                                                                                                                         | `…/player/[osuId]/edit-mode.ts`                                            | player page only                                                                                                 |
+| `src/lib/profile-tabs.ts` (+test)                                                                                                                                                                                                                              | `…/player/[osuId]/profile-tabs.ts`                                         | player page only                                                                                                 |
+| `src/lib/otd.ts` (+test)                                                                                                                                                                                                                                       | `…/player/[osuId]/otd.ts`                                                  | player page only                                                                                                 |
+| player `.svelte` files (about-panel, colors-card, filter-chips, link-button, links-card, preferences-card, profile-sidebar, profile-tabs, settings-tab, setup-card, setup-dialog, setup-panel, tab-order-card, tablet-diagram) + `profile-tabs.svelte.test.ts` | `…/player/[osuId]/components/`                                             | route folder would exceed ~15 files                                                                              |
+| `src/lib/dashboard-layout.ts` (+test)                                                                                                                                                                                                                          | `src/routes/(admin)/dashboard/dashboard-layout.ts`                         | dashboard only                                                                                                   |
+| `src/lib/resizable.ts` (+test)                                                                                                                                                                                                                                 | `src/routes/(admin)/dashboard/resizable.ts`                                | dashboard only (my call: overrides the spec's `actions/` sketch, per the spec's "one route → route folder" rule) |
+| `src/lib/uploadthing.ts`                                                                                                                                                                                                                                       | `src/routes/(admin)/dashboard/uploadthing.ts`                              | dashboard only                                                                                                   |
+| `src/lib/components/{empty-state,tag-chip}.svelte`                                                                                                                                                                                                             | `src/routes/(admin)/dashboard/components/`                                 | dashboard only                                                                                                   |
+| dashboard `editor-frame, list-pane (+test, harness), osk-dropzone, unsaved-bar`                                                                                                                                                                                | `src/routes/(admin)/dashboard/components/`                                 | dashboard root would exceed ~15 files                                                                            |
+| `src/lib/constants.ts`                                                                                                                                                                                                                                         | `src/routes/(public)/constants.ts`                                         | `(public)` layout only                                                                                           |
+| `src/lib/components/{navbar,user-icon}.svelte`                                                                                                                                                                                                                 | `src/routes/(public)/components/`                                          | `(public)` layout only                                                                                           |
+| `src/lib/sortable.ts` (+test)                                                                                                                                                                                                                                  | `src/lib/actions/sortable.ts`                                              | shared `use:` action                                                                                             |
+| `src/lib/{osk,osk-optimize,osk-optimize.worker,drive-upload}.ts` (+tests)                                                                                                                                                                                      | `src/lib/osk/`                                                             | topic                                                                                                            |
+| `src/lib/{setup,devices,device-catalog}.ts` (+tests)                                                                                                                                                                                                           | `src/lib/setup/`                                                           | topic (my call: `links`, `limits`, `tags` stay top-level; they aren't setup)                                     |
+| `src/lib/platform.ts` (+test), `components/{search-toolbar,filter-chips}.svelte` (+tests)                                                                                                                                                                      | `src/lib/components/search/`                                               | topic; `platform` only serves the toolbar                                                                        |
+| `components/{skin-card,image-carousel}.svelte`                                                                                                                                                                                                                 | `src/lib/components/skin/`                                                 | topic                                                                                                            |
+| `src/lib/server/rateLimit.ts` (+test)                                                                                                                                                                                                                          | `src/lib/server/rate-limit.ts`                                             | kebab-case                                                                                                       |
+| every `*-harness.svelte`                                                                                                                                                                                                                                       | `__tests__/` next to the component it serves, test files import from there | harnesses out of component folders                                                                               |
 
 - [ ] **Step 1: Lint baseline.** Add `.claude` to `.prettierignore`; run `bunx prettier --write src/lib/server/uploadthing.ts`. Run `bun run lint`, expected: exit 0.
 - [ ] **Step 2: Apply the moves above,** fixing every import. Two `filter-chips.svelte` exist: read both; if they render the same thing, keep one in `components/search/`; otherwise rename the player one to what it shows (e.g. `setup-filter-chips.svelte`).
@@ -76,6 +77,7 @@ Moves (`git mv`, then fix imports; prefer `$lib/...` for shared code and relativ
 **Files:** `src/lib/types.ts`, `src/routes/+layout.server.ts`, `src/routes/+layout.svelte`, `src/lib/hue.ts`, `src/routes/(public)/player/[osuId]/+page.server.ts` and its readers, `src/routes/(admin)/dashboard/+layout.server.ts` and its readers, `src/routes/(public)/constants.ts`, `src/routes/(admin)/dashboard/skins/[id]/skin-fields.ts` (+test, draft, form), dashboard layouts/pages using context.
 
 **Interfaces:**
+
 - Produces: `AuthUser { osu_id; is_admin; username; player_id; avatar_url; hue; use_my_color }`; player page data `{ player, page_hue, edit_mode }`; dashboard data `{ …, device_sync, ignored_models }`; `CREATOR = { name, osu_id }`; `SkinDraft.player_ids`.
 - Produces contexts, each defined in the file that provides it:
   - `dashboard/+layout.svelte`: `export const [getDashboardLayout, setDashboardLayout] = createContext<{ isDesktop: boolean }>()` (move to a `dashboard/context.ts` if a `.svelte` module export is awkward).
@@ -97,6 +99,7 @@ Moves (`git mv`, then fix imports; prefer `$lib/...` for shared code and relativ
 **Files:** `src/lib/server/auth.ts` (+test), `src/hooks.server.ts` (+test), `src/routes/auth/{login,callback,logout}/+server.ts`, `src/routes/auth/callback/callback.test.ts`, `src/lib/server/uploadthing.ts`, `src/lib/server/rate-limit.ts` (+test).
 
 **Interfaces (all in `$lib/server/auth`):**
+
 - `export const SESSION_COOKIE = "__Host-session"`
 - `export const COOKIE_OPTIONS = { path: "/", httpOnly: true, secure: true, sameSite: "lax" } as const`
 - `createSessionToken(user: SessionUser): Promise<string>`: HS256, `iss: "br-skins-hub"`, `aud: "br-skins-hub:session"`, `iat`, `exp: 30d`.
@@ -123,6 +126,7 @@ Moves (`git mv`, then fix imports; prefer `$lib/...` for shared code and relativ
 **Files:** whole repo except `components/ui/` and `convex/_generated/`.
 
 **Interfaces:**
+
 - Produces: the PR's "old → new" table, kept in `docs/superpowers/notes/2026-11-16-review-changes.md` while working (local-only: add the path to `.git/info/exclude`), pasted into the PR body later.
 
 - [ ] **Step 1: Repetition.** Look for logic repeated 3+ times (same steps, maybe different names): load/invalidate/toast patterns in dashboard drafts (`player-draft`, `skin-draft`, `device-draft`), API route boilerplate, `resolve("/(public)/player/[osuId]", …)` link building (6+ sites), cookie reads. Extract each into a function/component named for what it does, placed by the structure rules. Record each in the table.

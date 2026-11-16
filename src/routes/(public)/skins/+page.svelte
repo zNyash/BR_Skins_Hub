@@ -1,7 +1,7 @@
 <script lang="ts">
 	import PageHeading from "$comp/page-heading.svelte";
-	import SearchToolbar from "$comp/search-toolbar.svelte";
-	import SkinCard from "$comp/skin-card.svelte";
+	import SearchToolbar from "$comp/search/search-toolbar.svelte";
+	import SkinCard from "$comp/skin/skin-card.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";

@@ -2,7 +2,7 @@ import { resolve as resolvePath } from "$app/paths";
 import Fuse from "fuse.js";
 import type { Doc } from "$convex/_generated/dataModel";
 import { DEVICE_TYPES } from "$convex/validators";
-import { DEVICE_LABELS } from "$lib/devices";
+import { DEVICE_LABELS } from "$lib/setup/devices";
 import { osuAvatar } from "$lib/osu";
 import { apply } from "$lib/search/apply";
 import { resolve } from "$lib/search/parse";

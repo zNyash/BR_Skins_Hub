@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 import { env } from "$env/dynamic/private";
-import { letterFolder } from "$lib/osk";
+import { letterFolder } from "$lib/osk/osk";
 
 /** Uploads skins to the admin's Google Drive with a refresh token from env vars. Plain REST, no SDK. */
 

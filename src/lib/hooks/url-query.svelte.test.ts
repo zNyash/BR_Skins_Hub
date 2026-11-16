@@ -22,7 +22,7 @@ vi.mock("$app/state", () => ({
 	}
 }));
 
-import Harness from "./url-query-harness.svelte";
+import Harness from "./__tests__/url-query-harness.svelte";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getContext } from "svelte";
 	import { page } from "$app/state";
-	import EmptyState from "$comp/empty-state.svelte";
+	import EmptyState from "../../components/empty-state.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import type { PlayersContext } from "../+layout.svelte";
 	import PlayerForm from "./player-form.svelte";

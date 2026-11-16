@@ -1,7 +1,7 @@
 import { error } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
 import { convex } from "$lib/server/convex";
-import { EDIT_MODE_COOKIE } from "$lib/edit-mode";
+import { EDIT_MODE_COOKIE } from "./edit-mode";
 
 export async function load({ params, depends, cookies }) {
 	depends("app:player:" + params.osuId);
