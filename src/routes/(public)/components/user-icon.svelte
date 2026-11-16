@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
+	import { playerPath } from "$lib/paths";
 	import { page } from "$app/state";
 	import Icon from "$comp/icon.svelte";
 	import IOsuStandard from "$comp/icons/i-osu-standard.svelte";
@@ -38,22 +38,14 @@
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="end">
 				<DropdownMenu.Group>
-					<a
-						href={resolve("/(public)/player/[osuId]", { osuId: String(user.osu_id) })}
-						class="contents"
-					>
+					<a href={playerPath(user.osu_id)} class="contents">
 						<DropdownMenu.Item>
 							<Icon name="user-round" class="size-4" />
 							Skin Page
 						</DropdownMenu.Item>
 					</a>
 					{#if user.player_id}
-						<a
-							href="{resolve('/(public)/player/[osuId]', {
-								osuId: String(user.osu_id)
-							})}?tab=settings"
-							class="contents"
-						>
+						<a href="{playerPath(user.osu_id)}?tab=settings" class="contents">
 							<DropdownMenu.Item>
 								<Icon name="settings" class="size-4" />
 								Settings

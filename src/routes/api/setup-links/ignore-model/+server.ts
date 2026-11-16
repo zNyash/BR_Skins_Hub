@@ -1,6 +1,6 @@
 import { api } from "$convex/_generated/api";
 import { requireAdmin } from "$lib/server/auth";
-import { mutate } from "$lib/server/convex";
+import { mutateAsServer } from "$lib/server/convex";
 import { ignoreModelBody, unignoreModelBody } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
@@ -10,7 +10,7 @@ export const POST: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
 	const body = await parseBody(event.request, ignoreModelBody);
 
-	await mutate(api.setupLinks.ignoreModel, { ...body, actor_osu_id: admin.osu_id });
+	await mutateAsServer(api.setupLinks.ignoreModel, { ...body, actor_osu_id: admin.osu_id });
 	return new Response(null, { status: 204 });
 };
 
@@ -18,6 +18,6 @@ export const DELETE: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
 	const body = await parseBody(event.request, unignoreModelBody);
 
-	await mutate(api.setupLinks.unignoreModel, { ...body, actor_osu_id: admin.osu_id });
+	await mutateAsServer(api.setupLinks.unignoreModel, { ...body, actor_osu_id: admin.osu_id });
 	return new Response(null, { status: 204 });
 };

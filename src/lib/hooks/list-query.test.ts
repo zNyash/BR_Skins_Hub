@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Doc } from "$convex/_generated/dataModel";
 import type { PlayerSkin } from "$lib/types";
-import { apply } from "$lib/search/apply";
-import { resolve } from "$lib/search/parse";
+import { applyQuery } from "$lib/search/apply";
+import { parseQuery } from "$lib/search/parse";
 import { DEVICE_LIST, PLAYER_LIST, PLAYER_SKIN_LIST, SKIN_LIST } from "./list-query.svelte";
 
 const player = (over: Partial<Doc<"players">>) =>
@@ -20,16 +20,16 @@ const skin = (over: Partial<Doc<"skins">>) =>
 
 describe("default sorts", () => {
 	it("PLAYER_SKIN_LIST defaults to custom ascending", () => {
-		expect(resolve("", PLAYER_SKIN_LIST).sort).toEqual({ key: "custom", dir: "asc" });
+		expect(parseQuery("", PLAYER_SKIN_LIST).sort).toEqual({ key: "custom", dir: "asc" });
 	});
 
 	it("SKIN_LIST defaults to uploaded descending", () => {
-		expect(resolve("", SKIN_LIST).sort).toEqual({ key: "uploaded", dir: "desc" });
+		expect(parseQuery("", SKIN_LIST).sort).toEqual({ key: "uploaded", dir: "desc" });
 	});
 
 	it("PLAYER_LIST and DEVICE_LIST default to name ascending", () => {
-		expect(resolve("", PLAYER_LIST).sort).toEqual({ key: "name", dir: "asc" });
-		expect(resolve("", DEVICE_LIST).sort).toEqual({ key: "name", dir: "asc" });
+		expect(parseQuery("", PLAYER_LIST).sort).toEqual({ key: "name", dir: "asc" });
+		expect(parseQuery("", DEVICE_LIST).sort).toEqual({ key: "name", dir: "asc" });
 	});
 });
 
@@ -48,7 +48,7 @@ describe("PLAYER_SKIN_LIST", () => {
 describe("PLAYER_LIST", () => {
 	it("still finds a player by an old username", () => {
 		const list = [player({ name: "Rafis", previous_usernames: ["oldnick"] }), player({})];
-		const r = apply(list, resolve("oldnick", PLAYER_LIST), PLAYER_LIST, undefined);
+		const r = applyQuery(list, parseQuery("oldnick", PLAYER_LIST), PLAYER_LIST, undefined);
 		expect(r.map((p) => p.name)).toEqual(["Rafis"]);
 	});
 
@@ -58,7 +58,7 @@ describe("PLAYER_LIST", () => {
 			player({ name: "b", updated_at: new Date(2025, 0, 1).getTime() })
 		];
 		const q = (text: string) =>
-			apply(list, resolve(text, PLAYER_LIST), PLAYER_LIST, undefined).map((p) => p.name);
+			applyQuery(list, parseQuery(text, PLAYER_LIST), PLAYER_LIST, undefined).map((p) => p.name);
 		expect(q("tag:mania")).toEqual(["a"]);
 		expect(q("updated:2026-10")).toEqual(["a"]);
 	});
@@ -81,7 +81,7 @@ describe("SKIN_LIST", () => {
 			skin({ name: "c", download_count: 500 })
 		];
 		const q = (text: string) =>
-			apply(list, resolve(text, SKIN_LIST), SKIN_LIST, undefined).map((s) => s.name);
+			applyQuery(list, parseQuery(text, SKIN_LIST), SKIN_LIST, undefined).map((s) => s.name);
 		expect(q("downloads:>10 sort:downloads")).toEqual(["c", "b"]);
 		expect(q("author:white")).toEqual(["a"]);
 	});
@@ -97,7 +97,7 @@ describe("DEVICE_LIST", () => {
 			{ name: "Wacom", type: "tablet" },
 			{ name: "G Pro", type: "mouse" }
 		] as unknown as Doc<"devices">[];
-		const r = apply(list, resolve("type:mouse", DEVICE_LIST), DEVICE_LIST, undefined);
+		const r = applyQuery(list, parseQuery("type:mouse", DEVICE_LIST), DEVICE_LIST, undefined);
 		expect(r.map((d) => d.name)).toEqual(["G Pro"]);
 	});
 });

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Doc, Id } from "$convex/_generated/dataModel";
 import type { SkinWithPlayers } from "$lib/types";
-import { apply } from "$lib/search/apply";
-import { resolve } from "$lib/search/parse";
+import { applyQuery } from "$lib/search/apply";
+import { parseQuery } from "$lib/search/parse";
 import {
 	DASHBOARD_PLAYER_LIST,
 	DASHBOARD_SKIN_LIST,
@@ -126,13 +126,13 @@ describe("DASHBOARD_PLAYER_LIST", () => {
 	const ctx = { skinCounts: new Map([[b._id, 1]]), now: NOW };
 
 	it("resolves is:no-skins and filters with ctx", () => {
-		const r = resolve("is:no-skins", DASHBOARD_PLAYER_LIST);
+		const r = parseQuery("is:no-skins", DASHBOARD_PLAYER_LIST);
 		expect(r.tokens.map((t) => t.status)).toEqual(["filter"]);
-		expect(apply([a, b], r, DASHBOARD_PLAYER_LIST, ctx)).toEqual([a]);
+		expect(applyQuery([a, b], r, DASHBOARD_PLAYER_LIST, ctx)).toEqual([a]);
 	});
 
 	it("marks an unknown is: value invalid and defaults to updated", () => {
-		const r = resolve("is:bogus", DASHBOARD_PLAYER_LIST);
+		const r = parseQuery("is:bogus", DASHBOARD_PLAYER_LIST);
 		expect(r.tokens[0].status).toBe("invalid");
 		expect(r.sort).toEqual({ key: "updated", dir: "desc" });
 	});
@@ -145,14 +145,14 @@ describe("DASHBOARD_SKIN_LIST", () => {
 
 	it("filters by is: and player: (old usernames too)", () => {
 		const q = (text: string) =>
-			apply([s1, s2], resolve(text, DASHBOARD_SKIN_LIST), DASHBOARD_SKIN_LIST, undefined);
+			applyQuery([s1, s2], parseQuery(text, DASHBOARD_SKIN_LIST), DASHBOARD_SKIN_LIST, undefined);
 		expect(q("is:no-players")).toEqual([s2]);
 		expect(q("player:raf")).toEqual([s1]);
 		expect(q("player:oldn")).toEqual([s1]);
 	});
 
 	it("defaults to updated", () => {
-		expect(resolve("", DASHBOARD_SKIN_LIST).sort.key).toBe("updated");
+		expect(parseQuery("", DASHBOARD_SKIN_LIST).sort.key).toBe("updated");
 	});
 });
 

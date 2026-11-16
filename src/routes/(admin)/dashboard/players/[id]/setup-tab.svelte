@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
+	import { playerPath } from "$lib/paths";
 	import { page } from "$app/state";
 	import type { Doc } from "$convex/_generated/dataModel";
 	import { hasSetup, linkedDevices, type LinkedDevice } from "$lib/setup/setup";
@@ -11,9 +11,7 @@
 	// The dashboard layout loads the whole catalog.
 	const devices = $derived(linkedDevices(player.setup, page.data.devices as LinkedDevice[]));
 
-	const profileSetup = $derived(
-		resolve("/(public)/player/[osuId]", { osuId: String(player.osu_id) }) + "?tab=setup"
-	);
+	const profileSetup = $derived(playerPath(player.osu_id) + "?tab=setup");
 </script>
 
 <div class="flex flex-col gap-4">

@@ -1,6 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-import { deviceFields, deviceType, playerLink, profileTab, setup } from "./validators";
+import { deviceFields, deviceType, playerLink, playerSetup, profileTab } from "./validators";
 
 export default defineSchema({
 	/* ------- */
@@ -19,7 +19,7 @@ export default defineSchema({
 		tab_order: v.optional(v.array(profileTab)),
 		links: v.optional(v.array(playerLink)),
 		/** Keyboard, tablet, mouse, monitor, in-game and PC cards for the Setup tab. */
-		setup: v.optional(setup),
+		setup: v.optional(playerSetup),
 		views: v.optional(v.number()),
 		tags: v.optional(v.array(v.string())),
 		/** Last content change (edits, osu! syncs). Not bumped by views or skin assignments. */

@@ -1,6 +1,6 @@
 import Fuse from "fuse.js";
 import { dateRange } from "./parse";
-import type { Filter, ListConfig, Op, Resolved } from "./types";
+import type { Filter, ListConfig, Op, ParsedQuery } from "./types";
 
 function compareOp(op: Op, actual: number, value: number): boolean {
 	if (op === ">") return actual > value;
@@ -32,9 +32,9 @@ function matches<T, C>({ field, op, value }: Filter<T, C>, item: T, ctx: C): boo
 	return actual >= start && actual < end;
 }
 
-export function apply<T, C>(
+export function applyQuery<T, C>(
 	items: readonly T[],
-	r: Resolved<T, C>,
+	r: ParsedQuery<T, C>,
 	config: ListConfig<T, C>,
 	ctx: C
 ): T[] {

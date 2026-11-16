@@ -64,7 +64,7 @@
 	const segments = $derived.by(() => {
 		const out: { text: string; status?: "text" | "filter" | "invalid"; key?: string }[] = [];
 		let at = 0;
-		for (const t of list.resolved.tokens) {
+		for (const t of list.parsed.tokens) {
 			if (t.start > at) out.push({ text: text.slice(at, t.start) });
 			const raw = text.slice(t.start, t.end);
 			if (t.status === "filter") {
@@ -155,7 +155,7 @@
 			open = true;
 			return true;
 		}
-		const token = list.resolved.tokens.find((t) => t.start < caret && caret <= t.end);
+		const token = list.parsed.tokens.find((t) => t.start < caret && caret <= t.end);
 		if (token?.status !== "filter" || /\s/.test(text[token.end] ?? "")) return false;
 		list.query.value = text.slice(0, token.end) + " " + text.slice(token.end);
 		tick().then(() => {

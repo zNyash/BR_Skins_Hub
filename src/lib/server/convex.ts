@@ -5,7 +5,7 @@ import type { FunctionArgs, FunctionReference, FunctionReturnType } from "convex
 import { CONVEX_SERVER_SECRET } from "$env/static/private";
 import { PUBLIC_CONVEX_URL } from "$env/static/public";
 
-/** For public queries. Protected functions go through serverQuery/mutate, which add the secret. */
+/** For public queries. Protected functions go through queryAsServer/mutateAsServer, which add the secret. */
 export const convex = new ConvexHttpClient(PUBLIC_CONVEX_URL);
 
 type WithoutSecret<F extends FunctionReference<"query" | "mutation">> = Omit<
@@ -13,7 +13,7 @@ type WithoutSecret<F extends FunctionReference<"query" | "mutation">> = Omit<
 	"secret"
 >;
 
-export async function serverQuery<F extends FunctionReference<"query">>(
+export async function queryAsServer<F extends FunctionReference<"query">>(
 	fn: F,
 	args: WithoutSecret<F>
 ): Promise<FunctionReturnType<F>> {
@@ -24,7 +24,7 @@ export async function serverQuery<F extends FunctionReference<"query">>(
 	}
 }
 
-export async function mutate<F extends FunctionReference<"mutation">>(
+export async function mutateAsServer<F extends FunctionReference<"mutation">>(
 	fn: F,
 	args: WithoutSecret<F>
 ): Promise<FunctionReturnType<F>> {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { playerPath } from "$lib/paths";
 	import RelativeTime from "$comp/relative-time.svelte";
 	import { formatDay } from "$lib/dates";
 	import { resolve } from "$app/paths";
@@ -99,7 +100,7 @@
 				<div class="common-grid">
 					{#each data.skin.players as player (player._id)}
 						<ListRow
-							href={resolve("/(public)/player/[osuId]", { osuId: String(player.osu_id) })}
+							href={playerPath(player.osu_id)}
 							class="rounded-md bg-layer-2 hover:bg-layer-3"
 						>
 							{#snippet leading()}

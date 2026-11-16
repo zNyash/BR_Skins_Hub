@@ -132,7 +132,7 @@
 		() => [q.value, showHidden]
 	);
 
-	const customOrder = $derived(canDragSkins(skins.resolved));
+	const customOrder = $derived(canDragSkins(skins.parsed));
 	const dragEnabled = $derived(ownerEditing && customOrder);
 
 	function moveSkin(from: number, to: number) {

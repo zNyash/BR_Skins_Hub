@@ -1,4 +1,4 @@
-import type { Dir, Filter, ListConfig, Op, Resolved, Token, TokenState } from "./types";
+import type { Dir, Filter, ListConfig, Op, ParsedQuery, Token, TokenState } from "./types";
 
 const PAIR = /^(-?)([a-z][a-z-]*):(>=|<=|>|<)?(.*)$/is;
 const KEY_PREFIX = /^-?([a-z][a-z-]*):/i;
@@ -82,7 +82,7 @@ export function dateRange(value: string): [start: number, end: number] | null {
 	return [new Date(year, 0, 1).getTime(), new Date(year + 1, 0, 1).getTime()];
 }
 
-export function resolve<T, C>(text: string, config: ListConfig<T, C>): Resolved<T, C> {
+export function parseQuery<T, C>(text: string, config: ListConfig<T, C>): ParsedQuery<T, C> {
 	const defaultSort = config.sorts.find((s) => s.key === config.defaultSort) ?? config.sorts[0];
 	let sort: { key: string; dir: Dir } = { key: defaultSort.key, dir: defaultSort.dir };
 	const filters: Filter<T, C>[] = [];

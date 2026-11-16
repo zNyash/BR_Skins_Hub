@@ -10,7 +10,7 @@ import {
 	SESSION_COOKIE
 } from "$lib/server/auth";
 import { safeRedirectTarget } from "$lib/server/redirect";
-import { mutate } from "$lib/server/convex";
+import { mutateAsServer } from "$lib/server/convex";
 import { api } from "$convex/_generated/api";
 
 export async function GET(event: RequestEvent) {
@@ -32,14 +32,14 @@ export async function GET(event: RequestEvent) {
 	});
 	if (!profile) redirect(302, "/auth/login");
 
-	await mutate(api.auth.upsertUser, {
+	await mutateAsServer(api.auth.upsertUser, {
 		osu_id: profile.id,
 		username: profile.username
 	});
 
 	// Logging in is a free, fresh osu! profile, so fully sync the player if they have a page.
 	// Never create one here: players are only added by admins.
-	await mutate(api.players.syncFromOsu, {
+	await mutateAsServer(api.players.syncFromOsu, {
 		osu_id: profile.id,
 		name: profile.username,
 		cover_url: profile.cover_url,

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
+	import { playerPath } from "$lib/paths";
 	import PageHeading from "$comp/page-heading.svelte";
 	import Avatar from "$comp/avatar.svelte";
 	import ListRow from "$comp/list-row.svelte";
@@ -22,10 +22,7 @@
 		/>
 		<div class="common-grid">
 			{#each players.results as player (player._id)}
-				<ListRow
-					href={resolve(`/(public)/player/[osuId]`, { osuId: String(player.osu_id) })}
-					backgroundImage={player.cover_url}
-				>
+				<ListRow href={playerPath(player.osu_id)} backgroundImage={player.cover_url}>
 					{#snippet leading()}
 						<Avatar size="sm" osuId={player.osu_id} />
 					{/snippet}

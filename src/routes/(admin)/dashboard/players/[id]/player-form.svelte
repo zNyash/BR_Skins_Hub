@@ -1,8 +1,8 @@
 <script lang="ts">
+	import { playerPath } from "$lib/paths";
 	import { getPlayersList } from "../../context";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
-	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import type { Doc } from "$convex/_generated/dataModel";
 	import Avatar from "$comp/avatar.svelte";
@@ -94,7 +94,7 @@
 	{/snippet}
 	{#snippet actions()}
 		<a
-			href={resolve("/(public)/player/[osuId]", { osuId: String(player.osu_id) })}
+			href={playerPath(player.osu_id)}
 			target="_blank"
 			class="shrink-0 text-accent-color hover:underline"
 		>

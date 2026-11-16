@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { playerPath } from "$lib/paths";
 	import { ScrollState } from "runed";
-	import { resolve } from "$app/paths";
 	import Navbar from "./components/navbar.svelte";
 	import { CREATOR } from "./constants";
 
@@ -25,10 +25,7 @@
 
 <footer class="border-t border-layer-2 py-6 text-center text-label text-text-muted">
 	Made by
-	<a
-		href={resolve("/(public)/player/[osuId]", { osuId: String(CREATOR.osu_id) })}
-		class="text-body-strong text-text hover:text-accent-color"
-	>
+	<a href={playerPath(CREATOR.osu_id)} class="text-body-strong text-text hover:text-accent-color">
 		{CREATOR.name}
 	</a>
 </footer>

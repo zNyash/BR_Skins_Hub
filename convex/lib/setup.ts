@@ -1,7 +1,7 @@
 import type { Infer } from "convex/values";
-import type { setup } from "../validators";
+import type { playerSetup } from "../validators";
 
-export type Setup = Infer<typeof setup>;
+export type Setup = Infer<typeof playerSetup>;
 export type SetupPatch = { [K in keyof Setup]?: Setup[K] | null };
 
 /** A card without its undefined fields and an empty storage list, or null if nothing is left. */

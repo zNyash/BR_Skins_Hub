@@ -2,7 +2,10 @@ import { isRedirect, type RequestEvent } from "@sveltejs/kit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./+server";
 
-const { authorize, mutate } = vi.hoisted(() => ({ authorize: vi.fn(), mutate: vi.fn() }));
+const { authorize, mutateAsServer } = vi.hoisted(() => ({
+	authorize: vi.fn(),
+	mutateAsServer: vi.fn()
+}));
 
 vi.mock("$env/static/private", () => ({
 	OSU_CLIENT_ID: "1",
@@ -10,7 +13,7 @@ vi.mock("$env/static/private", () => ({
 	CURRENT_DOMAIN: "https://brskins.com"
 }));
 vi.mock("osu-api-extended", () => ({ auth: { authorize } }));
-vi.mock("$lib/server/convex", () => ({ mutate }));
+vi.mock("$lib/server/convex", () => ({ mutateAsServer }));
 vi.mock("$lib/server/auth", () => ({
 	createSessionToken: async () => "token",
 	SESSION_COOKIE: "__Host-session",
@@ -44,7 +47,7 @@ async function location(event: RequestEvent) {
 
 beforeEach(() => {
 	authorize.mockReset().mockResolvedValue({ id: 1, username: "Tester", cover_url: "" });
-	mutate.mockReset();
+	mutateAsServer.mockReset();
 });
 
 describe("GET /auth/callback", () => {

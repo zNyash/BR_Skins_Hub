@@ -2,7 +2,7 @@ import { error } from "@sveltejs/kit";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import { isAdmin, requireUser } from "$lib/server/auth";
-import { mutate } from "$lib/server/convex";
+import { mutateAsServer } from "$lib/server/convex";
 import { fetchOsuProfile } from "$lib/server/osu";
 import { createRateLimiter } from "$lib/server/rate-limit";
 import { osuId } from "$lib/server/schemas";
@@ -20,7 +20,7 @@ export const POST: RequestHandler = async (event) => {
 	const { osu_id } = await parseBody(event.request, SyncBody);
 
 	const profile = await fetchOsuProfile(osu_id);
-	const player = await mutate(api.players.syncFromOsu, {
+	const player = await mutateAsServer(api.players.syncFromOsu, {
 		osu_id,
 		name: profile.username,
 		cover_url: profile.cover_url,
