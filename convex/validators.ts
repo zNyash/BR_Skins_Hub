@@ -164,7 +164,7 @@ export const pcCard = v.object({
 
 const mainInput = v.union(v.literal("tablet"), v.literal("mouse"));
 
-export const setup = v.object({
+export const playerSetup = v.object({
 	main_input: v.optional(mainInput),
 	keyboard: v.optional(keyboardCard),
 	tablet: v.optional(tabletCard),

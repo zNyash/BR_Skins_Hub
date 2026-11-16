@@ -2,12 +2,12 @@ import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import type { Id } from "$convex/_generated/dataModel";
 import { requireAdmin } from "$lib/server/auth";
-import { mutate } from "$lib/server/convex";
+import { mutateAsServer } from "$lib/server/convex";
 import {
 	bio,
 	description,
 	hue,
-	links,
+	playerLinks,
 	playerSkins,
 	tags,
 	trimmedString
@@ -28,7 +28,7 @@ const PlayerBody = v.object({
 			v.transform((names) => names.filter(Boolean))
 		)
 	),
-	links: v.optional(links),
+	links: v.optional(playerLinks),
 	tags: v.optional(tags),
 	skins: playerSkins
 });
@@ -37,7 +37,7 @@ export const PATCH: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
 	const { skins, ...fields } = await parseBody(event.request, PlayerBody);
 
-	await mutate(api.players.update, {
+	await mutateAsServer(api.players.update, {
 		...fields,
 		skins: skins.map((s) => ({ ...s, id: s.id as Id<"skins"> })),
 		actor_osu_id: admin.osu_id,
@@ -48,6 +48,6 @@ export const PATCH: RequestHandler = async (event) => {
 
 export const DELETE: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
-	await mutate(api.players.remove, { actor_osu_id: admin.osu_id, id: event.params.id });
+	await mutateAsServer(api.players.remove, { actor_osu_id: admin.osu_id, id: event.params.id });
 	return new Response(null, { status: 204 });
 };

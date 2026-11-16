@@ -1,7 +1,7 @@
 import { api } from "$convex/_generated/api";
 import { parseLayout, LAYOUT_COOKIE } from "./dashboard-layout";
 import { assertAdminPage } from "$lib/server/auth";
-import { convex, serverQuery } from "$lib/server/convex";
+import { convex, queryAsServer } from "$lib/server/convex";
 
 export async function load({ locals, cookies, depends }) {
 	assertAdminPage(locals);
@@ -14,7 +14,7 @@ export async function load({ locals, cookies, depends }) {
 		convex.query(api.skins.listWithPlayers, {}),
 		convex.query(api.devices.list, {}),
 		convex.query(api.devices.lastSync, {}),
-		serverQuery(api.setupLinks.ignoredModels, {})
+		queryAsServer(api.setupLinks.ignoredModels, {})
 	]);
 	return {
 		players,

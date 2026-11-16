@@ -2,7 +2,7 @@ import { error, json } from "@sveltejs/kit";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import { requireAdmin, requireUser } from "$lib/server/auth";
-import { convex, mutate } from "$lib/server/convex";
+import { convex, mutateAsServer } from "$lib/server/convex";
 import { deviceType } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
@@ -21,6 +21,6 @@ export const POST: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
 	const body = await parseBody(event.request, DeviceBody);
 
-	const id = await mutate(api.devices.upsert, { ...body, actor_osu_id: admin.osu_id });
+	const id = await mutateAsServer(api.devices.upsert, { ...body, actor_osu_id: admin.osu_id });
 	return json({ id }, { status: 201 });
 };

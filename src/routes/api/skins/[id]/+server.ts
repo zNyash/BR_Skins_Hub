@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import type { Id } from "$convex/_generated/dataModel";
 import { requireAdmin } from "$lib/server/auth";
-import { convex, mutate } from "$lib/server/convex";
+import { convex, mutateAsServer } from "$lib/server/convex";
 import { trashDriveFile } from "$lib/server/drive";
 import { convexId, httpUrl, tags, trimmedString } from "$lib/server/schemas";
 import { deleteUploadThingImages } from "$lib/server/uploadthing";
@@ -29,7 +29,7 @@ export const PATCH: RequestHandler = async (event) => {
 	const { player_ids, ...fields } = await parseBody(event.request, SkinBody);
 
 	const before = await convex.query(api.skins.get, { id: event.params.id });
-	await mutate(api.skins.upsert, {
+	await mutateAsServer(api.skins.upsert, {
 		...fields,
 		player_ids: player_ids as Id<"players">[] | undefined,
 		actor_osu_id: admin.osu_id,
@@ -48,7 +48,7 @@ export const PATCH: RequestHandler = async (event) => {
 
 export const DELETE: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
-	const { images, download_url } = await mutate(api.skins.remove, {
+	const { images, download_url } = await mutateAsServer(api.skins.remove, {
 		actor_osu_id: admin.osu_id,
 		id: event.params.id
 	});

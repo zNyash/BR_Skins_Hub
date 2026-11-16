@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import { requireUser } from "$lib/server/auth";
-import { mutate } from "$lib/server/convex";
+import { mutateAsServer } from "$lib/server/convex";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 
@@ -12,6 +12,6 @@ export const PATCH: RequestHandler = async (event) => {
 	const user = requireUser(event);
 	const body = await parseBody(event.request, PreferencesBody);
 
-	await mutate(api.auth.setUseMyColor, { ...body, actor_osu_id: user.osu_id });
+	await mutateAsServer(api.auth.setUseMyColor, { ...body, actor_osu_id: user.osu_id });
 	return new Response(null, { status: 204 });
 };

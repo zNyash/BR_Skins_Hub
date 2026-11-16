@@ -51,7 +51,7 @@ export type ListConfig<T, C = void> = {
 
 export type Filter<T, C> = { field: Field<T, C>; op: Op; value: string; negated: boolean };
 export type TokenState = { start: number; end: number; status: "text" | "filter" | "invalid" };
-export type Resolved<T, C> = {
+export type ParsedQuery<T, C> = {
 	text: string;
 	filters: Filter<T, C>[];
 	sort: { key: string; dir: Dir };

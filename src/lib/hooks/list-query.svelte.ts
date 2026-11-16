@@ -1,11 +1,12 @@
-import { resolve as resolvePath } from "$app/paths";
+import { playerPath } from "$lib/paths";
+import { resolve } from "$app/paths";
 import Fuse from "fuse.js";
 import type { Doc } from "$convex/_generated/dataModel";
 import { DEVICE_TYPES } from "$convex/validators";
 import { DEVICE_LABELS } from "$lib/setup/devices";
 import { osuAvatar } from "$lib/osu";
-import { apply } from "$lib/search/apply";
-import { resolve } from "$lib/search/parse";
+import { applyQuery } from "$lib/search/apply";
+import { parseQuery } from "$lib/search/parse";
 import type { Field, ListConfig, Sort } from "$lib/search/types";
 import type { Device, PlayerSkin } from "$lib/types";
 
@@ -20,15 +21,15 @@ export function useListQuery<T, C = void>(
 	query: { value: string },
 	ctx?: () => C
 ) {
-	const resolved = $derived(resolve(query.value, config));
-	const results = $derived(apply(list(), resolved, config, ctx?.() as C));
+	const parsed = $derived(parseQuery(query.value, config));
+	const results = $derived(applyQuery(list(), parsed, config, ctx?.() as C));
 
 	return {
 		get results() {
 			return results;
 		},
-		get resolved() {
-			return resolved;
+		get parsed() {
+			return parsed;
 		},
 		/** The whole list and the filter context, for the toolbar's suggestions. */
 		get items() {
@@ -38,7 +39,7 @@ export function useListQuery<T, C = void>(
 			return ctx?.() as C;
 		},
 		/** The config's caption for an item under the current free text (e.g. a matched old username). */
-		caption: (item: T) => config.caption?.(item, resolved.text),
+		caption: (item: T) => config.caption?.(item, parsed.text),
 		config,
 		query
 	};
@@ -117,7 +118,7 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	fields: [createdField("added"), updatedField, tagField],
 	sorts: [byName, byCreated("added", "Added"), byUpdated],
 	defaultSort: "name",
-	href: (p) => resolvePath("/(public)/player/[osuId]", { osuId: String(p.osu_id) }),
+	href: (p) => playerPath(p.osu_id),
 	label: (p) => p.name,
 	image: (p) => ({ src: osuAvatar(p.osu_id), shape: "avatar" }),
 	caption: (p, text) => {
@@ -142,7 +143,7 @@ export const SKIN_LIST: ListConfig<Doc<"skins">> = {
 	],
 	sorts: [byCreated("uploaded", "Uploaded"), byName, byUpdated, byDownloads],
 	defaultSort: "uploaded",
-	href: (s) => resolvePath("/(public)/skins/[skinId]", { skinId: s._id }),
+	href: (s) => resolve("/(public)/skins/[skinId]", { skinId: s._id }),
 	label: (s) => s.name,
 	image: (s) => ({ src: s.preview_images[0], shape: "thumb" }),
 	caption: (s) => {

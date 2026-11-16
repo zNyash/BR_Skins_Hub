@@ -1,5 +1,5 @@
-import { apply } from "./apply";
-import { resolve, tokenAt } from "./parse";
+import { applyQuery } from "./apply";
+import { parseQuery, tokenAt } from "./parse";
 import type { Dir, Field, ListConfig, Sort } from "./types";
 
 export type Suggestion =
@@ -33,7 +33,7 @@ export function suggest<T, C>(
 	ctx: C
 ): { items: T[]; filters: Suggestion[] } {
 	const matched = config.href
-		? apply(items, resolve(text, config), config, ctx).slice(0, MAX_ITEMS)
+		? applyQuery(items, parseQuery(text, config), config, ctx).slice(0, MAX_ITEMS)
 		: [];
 	return { items: matched, filters: filterSuggestions(text, caret, config, items) };
 }

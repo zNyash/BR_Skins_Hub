@@ -30,7 +30,7 @@ export const hue = v.nullish(
 );
 
 /** Links with an empty value are dropped. */
-export const links = v.pipe(
+export const playerLinks = v.pipe(
 	v.array(
 		v.object({
 			type: v.picklist(["twitch", "kick", "twitter", "youtube", "github", "discord", "custom"]),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { apply } from "./apply";
-import { resolve } from "./parse";
+import { applyQuery } from "./apply";
+import { parseQuery } from "./parse";
 import type { ListConfig } from "./types";
 
 type Item = {
@@ -45,9 +45,9 @@ const make = (name: string, extra: Partial<Item> = {}): Item => ({
 	...extra
 });
 const names = (text: string, items: Item[]) =>
-	apply(items, resolve(text, config), config, ctx).map((i) => i.name);
+	applyQuery(items, parseQuery(text, config), config, ctx).map((i) => i.name);
 
-describe("apply date filters", () => {
+describe("applyQuery date filters", () => {
 	// October has a month edge: before = Sep 30, inside = Oct 15, after = Nov 1
 	const items = [
 		make("before", { updated: day(9, 30) }),
@@ -72,7 +72,7 @@ describe("apply date filters", () => {
 	});
 });
 
-describe("apply other filters", () => {
+describe("applyQuery other filters", () => {
 	it("filters a number range", () => {
 		const items = [5, 50, 500].map((n) => make(`n${n}`, { downloads: n }));
 		expect(names("downloads:>10 downloads:<100", items)).toEqual(["n50"]);
@@ -106,7 +106,7 @@ describe("apply other filters", () => {
 	});
 });
 
-describe("apply free text and sort", () => {
+describe("applyQuery free text and sort", () => {
 	it("fuzzy searches config keys", () => {
 		const items = [make("a", { previous_usernames: ["oldname"] }), make("zzz")];
 		expect(names("oldname", items)).toEqual(["a"]);
