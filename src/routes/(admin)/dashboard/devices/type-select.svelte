@@ -1,9 +1,9 @@
 <script lang="ts">
-	import Icon from "$comp/icon.svelte";
-	import * as Select from "$comp/ui/select";
 	import { DEVICE_TYPES, type DeviceType } from "$convex/validators";
 	import { cn } from "$lib/utils";
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
+	import Icon from "$comp/icon.svelte";
+	import * as Select from "$comp/ui/select";
 
 	let {
 		value = $bindable(),

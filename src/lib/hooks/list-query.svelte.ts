@@ -1,8 +1,8 @@
-import { playerPath } from "$lib/paths";
 import { resolve } from "$app/paths";
 import Fuse from "fuse.js";
-import type { Doc } from "$convex/_generated/dataModel";
 import { DEVICE_TYPES } from "$convex/validators";
+import type { Doc } from "$convex/_generated/dataModel";
+import { playerPath } from "$lib/paths";
 import { DEVICE_LABELS } from "$lib/setup/devices";
 import { osuAvatar } from "$lib/osu";
 import { applyQuery } from "$lib/search/apply";
@@ -11,6 +11,10 @@ import type { Field, ListConfig, Sort } from "$lib/search/types";
 import type { Device, PlayerSkin } from "$lib/types";
 
 export type ListQuery<T, C = void> = ReturnType<typeof useListQuery<T, C>>;
+
+// --- Shared fields and sorts ---
+
+type Timestamps = { _creationTime: number; updated_at?: number };
 
 // --- Hook ---
 
@@ -44,10 +48,6 @@ export function useListQuery<T, C = void>(
 		query
 	};
 }
-
-// --- Shared fields and sorts ---
-
-type Timestamps = { _creationTime: number; updated_at?: number };
 // Older documents have no updated_at yet, so fall back to when they were created.
 const updatedAt = (d: Timestamps) => d.updated_at ?? d._creationTime;
 

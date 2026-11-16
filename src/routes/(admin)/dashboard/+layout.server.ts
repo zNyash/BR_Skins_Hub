@@ -1,7 +1,7 @@
 import { api } from "$convex/_generated/api";
-import { parseLayout, LAYOUT_COOKIE } from "./dashboard-layout";
 import { assertAdminPage } from "$lib/server/auth";
 import { convex, queryAsServer } from "$lib/server/convex";
+import { parseLayout, LAYOUT_COOKIE } from "./dashboard-layout";
 
 export async function load({ locals, cookies, depends }) {
 	assertAdminPage(locals);

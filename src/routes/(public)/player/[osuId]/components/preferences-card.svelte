@@ -4,11 +4,12 @@
 	import { page } from "$app/state";
 	import { request } from "$lib/api";
 	import { cn } from "$lib/utils";
-	import { errorMessage } from "../save-profile";
 	import Card from "$comp/card.svelte";
+	import { errorMessage } from "../save-profile";
+
+	let saving = $state(false);
 
 	const useMyColor = $derived(page.data.user?.use_my_color ?? true);
-	let saving = $state(false);
 
 	// Saved right away; reloading all data applies it to the site color (and restores it on failure).
 	async function toggle() {

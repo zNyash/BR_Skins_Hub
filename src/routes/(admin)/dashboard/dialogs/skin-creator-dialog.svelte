@@ -2,14 +2,14 @@
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Dialog from "$comp/ui/dialog";
-	import { Input } from "$comp/ui/input";
 	import type { Id } from "$convex/_generated/dataModel";
 	import { request } from "$lib/api";
 	import { uploadOsk, type OskStatus } from "$lib/osk/drive-upload";
 	import { readOsk } from "$lib/osk/osk";
+	import Icon from "$comp/icon.svelte";
+	import Button from "$comp/ui/button/button.svelte";
+	import * as Dialog from "$comp/ui/dialog";
+	import { Input } from "$comp/ui/input";
 	import OskDropzone from "../components/osk-dropzone.svelte";
 
 	type Props = {
@@ -30,17 +30,6 @@
 
 	const nameValid = $derived(form.name.trim().length > 0);
 	const urlValid = $derived(URL.canParse(form.download_url.trim()));
-
-	// Each opening starts fresh, whether from a trigger or from a bound `open`.
-	$effect.pre(() => {
-		if (open)
-			untrack(() => {
-				form = { ...emptyForm };
-				osk = null;
-				optimize = true;
-				oskStatus = null;
-			});
-	});
 
 	async function fillFromOsk(file: File) {
 		try {
@@ -89,6 +78,17 @@
 			oskStatus = null;
 		}
 	}
+
+	// Each opening starts fresh, whether from a trigger or from a bound `open`.
+	$effect.pre(() => {
+		if (open)
+			untrack(() => {
+				form = { ...emptyForm };
+				osk = null;
+				optimize = true;
+				oskStatus = null;
+			});
+	});
 </script>
 
 <Dialog.Root bind:open>

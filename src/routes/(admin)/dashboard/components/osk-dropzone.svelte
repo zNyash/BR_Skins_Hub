@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
+	import { MAX_OSK_BYTES } from "$lib/osk/osk";
+	import { cn } from "$lib/utils";
+	import type { OskStatus } from "$lib/osk/drive-upload";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { Progress } from "$comp/ui/progress";
 	import { Switch } from "$comp/ui/switch";
-	import type { OskStatus } from "$lib/osk/drive-upload";
-	import { MAX_OSK_BYTES } from "$lib/osk/osk";
-	import { cn } from "$lib/utils";
 
 	/**
 	 * Drop or pick one .osk. `onpick` runs after a valid file is chosen. While `status` is set, the

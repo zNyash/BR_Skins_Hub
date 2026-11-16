@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getDashboardQuery } from "../context";
-	import type { Snippet } from "svelte";
 	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
+	import type { Snippet } from "svelte";
 	import Icon from "$comp/icon.svelte";
 	import Popover from "$comp/popover.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import * as Tabs from "$comp/ui/tabs";
+	import { getDashboardQuery } from "../context";
 	import { editorTabHref, type EditorTab } from "../derive";
 
 	/** The editor card: header (avatar, name, ⋯ menu), optional tab bar, scrolling body. */
@@ -39,11 +39,11 @@
 		children: Snippet;
 	} = $props();
 
-	// Remembers which cover failed, so a different item's cover still shows.
-	let failedCover = $state<string | null>(null);
-
 	// The list layout's search, so tab links keep what was just typed.
 	const query = getDashboardQuery();
+
+	// Remembers which cover failed, so a different item's cover still shows.
+	let failedCover = $state<string | null>(null);
 
 	function tabHref(id: EditorTab): string {
 		return editorTabHref(page.url, id, query.value);

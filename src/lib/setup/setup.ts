@@ -1,12 +1,26 @@
-import type { Id } from "$convex/_generated/dataModel";
-import type { Setup } from "$convex/lib/setup";
 import { normalizeModel } from "$convex/lib/deviceMatch";
 import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
+import type { Id } from "$convex/_generated/dataModel";
+import type { Setup } from "$convex/lib/setup";
 
-export type { Setup };
 export type CardId = "keyboard" | "tablet" | "mouse" | "monitor" | "in_game" | "pc";
 export type Shape = "full" | "half" | "tall";
 type MainInput = "tablet" | "mouse";
+
+type KeyboardDraft = {
+	[K in keyof NonNullable<Setup["keyboard"]>]?: NonNullable<Setup["keyboard"]>[K] | null;
+};
+
+export type LinkedDevice = {
+	_id: Id<"devices">;
+	name: string;
+	image_url?: string;
+	full_w?: number;
+	full_h?: number;
+};
+export type LinkedDevices = Partial<Record<LinkableCard, LinkedDevice>>;
+
+export type { Setup };
 
 export const CARD_IDS: readonly CardId[] = [
 	"keyboard",
@@ -102,10 +116,6 @@ export function mainInputPatch(
 	return current === card ? { main_input: null } : {};
 }
 
-type KeyboardDraft = {
-	[K in keyof NonNullable<Setup["keyboard"]>]?: NonNullable<Setup["keyboard"]>[K] | null;
-};
-
 /**
  * The keyboard card as the dialog saves it. Press and release are kept whatever the RT state, so
  * turning rapid trigger off and on again doesn't lose them; the release is only cleared when the
@@ -153,15 +163,6 @@ export function diagramRatio(tablet: Setup["tablet"]): number {
 	if (area_w && area_h) return area_w / area_h;
 	return 1;
 }
-
-export type LinkedDevice = {
-	_id: Id<"devices">;
-	name: string;
-	image_url?: string;
-	full_w?: number;
-	full_h?: number;
-};
-export type LinkedDevices = Partial<Record<LinkableCard, LinkedDevice>>;
 
 /**
  * The setup as shown: a linked card takes its device's name, and a linked tablet its full area

@@ -1,5 +1,6 @@
 // Pure helpers for shrinking a .osk before upload. The heavy lifting (PNG codecs) runs in
 // osk-optimize.worker.ts; everything here is plain logic so it can be tested in node.
+type Rgba = { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number };
 
 const JUNK_FILES = new Set([".ds_store", "thumbs.db", "desktop.ini"]);
 
@@ -27,8 +28,6 @@ export function missingSdFiles(paths: string[]): { hd: string; sd: string }[] {
 		return sd && !existing.has(sd.toLowerCase()) ? [{ hd, sd }] : [];
 	});
 }
-
-type Rgba = { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number };
 
 /**
  * Halves an RGBA image by averaging each 2×2 block. Colors are weighted by alpha, so the

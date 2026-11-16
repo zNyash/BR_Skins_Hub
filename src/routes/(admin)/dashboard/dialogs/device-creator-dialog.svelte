@@ -2,13 +2,13 @@
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
+	import type { Id } from "$convex/_generated/dataModel";
+	import type { DeviceType } from "$convex/validators";
+	import { request } from "$lib/api";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import * as Dialog from "$comp/ui/dialog";
 	import { Input } from "$comp/ui/input";
-	import type { Id } from "$convex/_generated/dataModel";
-	import type { DeviceType } from "$convex/validators";
-	import { request } from "$lib/api";
 	import TypeSelect from "../devices/type-select.svelte";
 
 	type Props = {
@@ -25,15 +25,6 @@
 	let isCreating = $state(false);
 
 	const nameValid = $derived(name.trim().length > 0);
-
-	// Each opening starts fresh, whether from a trigger or from a bound `open`.
-	$effect.pre(() => {
-		if (open)
-			untrack(() => {
-				name = initial?.name ?? "";
-				type = initial?.type ?? "tablet";
-			});
-	});
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
@@ -57,6 +48,15 @@
 			isCreating = false;
 		}
 	}
+
+	// Each opening starts fresh, whether from a trigger or from a bound `open`.
+	$effect.pre(() => {
+		if (open)
+			untrack(() => {
+				name = initial?.name ?? "";
+				type = initial?.type ?? "tablet";
+			});
+	});
 </script>
 
 <Dialog.Root bind:open>

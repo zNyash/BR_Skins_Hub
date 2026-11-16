@@ -1,17 +1,17 @@
 import { error } from "@sveltejs/kit";
 import { ConvexHttpClient } from "convex/browser";
 import { ConvexError } from "convex/values";
-import type { FunctionArgs, FunctionReference, FunctionReturnType } from "convex/server";
 import { CONVEX_SERVER_SECRET } from "$env/static/private";
 import { PUBLIC_CONVEX_URL } from "$env/static/public";
-
-/** For public queries. Protected functions go through queryAsServer/mutateAsServer, which add the secret. */
-export const convex = new ConvexHttpClient(PUBLIC_CONVEX_URL);
+import type { FunctionArgs, FunctionReference, FunctionReturnType } from "convex/server";
 
 type WithoutSecret<F extends FunctionReference<"query" | "mutation">> = Omit<
 	FunctionArgs<F>,
 	"secret"
 >;
+
+/** For public queries. Protected functions go through queryAsServer/mutateAsServer, which add the secret. */
+export const convex = new ConvexHttpClient(PUBLIC_CONVEX_URL);
 
 export async function queryAsServer<F extends FunctionReference<"query">>(
 	fn: F,

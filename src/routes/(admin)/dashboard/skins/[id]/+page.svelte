@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getSkinsList } from "../../context";
 	import { page } from "$app/state";
-	import EmptyState from "../../components/empty-state.svelte";
 	import Button from "$comp/ui/button/button.svelte";
+	import { getSkinsList } from "../../context";
+	import EmptyState from "../../components/empty-state.svelte";
 	import SkinForm from "./skin-form.svelte";
 
 	let { data } = $props();

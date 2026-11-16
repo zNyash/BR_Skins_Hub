@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { setDashboardQuery, setSkinsList } from "../context";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
+	import { useListQuery } from "$lib/hooks/list-query.svelte";
+	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { chipValue, setChip } from "$lib/search/edit";
 	import FilterChips from "$comp/search/filter-chips.svelte";
 	import Icon from "$comp/icon.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import { useListQuery } from "$lib/hooks/list-query.svelte";
-	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
-	import { chipValue, setChip } from "$lib/search/edit";
+	import { setDashboardQuery, setSkinsList } from "../context";
 	import { DASHBOARD_SKIN_LIST, SKIN_FILTERS } from "../derive";
 	import SkinCreatorDialog from "../dialogs/skin-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
@@ -19,12 +19,18 @@
 	let { data, children } = $props();
 
 	let creatorOpen = $state(false);
+	const chipIds = SKIN_FILTERS.map((f) => f.id);
 
-	// Opening the creator would navigate away from unsaved changes: point at the bar instead.
-	function openCreator() {
-		if (unsaved.dirty || unsaved.saving) unsaved.shake();
-		else creatorOpen = true;
-	}
+	// The query follows you between skins (`?q=` on every link).
+	const q = useUrlQuery();
+	const listQuery = useListQuery(
+		() => data.skins,
+		{
+			...DASHBOARD_SKIN_LIST,
+			href: (s) => skinHref(s._id)
+		},
+		q
+	);
 
 	// The chips count over the whole list, whatever the search says.
 	const chips = $derived(
@@ -34,21 +40,16 @@
 			count: data.skins.filter(f.test).length
 		}))
 	);
-	const chipIds = SKIN_FILTERS.map((f) => f.id);
 
-	// The query follows you between skins (`?q=` on every link).
-	const q = useUrlQuery();
+	// Opening the creator would navigate away from unsaved changes: point at the bar instead.
+	function openCreator() {
+		if (unsaved.dirty || unsaved.saving) unsaved.shake();
+		else creatorOpen = true;
+	}
+	const skinHref = (id: string) => q.hrefWith(resolve(`/dashboard/skins/${id}`));
+
 	// The editor reads it for its tab links (page.url lags behind typing).
 	setDashboardQuery(q);
-	const skinHref = (id: string) => q.hrefWith(resolve(`/dashboard/skins/${id}`));
-	const listQuery = useListQuery(
-		() => data.skins,
-		{
-			...DASHBOARD_SKIN_LIST,
-			href: (s) => skinHref(s._id)
-		},
-		q
-	);
 
 	setSkinsList({
 		get results() {

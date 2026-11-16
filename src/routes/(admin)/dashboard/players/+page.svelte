@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getPlayersList } from "../context";
-	import EmptyState from "../components/empty-state.svelte";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
+	import { getPlayersList } from "../context";
+	import EmptyState from "../components/empty-state.svelte";
 
 	const ctx = getPlayersList();
 </script>

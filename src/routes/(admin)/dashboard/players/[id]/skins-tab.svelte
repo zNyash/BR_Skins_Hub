@@ -1,16 +1,20 @@
 <script lang="ts">
 	import { flip } from "svelte/animate";
-	import Icon from "$comp/icon.svelte";
-	import { Badge } from "$comp/ui/badge";
 	import type { Id } from "$convex/_generated/dataModel";
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
-	import type { SkinWithPlayers } from "$lib/types";
 	import { cn } from "$lib/utils";
+	import type { SkinWithPlayers } from "$lib/types";
+	import Icon from "$comp/icon.svelte";
+	import { Badge } from "$comp/ui/badge";
 	import AssignSkinsDialog from "../../dialogs/assign-skins-dialog.svelte";
 	import type { PlayerDraft } from "./player-fields";
 
 	let { draft = $bindable(), allSkins }: { draft: PlayerDraft; allSkins: SkinWithPlayers[] } =
 		$props();
+
+	// Icon buttons: 44px on the phone layout, smaller next to a mouse.
+	const iconButton =
+		"flex size-11 shrink-0 items-center justify-center rounded-md transition-colors duration-fast min-[900px]:size-8";
 
 	// Newly assigned skins go on top, like on the profile page.
 	function addSkins(skinIds: Id<"skins">[]) {
@@ -22,10 +26,6 @@
 	function removeSkin(skinId: Id<"skins">) {
 		draft.skins = draft.skins.filter((s) => s.id !== skinId);
 	}
-
-	// Icon buttons: 44px on the phone layout, smaller next to a mouse.
-	const iconButton =
-		"flex size-11 shrink-0 items-center justify-center rounded-md transition-colors duration-fast min-[900px]:size-8";
 </script>
 
 <div class="flex flex-col gap-4">

@@ -1,7 +1,15 @@
-import type { Doc, Id } from "$convex/_generated/dataModel";
 import { sortPlayerSkins } from "$convex/lib/order";
+import type { Doc, Id } from "$convex/_generated/dataModel";
 import type { SkinWithPlayers } from "$lib/types";
 import { skinsChanged, type DraftSkin } from "../../player-skins";
+
+export type PlayerSnapshot = ReturnType<typeof snapshotFromPlayer>;
+
+/** Each list item carries its skin doc, so the list renders without looking skins up by id. */
+export type SkinItem = DraftSkin & { skin: SkinWithPlayers };
+
+/** Everything the editor edits, across all tabs. */
+export type PlayerDraft = { player: PlayerSnapshot; skins: SkinItem[] };
 
 /** The player fields the editor changes, with missing lists and bio as empty values. */
 export function snapshotFromPlayer(p: Doc<"players">) {
@@ -16,14 +24,6 @@ export function snapshotFromPlayer(p: Doc<"players">) {
 		tags: p.tags ?? []
 	} satisfies Partial<Doc<"players">>;
 }
-
-export type PlayerSnapshot = ReturnType<typeof snapshotFromPlayer>;
-
-/** Each list item carries its skin doc, so the list renders without looking skins up by id. */
-export type SkinItem = DraftSkin & { skin: SkinWithPlayers };
-
-/** Everything the editor edits, across all tabs. */
-export type PlayerDraft = { player: PlayerSnapshot; skins: SkinItem[] };
 
 /**
  * The player's skins in profile order: the player's relation on each skin has its position and

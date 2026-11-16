@@ -5,8 +5,8 @@ import { requireAdmin, requireUser } from "$lib/server/auth";
 import { convex, mutateAsServer } from "$lib/server/convex";
 import { deviceType } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
-import type { RequestHandler } from "./$types";
 import { DeviceBody } from "./body";
+import type { RequestHandler } from "./$types";
 
 /** Devices of one type for the setup pickers. */
 export const GET: RequestHandler = async (event) => {

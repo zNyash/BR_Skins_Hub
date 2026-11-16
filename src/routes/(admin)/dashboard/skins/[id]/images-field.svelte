@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { flip } from "svelte/animate";
+	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
+	import { cn } from "$lib/utils";
 	import Icon from "$comp/icon.svelte";
 	import { Badge } from "$comp/ui/badge";
 	import Button from "$comp/ui/button/button.svelte";
-	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
-	import { cn } from "$lib/utils";
 	import type { ImageItem } from "../../skin-images";
 
 	/** The skin's preview images: drag to reorder (first is the thumbnail), add files, remove. */
@@ -12,6 +12,9 @@
 
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let isFileDragOver = $state(false);
+
+	const iconButton =
+		"flex size-11 shrink-0 items-center justify-center rounded-md transition-colors duration-fast min-[900px]:size-8";
 
 	function addFiles(files: FileList | null | undefined) {
 		if (!files) return;
@@ -47,9 +50,6 @@
 		isFileDragOver = false;
 		addFiles(event.dataTransfer?.files);
 	}
-
-	const iconButton =
-		"flex size-11 shrink-0 items-center justify-center rounded-md transition-colors duration-fast min-[900px]:size-8";
 </script>
 
 <svelte:window

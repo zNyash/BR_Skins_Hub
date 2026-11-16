@@ -1,10 +1,10 @@
 <script lang="ts">
-	import type { ProfileTab } from "../profile-tabs";
 	import type { PlayerWithSkins } from "$lib/types";
 	import ColorsCard from "./colors-card.svelte";
 	import LinksCard from "./links-card.svelte";
 	import PreferencesCard from "./preferences-card.svelte";
 	import TabOrderCard from "./tab-order-card.svelte";
+	import type { ProfileTab } from "../profile-tabs";
 
 	let {
 		player,

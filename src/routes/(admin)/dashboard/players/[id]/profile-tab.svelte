@@ -1,15 +1,16 @@
 <script lang="ts">
+	import { DESCRIPTION_MAX } from "$lib/limits";
 	import HuePicker from "$comp/hue-picker.svelte";
 	import { Input } from "$comp/ui/input";
 	import { Textarea } from "$comp/ui/textarea";
 	import TagInput from "../../dialogs/tag-input.svelte";
-	import { DESCRIPTION_MAX } from "$lib/limits";
 	import type { PlayerDraft } from "./player-fields";
+
+	const BIO_MAX = 200;
 
 	let { draft = $bindable(), tagSuggestions }: { draft: PlayerDraft; tagSuggestions: string[] } =
 		$props();
 
-	const BIO_MAX = 200;
 	const bioLength = $derived(draft.player.bio.trim().length);
 	const descriptionLength = $derived(draft.player.description?.length ?? 0);
 

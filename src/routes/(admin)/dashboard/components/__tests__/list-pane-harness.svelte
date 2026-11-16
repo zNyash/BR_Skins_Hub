@@ -7,6 +7,7 @@
 	let { isDesktop }: { isDesktop: boolean } = $props();
 
 	const layout = $state({ ...DEFAULT_LAYOUT });
+
 	setDashboardLayout({
 		layout,
 		get isDesktop() {

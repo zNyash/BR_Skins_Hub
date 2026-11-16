@@ -1,7 +1,7 @@
 <script lang="ts">
-	import TagChip from "../components/tag-chip.svelte";
-	import { Input } from "$comp/ui/input";
 	import { normalizeTags } from "$lib/tags";
+	import { Input } from "$comp/ui/input";
+	import TagChip from "../components/tag-chip.svelte";
 
 	type Props = {
 		tags: string[];
@@ -26,6 +26,7 @@
 	}: Props = $props();
 
 	let input = $state("");
+
 	const unusedSuggestions = $derived(suggestions.filter((tag) => !tags.includes(tag)));
 
 	function addTag() {

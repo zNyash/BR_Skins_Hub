@@ -1,10 +1,10 @@
 import { v } from "convex/values";
-import type { Doc, Id } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
 import { directDriveLink } from "./lib/links";
 import { adminMutation, fail, serverMutation } from "./lib/functions";
 import { deleteRelations, setSkinPlayers } from "./lib/relations";
 import { skinFields } from "./validators";
+import type { Doc, Id } from "./_generated/dataModel";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "Skin not found");

@@ -3,10 +3,10 @@ export type ProfileTab = "skins" | "about" | "setup";
 /** The tabs the bar can show: the stored ones plus the owner-only Settings tab. */
 export type TabId = ProfileTab | "settings";
 
-export const DEFAULT_TABS: readonly ProfileTab[] = ["skins", "about", "setup"];
-
 /** Whether each tab has something to show to visitors. */
 export type TabContent = Record<ProfileTab, boolean>;
+
+export const DEFAULT_TABS: readonly ProfileTab[] = ["skins", "about", "setup"];
 
 const isTab = (value: string): value is ProfileTab => (DEFAULT_TABS as string[]).includes(value);
 

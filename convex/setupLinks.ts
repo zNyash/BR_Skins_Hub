@@ -1,10 +1,10 @@
 import { v } from "convex/values";
-import type { MutationCtx } from "./_generated/server";
 import { internalMutation } from "./_generated/server";
 import { normalizeModel } from "./lib/deviceMatch";
 import { adminMutation, fail, serverQuery } from "./lib/functions";
 import { relinkSetup, type LinkableCard } from "./lib/setupLinks";
 import { deviceType } from "./validators";
+import type { MutationCtx } from "./_generated/server";
 
 const linkableCard = v.union(
 	v.literal("keyboard"),

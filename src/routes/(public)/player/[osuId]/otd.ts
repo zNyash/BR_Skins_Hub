@@ -1,5 +1,4 @@
 /** Reading OpenTabletDriver's settings.json, in the browser, to fill in the Tablet card. */
-
 export type OtdFilter = { path: string; settings: { property: string; value: string }[] };
 
 export type OtdProfile = {
@@ -11,9 +10,9 @@ export type OtdProfile = {
 	filters: OtdFilter[];
 };
 
-const NOT_OTD = "That doesn't look like an OpenTabletDriver settings.json";
-
 type Json = Record<string, unknown>;
+
+const NOT_OTD = "That doesn't look like an OpenTabletDriver settings.json";
 const isObject = (value: unknown): value is Json =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 const round = (n: number, digits: number) => Number(n.toFixed(digits));

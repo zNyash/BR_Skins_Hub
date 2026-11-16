@@ -2,8 +2,8 @@
 import { unzipSync, zipSync } from "fflate";
 import optimisePng from "@jsquash/oxipng/optimise";
 import decodePng from "@jsquash/png/decode";
-import type { OskStatus } from "./drive-upload";
 import { downscaleHalf, isJunk, missingSdFiles } from "./osk-optimize";
+import type { OskStatus } from "./drive-upload";
 
 export type OptimizeMessage =
 	| { type: "status"; status: OskStatus }

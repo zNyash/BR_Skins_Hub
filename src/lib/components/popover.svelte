@@ -5,6 +5,8 @@
 	import { placePopover } from "$lib/popover";
 	import { cn } from "$lib/utils";
 
+	const HIDE_DELAY = 120;
+
 	/**
 	 * A popover on the native `popover` attribute.
 	 *
@@ -37,7 +39,6 @@
 	} = $props();
 
 	const id = $props.id();
-	const HIDE_DELAY = 120;
 
 	let triggerEl: HTMLElement | undefined;
 	let popoverEl: HTMLDivElement;
@@ -47,6 +48,21 @@
 	// When a pinned popover was last light-dismissed. A click on the trigger dismisses it on
 	// pointerdown, before `click`, and that click must not open it again.
 	let dismissedAt = 0;
+
+	const triggerProps: HTMLAttributes<HTMLElement> = $derived({
+		[createAttachmentKey()]: (node: HTMLElement) => {
+			triggerEl = node;
+		},
+		onpointerenter: hoverIn,
+		onpointerleave: hoverOut,
+		onfocus: hoverIn,
+		onblur: onfocusout,
+		onclick,
+		"aria-expanded": pin ? pinned : undefined,
+		// Lets the trigger style itself while the popover shows (popover-trigger keeps its outline).
+		"data-open": open ? "" : undefined,
+		"aria-describedby": hover ? id : undefined
+	});
 
 	function place() {
 		if (!triggerEl) return;
@@ -128,21 +144,6 @@
 			window.removeEventListener("scroll", place, { capture: true });
 			window.removeEventListener("resize", place);
 		};
-	});
-
-	const triggerProps: HTMLAttributes<HTMLElement> = $derived({
-		[createAttachmentKey()]: (node: HTMLElement) => {
-			triggerEl = node;
-		},
-		onpointerenter: hoverIn,
-		onpointerleave: hoverOut,
-		onfocus: hoverIn,
-		onblur: onfocusout,
-		onclick,
-		"aria-expanded": pin ? pinned : undefined,
-		// Lets the trigger style itself while the popover shows (popover-trigger keeps its outline).
-		"data-open": open ? "" : undefined,
-		"aria-describedby": hover ? id : undefined
 	});
 </script>
 

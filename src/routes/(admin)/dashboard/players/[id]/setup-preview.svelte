@@ -1,7 +1,4 @@
 <script lang="ts">
-	import FadeText from "$comp/fade-text.svelte";
-	import Icon from "$comp/icon.svelte";
-	import { Badge, type BadgeVariant } from "$comp/ui/badge";
 	import {
 		STORAGE_LABELS,
 		displaySetup,
@@ -15,10 +12,26 @@
 		type Shape
 	} from "$lib/setup/setup";
 	import { cn } from "$lib/utils";
+	import FadeText from "$comp/fade-text.svelte";
+	import Icon from "$comp/icon.svelte";
+	import { Badge, type BadgeVariant } from "$comp/ui/badge";
 	import FilterChips from "../../../../(public)/player/[osuId]/components/tablet-filter-chips.svelte";
 	import SetupCard from "../../../../(public)/player/[osuId]/components/setup-card.svelte";
 	import { CARD_INFO } from "../../../../(public)/player/[osuId]/components/setup-panel.svelte";
 	import TabletDiagram from "../../../../(public)/player/[osuId]/components/tablet-diagram.svelte";
+
+	// 35rem: the width at which the profile's panel goes to two columns.
+	const SHAPE_CLASS: Record<Shape, string> = {
+		full: "@min-[35rem]/setup:col-span-2",
+		half: "",
+		tall: "@min-[35rem]/setup:row-span-2"
+	};
+
+	const RT_BADGE = {
+		enabled: { text: "Rapid trigger enabled", variant: "accent" },
+		disabled: { text: "Rapid trigger disabled", variant: "soft" },
+		unsupported: { text: "No rapid trigger", variant: "soft" }
+	} satisfies Record<string, { text: string; variant: BadgeVariant }>;
 
 	/**
 	 * A read-only copy of the profile's Setup tab (`setup-panel.svelte`) for the dashboard editor.
@@ -30,24 +43,11 @@
 	const setup = $derived(displaySetup(stored, devices));
 	const layout = $derived(setupLayout(presentCards(setup)));
 
-	// 35rem: the width at which the profile's panel goes to two columns.
-	const SHAPE_CLASS: Record<Shape, string> = {
-		full: "@min-[35rem]/setup:col-span-2",
-		half: "",
-		tall: "@min-[35rem]/setup:row-span-2"
-	};
-
 	const show = (value: string | number | undefined) =>
 		value === undefined || value === "" ? "–" : String(value);
 	const pair = (a?: number, b?: number) =>
 		a !== undefined && b !== undefined ? `${a} × ${b}` : undefined;
 	const onOff = (on?: boolean) => (on === undefined ? undefined : on ? "On" : "Off");
-
-	const RT_BADGE = {
-		enabled: { text: "Rapid trigger enabled", variant: "accent" },
-		disabled: { text: "Rapid trigger disabled", variant: "soft" },
-		unsupported: { text: "No rapid trigger", variant: "soft" }
-	} satisfies Record<string, { text: string; variant: BadgeVariant }>;
 </script>
 
 {#snippet tile(

@@ -1,6 +1,6 @@
+import { fail } from "./functions";
 import type { Id } from "../_generated/dataModel";
 import type { DatabaseReader, DatabaseWriter } from "../_generated/server";
-import { fail } from "./functions";
 
 /** A skin on a player's page: which one, and whether the player hid it. */
 export type SkinEntry = { id: Id<"skins">; hidden: boolean };

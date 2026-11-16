@@ -1,19 +1,19 @@
 <script lang="ts" generics="T, C">
-	import type { Snippet } from "svelte";
 	import { tick } from "svelte";
 	import { browser } from "$app/environment";
 	import { goto } from "$app/navigation";
 	import { Command as CommandPrimitive } from "bits-ui";
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Command from "$comp/ui/command";
-	import * as InputGroup from "$comp/ui/input-group";
-	import type { ListQuery } from "$lib/hooks/list-query.svelte";
+	import type { Snippet } from "svelte";
 	import { replaceToken } from "$lib/search/edit";
 	import { tokenAt } from "$lib/search/parse";
 	import { suggest, type Suggestion } from "$lib/search/suggest";
 	import { modKey } from "$lib/components/search/platform";
 	import { cn } from "$lib/utils";
+	import type { ListQuery } from "$lib/hooks/list-query.svelte";
+	import Icon from "$comp/icon.svelte";
+	import Button from "$comp/ui/button/button.svelte";
+	import * as Command from "$comp/ui/command";
+	import * as InputGroup from "$comp/ui/input-group";
 
 	let {
 		list,
@@ -39,10 +39,10 @@
 	let open = $state(false);
 	let caret = $state(0);
 	let scrollLeft = $state(0);
-
-	const text = $derived(list.query.value);
 	// The hints only show in the open panel, so the server's "Ctrl" never needs to match.
 	const openKeys = `${modKey(browser ? navigator : undefined)}+Enter`;
+
+	const text = $derived(list.query.value);
 
 	const suggestions = $derived(
 		open
@@ -79,41 +79,11 @@
 		return out;
 	});
 
-	// The list floats in the top layer (popover API), under the field, like device-picker.
-	$effect(() => {
-		if (!panel || !root) return;
-		const el = panel;
-		const field = root.querySelector("[data-slot=input-group]");
-		if (!field) return;
-		const place = () => {
-			const r = field.getBoundingClientRect();
-			el.style.left = `${r.left}px`;
-			el.style.width = `${r.width}px`;
-			el.style.top = `${r.bottom + 4}px`;
-			el.style.maxHeight = `${Math.max(window.innerHeight - r.bottom - 12, 120)}px`;
-		};
-		el.showPopover();
-		place();
-		window.addEventListener("scroll", place, true);
-		window.addEventListener("resize", place);
-		return () => {
-			window.removeEventListener("scroll", place, true);
-			window.removeEventListener("resize", place);
-			if (el.matches(":popover-open")) el.hidePopover();
-		};
-	});
-
 	function sync() {
 		if (!input) return;
 		caret = input.selectionStart ?? input.value.length;
 		scrollLeft = input.scrollLeft;
 	}
-
-	// The query also changes from outside (?q= on load, chip taps): re-read caret and scroll then.
-	$effect(() => {
-		void text;
-		sync();
-	});
 
 	async function pickFilter(insert: string) {
 		const next = replaceToken(text, caret, insert);
@@ -201,6 +171,36 @@
 	function handleFocusout(event: FocusEvent) {
 		if (!root?.contains(event.relatedTarget as Node | null)) open = false;
 	}
+
+	// The list floats in the top layer (popover API), under the field, like device-picker.
+	$effect(() => {
+		if (!panel || !root) return;
+		const el = panel;
+		const field = root.querySelector("[data-slot=input-group]");
+		if (!field) return;
+		const place = () => {
+			const r = field.getBoundingClientRect();
+			el.style.left = `${r.left}px`;
+			el.style.width = `${r.width}px`;
+			el.style.top = `${r.bottom + 4}px`;
+			el.style.maxHeight = `${Math.max(window.innerHeight - r.bottom - 12, 120)}px`;
+		};
+		el.showPopover();
+		place();
+		window.addEventListener("scroll", place, true);
+		window.addEventListener("resize", place);
+		return () => {
+			window.removeEventListener("scroll", place, true);
+			window.removeEventListener("resize", place);
+			if (el.matches(":popover-open")) el.hidePopover();
+		};
+	});
+
+	// The query also changes from outside (?q= on load, chip taps): re-read caret and scroll then.
+	$effect(() => {
+		void text;
+		sync();
+	});
 </script>
 
 <div class="flex flex-col gap-2">

@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
 import {
 	internalAction,
 	internalMutation,
@@ -21,6 +20,7 @@ import {
 	planOtdWrite
 } from "./lib/otd";
 import { deviceFields, deviceType } from "./validators";
+import type { Id } from "./_generated/dataModel";
 
 function normalizeDeviceId(ctx: QueryCtx, id: string): Id<"devices"> {
 	return ctx.db.normalizeId("devices", id) ?? fail(404, "Device not found");

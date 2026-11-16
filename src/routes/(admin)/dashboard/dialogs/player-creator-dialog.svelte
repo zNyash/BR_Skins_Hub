@@ -2,13 +2,13 @@
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
+	import type { Doc, Id } from "$convex/_generated/dataModel";
+	import { request } from "$lib/api";
+	import { parseOsuId } from "$lib/osu";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import * as Dialog from "$comp/ui/dialog";
 	import { Input } from "$comp/ui/input";
-	import type { Doc, Id } from "$convex/_generated/dataModel";
-	import { request } from "$lib/api";
-	import { parseOsuId } from "$lib/osu";
 
 	type Props = {
 		open: boolean;
@@ -21,11 +21,6 @@
 	let isCreating = $state(false);
 
 	const osuId = $derived(parseOsuId(input));
-
-	// Each opening starts fresh, whether from a trigger or from a bound `open`.
-	$effect.pre(() => {
-		if (open) untrack(() => (input = ""));
-	});
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
@@ -52,6 +47,11 @@
 			isCreating = false;
 		}
 	}
+
+	// Each opening starts fresh, whether from a trigger or from a bound `open`.
+	$effect.pre(() => {
+		if (open) untrack(() => (input = ""));
+	});
 </script>
 
 <Dialog.Root bind:open>

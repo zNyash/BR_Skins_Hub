@@ -1,6 +1,8 @@
 import { createUploadthing, UploadThingError, UTApi, type FileRouter } from "uploadthing/server";
 import { readSessionFromRequest, isAdmin } from "./auth";
 
+export type OurFileRouter = typeof ourFileRouter;
+
 // --- Upload route ---
 
 const f = createUploadthing();
@@ -14,8 +16,6 @@ export const ourFileRouter = {
 		})
 		.onUploadComplete(({ file }) => ({ url: file.ufsUrl }))
 } satisfies FileRouter;
-
-export type OurFileRouter = typeof ourFileRouter;
 
 // --- File cleanup ---
 

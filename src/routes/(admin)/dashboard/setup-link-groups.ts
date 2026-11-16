@@ -1,7 +1,7 @@
 import Fuse from "fuse.js";
-import type { Doc, Id } from "$convex/_generated/dataModel";
 import { confidentMatch, normalizeModel } from "$convex/lib/deviceMatch";
 import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
+import type { Doc, Id } from "$convex/_generated/dataModel";
 import type { Device } from "$lib/types";
 
 export type LinkGroup = {

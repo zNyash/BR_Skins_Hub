@@ -1,4 +1,8 @@
 <script lang="ts">
+	import type { Doc } from "$convex/_generated/dataModel";
+	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
+	import { formatDay } from "$lib/dates";
+	import { cn } from "$lib/utils";
 	import Icon from "$comp/icon.svelte";
 	import RelativeTime from "$comp/relative-time.svelte";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
@@ -6,10 +10,6 @@
 	import Badge from "$comp/ui/badge/badge.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import Separator from "$comp/ui/separator/separator.svelte";
-	import type { Doc } from "$convex/_generated/dataModel";
-	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
-	import { formatDay } from "$lib/dates";
-	import { cn } from "$lib/utils";
 
 	/** `hidden`: the player hid this skin from their page; shown dimmed when revealed. */
 	let { skin, hidden = false }: { skin: Doc<"skins">; hidden?: boolean } = $props();
@@ -19,6 +19,7 @@
 	// The name's popover is only for names cut off by the card's width.
 	let nameEl = $state<HTMLElement>();
 	let nameCut = $state(false);
+
 	$effect(() => {
 		const el = nameEl;
 		if (!el) return;

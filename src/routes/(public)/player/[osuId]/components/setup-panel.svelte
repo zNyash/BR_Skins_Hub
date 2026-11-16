@@ -12,9 +12,6 @@
 </script>
 
 <script lang="ts">
-	import FadeText from "$comp/fade-text.svelte";
-	import Icon from "$comp/icon.svelte";
-	import { Badge, type BadgeVariant } from "$comp/ui/badge";
 	import {
 		CARD_IDS,
 		displaySetup,
@@ -26,11 +23,26 @@
 		type CardId,
 		type Shape
 	} from "$lib/setup/setup";
-	import type { PlayerWithSkins } from "$lib/types";
 	import { cn } from "$lib/utils";
+	import type { PlayerWithSkins } from "$lib/types";
+	import FadeText from "$comp/fade-text.svelte";
+	import Icon from "$comp/icon.svelte";
+	import { Badge, type BadgeVariant } from "$comp/ui/badge";
 	import FilterChips from "./tablet-filter-chips.svelte";
 	import SetupCard from "./setup-card.svelte";
 	import TabletDiagram from "./tablet-diagram.svelte";
+
+	const SHAPE_CLASS: Record<Shape, string> = {
+		full: "md:col-span-2",
+		half: "",
+		tall: "md:row-span-2"
+	};
+
+	const RT_BADGE = {
+		enabled: { text: "Rapid trigger enabled", variant: "accent" },
+		disabled: { text: "Rapid trigger disabled", variant: "soft" },
+		unsupported: { text: "No rapid trigger", variant: "soft" }
+	} satisfies Record<string, { text: string; variant: BadgeVariant }>;
 
 	let {
 		player,
@@ -42,23 +54,11 @@
 	// Editors get every card (empty ones offer to add data); visitors only the ones with data.
 	const layout = $derived(setupLayout(canEdit ? new Set(CARD_IDS) : presentCards(setup)));
 
-	const SHAPE_CLASS: Record<Shape, string> = {
-		full: "md:col-span-2",
-		half: "",
-		tall: "md:row-span-2"
-	};
-
 	const show = (value: string | number | undefined) =>
 		value === undefined || value === "" ? "–" : String(value);
 	const pair = (a?: number, b?: number) =>
 		a !== undefined && b !== undefined ? `${a} × ${b}` : undefined;
 	const onOff = (on?: boolean) => (on === undefined ? undefined : on ? "On" : "Off");
-
-	const RT_BADGE = {
-		enabled: { text: "Rapid trigger enabled", variant: "accent" },
-		disabled: { text: "Rapid trigger disabled", variant: "soft" },
-		unsupported: { text: "No rapid trigger", variant: "soft" }
-	} satisfies Record<string, { text: string; variant: BadgeVariant }>;
 </script>
 
 {#snippet tile(

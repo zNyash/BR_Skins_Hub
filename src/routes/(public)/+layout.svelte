@@ -1,12 +1,13 @@
 <script lang="ts">
-	import { playerPath } from "$lib/paths";
 	import { ScrollState } from "runed";
+	import { playerPath } from "$lib/paths";
 	import Navbar from "./components/navbar.svelte";
 	import { CREATOR } from "./constants";
 
 	let { children } = $props();
 
 	const scroll = new ScrollState({ element: () => window });
+
 	const isFloating = $derived(scroll.y > 60);
 </script>
 

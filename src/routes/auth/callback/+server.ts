@@ -2,6 +2,7 @@ import { type RequestEvent } from "@sveltejs/kit";
 import { redirect } from "@sveltejs/kit";
 import { auth } from "osu-api-extended";
 import { OSU_CLIENT_ID, OSU_CLIENT_SECRET, CURRENT_DOMAIN } from "$env/static/private";
+import { api } from "$convex/_generated/api";
 import {
 	COOKIE_OPTIONS,
 	createSessionToken,
@@ -11,7 +12,6 @@ import {
 } from "$lib/server/auth";
 import { safeRedirectTarget } from "$lib/server/redirect";
 import { mutateAsServer } from "$lib/server/convex";
-import { api } from "$convex/_generated/api";
 
 export async function GET(event: RequestEvent) {
 	const code = event.url.searchParams.get("code");
