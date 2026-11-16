@@ -1,5 +1,5 @@
 <script lang="ts">
-	import TagChip from "$comp/tag-chip.svelte";
+	import TagChip from "../components/tag-chip.svelte";
 	import { Input } from "$comp/ui/input";
 	import { normalizeTags } from "$lib/tags";
 

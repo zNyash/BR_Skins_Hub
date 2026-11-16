@@ -3,7 +3,7 @@
 	import PageHeading from "$comp/page-heading.svelte";
 	import Avatar from "$comp/avatar.svelte";
 	import ListRow from "$comp/list-row.svelte";
-	import SearchToolbar from "$comp/search-toolbar.svelte";
+	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 

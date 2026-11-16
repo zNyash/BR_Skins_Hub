@@ -64,13 +64,13 @@ The user picked 1.
 - `key:value` is a filter when `key` is a known field of that list. Comparisons:
   `key:>v`, `key:<v`, `key:>=v`, `key:<=v`. `-key:value` excludes.
 - Anything else, including unknown `key:value` and a leading `-` on plain text, is **free text**
-  (fuzzy-matched as a whole, like today). *Our call:* unknown keys never error; they just search
+  (fuzzy-matched as a whole, like today). _Our call:_ unknown keys never error; they just search
   as text, so a typo can only narrow, never break the page.
 - Keys and enum values are case-insensitive. Free text keeps Fuse's behaviour.
-- *Our call:* a **known key with an unknown value** (`is:bogus`, `type:foo`, `sort:popularity`)
+- _Our call:_ a **known key with an unknown value** (`is:bogus`, `type:foo`, `sort:popularity`)
   is ignored, not searched as text (that would usually empty the list), and is shown in the input
   with the error underline instead of the accent highlight, so the user sees it wasn't understood.
-- *Our call:* `text` fields (`tag:`, `author:`, `player:`) match **case-insensitive substring**
+- _Our call:_ `text` fields (`tag:`, `author:`, `player:`) match **case-insensitive substring**
   (`author:white` finds "WhiteCat"); a list field (`tags`) matches if any entry does. `player:`
   also checks each player's `previous_usernames`, like free text does.
 - Dates: `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, read as a range in the viewer's local time.
@@ -83,21 +83,21 @@ The user picked 1.
 
 ## Vocabulary per list
 
-| List | Free text matches (as today) | Filters | Sorts (default first) |
-|---|---|---|---|
-| Players `/` | name, osu_id, previous_usernames, tags | `added:` (date), `updated:` (date), `tag:` | `name`, `added`, `updated` |
-| Skins `/skins` | name, tags | `uploaded:`, `updated:`, `downloads:` (number), `tag:`, `author:` | `uploaded` (desc), `name`, `updated`, `downloads` |
-| Player profile, Skins tab | name, tags | same as Skins | `custom`, then the Skins sorts |
-| Dashboard players | as `/` | as `/` + `is:no-skins`, `is:no-setup`, `is:not-synced` | `updated`, `name`, `added` |
-| Dashboard skins | name, author, tags, players.name, players.previous_usernames | as Skins + `is:no-players`, `is:no-images`, `player:` | `updated`, `name`, `uploaded`, `downloads` |
-| Dashboard devices | name, otd_path | `type:tablet\|keyboard\|mouse\|monitor`, `updated:` | `name`, `updated` |
-| Assign dialogs | as their list | as their list (no `is:`) | as their list |
+| List                      | Free text matches (as today)                                 | Filters                                                           | Sorts (default first)                             |
+| ------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------- |
+| Players `/`               | name, osu_id, previous_usernames, tags                       | `added:` (date), `updated:` (date), `tag:`                        | `name`, `added`, `updated`                        |
+| Skins `/skins`            | name, tags                                                   | `uploaded:`, `updated:`, `downloads:` (number), `tag:`, `author:` | `uploaded` (desc), `name`, `updated`, `downloads` |
+| Player profile, Skins tab | name, tags                                                   | same as Skins                                                     | `custom`, then the Skins sorts                    |
+| Dashboard players         | as `/`                                                       | as `/` + `is:no-skins`, `is:no-setup`, `is:not-synced`            | `updated`, `name`, `added`                        |
+| Dashboard skins           | name, author, tags, players.name, players.previous_usernames | as Skins + `is:no-players`, `is:no-images`, `player:`             | `updated`, `name`, `uploaded`, `downloads`        |
+| Dashboard devices         | name, otd_path                                               | `type:tablet\|keyboard\|mouse\|monitor`, `updated:`               | `name`, `updated`                                 |
+| Assign dialogs            | as their list                                                | as their list (no `is:`)                                          | as their list                                     |
 
 - `added` / `uploaded` = `_creationTime` (when it was added to the site, not osu! join date).
   `updated` falls back to `_creationTime`, like `byUpdated` today.
 - `is:` values reuse the existing `PLAYER_FILTERS` / `SKIN_FILTERS` tests in
   `dashboard/derive.ts`; `type:` reuses `DEVICE_FILTERS`.
-- *Our call:* the dashboard list default sorts stay what they are today.
+- _Our call:_ the dashboard list default sorts stay what they are today.
 
 ## How it fits
 
@@ -113,7 +113,7 @@ The user picked 1.
 - `suggest(text, caret, config, items)` → suggestion groups (below).
 - `ListConfig` grows from today's shape in `list-query.svelte.ts`: `keys` (Fuse), `sorts`
   (today's `SortOption` plus a default direction), `fields` (`{ key, kind: "date" | "number" |
-  "enum" | "text", values?, get(item, ctx) }`), and an optional `href(item)` for item suggestions.
+"enum" | "text", values?, get(item, ctx) }`), and an optional `href(item)` for item suggestions.
 - `useListQuery` keeps its role (reactive results) but reads the query text instead of separate
   `query/sortBy/orderBy` state.
 
@@ -131,14 +131,14 @@ The user picked 1.
   in edit mode with `sort:custom` (or no sort), ascending, and no other filter or text.
 - Assign dialogs keep the query in local state, not the URL (they're modal pickers). Their
   "Hide assigned" / "Only unused" toggles stay as they are. No Items group there (no `href`).
-- *Our call:* on the profile, `?q=` stays in the URL across tab switches but only the Skins tab
+- _Our call:_ on the profile, `?q=` stays in the URL across tab switches but only the Skins tab
   reads it. Item suggestions there open `/skins/[skinId]`.
 
 ### Search bar (`search-toolbar.svelte`)
 
 - One input (grows) that holds the whole query; the sort Select and order button are removed.
   "n of N shown" and the `countAction` slot stay.
-- *Our call:* dashboard filter chips stay as one-tap shortcuts: a chip toggles its `is:` / `type:`
+- _Our call:_ dashboard filter chips stay as one-tap shortcuts: a chip toggles its `is:` / `type:`
   token in the query (selected when that token is present). Only one chip is active at a time, as
   today; typing `is:` filters by hand can combine several. Tapping a chip removes every other
   chip-group token (`is:` / `type:`) and adds its own; tapping the selected one or "All" removes
@@ -153,12 +153,12 @@ The user picked 1.
      after `key:`, its values (enum values, sort names with directions; for dates and numbers a
      hint row with the format, e.g. `>2026-10`, `2026-10-01`; for `tag:` / `author:` /
      `player:` the distinct values in the loaded list that contain what's typed).
-  Picking a filter replaces the caret token and keeps focus. Keys (decided with the user after
-  trying it): **Tab** applies the highlighted (or first) filter suggestion (`down` → `downloads:`);
-  on a complete, understood filter with nothing to suggest it adds a trailing space; with nothing to
-  complete it moves focus as usual. **Enter** closes the dropdown (results are already live).
-  **Ctrl/Cmd+Enter** opens the highlighted (or first) item. Escape closes, a second Escape clears.
-  The field is always the standard control height (36px, 44px below 900px), empty or not.
+     Picking a filter replaces the caret token and keeps focus. Keys (decided with the user after
+     trying it): **Tab** applies the highlighted (or first) filter suggestion (`down` → `downloads:`);
+     on a complete, understood filter with nothing to suggest it adds a trailing space; with nothing to
+     complete it moves focus as usual. **Enter** closes the dropdown (results are already live).
+     **Ctrl/Cmd+Enter** opens the highlighted (or first) item. Escape closes, a second Escape clears.
+     The field is always the standard control height (36px, 44px below 900px), empty or not.
 - Known filter tokens are shown highlighted in the input (accent color) so people see what was
   understood; free text stays plain.
 

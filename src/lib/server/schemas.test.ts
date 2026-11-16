@@ -1,6 +1,6 @@
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import { MAX_OSK_BYTES } from "$lib/osk";
+import { MAX_OSK_BYTES } from "$lib/osk/osk";
 import {
 	bio,
 	description,

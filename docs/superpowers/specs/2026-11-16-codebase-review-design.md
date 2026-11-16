@@ -72,17 +72,17 @@ listed in the PR description as an "old → new" table, instead of an approval s
 
 ## Casing rules (decided)
 
-| What | Casing | Example |
-|---|---|---|
-| Data fields: database rows, `load()` results, API request/response bodies, anything record-shaped | snake_case | `osu_id`, `skin_counts`, `is_owner` |
-| Variables, functions, parameters | camelCase | `skinCounts`, `verifySessionToken()` |
-| Component props and callbacks | camelCase (they're the component's parameters) | `isOwner`, `onSelect` |
-| Types and component imports | PascalCase | `SessionUser`, `SkinCard` |
-| Fixed constants | SCREAMING_SNAKE | `MAX_OSK_BYTES` |
-| Files and folders in `src/` | kebab-case | `rate-limit.ts` |
-| Files in `convex/` | camelCase (Convex forbids hyphens) | `setupLinks.ts` |
-| Database table names | unchanged | `playerSkins` |
-| Third-party option objects | whatever the library uses | `httpOnly`, `mimeType` |
+| What                                                                                              | Casing                                         | Example                              |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------ |
+| Data fields: database rows, `load()` results, API request/response bodies, anything record-shaped | snake_case                                     | `osu_id`, `skin_counts`, `is_owner`  |
+| Variables, functions, parameters                                                                  | camelCase                                      | `skinCounts`, `verifySessionToken()` |
+| Component props and callbacks                                                                     | camelCase (they're the component's parameters) | `isOwner`, `onSelect`                |
+| Types and component imports                                                                       | PascalCase                                     | `SessionUser`, `SkinCard`            |
+| Fixed constants                                                                                   | SCREAMING_SNAKE                                | `MAX_OSK_BYTES`                      |
+| Files and folders in `src/`                                                                       | kebab-case                                     | `rate-limit.ts`                      |
+| Files in `convex/`                                                                                | camelCase (Convex forbids hyphens)             | `setupLinks.ts`                      |
+| Database table names                                                                              | unchanged                                      | `playerSkins`                        |
+| Third-party option objects                                                                        | whatever the library uses                      | `httpOnly`, `mimeType`               |
 
 Rule of thumb: **data → snake_case, code → camelCase.** A local `skinCount` becomes
 `{ skin_count }` once it's put in an object a page receives. Route params (`[osuId]`) are
@@ -136,13 +136,13 @@ route): merge if they do the same job, otherwise rename one so the names differ.
 
 ```svelte
 <script lang="ts">
-  // 1. imports: packages → $convex → $lib → $comp → relative; `import type` last in each group
-  // 2. props: let { … } = $props()
-  // 3. context: getContext / typed context getters
-  // 4. state: $state, bind:this element refs
-  // 5. derived: $derived / $derived.by
-  // 6. functions: event handlers and helpers
-  // 7. effects: $effect, onMount (always last)
+	// 1. imports: packages → $convex → $lib → $comp → relative; `import type` last in each group
+	// 2. props: let { … } = $props()
+	// 3. context: getContext / typed context getters
+	// 4. state: $state, bind:this element refs
+	// 5. derived: $derived / $derived.by
+	// 6. functions: event handlers and helpers
+	// 7. effects: $effect, onMount (always last)
 </script>
 ```
 

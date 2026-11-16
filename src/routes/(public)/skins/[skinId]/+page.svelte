@@ -5,7 +5,7 @@
 	import Avatar from "$comp/avatar.svelte";
 	import Card from "$comp/card.svelte";
 	import Icon from "$comp/icon.svelte";
-	import ImageCarousel from "$comp/image-carousel.svelte";
+	import ImageCarousel from "$comp/skin/image-carousel.svelte";
 	import PageHeading from "$comp/page-heading.svelte";
 	import ListRow from "$comp/list-row.svelte";
 	import Button from "$comp/ui/button/button.svelte";

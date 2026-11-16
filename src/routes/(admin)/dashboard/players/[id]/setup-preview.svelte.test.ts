@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import "../../../../layout.css";
-import type { Setup } from "$lib/setup";
+import type { Setup } from "$lib/setup/setup";
 import SetupPreview from "./setup-preview.svelte";
 
 const setup: Setup = {

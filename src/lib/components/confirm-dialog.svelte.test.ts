@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { answerConfirm, askConfirm } from "$lib/confirm.svelte";
-import Harness from "./confirm-dialog-harness.svelte";
+import Harness from "./__tests__/confirm-dialog-harness.svelte";
 
 describe("ConfirmDialog", () => {
 	it("opens above a dialog that mounted after it", async () => {

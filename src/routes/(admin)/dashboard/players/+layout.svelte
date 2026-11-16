@@ -15,16 +15,16 @@
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import FilterChips from "$comp/filter-chips.svelte";
+	import FilterChips from "$comp/search/filter-chips.svelte";
 	import Icon from "$comp/icon.svelte";
-	import SearchToolbar from "$comp/search-toolbar.svelte";
+	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 	import { chipValue, setChip } from "$lib/search/edit";
 	import { DASHBOARD_PLAYER_LIST, PLAYER_FILTERS, skinCountByPlayer } from "../derive";
 	import PlayerCreatorDialog from "../dialogs/player-creator-dialog.svelte";
-	import ListPane from "../list-pane.svelte";
+	import ListPane from "../components/list-pane.svelte";
 	import { unsaved } from "../unsaved.svelte";
 	import PlayerRow from "./player-row.svelte";
 

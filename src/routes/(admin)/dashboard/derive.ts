@@ -1,8 +1,8 @@
 import type { Doc, Id } from "$convex/_generated/dataModel";
-import { DEVICE_LABELS } from "$lib/devices";
+import { DEVICE_LABELS } from "$lib/setup/devices";
 import { PLAYER_LIST, SKIN_LIST } from "$lib/hooks/list-query.svelte";
 import type { Field, ListConfig } from "$lib/search/types";
-import { presentCards } from "$lib/setup";
+import { presentCards } from "$lib/setup/setup";
 import type { Device, SkinWithPlayers } from "$lib/types";
 import { DEVICE_TYPES, type DeviceType } from "$convex/validators";
 

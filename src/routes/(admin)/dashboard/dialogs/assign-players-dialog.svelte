@@ -2,7 +2,7 @@
 	import { untrack } from "svelte";
 	import { SvelteSet } from "svelte/reactivity";
 	import Icon from "$comp/icon.svelte";
-	import SearchToolbar from "$comp/search-toolbar.svelte";
+	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { Badge } from "$comp/ui/badge";
 	import * as Dialog from "$comp/ui/dialog";

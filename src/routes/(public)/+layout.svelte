@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { ScrollState } from "runed";
 	import { resolve } from "$app/paths";
-	import Navbar from "$comp/navbar.svelte";
-	import { CREATOR } from "$lib/constants";
+	import Navbar from "./components/navbar.svelte";
+	import { CREATOR } from "./constants";
 
 	let { children } = $props();
 

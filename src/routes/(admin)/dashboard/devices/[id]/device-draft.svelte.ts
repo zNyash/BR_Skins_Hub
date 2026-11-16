@@ -3,7 +3,7 @@ import { toast } from "svelte-sonner";
 import { invalidate } from "$app/navigation";
 import { request } from "$lib/api";
 import type { Device } from "$lib/types";
-import { createUploadThing } from "$lib/uploadthing";
+import { createUploadThing } from "../../uploadthing";
 import type { ImageItem } from "../../skin-images";
 import {
 	deviceBody,

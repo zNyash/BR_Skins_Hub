@@ -1,7 +1,7 @@
 import { browser } from "$app/environment";
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
-import type { TabId } from "$lib/profile-tabs";
+import type { TabId } from "./profile-tabs";
 
 /**
  * The page at `url` on another profile tab. `?q=` stays: `query`, when given, replaces it, since a

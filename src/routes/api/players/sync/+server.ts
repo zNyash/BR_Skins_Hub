@@ -4,7 +4,7 @@ import { api } from "$convex/_generated/api";
 import { isAdmin, requireUser } from "$lib/server/auth";
 import { mutate } from "$lib/server/convex";
 import { fetchOsuProfile } from "$lib/server/osu";
-import { createRateLimiter } from "$lib/server/rateLimit";
+import { createRateLimiter } from "$lib/server/rate-limit";
 import { osuId } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";

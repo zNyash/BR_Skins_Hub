@@ -3,7 +3,7 @@
 	import { resolve } from "$app/paths";
 	import Avatar from "$comp/avatar.svelte";
 	import Card from "$comp/card.svelte";
-	import EmptyState from "$comp/empty-state.svelte";
+	import EmptyState from "./components/empty-state.svelte";
 	import Icon from "$comp/icon.svelte";
 	import {
 		PLAYER_FILTERS,
@@ -24,7 +24,7 @@
 	import { cn } from "$lib/utils";
 	import { toast } from "svelte-sonner";
 	import Button from "$comp/ui/button/button.svelte";
-	import { DEVICE_ICONS } from "$lib/devices";
+	import { DEVICE_ICONS } from "$lib/setup/devices";
 	import { getContext } from "svelte";
 
 	let { data } = $props();

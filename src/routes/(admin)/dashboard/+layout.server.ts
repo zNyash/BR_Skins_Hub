@@ -1,5 +1,5 @@
 import { api } from "$convex/_generated/api";
-import { parseLayout, LAYOUT_COOKIE } from "$lib/dashboard-layout";
+import { parseLayout, LAYOUT_COOKIE } from "./dashboard-layout";
 import { assertAdminPage } from "$lib/server/auth";
 import { convex, serverQuery } from "$lib/server/convex";
 

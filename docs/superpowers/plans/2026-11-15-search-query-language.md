@@ -43,33 +43,59 @@
 ### Task 2: Tokenizer, resolve, dates
 
 **Files:**
+
 - Create: `src/lib/search/parse.ts`, `src/lib/search/types.ts`
 - Test: `src/lib/search/parse.test.ts`
 
 **Interfaces — Produces:**
+
 ```ts
 // types.ts
 export type Op = ":" | ">" | "<" | ">=" | "<=";
 export type Dir = "asc" | "desc";
 export type Token =
-  | { kind: "text"; start: number; end: number; value: string }
-  | { kind: "pair"; start: number; end: number; negated: boolean; key: string; op: Op; value: string };
+	| { kind: "text"; start: number; end: number; value: string }
+	| {
+			kind: "pair";
+			start: number;
+			end: number;
+			negated: boolean;
+			key: string;
+			op: Op;
+			value: string;
+	  };
 export type Field<T, C = void> =
-  | { key: string; kind: "date" | "number"; get: (item: T) => number }
-  | { key: string; kind: "text"; get: (item: T) => string | readonly string[] | undefined }
-  | { key: string; kind: "enum"; values: readonly { value: string; label: string; test: (item: T, ctx: C) => boolean }[] };
+	| { key: string; kind: "date" | "number"; get: (item: T) => number }
+	| { key: string; kind: "text"; get: (item: T) => string | readonly string[] | undefined }
+	| {
+			key: string;
+			kind: "enum";
+			values: readonly { value: string; label: string; test: (item: T, ctx: C) => boolean }[];
+	  };
 export type Sort<T> = { key: string; label: string; dir: Dir; compare: (a: T, b: T) => number };
 export type ListConfig<T, C = void> = {
-  keys: IFuseOptions<T>["keys"]; threshold?: number;
-  fields: readonly Field<T, C>[]; sorts: readonly Sort<T>[]; defaultSort: string;
-  href?: (item: T) => string; label?: (item: T) => string;
+	keys: IFuseOptions<T>["keys"];
+	threshold?: number;
+	fields: readonly Field<T, C>[];
+	sorts: readonly Sort<T>[];
+	defaultSort: string;
+	href?: (item: T) => string;
+	label?: (item: T) => string;
 };
 export type Filter<T, C> = { field: Field<T, C>; op: Op; value: string; negated: boolean };
 export type TokenState = { start: number; end: number; status: "text" | "filter" | "invalid" };
-export type Resolved<T, C> = { text: string; filters: Filter<T, C>[]; sort: { key: string; dir: Dir }; tokens: TokenState[] };
+export type Resolved<T, C> = {
+	text: string;
+	filters: Filter<T, C>[];
+	sort: { key: string; dir: Dir };
+	tokens: TokenState[];
+};
 // parse.ts
 export function tokenize(text: string): Token[];
-export function tokenAt(text: string, caret: number): { start: number; end: number; raw: string; part: "key" | "value"; key?: string };
+export function tokenAt(
+	text: string,
+	caret: number
+): { start: number; end: number; raw: string; part: "key" | "value"; key?: string };
 export function resolve<T, C>(text: string, config: ListConfig<T, C>): Resolved<T, C>;
 export function dateRange(value: string): [start: number, end: number] | null; // local time, end exclusive
 ```
@@ -90,16 +116,34 @@ export function dateRange(value: string): [start: number, end: number] | null; /
 ### Task 3: Apply + suggest
 
 **Files:**
+
 - Create: `src/lib/search/apply.ts`, `src/lib/search/suggest.ts`, `src/lib/search/edit.ts`
 - Test: `src/lib/search/apply.test.ts`, `src/lib/search/suggest.test.ts`, `src/lib/search/edit.test.ts`
 
 **Interfaces — Consumes:** Task 2. **Produces:**
+
 ```ts
-export function apply<T, C>(items: readonly T[], r: Resolved<T, C>, config: ListConfig<T, C>, ctx: C): T[];
-export type Suggestion = { kind: "filter"; label: string; insert: string } | { kind: "hint"; label: string };
-export function suggest<T, C>(text: string, caret: number, config: ListConfig<T, C>, items: readonly T[], ctx: C):
-  { items: T[]; filters: Suggestion[] }; // items: ≤5 of apply(...) and only when config.href exists
-export function replaceToken(text: string, caret: number, insert: string): { text: string; caret: number };
+export function apply<T, C>(
+	items: readonly T[],
+	r: Resolved<T, C>,
+	config: ListConfig<T, C>,
+	ctx: C
+): T[];
+export type Suggestion =
+	| { kind: "filter"; label: string; insert: string }
+	| { kind: "hint"; label: string };
+export function suggest<T, C>(
+	text: string,
+	caret: number,
+	config: ListConfig<T, C>,
+	items: readonly T[],
+	ctx: C
+): { items: T[]; filters: Suggestion[] }; // items: ≤5 of apply(...) and only when config.href exists
+export function replaceToken(
+	text: string,
+	caret: number,
+	insert: string
+): { text: string; caret: number };
 export function chipValue(text: string, key: string, values: readonly string[]): string | null;
 export function setChip(text: string, key: string, value: string | null): string;
 ```
@@ -117,21 +161,36 @@ export function setChip(text: string, key: string, value: string | null): string
 ### Task 4: List configs + `useListQuery` + search bar component
 
 **Files:**
+
 - Modify: `src/lib/hooks/list-query.svelte.ts`, `src/lib/hooks/list-query.test.ts`, `src/routes/(admin)/dashboard/derive.ts` (+ its test)
 - Modify: `src/lib/components/search-toolbar.svelte`, `search-toolbar-harness.svelte`, `search-toolbar.svelte.test.ts`
 
 **Interfaces — Consumes:** Tasks 2–3. **Produces:**
+
 ```ts
-export function useListQuery<T, C = void>(list: () => readonly T[], config: ListConfig<T, C>,
-  query: { value: string }, ctx?: () => C): { readonly results: T[]; readonly resolved: Resolved<T, C>; config: ListConfig<T, C>; query: { value: string } };
-export const PLAYER_LIST: ListConfig<Doc<"players">>;   // text keys name, osu_id, previous_usernames, tags; fields added, updated, tag; sorts name(asc, default), added(desc), updated(desc); href → /player/[osuId]
-export const SKIN_LIST: ListConfig<Doc<"skins">>;       // keys name, tags; fields uploaded, updated, downloads, tag, author; sorts uploaded(desc, default), name, updated, downloads(desc); href → /skins/[skinId]
-export const PLAYER_SKIN_LIST: ListConfig<PlayerSkin>;  // SKIN_LIST + sort custom(asc, default)
-export const DEVICE_LIST: ListConfig<Device>;           // keys name, otd_path; fields type (enum from DEVICE_FILTERS), updated; sorts name(asc, default), updated(desc)
+export function useListQuery<T, C = void>(
+	list: () => readonly T[],
+	config: ListConfig<T, C>,
+	query: { value: string },
+	ctx?: () => C
+): {
+	readonly results: T[];
+	readonly resolved: Resolved<T, C>;
+	config: ListConfig<T, C>;
+	query: { value: string };
+};
+export const PLAYER_LIST: ListConfig<Doc<"players">>; // text keys name, osu_id, previous_usernames, tags; fields added, updated, tag; sorts name(asc, default), added(desc), updated(desc); href → /player/[osuId]
+export const SKIN_LIST: ListConfig<Doc<"skins">>; // keys name, tags; fields uploaded, updated, downloads, tag, author; sorts uploaded(desc, default), name, updated, downloads(desc); href → /skins/[skinId]
+export const PLAYER_SKIN_LIST: ListConfig<PlayerSkin>; // SKIN_LIST + sort custom(asc, default)
+export const DEVICE_LIST: ListConfig<Device>; // keys name, otd_path; fields type (enum from DEVICE_FILTERS), updated; sorts name(asc, default), updated(desc)
 // derive.ts
-export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, { skinCounts: Map<Id<"players">, number>; now: number }>; // PLAYER_LIST + is: from PLAYER_FILTERS; default sort updated
+export const DASHBOARD_PLAYER_LIST: ListConfig<
+	Doc<"players">,
+	{ skinCounts: Map<Id<"players">, number>; now: number }
+>; // PLAYER_LIST + is: from PLAYER_FILTERS; default sort updated
 export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers>; // keys + author, players.name, players.previous_usernames; + is: from SKIN_FILTERS, player:; default sort updated
 ```
+
 `DASHBOARD_SKIN_LIST` moves from `list-query.svelte.ts` to `derive.ts`. `parseFilter` is deleted. `href` on dashboard configs is set by the layouts (spread), since it carries `?q=`.
 
 SearchToolbar props become `{ list, placeholder, total?, countAction?, children?, onPick?: (item) => void }` (`onPick` overrides `href` navigation, unused for now).
@@ -145,13 +204,19 @@ SearchToolbar props become `{ list, placeholder, total?, countAction?, children?
 ### Task 5: `?q=` sync + public lists
 
 **Files:**
+
 - Create: `src/lib/hooks/url-query.svelte.ts`, test `src/lib/hooks/url-query.svelte.test.ts` (+ small harness)
 - Modify: `src/routes/(public)/+page.svelte`, `src/routes/(public)/skins/+page.svelte`
 
 **Interfaces — Produces:**
+
 ```ts
-export function useUrlQuery(param?: string /* "q" */): { value: string; hrefWith(path: string): string };
+export function useUrlQuery(param?: string /* "q" */): {
+	value: string;
+	hrefWith(path: string): string;
+};
 ```
+
 Local `$state` initialised from `page.url.searchParams.get(param)`; setter updates it immediately and, debounced 300ms, calls `replaceState` (from `$app/navigation`, shallow) with the URL's `q` set or deleted when empty. `afterNavigate` re-reads `q` from the URL (links, back/forward). `hrefWith(path)` = path + `?q=…` from the current value (used by dashboard links).
 
 - [ ] **Step 1: Failing browser test:** harness renders `useUrlQuery` bound to an input; typing `abc` → after debounce `location.search` contains `q=abc`; clearing removes `q`. (Back/forward is covered by the manual check in Step 4.)
@@ -163,6 +228,7 @@ Local `$state` initialised from `page.url.searchParams.get(param)`; setter updat
 ### Task 6: Profile Skins tab
 
 **Files:**
+
 - Modify: `src/routes/(public)/player/[osuId]/profile-tabs.svelte`
 - Create: `src/routes/(public)/player/[osuId]/skin-drag.ts`, test `skin-drag.test.ts`
 
@@ -177,11 +243,12 @@ Local `$state` initialised from `page.url.searchParams.get(param)`; setter updat
 ### Task 7: Dashboard lists, Home links, assign dialogs
 
 **Files:**
+
 - Modify: `src/routes/(admin)/dashboard/{players,skins,devices}/+layout.svelte`, `src/routes/(admin)/dashboard/+page.svelte`, `dialogs/assign-players-dialog.svelte`, `dialogs/assign-skins-dialog.svelte`, `derive.ts` (delete `parseFilter`)
 
 **Interfaces — Consumes:** `useUrlQuery`, `DASHBOARD_*_LIST`, `DEVICE_LIST`, `chipValue`, `setChip`.
 
-- [ ] **Step 1:** Each layout: `const q = useUrlQuery()`; list = `useListQuery(() => data.players, { ...DASHBOARD_PLAYER_LIST, href: (p) => q.hrefWith(resolve(`/dashboard/players/${p._id}`)) }, q, () => ({ skinCounts, now: Date.now() }))`. Chips: counts still over the whole list (keep the `chips` derived without `matches` filtering the list); `value = chipValue(q.value, "is" /* devices: "type" */, ids)`; `onchange = (id) => (q.value = setChip(q.value, "is", id))`. Replace every `filterQuery()` with `q.hrefWith(...)`. Remove `?filter=` reading.
+- [ ] **Step 1:** Each layout: `const q = useUrlQuery()`; list = `useListQuery(() => data.players, { ...DASHBOARD_PLAYER_LIST, href: (p) => q.hrefWith(resolve(`/dashboard/players/${p.\_id}`)) }, q, () => ({ skinCounts, now: Date.now() }))`. Chips: counts still over the whole list (keep the `chips` derived without `matches` filtering the list); `value = chipValue(q.value, "is" /* devices: "type" */, ids)`; `onchange = (id) => (q.value = setChip(q.value, "is", id))`. Replace every `filterQuery()` with `q.hrefWith(...)`. Remove `?filter=` reading.
 - [ ] **Step 2:** Home `+page.svelte`: Needs-attention hrefs → `${resolve("/dashboard/players")}?q=is:${f.id}` (and skins).
 - [ ] **Step 3:** Assign dialogs: `let q = $state({ value: "" })`-style local holder passed to `useListQuery`; configs without `href` (no Items group); keep "Hide assigned" / "Only unused" toggles.
 - [ ] **Step 4:** `bun run check`, `bun run test` → clean / all pass. `grep -rn "?filter=\|parseFilter\|sortBy\|orderBy" src` → no hits outside tests of removed code.
