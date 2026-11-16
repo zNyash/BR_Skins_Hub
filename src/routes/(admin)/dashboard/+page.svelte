@@ -1,11 +1,17 @@
 <script lang="ts">
-	import { getDashboardLayout } from "./context";
 	import { goto, invalidate } from "$app/navigation";
 	import { resolve } from "$app/paths";
+	import { toast } from "svelte-sonner";
+	import { request } from "$lib/api";
+	import { cn } from "$lib/utils";
+	import { DEVICE_ICONS } from "$lib/setup/devices";
 	import Avatar from "$comp/avatar.svelte";
 	import Card from "$comp/card.svelte";
-	import EmptyState from "./components/empty-state.svelte";
 	import Icon from "$comp/icon.svelte";
+	import * as DropdownMenu from "$comp/ui/dropdown-menu";
+	import Button from "$comp/ui/button/button.svelte";
+	import { getDashboardLayout } from "./context";
+	import EmptyState from "./components/empty-state.svelte";
 	import {
 		PLAYER_FILTERS,
 		SKIN_FILTERS,
@@ -20,12 +26,19 @@
 	import PlayerCreatorDialog from "./dialogs/player-creator-dialog.svelte";
 	import SkinCreatorDialog from "./dialogs/skin-creator-dialog.svelte";
 	import { linkGroups, type LinkGroup } from "./setup-link-groups";
-	import * as DropdownMenu from "$comp/ui/dropdown-menu";
-	import { request } from "$lib/api";
-	import { cn } from "$lib/utils";
-	import { toast } from "svelte-sonner";
-	import Button from "$comp/ui/button/button.svelte";
-	import { DEVICE_ICONS } from "$lib/setup/devices";
+
+	const ROW =
+		"flex flex-col gap-3 rounded-md bg-layer-2 p-3 min-[900px]:flex-row min-[900px]:items-center";
+
+	const PLAYER_LABELS: Record<PlayerFilter, string> = {
+		"no-skins": "Players with no skins",
+		"no-setup": "Players with no setup",
+		"not-synced": "Not synced with osu! in 30 days"
+	};
+	const SKIN_LABELS: Record<SkinFilter, string> = {
+		"no-players": "Skins with no players",
+		"no-images": "Skins with no images"
+	};
 
 	let { data } = $props();
 
@@ -38,14 +51,32 @@
 	let linking = $state<LinkGroup | null>(null);
 	let creatingFor = $state<LinkGroup | null>(null);
 	let deviceDialogOpen = $state(false);
+	let showIgnored = $state(false);
 
 	const allGroups = $derived(linkGroups(data.players, data.devices, data.ignored_models));
 	const groups = $derived(allGroups.filter((g) => !g.ignored));
 	const ignoredGroups = $derived(allGroups.filter((g) => g.ignored));
-	let showIgnored = $state(false);
-	const ROW =
-		"flex flex-col gap-3 rounded-md bg-layer-2 p-3 min-[900px]:flex-row min-[900px]:items-center";
 	const groupSetups = $derived(groups.reduce((sum, g) => sum + g.cards.length, 0));
+
+	const recent = $derived(recentlyEdited(data.players, data.skins, 6));
+
+	const attention = $derived.by(() => {
+		const skinCounts = skinCountByPlayer(data.skins);
+		const now = Date.now();
+		const rows = [
+			...PLAYER_FILTERS.map((f) => ({
+				label: PLAYER_LABELS[f.id],
+				href: `${resolve("/dashboard/players")}?q=is:${f.id}`,
+				count: data.players.filter((p) => f.test(p, { skinCounts, now })).length
+			})),
+			...SKIN_FILTERS.map((f) => ({
+				label: SKIN_LABELS[f.id],
+				href: `${resolve("/dashboard/skins")}?q=is:${f.id}`,
+				count: data.skins.filter((s) => f.test(s)).length
+			}))
+		];
+		return rows.filter((r) => r.count > 0);
+	});
 
 	function groupCaption(g: LinkGroup) {
 		const n = g.cards.length;
@@ -99,36 +130,6 @@
 		creatingFor = g;
 		deviceDialogOpen = true;
 	}
-
-	const PLAYER_LABELS: Record<PlayerFilter, string> = {
-		"no-skins": "Players with no skins",
-		"no-setup": "Players with no setup",
-		"not-synced": "Not synced with osu! in 30 days"
-	};
-	const SKIN_LABELS: Record<SkinFilter, string> = {
-		"no-players": "Skins with no players",
-		"no-images": "Skins with no images"
-	};
-
-	const recent = $derived(recentlyEdited(data.players, data.skins, 6));
-
-	const attention = $derived.by(() => {
-		const skinCounts = skinCountByPlayer(data.skins);
-		const now = Date.now();
-		const rows = [
-			...PLAYER_FILTERS.map((f) => ({
-				label: PLAYER_LABELS[f.id],
-				href: `${resolve("/dashboard/players")}?q=is:${f.id}`,
-				count: data.players.filter((p) => f.test(p, { skinCounts, now })).length
-			})),
-			...SKIN_FILTERS.map((f) => ({
-				label: SKIN_LABELS[f.id],
-				href: `${resolve("/dashboard/skins")}?q=is:${f.id}`,
-				count: data.skins.filter((s) => f.test(s)).length
-			}))
-		];
-		return rows.filter((r) => r.count > 0);
-	});
 </script>
 
 {#snippet groupInfo(group: LinkGroup)}

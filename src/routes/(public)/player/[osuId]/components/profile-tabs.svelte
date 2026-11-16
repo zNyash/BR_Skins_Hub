@@ -2,16 +2,22 @@
 	import { flip } from "svelte/animate";
 	import { toast } from "svelte-sonner";
 	import { page } from "$app/state";
-	import Icon from "$comp/icon.svelte";
-	import * as Tabs from "$comp/ui/tabs";
-	import { Toggle } from "$comp/ui/toggle";
-	import { rememberEditMode } from "../edit-mode";
-	import SearchToolbar from "$comp/search/search-toolbar.svelte";
-	import SkinCard from "$comp/skin/skin-card.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { invalidate } from "$app/navigation";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "$lib/actions/sortable";
+	import { request } from "$lib/api";
+	import { cn } from "$lib/utils";
+	import { hasSetup, type CardId } from "$lib/setup/setup";
+	import type { PlayerWithSkins } from "$lib/types";
+	import Icon from "$comp/icon.svelte";
+	import * as Tabs from "$comp/ui/tabs";
+	import { Toggle } from "$comp/ui/toggle";
+	import SearchToolbar from "$comp/search/search-toolbar.svelte";
+	import SkinCard from "$comp/skin/skin-card.svelte";
+	import Button from "$comp/ui/button/button.svelte";
+	import { rememberEditMode } from "../edit-mode";
 	import {
 		hasDescription,
 		pickTab,
@@ -21,20 +27,16 @@
 		type ProfileTab,
 		type TabId
 	} from "../profile-tabs";
-	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "$lib/actions/sortable";
-	import { invalidate } from "$app/navigation";
-	import { request } from "$lib/api";
-	import type { PlayerWithSkins } from "$lib/types";
-	import { cn } from "$lib/utils";
 	import AboutPanel from "./about-panel.svelte";
 	import { openTab } from "../open-tab";
 	import { canDragSkins } from "../skin-drag";
 	import { saveProfile } from "../save-profile";
-	import { hasSetup, type CardId } from "$lib/setup/setup";
 	import SettingsTab from "./settings-tab.svelte";
 	import SetupDialog from "./setup-dialog.svelte";
 	import SetupPanel from "./setup-panel.svelte";
 	import { discardUnsaved } from "../unsaved-guard.svelte";
+
+	const LABELS: Record<ProfileTab, string> = { skins: "Skins", about: "About", setup: "Setup" };
 
 	let {
 		player,
@@ -49,24 +51,36 @@
 		editing?: boolean;
 	} = $props();
 
-	const ownerEditing = $derived(isOwner && editing);
-	const editorEditing = $derived(canEdit && editing);
-
-	async function setEditing(on: boolean) {
-		if (!on && !(await discardUnsaved())) return;
-		editing = on;
-		rememberEditMode(on);
-	}
-
-	const LABELS: Record<ProfileTab, string> = { skins: "Skins", about: "About", setup: "Setup" };
-
 	// A local copy so dragging can reorder the bar right away; it follows the saved order whenever
 	// that changes (after a save or a reload).
 	// svelte-ignore state_referenced_locally
 	let order = $state(resolveTabs(player.tab_order));
-	$effect(() => {
-		order = resolveTabs(player.tab_order);
-	});
+
+	let editingCard = $state<CardId | null>(null);
+
+	// Skins the player hid only show up (dimmed, in their place) after "Show hidden skins".
+	// Filtering before the list query keeps search from finding them while they're hidden.
+	let showHidden = $state(false);
+	// A local copy of the player's order (hidden skins too), so a drag shows right away; it follows
+	// the saved order whenever that changes.
+	// svelte-ignore state_referenced_locally
+	let skinOrder = $state(player.skins);
+	// Only the Skins tab reads `?q=`; it stays in the URL when switching tabs.
+	const q = useUrlQuery();
+	const skins = useListQuery(
+		() => (showHidden ? skinOrder : skinOrder.filter((s) => !s.hidden)),
+		PLAYER_SKIN_LIST,
+		q
+	);
+
+	// Draws 24 cards at a time; "Load more" adds the next 24.
+	const shownSkins = useShowMore(
+		() => skins.results,
+		() => [q.value, showHidden]
+	);
+
+	const ownerEditing = $derived(isOwner && editing);
+	const editorEditing = $derived(canEdit && editing);
 	// While editing, editors (owner or admin) always see Setup, so they can fill it in.
 	const visible = $derived(
 		visibleTabs(
@@ -80,11 +94,19 @@
 		)
 	);
 
-	let editingCard = $state<CardId | null>(null);
-
 	const active = $derived(
 		pickTab(page.url.searchParams.get("tab"), withSettings(visible, isOwner))
 	);
+	const hiddenCount = $derived(player.skins.filter((s) => s.hidden).length);
+
+	const customOrder = $derived(canDragSkins(skins.parsed));
+	const dragEnabled = $derived(ownerEditing && customOrder);
+
+	async function setEditing(on: boolean) {
+		if (!on && !(await discardUnsaved())) return;
+		editing = on;
+		rememberEditMode(on);
+	}
 
 	// The bar shows only the visible tabs, but the stored order has all of them.
 	function moveTab(from: number, to: number) {
@@ -107,34 +129,6 @@
 		}
 	}
 
-	// Skins the player hid only show up (dimmed, in their place) after "Show hidden skins".
-	// Filtering before the list query keeps search from finding them while they're hidden.
-	let showHidden = $state(false);
-	const hiddenCount = $derived(player.skins.filter((s) => s.hidden).length);
-	// A local copy of the player's order (hidden skins too), so a drag shows right away; it follows
-	// the saved order whenever that changes.
-	// svelte-ignore state_referenced_locally
-	let skinOrder = $state(player.skins);
-	$effect(() => {
-		skinOrder = player.skins;
-	});
-	// Only the Skins tab reads `?q=`; it stays in the URL when switching tabs.
-	const q = useUrlQuery();
-	const skins = useListQuery(
-		() => (showHidden ? skinOrder : skinOrder.filter((s) => !s.hidden)),
-		PLAYER_SKIN_LIST,
-		q
-	);
-
-	// Draws 24 cards at a time; "Load more" adds the next 24.
-	const shownSkins = useShowMore(
-		() => skins.results,
-		() => [q.value, showHidden]
-	);
-
-	const customOrder = $derived(canDragSkins(skins.parsed));
-	const dragEnabled = $derived(ownerEditing && customOrder);
-
 	function moveSkin(from: number, to: number) {
 		// Hidden skins keep their slots while the shown ones move around them.
 		skinOrder = moveVisible(skinOrder, skins.results, from, to).map((s, order) => ({
@@ -155,6 +149,13 @@
 			toast.error(err instanceof Error ? err.message : "Couldn't save the skin order");
 		}
 	}
+
+	$effect(() => {
+		order = resolveTabs(player.tab_order);
+	});
+	$effect(() => {
+		skinOrder = player.skins;
+	});
 </script>
 
 <section aria-label="Profile content" class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4">

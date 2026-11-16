@@ -1,15 +1,16 @@
+import { confidentMatch } from "./deviceMatch";
 import type { Id } from "../_generated/dataModel";
 import type { DatabaseWriter } from "../_generated/server";
 import type { DeviceType } from "../validators";
-import { confidentMatch } from "./deviceMatch";
 import type { Setup, SetupPatch } from "./setup";
 
-export const LINKABLE_CARDS = ["keyboard", "tablet", "mouse", "monitor"] as const;
 export type LinkableCard = (typeof LINKABLE_CARDS)[number];
 
 export type LinkDevice = { _id: Id<"devices">; name: string; type: DeviceType; otd_path?: string };
 
 type LinkFields = { model?: string; device_id?: Id<"devices">; link?: "manual"; ignored?: true };
+
+export const LINKABLE_CARDS = ["keyboard", "tablet", "mouse", "monitor"] as const;
 
 /**
  * Applies the link rules to the cards of a setup change:

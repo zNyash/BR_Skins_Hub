@@ -1,8 +1,8 @@
 <script lang="ts">
+	import { osuAvatar } from "$lib/osu";
 	import Avatar from "$comp/avatar.svelte";
 	import PageHeading from "$comp/page-heading.svelte";
 	import Popover from "$comp/popover.svelte";
-	import { osuAvatar } from "$lib/osu";
 	import { claimView } from "./views";
 	import { openTab } from "./open-tab";
 	import ProfileSidebar from "./components/profile-sidebar.svelte";
@@ -10,18 +10,19 @@
 
 	let { data } = $props();
 
-	const player = $derived(data.player);
-	const isOwner = $derived(data.user?.player_id === player._id);
-	// Admins can fill in anyone's Setup tab, e.g. for players who never log in.
-	const canEdit = $derived(isOwner || Boolean(data.user?.is_admin));
 	// The Edit toggle (remembered in a cookie). Off, editors see the page the way visitors do.
 	// svelte-ignore state_referenced_locally
 	let editing = $state(data.edit_mode === true);
-	const ownerEditing = $derived(isOwner && editing);
 
 	// Remembers which cover failed, not just "a cover failed": moving to another player's page
 	// (same component, new data) must not hide their banner too.
 	let failedCover = $state<string | null>(null);
+
+	const player = $derived(data.player);
+	const isOwner = $derived(data.user?.player_id === player._id);
+	// Admins can fill in anyone's Setup tab, e.g. for players who never log in.
+	const canEdit = $derived(isOwner || Boolean(data.user?.is_admin));
+	const ownerEditing = $derived(isOwner && editing);
 	const showCover = $derived(Boolean(player.cover_url) && player.cover_url !== failedCover);
 
 	// Re-runs when navigating to another player (same component, new data). The owner check

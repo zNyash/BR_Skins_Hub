@@ -1,6 +1,6 @@
 <script lang="ts">
-	import ListRow from "$comp/list-row.svelte";
 	import type { SkinWithPlayers } from "$lib/types";
+	import ListRow from "$comp/list-row.svelte";
 	import { timeAgo } from "../derive";
 
 	let { skin, href, current }: { skin: SkinWithPlayers; href: string; current: boolean } = $props();

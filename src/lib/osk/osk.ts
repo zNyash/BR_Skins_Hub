@@ -1,9 +1,9 @@
 import { unzipSync } from "fflate";
 
+type SkinInfo = { name: string | null; author: string | null };
+
 /** Largest .osk the dashboard accepts (300 MB). */
 export const MAX_OSK_BYTES = 300 * 1024 * 1024;
-
-type SkinInfo = { name: string | null; author: string | null };
 
 /** Reads `Name` and `Author` from the `[General]` section of an osu! skin.ini. */
 export function parseSkinIni(text: string): SkinInfo {

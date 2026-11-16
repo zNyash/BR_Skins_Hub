@@ -2,13 +2,12 @@
  * Reading OpenTabletDriver's tablet configs from GitHub. The branch is pinned, so a future OTD
  * version with a different file format can't break the import by surprise.
  */
+export type TreeEntry = { path: string; type: string; sha: string };
+export type OtdEntry = { otdPath: string; sha: string };
 
 export const OTD_REPO = "OpenTabletDriver/OpenTabletDriver";
 export const OTD_BRANCH = "0.6.x";
 export const OTD_DIR = "OpenTabletDriver.Configurations/Configurations/";
-
-export type TreeEntry = { path: string; type: string; sha: string };
-export type OtdEntry = { otdPath: string; sha: string };
 
 /** The config files in a recursive git tree listing, as "<Vendor>/<Model>" paths with their blob sha. */
 export function otdEntries(tree: { truncated: boolean; tree: TreeEntry[] }): OtdEntry[] {

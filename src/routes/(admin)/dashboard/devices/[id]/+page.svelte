@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { getDevicesList } from "../../context";
 	import { page } from "$app/state";
-	import EmptyState from "../../components/empty-state.svelte";
 	import Button from "$comp/ui/button/button.svelte";
+	import { getDevicesList } from "../../context";
+	import EmptyState from "../../components/empty-state.svelte";
 	import DeviceForm from "./device-form.svelte";
 
 	let { data } = $props();

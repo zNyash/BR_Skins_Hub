@@ -1,12 +1,7 @@
 <script lang="ts">
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
-	import DevicePicker from "$comp/device-picker.svelte";
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Dialog from "$comp/ui/dialog";
-	import { Input } from "$comp/ui/input";
-	import * as Select from "$comp/ui/select";
+	import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
 	import { askConfirm } from "$lib/confirm.svelte";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
 	import { DEVICE_ICONS } from "$lib/setup/devices";
@@ -18,10 +13,15 @@
 		type CardId,
 		type LinkedDevice
 	} from "$lib/setup/setup";
-	import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
-	import { humanize, otdSettingsHint, parseOtdSettings, type OtdProfile } from "../otd";
-	import type { PlayerWithSkins } from "$lib/types";
 	import { cn } from "$lib/utils";
+	import type { PlayerWithSkins } from "$lib/types";
+	import DevicePicker from "$comp/device-picker.svelte";
+	import Icon from "$comp/icon.svelte";
+	import Button from "$comp/ui/button/button.svelte";
+	import * as Dialog from "$comp/ui/dialog";
+	import { Input } from "$comp/ui/input";
+	import * as Select from "$comp/ui/select";
+	import { humanize, otdSettingsHint, parseOtdSettings, type OtdProfile } from "../otd";
 	import { saveSetup } from "../save-setup";
 	import { errorMessage } from "../save-profile";
 	import { CARD_INFO } from "./setup-panel.svelte";
@@ -41,12 +41,6 @@
 		onClose
 	}: { player: PlayerWithSkins; card: CardId | null; onClose: () => void } = $props();
 
-	const setup = $derived(player.setup ?? {});
-	const isMainInputCard = (id: CardId | null): id is "tablet" | "mouse" =>
-		id === "tablet" || id === "mouse";
-	const isLinkable = (id: CardId | null): id is LinkableCard =>
-		(LINKABLE_CARDS as readonly (CardId | null)[]).includes(id);
-
 	let draft = $state<Draft>({});
 	// Selects work on strings, so these live beside the draft and are converted on save.
 	let rt = $state("");
@@ -56,18 +50,32 @@
 	let initial = "";
 	let saving = $state(false);
 
-	// --- Catalog link (keyboard, tablet, mouse, monitor) ---
+	// Catalog link (keyboard, tablet, mouse, monitor).
 	// The device the card links to, for the linked block; the draft only holds its id.
 	let linked = $state<LinkedDevice | PickerDevice | null>(null);
 	let catalog = $state<PickerDevice[] | "loading" | "error">("loading");
 	// The model text the player chose to keep unlinked; typing back to it restores the flag.
 	let keptModel: string | null = null;
+
+	// OpenTabletDriver import: the file is read here in the browser; nothing is uploaded.
+	let dragging = $state(false);
+	let profiles = $state<OtdProfile[]>([]);
+
+	const setup = $derived(player.setup ?? {});
 	// The tablet's full area comes from the device when it has both sizes.
 	const lockedArea = $derived(
 		card === "tablet" && linked?.full_w !== undefined && linked?.full_h !== undefined
 			? { w: linked.full_w, h: linked.full_h }
 			: null
 	);
+	const hint = $derived(
+		otdSettingsHint(typeof navigator === "undefined" ? "" : navigator.userAgent)
+	);
+
+	const isMainInputCard = (id: CardId | null): id is "tablet" | "mouse" =>
+		id === "tablet" || id === "mouse";
+	const isLinkable = (id: CardId | null): id is LinkableCard =>
+		(LINKABLE_CARDS as readonly (CardId | null)[]).includes(id);
 
 	function fetchCatalog(type: LinkableCard) {
 		if (Array.isArray(catalog)) return;
@@ -96,13 +104,6 @@
 		keptModel = draft.model ?? "";
 		linked = null;
 	}
-
-	// --- OpenTabletDriver import (read here in the browser; nothing is uploaded) ---
-	let dragging = $state(false);
-	let profiles = $state<OtdProfile[]>([]);
-	const hint = $derived(
-		otdSettingsHint(typeof navigator === "undefined" ? "" : navigator.userAgent)
-	);
 
 	async function importFile(file: File | undefined) {
 		if (!file) return;
@@ -136,25 +137,6 @@
 
 	const snapshot = () => JSON.stringify({ draft, rt, rawInput, splitRelease, mainInput });
 	const dirty = () => snapshot() !== initial;
-
-	// A fresh draft each time a card is opened.
-	$effect(() => {
-		const id = card;
-		untrack(() => {
-			if (!id) return;
-			draft = draftFromCard(setup[id] as Draft | undefined);
-			profiles = [];
-			linked = isLinkable(id) ? (player.devices[id] ?? null) : null;
-			catalog = "loading";
-			keptModel = draft.link === "manual" ? (draft.model ?? "") : null;
-			rt = setup.keyboard?.rapid_trigger ?? "";
-			rawInput =
-				setup.in_game?.raw_input === undefined ? "" : setup.in_game.raw_input ? "on" : "off";
-			splitRelease = setup.keyboard?.rt_release !== undefined;
-			mainInput = setup.main_input === id;
-			initial = snapshot();
-		});
-	});
 
 	async function requestClose() {
 		if (saving) return;
@@ -208,6 +190,25 @@
 		const main = setup.main_input === card ? { main_input: null } : {};
 		send({ [card]: null, ...main });
 	}
+
+	// A fresh draft each time a card is opened.
+	$effect(() => {
+		const id = card;
+		untrack(() => {
+			if (!id) return;
+			draft = draftFromCard(setup[id] as Draft | undefined);
+			profiles = [];
+			linked = isLinkable(id) ? (player.devices[id] ?? null) : null;
+			catalog = "loading";
+			keptModel = draft.link === "manual" ? (draft.model ?? "") : null;
+			rt = setup.keyboard?.rapid_trigger ?? "";
+			rawInput =
+				setup.in_game?.raw_input === undefined ? "" : setup.in_game.raw_input ? "on" : "off";
+			splitRelease = setup.keyboard?.rt_release !== undefined;
+			mainInput = setup.main_input === id;
+			initial = snapshot();
+		});
+	});
 </script>
 
 {#snippet deviceField(type: LinkableCard)}

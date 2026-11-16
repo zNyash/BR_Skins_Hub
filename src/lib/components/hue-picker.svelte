@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { Input } from "$comp/ui/input";
 	import { parseHue } from "$lib/hue";
 	import { cn } from "$lib/utils";
+	import { Input } from "$comp/ui/input";
+
+	const SWATCHES = [0, 25, 60, 95, 140, 190, 230, 265, 300, 330];
 
 	let {
 		value,
@@ -18,7 +20,6 @@
 		label?: string;
 	} = $props();
 
-	const SWATCHES = [0, 25, 60, 95, 140, 190, 230, 265, 300, 330];
 	const TRACK = `linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360]
 		.map((h) => `oklch(70% 0.15 ${h})`)
 		.join(", ")})`;

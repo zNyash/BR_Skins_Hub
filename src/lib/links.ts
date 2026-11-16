@@ -2,6 +2,8 @@ import type { Doc } from "$convex/_generated/dataModel";
 
 export type LinkType = NonNullable<Doc<"players">["links"]>[number]["type"];
 
+type Platform = Exclude<LinkType, "discord" | "custom">;
+
 export const LINK_ICONS: Record<LinkType, string> = {
 	twitter: "simple-icons:x",
 	twitch: "simple-icons:twitch",
@@ -11,8 +13,6 @@ export const LINK_ICONS: Record<LinkType, string> = {
 	discord: "simple-icons:discord",
 	custom: "link"
 };
-
-type Platform = Exclude<LinkType, "discord" | "custom">;
 
 const PLATFORMS: Record<
 	Platform,

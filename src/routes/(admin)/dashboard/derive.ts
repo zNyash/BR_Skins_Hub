@@ -1,15 +1,19 @@
+import { DEVICE_TYPES, type DeviceType } from "$convex/validators";
 import type { Doc, Id } from "$convex/_generated/dataModel";
 import { DEVICE_LABELS } from "$lib/setup/devices";
 import { PLAYER_LIST, SKIN_LIST } from "$lib/hooks/list-query.svelte";
-import type { Field, ListConfig } from "$lib/search/types";
 import { presentCards } from "$lib/setup/setup";
+import type { Field, ListConfig } from "$lib/search/types";
 import type { Device, SkinWithPlayers } from "$lib/types";
-import { DEVICE_TYPES, type DeviceType } from "$convex/validators";
 
 export type PlayerFilter = "no-skins" | "no-setup" | "not-synced";
 export type SkinFilter = "no-players" | "no-images";
 export type DeviceFilter = DeviceType;
 export type EditorTab = "profile" | "skins" | "links" | "setup";
+
+export type PlayerListCtx = { skinCounts: Map<Id<"players">, number>; now: number };
+
+type Recent = { kind: "player"; doc: Doc<"players"> } | { kind: "skin"; doc: SkinWithPlayers };
 
 const STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 const TABS: readonly EditorTab[] = ["profile", "skins", "links", "setup"];
@@ -65,8 +69,6 @@ export const DEVICE_FILTERS: readonly {
 	test: (d: Device) => d.type === type
 }));
 
-export type PlayerListCtx = { skinCounts: Map<Id<"players">, number>; now: number };
-
 /** The public players list plus `is:` (the filter chips); newest edits first. */
 export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = {
 	...PLAYER_LIST,
@@ -109,8 +111,6 @@ export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers> = {
 export function parseTab(v: string | null): EditorTab {
 	return TABS.find((t) => t === v) ?? "profile";
 }
-
-type Recent = { kind: "player"; doc: Doc<"players"> } | { kind: "skin"; doc: SkinWithPlayers };
 
 /** The `n` most recently edited players and skins together, newest first; undated ones last. */
 export function recentlyEdited(

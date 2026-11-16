@@ -1,5 +1,4 @@
 import { v } from "convex/values";
-import type { Doc, Id } from "./_generated/dataModel";
 import { query, type QueryCtx } from "./_generated/server";
 import { adminMutation, fail, isAdmin, serverMutation } from "./lib/functions";
 import { deleteRelations, setPlayerSkins } from "./lib/relations";
@@ -8,6 +7,7 @@ import { applySetupPatch } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
 import { playerFields, playerLink, profileTab, setupPatchFields } from "./validators";
+import type { Doc, Id } from "./_generated/dataModel";
 
 function findByOsuId(ctx: QueryCtx, osuId: number) {
 	return ctx.db

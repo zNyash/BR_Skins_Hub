@@ -1,16 +1,19 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
-	import Icon from "$comp/icon.svelte";
 	import { LINK_ICONS, linkTarget, type LinkType } from "$lib/links";
 	import { cn } from "$lib/utils";
+	import Icon from "$comp/icon.svelte";
 
 	let { type, value }: { type: LinkType; value: string } = $props();
-
-	const target = $derived(linkTarget(type, value));
 
 	// Discord copies the username instead of linking. "copied"/"failed" show briefly, then reset.
 	let copyState = $state<"idle" | "copied" | "failed">("idle");
 	let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const classes =
+		"flex h-11 items-center gap-2 rounded-md bg-layer-1 px-3 text-body transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-accent-color min-[900px]:h-9";
+
+	const target = $derived(linkTarget(type, value));
 
 	async function copy() {
 		clearTimeout(resetTimer);
@@ -25,9 +28,6 @@
 		}
 		resetTimer = setTimeout(() => (copyState = "idle"), 2000);
 	}
-
-	const classes =
-		"flex h-11 items-center gap-2 rounded-md bg-layer-1 px-3 text-body transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-accent-color min-[900px]:h-9";
 </script>
 
 {#snippet content(icon: string, label: string, iconClass = "text-accent-color")}

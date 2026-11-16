@@ -1,14 +1,14 @@
 <script lang="ts">
+	import { Command as CommandPrimitive } from "bits-ui";
+	import { normalizeModel } from "$convex/lib/deviceMatch";
+	import type { Id } from "$convex/_generated/dataModel";
+	import type { DeviceType } from "$convex/validators";
+	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
+	import { cn } from "$lib/utils";
+	import type { PickerDevice } from "$lib/setup/device-catalog";
 	import Icon from "$comp/icon.svelte";
 	import { Input } from "$comp/ui/input";
 	import * as Command from "$comp/ui/command";
-	import { Command as CommandPrimitive } from "bits-ui";
-	import type { Id } from "$convex/_generated/dataModel";
-	import type { DeviceType } from "$convex/validators";
-	import type { PickerDevice } from "$lib/setup/device-catalog";
-	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
-	import { cn } from "$lib/utils";
-	import { normalizeModel } from "$convex/lib/deviceMatch";
 
 	let {
 		type,
@@ -40,38 +40,9 @@
 
 	let open = $state(false);
 	let root = $state<HTMLElement | null>(null);
-	const showList = $derived(!inline || open);
 	let panel = $state<HTMLElement | null>(null);
 
-	// The inline list floats in the top layer (popover API), so it never shifts the form and a
-	// dialog's scroll box can't clip it. It's placed under the input, or above when there's more
-	// room there, and follows the input while anything scrolls.
-	$effect(() => {
-		if (!inline || !panel) return;
-		const el = panel;
-		const input = root?.querySelector("input");
-		if (!input) return;
-		const place = () => {
-			const r = input.getBoundingClientRect();
-			const below = window.innerHeight - r.bottom - 8;
-			const above = r.top - 8;
-			const up = below < 240 && above > below;
-			el.style.left = `${r.left}px`;
-			el.style.width = `${r.width}px`;
-			el.style.maxHeight = `${Math.max(up ? above : below, 120) - 4}px`;
-			el.style.top = up ? "auto" : `${r.bottom + 4}px`;
-			el.style.bottom = up ? `${window.innerHeight - r.top + 4}px` : "auto";
-		};
-		el.showPopover();
-		place();
-		window.addEventListener("scroll", place, true);
-		window.addEventListener("resize", place);
-		return () => {
-			window.removeEventListener("scroll", place, true);
-			window.removeEventListener("resize", place);
-			if (el.matches(":popover-open")) el.hidePopover();
-		};
-	});
+	const showList = $derived(!inline || open);
 
 	const matches = $derived.by(() => {
 		if (typeof devices === "string") return [];
@@ -109,6 +80,36 @@
 	function handleFocusout(event: FocusEvent) {
 		if (!root?.contains(event.relatedTarget as Node | null)) open = false;
 	}
+
+	// The inline list floats in the top layer (popover API), so it never shifts the form and a
+	// dialog's scroll box can't clip it. It's placed under the input, or above when there's more
+	// room there, and follows the input while anything scrolls.
+	$effect(() => {
+		if (!inline || !panel) return;
+		const el = panel;
+		const input = root?.querySelector("input");
+		if (!input) return;
+		const place = () => {
+			const r = input.getBoundingClientRect();
+			const below = window.innerHeight - r.bottom - 8;
+			const above = r.top - 8;
+			const up = below < 240 && above > below;
+			el.style.left = `${r.left}px`;
+			el.style.width = `${r.width}px`;
+			el.style.maxHeight = `${Math.max(up ? above : below, 120) - 4}px`;
+			el.style.top = up ? "auto" : `${r.bottom + 4}px`;
+			el.style.bottom = up ? `${window.innerHeight - r.top + 4}px` : "auto";
+		};
+		el.showPopover();
+		place();
+		window.addEventListener("scroll", place, true);
+		window.addEventListener("resize", place);
+		return () => {
+			window.removeEventListener("scroll", place, true);
+			window.removeEventListener("resize", place);
+			if (el.matches(":popover-open")) el.hidePopover();
+		};
+	});
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->

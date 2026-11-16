@@ -1,13 +1,13 @@
 <script lang="ts">
-	import { playerPath } from "$lib/paths";
-	import { getPlayersList } from "../../context";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import { page } from "$app/state";
 	import type { Doc } from "$convex/_generated/dataModel";
-	import Avatar from "$comp/avatar.svelte";
+	import { playerPath } from "$lib/paths";
 	import { request } from "$lib/api";
 	import type { SkinWithPlayers } from "$lib/types";
+	import Avatar from "$comp/avatar.svelte";
+	import { getPlayersList } from "../../context";
 	import { parseTab, setupFilled, type EditorTab } from "../../derive";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
@@ -31,6 +31,7 @@
 		() => player,
 		() => skins
 	);
+
 	registerEditor(editor);
 
 	let deleteOpen = $state(false);

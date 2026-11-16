@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
+	import { SvelteSet } from "svelte/reactivity";
+	import type { Doc } from "$convex/_generated/dataModel";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import type { Doc } from "$convex/_generated/dataModel";
-	import { SvelteSet } from "svelte/reactivity";
 
 	type Radius = "top" | "bottom" | "left" | "right" | "full" | "none";
 
@@ -30,22 +30,24 @@
 	} = $props();
 
 	let currentIndex = $state(0);
-	const total = $derived(skin.preview_images.length);
-
-	// Both wrap around: previous from the first image goes to the last, and vice versa.
-	const prev = () => (currentIndex = (currentIndex - 1 + total) % total);
-	const next = () => (currentIndex = (currentIndex + 1) % total);
 
 	// Only the images someone may look at get a src: the first one, then the shown one and its
 	// neighbours once the carousel is hovered, focused or flipped. A list of skins would otherwise
 	// fetch and decode every full-size preview of every skin at once.
 	const wanted = new SvelteSet([0]);
+
+	const total = $derived(skin.preview_images.length);
+
+	// Both wrap around: previous from the first image goes to the last, and vice versa.
+	const prev = () => (currentIndex = (currentIndex - 1 + total) % total);
+	const next = () => (currentIndex = (currentIndex + 1) % total);
 	function warmUp() {
 		if (total === 0) return;
 		wanted.add(currentIndex);
 		wanted.add((currentIndex + 1) % total);
 		wanted.add((currentIndex - 1 + total) % total);
 	}
+
 	$effect(() => {
 		if (currentIndex !== 0) warmUp();
 	});

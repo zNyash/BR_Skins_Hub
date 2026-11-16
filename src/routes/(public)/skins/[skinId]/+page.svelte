@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { playerPath } from "$lib/paths";
-	import RelativeTime from "$comp/relative-time.svelte";
-	import { formatDay } from "$lib/dates";
 	import { resolve } from "$app/paths";
+	import { playerPath } from "$lib/paths";
+	import { formatDay } from "$lib/dates";
+	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
+	import RelativeTime from "$comp/relative-time.svelte";
 	import Avatar from "$comp/avatar.svelte";
 	import Card from "$comp/card.svelte";
 	import Icon from "$comp/icon.svelte";
@@ -11,9 +12,9 @@
 	import ListRow from "$comp/list-row.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import Separator from "$comp/ui/separator/separator.svelte";
-	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
 
 	let { data } = $props();
+
 	const clipboard = useCopyLink();
 
 	function handleDownload() {

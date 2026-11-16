@@ -1,5 +1,7 @@
 import { v } from "convex/values";
 
+export type DeviceType = (typeof DEVICE_TYPES)[number];
+
 export const playerLink = v.object({
 	type: v.union(
 		v.literal("twitch"),
@@ -42,7 +44,6 @@ export const skinFields = {
 /* ------- */
 
 export const DEVICE_TYPES = ["tablet", "keyboard", "mouse", "monitor"] as const;
-export type DeviceType = (typeof DEVICE_TYPES)[number];
 
 export const deviceType = v.union(
 	v.literal("tablet"),

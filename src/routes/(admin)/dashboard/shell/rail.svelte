@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
+	import { cn } from "$lib/utils";
 	import Icon from "$comp/icon.svelte";
 	import { resizable } from "../resizable";
-	import { cn } from "$lib/utils";
+
+	const RAIL_PX = 64;
 
 	let {
 		pinned,
@@ -29,7 +31,8 @@
 		onTogglePin: () => void;
 	} = $props();
 
-	const RAIL_PX = 64;
+	const row =
+		"flex h-12 items-center gap-4 rounded-md px-4 text-body whitespace-nowrap text-text-muted transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color";
 
 	const items = $derived([
 		{ href: resolve("/dashboard"), label: "Home", icon: "house", count: null, exact: true },
@@ -38,17 +41,15 @@
 		{ href: resolve("/dashboard/devices"), label: "Devices", icon: "cpu", count: deviceCount }
 	]);
 
-	const isActive = (item: { href: string; exact?: boolean }) =>
-		item.exact ? page.url.pathname === item.href : page.url.pathname.startsWith(item.href);
-
 	// Labels are always there when pinned; otherwise they fade in while the rail is expanded.
 	const label = $derived(
 		pinned
 			? "opacity-100"
 			: "opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100"
 	);
-	const row =
-		"flex h-12 items-center gap-4 rounded-md px-4 text-body whitespace-nowrap text-text-muted transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color";
+
+	const isActive = (item: { href: string; exact?: boolean }) =>
+		item.exact ? page.url.pathname === item.href : page.url.pathname.startsWith(item.href);
 </script>
 
 <!-- The placeholder keeps the page from moving; the panel inside grows over it on hover. -->

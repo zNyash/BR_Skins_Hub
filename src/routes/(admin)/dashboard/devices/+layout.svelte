@@ -1,17 +1,17 @@
 <script lang="ts">
-	import { setDashboardQuery, setDevicesList } from "../context";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import FilterChips from "$comp/search/filter-chips.svelte";
-	import Icon from "$comp/icon.svelte";
-	import SearchToolbar from "$comp/search/search-toolbar.svelte";
-	import Button from "$comp/ui/button/button.svelte";
 	import { request } from "$lib/api";
 	import { DEVICE_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 	import { chipValue, setChip } from "$lib/search/edit";
+	import FilterChips from "$comp/search/filter-chips.svelte";
+	import Icon from "$comp/icon.svelte";
+	import SearchToolbar from "$comp/search/search-toolbar.svelte";
+	import Button from "$comp/ui/button/button.svelte";
+	import { setDashboardQuery, setDevicesList } from "../context";
 	import { DEVICE_FILTERS, syncSummary } from "../derive";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
@@ -22,6 +22,29 @@
 
 	let creatorOpen = $state(false);
 	let syncing = $state(false);
+	const chipIds = DEVICE_FILTERS.map((f) => f.id);
+
+	// The query follows you between devices (`?q=` on every link).
+	const q = useUrlQuery();
+	const listQuery = useListQuery(
+		() => data.devices,
+		{
+			...DEVICE_LIST,
+			href: (d) => deviceHref(d._id)
+		},
+		q
+	);
+
+	const sync = $derived(syncSummary(data.device_sync, Date.now()));
+
+	// The chips count over the whole list, whatever the search says.
+	const chips = $derived(
+		DEVICE_FILTERS.map((f) => ({
+			id: f.id,
+			label: f.label,
+			count: data.devices.filter(f.test).length
+		}))
+	);
 
 	// Opening the creator would navigate away from unsaved changes: point at the bar instead.
 	function openCreator() {
@@ -42,32 +65,10 @@
 			syncing = false;
 		}
 	}
+	const deviceHref = (id: string) => q.hrefWith(resolve(`/dashboard/devices/${id}`));
 
-	const sync = $derived(syncSummary(data.device_sync, Date.now()));
-
-	// The chips count over the whole list, whatever the search says.
-	const chips = $derived(
-		DEVICE_FILTERS.map((f) => ({
-			id: f.id,
-			label: f.label,
-			count: data.devices.filter(f.test).length
-		}))
-	);
-	const chipIds = DEVICE_FILTERS.map((f) => f.id);
-
-	// The query follows you between devices (`?q=` on every link).
-	const q = useUrlQuery();
 	// The editor reads it for its tab links (page.url lags behind typing).
 	setDashboardQuery(q);
-	const deviceHref = (id: string) => q.hrefWith(resolve(`/dashboard/devices/${id}`));
-	const listQuery = useListQuery(
-		() => data.devices,
-		{
-			...DEVICE_LIST,
-			href: (d) => deviceHref(d._id)
-		},
-		q
-	);
 
 	setDevicesList({
 		get results() {

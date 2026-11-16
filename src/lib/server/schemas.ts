@@ -1,9 +1,9 @@
 import * as v from "valibot";
-import { DESCRIPTION_MAX } from "$lib/limits";
+import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
 import type { Id } from "$convex/_generated/dataModel";
+import { DESCRIPTION_MAX } from "$lib/limits";
 import { MAX_OSK_BYTES } from "$lib/osk/osk";
 import { normalizeTags } from "$lib/tags";
-import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
 
 /** Building blocks for request body schemas. Messages read as "<field> <message>". */
 

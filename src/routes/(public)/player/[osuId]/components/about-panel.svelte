@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
+	import { DESCRIPTION_MAX } from "$lib/limits";
+	import type { PlayerWithSkins } from "$lib/types";
 	import Card from "$comp/card.svelte";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { Textarea } from "$comp/ui/textarea";
 	import { hasDescription } from "../profile-tabs";
-	import type { PlayerWithSkins } from "$lib/types";
 	import { errorMessage, saveProfile } from "../save-profile";
 	import { guardUnsaved } from "../unsaved-guard.svelte";
-	import { DESCRIPTION_MAX } from "$lib/limits";
 
 	let {
 		player,
@@ -19,6 +19,11 @@
 	let editing = $state(false);
 	let draft = $state("");
 	let saving = $state(false);
+
+	guardUnsaved(
+		() => editing && draft !== (player.description ?? ""),
+		() => (editing = false)
+	);
 
 	function startEditing() {
 		draft = player.description ?? "";
@@ -41,11 +46,6 @@
 	$effect(() => {
 		if (!editable) editing = false;
 	});
-
-	guardUnsaved(
-		() => editing && draft !== (player.description ?? ""),
-		() => (editing = false)
-	);
 </script>
 
 <div role="tabpanel">

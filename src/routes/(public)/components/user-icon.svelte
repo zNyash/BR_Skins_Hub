@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { playerPath } from "$lib/paths";
 	import { page } from "$app/state";
+	import { playerPath } from "$lib/paths";
+	import { osuAvatar } from "$lib/osu";
 	import Icon from "$comp/icon.svelte";
 	import IOsuStandard from "$comp/icons/i-osu-standard.svelte";
 	import * as Avatar from "$comp/ui/avatar";
 	import Button from "$comp/ui/button/button.svelte";
 	import * as DropdownMenu from "$comp/ui/dropdown-menu";
-	import { osuAvatar } from "$lib/osu";
 
 	const user = $derived(page.data.user);
 	const initials = $derived(user?.username?.slice(0, 2) ?? "");

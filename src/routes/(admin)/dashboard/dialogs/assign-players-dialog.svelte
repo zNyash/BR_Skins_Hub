@@ -1,16 +1,16 @@
 <script lang="ts">
 	import { untrack } from "svelte";
 	import { SvelteSet } from "svelte/reactivity";
+	import type { Doc, Id } from "$convex/_generated/dataModel";
+	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
+	import { osuAvatar } from "$lib/osu";
+	import { cn, formatDate } from "$lib/utils";
 	import Icon from "$comp/icon.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { Badge } from "$comp/ui/badge";
 	import * as Dialog from "$comp/ui/dialog";
 	import * as Tooltip from "$comp/ui/tooltip";
-	import type { Doc, Id } from "$convex/_generated/dataModel";
-	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
-	import { osuAvatar } from "$lib/osu";
-	import { cn, formatDate } from "$lib/utils";
 
 	type Props = {
 		allPlayers: Doc<"players">[];
@@ -23,6 +23,7 @@
 	};
 
 	let { allPlayers, assignedIds, skinName, onAssign, open = $bindable(false) }: Props = $props();
+
 	let hideAssigned = $state(true);
 	const selected = new SvelteSet<Id<"players">>();
 
@@ -36,15 +37,6 @@
 		hideAssigned ? players.results.filter((p) => !assignedSet.has(p._id)) : players.results
 	);
 
-	// Each opening starts fresh, whether from the trigger or from a bound `open`.
-	$effect.pre(() => {
-		if (!open) return;
-		untrack(() => {
-			selected.clear();
-			query.value = "";
-		});
-	});
-
 	function toggle(playerId: Id<"players">) {
 		if (assignedSet.has(playerId)) return;
 		if (selected.has(playerId)) selected.delete(playerId);
@@ -55,6 +47,15 @@
 		onAssign([...selected]);
 		open = false;
 	}
+
+	// Each opening starts fresh, whether from the trigger or from a bound `open`.
+	$effect.pre(() => {
+		if (!open) return;
+		untrack(() => {
+			selected.clear();
+			query.value = "";
+		});
+	});
 </script>
 
 <Dialog.Root bind:open>

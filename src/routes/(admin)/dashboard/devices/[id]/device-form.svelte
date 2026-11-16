@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { getDevicesList } from "../../context";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
+	import { request } from "$lib/api";
+	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
+	import type { Device } from "$lib/types";
 	import Icon from "$comp/icon.svelte";
 	import { Input } from "$comp/ui/input";
-	import { request } from "$lib/api";
-	import type { Device } from "$lib/types";
-	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
+	import { getDevicesList } from "../../context";
 	import { formatArea } from "../../derive";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
@@ -21,10 +21,14 @@
 	const ctx = getDevicesList();
 
 	const editor = createDeviceDraft(() => device);
+
 	registerEditor(editor);
-	const draft = $derived(editor.draft);
 
 	let deleteOpen = $state(false);
+
+	const field = "h-11 bg-layer-2 min-[900px]:h-9";
+
+	const draft = $derived(editor.draft);
 
 	const imported = $derived(device.otd_path !== undefined);
 
@@ -38,8 +42,6 @@
 		await goto(ctx.listHref());
 		await invalidate("app:devices");
 	}
-
-	const field = "h-11 bg-layer-2 min-[900px]:h-9";
 </script>
 
 <EditorFrame

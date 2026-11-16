@@ -2,12 +2,12 @@
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
+	import { request } from "$lib/api";
+	import { DEVICE_LABELS } from "$lib/setup/devices";
+	import type { PickerDevice } from "$lib/setup/device-catalog";
+	import type { Device } from "$lib/types";
 	import DevicePicker from "$comp/device-picker.svelte";
 	import * as Dialog from "$comp/ui/dialog";
-	import { request } from "$lib/api";
-	import type { PickerDevice } from "$lib/setup/device-catalog";
-	import { DEVICE_LABELS } from "$lib/setup/devices";
-	import type { Device } from "$lib/types";
 	import type { LinkGroup } from "../setup-link-groups";
 
 	type Props = {
@@ -23,14 +23,6 @@
 
 	const ofType = $derived(group ? devices.filter((d) => d.type === group.type) : []);
 	const count = $derived(group?.cards.length ?? 0);
-
-	// Each opening starts with an empty search.
-	$effect.pre(() => {
-		if (group)
-			untrack(() => {
-				query = "";
-			});
-	});
 
 	async function link(device: PickerDevice) {
 		if (!group || isLinking) return;
@@ -49,6 +41,14 @@
 			isLinking = false;
 		}
 	}
+
+	// Each opening starts with an empty search.
+	$effect.pre(() => {
+		if (group)
+			untrack(() => {
+				query = "";
+			});
+	});
 </script>
 
 <Dialog.Root

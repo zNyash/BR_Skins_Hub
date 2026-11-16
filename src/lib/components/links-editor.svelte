@@ -1,16 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
+	import { hasBlankLink, isBlankLink, type LinkType } from "$lib/links";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { Input } from "$comp/ui/input";
 	import * as Select from "$comp/ui/select";
-	import { hasBlankLink, isBlankLink, type LinkType } from "$lib/links";
-
-	// `children` is an optional action (e.g. a Save button) shown opposite "Add link".
-	let {
-		links = $bindable(),
-		children
-	}: { links: { type: LinkType; value: string }[]; children?: Snippet } = $props();
 
 	const LINK_TYPES: LinkType[] = [
 		"twitter",
@@ -21,6 +15,12 @@
 		"discord",
 		"custom"
 	];
+
+	// `children` is an optional action (e.g. a Save button) shown opposite "Add link".
+	let {
+		links = $bindable(),
+		children
+	}: { links: { type: LinkType; value: string }[]; children?: Snippet } = $props();
 </script>
 
 {#each links as link, i (i)}

@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { moveVisible } from "$lib/actions/sortable";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import { type ProfileTab } from "../profile-tabs";
-	import { moveVisible } from "$lib/actions/sortable";
 	import Card from "$comp/card.svelte";
+	import { type ProfileTab } from "../profile-tabs";
+
+	const LABELS: Record<ProfileTab, string> = { skins: "Skins", about: "About", setup: "Setup" };
 
 	let {
 		order,
@@ -14,8 +16,6 @@
 		visible: ProfileTab[];
 		onReorder: (order: ProfileTab[]) => void;
 	} = $props();
-
-	const LABELS: Record<ProfileTab, string> = { skins: "Skins", about: "About", setup: "Setup" };
 
 	const move = (from: number, to: number) => onReorder(moveVisible(order, visible, from, to));
 </script>

@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { getDashboardLayout } from "../context";
 	import type { Snippet } from "svelte";
 	import Icon from "$comp/icon.svelte";
+	import { getDashboardLayout } from "../context";
 	import { EDITOR } from "../dashboard-layout";
 	import { resizable } from "../resizable";
+
+	const SWIPE_CLOSE_PX = 120;
 
 	/**
 	 * A list page: the list and the editor side by side on desktop (the editor's left edge resizes
@@ -19,13 +21,11 @@
 	// Keep the context object: its fields are getters and must be read reactively.
 	const ctx = getDashboardLayout();
 
-	const SWIPE_CLOSE_PX = 120;
-
 	// The saved width is only the editor's maximum: when the list runs out of room the editor is
 	// narrower, and a drag must start from what is on screen.
 	let editorWidth = $state<number>();
 
-	// --- Drawer swipe (phone) ---
+	// Drawer swipe (phone).
 	let swipePointer = $state(-1);
 	let swipeStartY = 0;
 	let swipeDy = $state(0);

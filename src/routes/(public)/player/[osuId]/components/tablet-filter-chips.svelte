@@ -1,21 +1,23 @@
 <script lang="ts">
 	import type { Attachment } from "svelte/attachments";
+	import { visibleChips, type Setup } from "$lib/setup/setup";
+	import { cn } from "$lib/utils";
 	import Icon from "$comp/icon.svelte";
 	import Popover from "$comp/popover.svelte";
 	import { humanize } from "../otd";
-	import { visibleChips, type Setup } from "$lib/setup/setup";
-	import { cn } from "$lib/utils";
 
 	type Filter = NonNullable<NonNullable<Setup["tablet"]>["filters"]>[number];
 
-	let { filters }: { filters: Filter[] } = $props();
-
-	const GAP = 8; // gap-2
+	const GAP = 8;
+	// gap-2
 	const CHIP =
 		"flex h-7 shrink-0 items-center gap-1 rounded-md bg-layer-2 px-2 text-caption whitespace-nowrap";
 
+	let { filters }: { filters: Filter[] } = $props();
+
 	let count = $state(0);
 	let selected = $state(0);
+
 	const hidden = $derived(filters.slice(count));
 
 	const settingText = (value: string) =>

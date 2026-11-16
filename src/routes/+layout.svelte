@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { afterNavigate, onNavigate } from "$app/navigation";
 	import { page } from "$app/state";
-	import ConfirmDialog from "$comp/confirm-dialog.svelte";
-	import { Toaster } from "$comp/ui/sonner";
 	import favicon from "$lib/assets/favicon.svg";
 	import { pickHue } from "$lib/hue";
 	import { huePreview } from "$lib/hue-preview.svelte";
+	import ConfirmDialog from "$comp/confirm-dialog.svelte";
+	import { Toaster } from "$comp/ui/sonner";
 	import "./layout.css";
 
 	let { data, children } = $props();

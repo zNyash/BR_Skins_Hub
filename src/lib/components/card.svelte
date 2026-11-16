@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import Icon from "$comp/icon.svelte";
 	import { cn } from "$lib/utils";
+	import Icon from "$comp/icon.svelte";
 
 	let {
 		title,

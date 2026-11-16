@@ -1,12 +1,18 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
-	import HuePicker from "$comp/hue-picker.svelte";
 	import { huePreview } from "$lib/hue-preview.svelte";
 	import type { PlayerWithSkins } from "$lib/types";
-	import { errorMessage, saveProfile } from "../save-profile";
+	import HuePicker from "$comp/hue-picker.svelte";
 	import Card from "$comp/card.svelte";
+	import { errorMessage, saveProfile } from "../save-profile";
+
+	// The slider fires `change` on every arrow-key step, so its save waits until the value has
+	// settled. The preview (set on `input`) still follows every step.
+	const SLIDER_SAVE_DELAY_MS = 500;
 
 	let { player }: { player: PlayerWithSkins } = $props();
+
+	let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
 	// What the controls show: the color being tried, else the saved one.
 	const shown = $derived(huePreview.value ?? player.hue ?? 0);
@@ -22,11 +28,6 @@
 			huePreview.value = null;
 		}
 	}
-
-	// The slider fires `change` on every arrow-key step, so its save waits until the value has
-	// settled. The preview (set on `input`) still follows every step.
-	const SLIDER_SAVE_DELAY_MS = 500;
-	let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
 	function saveSoon(hue: number) {
 		clearTimeout(saveTimer);

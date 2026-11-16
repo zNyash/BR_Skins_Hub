@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { playerPath } from "$lib/paths";
 	import { page } from "$app/state";
 	import type { Doc } from "$convex/_generated/dataModel";
+	import { playerPath } from "$lib/paths";
 	import { hasSetup, linkedDevices, type LinkedDevice } from "$lib/setup/setup";
 	import SetupPreview from "./setup-preview.svelte";
 

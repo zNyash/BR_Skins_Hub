@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { getSkinsList } from "../../context";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
-	import EmptyState from "../../components/empty-state.svelte";
-	import Icon from "$comp/icon.svelte";
-	import TagChip from "../../components/tag-chip.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import { Input } from "$comp/ui/input";
 	import type { Doc, Id } from "$convex/_generated/dataModel";
 	import { request } from "$lib/api";
 	import { readOsk } from "$lib/osk/osk";
 	import type { SkinWithPlayers } from "$lib/types";
+	import Icon from "$comp/icon.svelte";
+	import Button from "$comp/ui/button/button.svelte";
+	import { Input } from "$comp/ui/input";
+	import { getSkinsList } from "../../context";
+	import EmptyState from "../../components/empty-state.svelte";
+	import TagChip from "../../components/tag-chip.svelte";
 	import AssignPlayersDialog from "../../dialogs/assign-players-dialog.svelte";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import OskDropzone from "../../components/osk-dropzone.svelte";
@@ -30,11 +30,15 @@
 	const ctx = getSkinsList();
 
 	const editor = createSkinDraft(() => skin);
+
 	registerEditor(editor);
-	const draft = $derived(editor.draft);
 
 	let deleteOpen = $state(false);
 	let assignOpen = $state(false);
+
+	const field = "h-11 bg-layer-2 min-[900px]:h-9";
+
+	const draft = $derived(editor.draft);
 
 	const tagSuggestions = $derived(
 		[...new Set([...players, ...skins].flatMap((doc) => doc.tags ?? []))].sort()
@@ -80,8 +84,6 @@
 		await goto(ctx.listHref());
 		await Promise.all([invalidate("app:skins"), invalidate("app:players")]);
 	}
-
-	const field = "h-11 bg-layer-2 min-[900px]:h-9";
 </script>
 
 <EditorFrame

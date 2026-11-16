@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { setDashboardLayout } from "./context";
 	import { MediaQuery } from "svelte/reactivity";
+	import { setDashboardLayout } from "./context";
 	import {
 		DEFAULT_LAYOUT,
 		RAIL,
@@ -41,16 +41,6 @@
 		save();
 	}
 
-	setDashboardLayout({
-		get layout() {
-			return layout;
-		},
-		get isDesktop() {
-			return desktop.current;
-		},
-		setEditor
-	});
-
 	function onKeydown(event: KeyboardEvent) {
 		if (
 			event.repeat ||
@@ -65,6 +55,16 @@
 		event.preventDefault();
 		togglePin();
 	}
+
+	setDashboardLayout({
+		get layout() {
+			return layout;
+		},
+		get isDesktop() {
+			return desktop.current;
+		},
+		setEditor
+	});
 </script>
 
 <svelte:window bind:innerWidth onkeydown={onKeydown} />
