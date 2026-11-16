@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
-import { handleError } from "./hooks.server";
+import { createSessionToken } from "$lib/server/auth";
+import { handle, handleError } from "./hooks.server";
 
 const event = { request: { method: "GET" }, url: new URL("http://localhost/nope") } as RequestEvent;
 
@@ -30,5 +31,27 @@ describe("handleError", () => {
 		expect(result?.errorId).toMatch(/^[0-9a-f]{8}$/);
 		expect(result?.message).toBe(`Internal Error (ref ${result?.errorId})`);
 		expect(log).toHaveBeenCalledOnce();
+	});
+});
+
+describe("handle", () => {
+	async function userFor(cookies: Record<string, string>) {
+		const locals = {} as App.Locals;
+		const event = {
+			cookies: { get: (name: string) => cookies[name] },
+			locals
+		} as unknown as RequestEvent;
+		await handle({ event, resolve: async () => new Response() });
+		return locals.user;
+	}
+
+	it("signs in from the session cookie", async () => {
+		const token = await createSessionToken({ osu_id: 7 });
+		expect(await userFor({ "__Host-session": token })).toEqual({ osu_id: 7 });
+	});
+
+	it("treats a cookie under the old name as logged out", async () => {
+		const token = await createSessionToken({ osu_id: 7 });
+		expect(await userFor({ session: token })).toBeNull();
 	});
 });

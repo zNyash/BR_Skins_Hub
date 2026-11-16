@@ -13,12 +13,6 @@ type Bucket = {
 
 const buckets = new Map<string, Bucket>();
 
-function getClientIp(event: RequestEvent): string {
-	const forwardedFor = event.request.headers.get("x-forwarded-for");
-	if (forwardedFor) return forwardedFor.split(",")[0].trim();
-	return event.getClientAddress();
-}
-
 function getBucketKey(key: string, ip: string, scope?: string): string {
 	return scope ? `${key}:${scope}:${ip}` : `${key}:${ip}`;
 }
@@ -37,7 +31,8 @@ export function createRateLimiter({ key, maxRequests, windowMs }: RateLimiterOpt
 			cleanupExpiredBuckets();
 
 			const now = Date.now();
-			const ip = getClientIp(event);
+			// On Vercel this is the real client ip: the platform overwrites x-forwarded-for.
+			const ip = event.getClientAddress();
 			const bucketKey = getBucketKey(key, ip, scope);
 			const existing = buckets.get(bucketKey);
 

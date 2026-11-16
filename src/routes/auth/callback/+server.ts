@@ -2,7 +2,7 @@ import { type RequestEvent } from "@sveltejs/kit";
 import { redirect } from "@sveltejs/kit";
 import { auth } from "osu-api-extended";
 import { OSU_CLIENT_ID, OSU_CLIENT_SECRET, CURRENT_DOMAIN } from "$env/static/private";
-import { createToken } from "$lib/server/auth";
+import { COOKIE_OPTIONS, createSessionToken, SESSION_COOKIE } from "$lib/server/auth";
 import { mutate } from "$lib/server/convex";
 import { api } from "$convex/_generated/api";
 
@@ -40,16 +40,10 @@ export async function GET(event: RequestEvent) {
 		only_if_exists: true
 	});
 
-	const token = await createToken({ osu_id: profile.id });
+	const token = await createSessionToken({ osu_id: profile.id });
 
 	// Create session token cookie
-	event.cookies.set("session", token, {
-		path: "/",
-		httpOnly: true,
-		secure: true,
-		sameSite: "lax",
-		maxAge: 60 * 60 * 24 * 30 // 30 days
-	});
+	event.cookies.set(SESSION_COOKIE, token, { ...COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 30 }); // 30 days
 
 	// Read and clear the redirect target post login
 	const redirectTo = event.cookies.get("post_login_redirect") ?? "/";

@@ -38,10 +38,10 @@ export const PATCH: RequestHandler = async (event) => {
 	const { skins, ...fields } = await parseBody(event.request, PlayerBody);
 
 	await mutate(api.players.update, {
-		actor_osu_id: admin.osu_id,
-		id: event.params.id,
 		...fields,
-		skins: skins.map((s) => ({ ...s, id: s.id as Id<"skins"> }))
+		skins: skins.map((s) => ({ ...s, id: s.id as Id<"skins"> })),
+		actor_osu_id: admin.osu_id,
+		id: event.params.id
 	});
 	return new Response(null, { status: 204 });
 };

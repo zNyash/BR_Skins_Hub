@@ -30,10 +30,10 @@ export const PATCH: RequestHandler = async (event) => {
 
 	const before = await convex.query(api.skins.get, { id: event.params.id });
 	await mutate(api.skins.upsert, {
-		actor_osu_id: admin.osu_id,
-		id: event.params.id,
 		...fields,
-		player_ids: player_ids as Id<"players">[] | undefined
+		player_ids: player_ids as Id<"players">[] | undefined,
+		actor_osu_id: admin.osu_id,
+		id: event.params.id
 	});
 
 	const kept = new Set(fields.preview_images);

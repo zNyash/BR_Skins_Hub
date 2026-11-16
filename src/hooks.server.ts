@@ -1,12 +1,12 @@
 import type { Handle, HandleServerError } from "@sveltejs/kit";
-import { verifyToken } from "$lib/server/auth";
+import { SESSION_COOKIE, verifySessionToken } from "$lib/server/auth";
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const token = event.cookies.get("session");
+	const token = event.cookies.get(SESSION_COOKIE);
 	event.locals.user = null;
 
 	if (token) {
-		const payload = await verifyToken(token);
+		const payload = await verifySessionToken(token);
 		if (payload) event.locals.user = payload;
 	}
 
