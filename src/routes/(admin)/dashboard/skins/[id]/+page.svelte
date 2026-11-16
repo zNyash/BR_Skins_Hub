@@ -1,14 +1,13 @@
 <script lang="ts">
-	import { getContext } from "svelte";
+	import { getSkinsList } from "../../context";
 	import { page } from "$app/state";
 	import EmptyState from "../../components/empty-state.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import type { SkinsContext } from "../+layout.svelte";
 	import SkinForm from "./skin-form.svelte";
 
 	let { data } = $props();
 
-	const ctx = getContext<SkinsContext>("skins-list");
+	const ctx = getSkinsList();
 
 	// Looked up in the layout's data, so a deleted skin or a mistyped id lands on "not found".
 	const skin = $derived(data.skins.find((s) => s._id === page.params.id));

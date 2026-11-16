@@ -1,11 +1,10 @@
 <script lang="ts">
-	import { getContext } from "svelte";
+	import { getDevicesList } from "../context";
 	import EmptyState from "../components/empty-state.svelte";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import type { DevicesContext } from "./+layout.svelte";
 
-	const ctx = getContext<DevicesContext>("devices-list");
+	const ctx = getDevicesList();
 </script>
 
 <div class="flex h-full items-center justify-center rounded-xl bg-layer-1">

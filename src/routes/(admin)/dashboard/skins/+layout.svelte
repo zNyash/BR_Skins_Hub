@@ -1,16 +1,5 @@
-<script module lang="ts">
-	import type { SkinWithPlayers } from "$lib/types";
-
-	/** What the editor pages read from this layout (the stepper walks the filtered, sorted list). */
-	export type SkinsContext = {
-		results: SkinWithPlayers[];
-		openCreator: () => void;
-		listHref: () => string;
-	};
-</script>
-
 <script lang="ts">
-	import { setContext } from "svelte";
+	import { setDashboardQuery, setSkinsList } from "../context";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
@@ -50,7 +39,7 @@
 	// The query follows you between skins (`?q=` on every link).
 	const q = useUrlQuery();
 	// The editor reads it for its tab links (page.url lags behind typing).
-	setContext("dashboard-query", q);
+	setDashboardQuery(q);
 	const skinHref = (id: string) => q.hrefWith(resolve(`/dashboard/skins/${id}`));
 	const listQuery = useListQuery(
 		() => data.skins,
@@ -61,7 +50,7 @@
 		q
 	);
 
-	setContext<SkinsContext>("skins-list", {
+	setSkinsList({
 		get results() {
 			return listQuery.results;
 		},

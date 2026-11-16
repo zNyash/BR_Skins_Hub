@@ -17,7 +17,7 @@
 	// `html:root` outranks layout.css's `:root, .dark { --hue: 0 }` (<html> has class="dark"),
 	// whichever stylesheet the browser loads last.
 	const hue = $derived(
-		pickHue(page.data.pageHue, data.user?.hue, data.user?.useMyColor ?? false, huePreview.value)
+		pickHue(page.data.page_hue, data.user?.hue, data.user?.use_my_color ?? false, huePreview.value)
 	);
 
 	// A color the owner was trying out never follows them to another page.

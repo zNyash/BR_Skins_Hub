@@ -1,13 +1,13 @@
 <script lang="ts">
+	import { setDashboardLayout } from "../../context";
 	// Test-only: a ListPane whose breakpoint the test flips, with a plain input as the editor.
-	import { setContext } from "svelte";
 	import { DEFAULT_LAYOUT } from "../../dashboard-layout";
 	import ListPane from "../list-pane.svelte";
 
 	let { isDesktop }: { isDesktop: boolean } = $props();
 
 	const layout = $state({ ...DEFAULT_LAYOUT });
-	setContext("dashboard-layout", {
+	setDashboardLayout({
 		layout,
 		get isDesktop() {
 			return isDesktop;

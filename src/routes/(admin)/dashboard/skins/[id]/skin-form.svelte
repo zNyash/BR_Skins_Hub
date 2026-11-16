@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getContext } from "svelte";
+	import { getSkinsList } from "../../context";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import EmptyState from "../../components/empty-state.svelte";
@@ -17,7 +17,6 @@
 	import TagInput from "../../dialogs/tag-input.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
 	import { registerEditor } from "../../unsaved.svelte";
-	import type { SkinsContext } from "../+layout.svelte";
 	import ImagesField from "./images-field.svelte";
 	import { createSkinDraft } from "./skin-draft.svelte";
 
@@ -28,7 +27,7 @@
 		skins
 	}: { skin: SkinWithPlayers; players: Doc<"players">[]; skins: SkinWithPlayers[] } = $props();
 
-	const ctx = getContext<SkinsContext>("skins-list");
+	const ctx = getSkinsList();
 
 	const editor = createSkinDraft(() => skin);
 	registerEditor(editor);
@@ -43,7 +42,7 @@
 
 	// In the draft's order, so newly assigned players show up at the end.
 	const assigned = $derived(
-		draft.playerIds.flatMap((id) => players.find((p) => p._id === id) ?? [])
+		draft.player_ids.flatMap((id) => players.find((p) => p._id === id) ?? [])
 	);
 
 	// A pending .osk replaces the link on save, so the current one doesn't need to be valid.
@@ -62,11 +61,11 @@
 	}
 
 	function addPlayers(ids: Id<"players">[]) {
-		for (const id of ids) if (!draft.playerIds.includes(id)) draft.playerIds.push(id);
+		for (const id of ids) if (!draft.player_ids.includes(id)) draft.player_ids.push(id);
 	}
 
 	function removePlayer(id: Id<"players">) {
-		draft.playerIds = draft.playerIds.filter((p) => p !== id);
+		draft.player_ids = draft.player_ids.filter((p) => p !== id);
 	}
 
 	async function remove() {
@@ -76,6 +75,8 @@
 		// Edits to a deleted skin have nowhere to go; dropping them lets the navigation through.
 		editor.reset();
 		// Leave first, so the editor doesn't flash "doesn't exist anymore" once the list reloads.
+		// listHref is built with resolve() in the list layout.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(ctx.listHref());
 		await Promise.all([invalidate("app:skins"), invalidate("app:players")]);
 	}
@@ -148,7 +149,7 @@
 				<AssignPlayersDialog
 					bind:open={assignOpen}
 					allPlayers={players}
-					assignedIds={draft.playerIds}
+					assignedIds={draft.player_ids}
 					skinName={draft.skin.name}
 					onAssign={addPlayers}
 				/>

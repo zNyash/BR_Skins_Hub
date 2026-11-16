@@ -13,10 +13,10 @@
 	const player = $derived(data.player);
 	const isOwner = $derived(data.user?.player_id === player._id);
 	// Admins can fill in anyone's Setup tab, e.g. for players who never log in.
-	const canEdit = $derived(isOwner || Boolean(data.user?.isAdmin));
+	const canEdit = $derived(isOwner || Boolean(data.user?.is_admin));
 	// The Edit toggle (remembered in a cookie). Off, editors see the page the way visitors do.
 	// svelte-ignore state_referenced_locally
-	let editing = $state(data.editMode === true);
+	let editing = $state(data.edit_mode === true);
 	const ownerEditing = $derived(isOwner && editing);
 
 	// Remembers which cover failed, not just "a cover failed": moving to another player's page

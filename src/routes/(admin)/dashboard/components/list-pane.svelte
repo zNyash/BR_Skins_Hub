@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { getContext, type Snippet } from "svelte";
+	import { getDashboardLayout } from "../context";
+	import type { Snippet } from "svelte";
 	import Icon from "$comp/icon.svelte";
-	import { EDITOR, type DashboardLayout } from "../dashboard-layout";
+	import { EDITOR } from "../dashboard-layout";
 	import { resizable } from "../resizable";
 
 	/**
@@ -16,11 +17,7 @@
 	}: { list: Snippet; editor: Snippet; hasItem: boolean; onClose: () => void } = $props();
 
 	// Keep the context object: its fields are getters and must be read reactively.
-	const ctx = getContext<{
-		layout: DashboardLayout;
-		isDesktop: boolean;
-		setEditor: (px: number | null) => void;
-	}>("dashboard-layout");
+	const ctx = getDashboardLayout();
 
 	const SWIPE_CLOSE_PX = 120;
 

@@ -7,7 +7,7 @@
 	import { errorMessage } from "../save-profile";
 	import Card from "$comp/card.svelte";
 
-	const useMyColor = $derived(page.data.user?.useMyColor ?? true);
+	const useMyColor = $derived(page.data.user?.use_my_color ?? true);
 	let saving = $state(false);
 
 	// Saved right away; reloading all data applies it to the site color (and restores it on failure).

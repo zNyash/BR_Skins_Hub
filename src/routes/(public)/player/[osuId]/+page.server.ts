@@ -11,7 +11,7 @@ export async function load({ params, depends, cookies }) {
 
 	return {
 		player,
-		pageHue: player.hue ?? null,
-		editMode: cookies.get(EDIT_MODE_COOKIE) === "1"
+		page_hue: player.hue ?? null,
+		edit_mode: cookies.get(EDIT_MODE_COOKIE) === "1"
 	};
 }

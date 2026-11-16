@@ -12,12 +12,12 @@ export async function load({ locals }) {
 	return {
 		user: {
 			osu_id: locals.user.osu_id,
-			isAdmin: isAdmin(locals.user.osu_id),
+			is_admin: isAdmin(locals.user.osu_id),
 			username: authUser?.username ?? null,
 			player_id: authUser?.player_id ?? null,
 			avatar_url: osuAvatar(locals.user.osu_id),
 			hue: authUser?.hue ?? null,
-			useMyColor: !authUser?.site_hue_off
+			use_my_color: !authUser?.site_hue_off
 		} satisfies AuthUser
 	};
 }

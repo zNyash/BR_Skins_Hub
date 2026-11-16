@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getContext } from "svelte";
+	import { getDevicesList } from "../../context";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import Icon from "$comp/icon.svelte";
@@ -11,7 +11,6 @@
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
 	import { registerEditor } from "../../unsaved.svelte";
-	import type { DevicesContext } from "../+layout.svelte";
 	import TypeSelect from "../type-select.svelte";
 	import { createDeviceDraft } from "./device-draft.svelte";
 	import ImageField from "./image-field.svelte";
@@ -19,7 +18,7 @@
 	/** The editor for one existing device: frame, one form, and the draft it edits. */
 	let { device }: { device: Device } = $props();
 
-	const ctx = getContext<DevicesContext>("devices-list");
+	const ctx = getDevicesList();
 
 	const editor = createDeviceDraft(() => device);
 	registerEditor(editor);
@@ -34,6 +33,8 @@
 		await request(`/api/devices/${device._id}`, { method: "DELETE" });
 		toast.success("Device deleted");
 		editor.reset();
+		// listHref is built with resolve() in the list layout.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(ctx.listHref());
 		await invalidate("app:devices");
 	}
