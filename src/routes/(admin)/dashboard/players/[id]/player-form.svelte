@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getContext } from "svelte";
+	import { getPlayersList } from "../../context";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import { resolve } from "$app/paths";
@@ -12,7 +12,6 @@
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
 	import { registerEditor, unsaved } from "../../unsaved.svelte";
-	import type { PlayersContext } from "../+layout.svelte";
 	import LinksTab from "./links-tab.svelte";
 	import { createPlayerDraft } from "./player-draft.svelte";
 	import ProfileTab from "./profile-tab.svelte";
@@ -26,7 +25,7 @@
 		skins
 	}: { player: Doc<"players">; players: Doc<"players">[]; skins: SkinWithPlayers[] } = $props();
 
-	const ctx = getContext<PlayersContext>("players-list");
+	const ctx = getPlayersList();
 
 	const editor = createPlayerDraft(
 		() => player,
@@ -72,6 +71,8 @@
 		// Edits to a deleted player have nowhere to go; dropping them lets the navigation through.
 		editor.reset();
 		// Leave first, so the editor doesn't flash "doesn't exist anymore" once the list reloads.
+		// listHref is built with resolve() in the list layout.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(ctx.listHref());
 		await Promise.all([invalidate("app:players"), invalidate("app:skins")]);
 	}

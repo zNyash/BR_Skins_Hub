@@ -1,14 +1,13 @@
 <script lang="ts">
-	import { getContext } from "svelte";
+	import { getPlayersList } from "../../context";
 	import { page } from "$app/state";
 	import EmptyState from "../../components/empty-state.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import type { PlayersContext } from "../+layout.svelte";
 	import PlayerForm from "./player-form.svelte";
 
 	let { data } = $props();
 
-	const ctx = getContext<PlayersContext>("players-list");
+	const ctx = getPlayersList();
 
 	// Looked up in the layout's data, so a deleted player or a mistyped id lands on "not found".
 	const player = $derived(data.players.find((p) => p._id === page.params.id));

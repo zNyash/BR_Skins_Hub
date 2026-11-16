@@ -1,16 +1,5 @@
-<script module lang="ts">
-	import type { Device } from "$lib/types";
-
-	/** What the editor pages read from this layout (the stepper walks the filtered, sorted list). */
-	export type DevicesContext = {
-		results: Device[];
-		openCreator: () => void;
-		listHref: () => string;
-	};
-</script>
-
 <script lang="ts">
-	import { setContext } from "svelte";
+	import { setDashboardQuery, setDevicesList } from "../context";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import { resolve } from "$app/paths";
@@ -54,7 +43,7 @@
 		}
 	}
 
-	const sync = $derived(syncSummary(data.deviceSync, Date.now()));
+	const sync = $derived(syncSummary(data.device_sync, Date.now()));
 
 	// The chips count over the whole list, whatever the search says.
 	const chips = $derived(
@@ -69,7 +58,7 @@
 	// The query follows you between devices (`?q=` on every link).
 	const q = useUrlQuery();
 	// The editor reads it for its tab links (page.url lags behind typing).
-	setContext("dashboard-query", q);
+	setDashboardQuery(q);
 	const deviceHref = (id: string) => q.hrefWith(resolve(`/dashboard/devices/${id}`));
 	const listQuery = useListQuery(
 		() => data.devices,
@@ -80,7 +69,7 @@
 		q
 	);
 
-	setContext<DevicesContext>("devices-list", {
+	setDevicesList({
 		get results() {
 			return listQuery.results;
 		},
@@ -134,7 +123,7 @@
 		</div>
 		<p
 			class="text-caption {sync.error ? 'text-error' : 'text-text-muted'}"
-			title={data.deviceSync?.skipped.join("\n") || undefined}
+			title={data.device_sync?.skipped.join("\n") || undefined}
 		>
 			{sync.text}
 		</p>

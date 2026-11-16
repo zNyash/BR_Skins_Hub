@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { setContext } from "svelte";
+	import { setDashboardLayout } from "./context";
 	import { MediaQuery } from "svelte/reactivity";
 	import {
 		DEFAULT_LAYOUT,
@@ -41,7 +41,7 @@
 		save();
 	}
 
-	setContext("dashboard-layout", {
+	setDashboardLayout({
 		get layout() {
 			return layout;
 		},

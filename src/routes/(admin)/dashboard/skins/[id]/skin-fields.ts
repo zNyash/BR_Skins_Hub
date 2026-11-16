@@ -6,7 +6,7 @@ import type { ImageItem } from "../../skin-images";
 export type SkinDraft = {
 	skin: { name: string; author: string; download_url: string; tags: string[] };
 	images: ImageItem[];
-	playerIds: Id<"players">[];
+	player_ids: Id<"players">[];
 	/** A dropped .osk, uploaded to Google Drive on save; its link replaces `download_url`. */
 	osk: File | null;
 };
@@ -21,7 +21,7 @@ export function snapshotFromSkin(s: SkinWithPlayers): SkinDraft {
 			tags: s.tags ?? []
 		},
 		images: s.preview_images.map((url) => ({ id: url, kind: "url", url })),
-		playerIds: s.players.map((p) => p._id),
+		player_ids: s.players.map((p) => p._id),
 		osk: null
 	};
 }
@@ -34,7 +34,7 @@ const json = (v: unknown) => JSON.stringify(v);
  */
 export function draftChanged(draft: SkinDraft, base: SkinDraft): boolean {
 	const ids = (d: SkinDraft) => d.images.map((i) => i.id);
-	const players = (d: SkinDraft) => [...d.playerIds].sort();
+	const players = (d: SkinDraft) => [...d.player_ids].sort();
 	return (
 		json(draft.skin) !== json(base.skin) ||
 		json(ids(draft)) !== json(ids(base)) ||
@@ -64,6 +64,6 @@ export function skinBody(draft: SkinDraft, preview_images: string[]) {
 		download_url: draft.skin.download_url.trim(),
 		tags: draft.skin.tags,
 		preview_images,
-		player_ids: draft.playerIds
+		player_ids: draft.player_ids
 	};
 }

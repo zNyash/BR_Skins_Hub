@@ -26,7 +26,7 @@
 <footer class="border-t border-layer-2 py-6 text-center text-label text-text-muted">
 	Made by
 	<a
-		href={resolve("/(public)/player/[osuId]", { osuId: String(CREATOR.osuId) })}
+		href={resolve("/(public)/player/[osuId]", { osuId: String(CREATOR.osu_id) })}
 		class="text-body-strong text-text hover:text-accent-color"
 	>
 		{CREATOR.name}

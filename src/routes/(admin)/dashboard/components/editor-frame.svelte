@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { getContext, type Snippet } from "svelte";
+	import { getDashboardQuery } from "../context";
+	import type { Snippet } from "svelte";
 	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
 	import Icon from "$comp/icon.svelte";
@@ -42,7 +43,7 @@
 	let failedCover = $state<string | null>(null);
 
 	// The list layout's search, so tab links keep what was just typed.
-	const query = getContext<{ value: string }>("dashboard-query");
+	const query = getDashboardQuery();
 
 	function tabHref(id: EditorTab): string {
 		return editorTabHref(page.url, id, query.value);

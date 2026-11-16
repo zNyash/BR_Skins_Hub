@@ -20,8 +20,8 @@ export async function load({ locals, cookies, depends }) {
 		players,
 		skins,
 		devices,
-		deviceSync,
-		ignoredModels,
+		device_sync: deviceSync,
+		ignored_models: ignoredModels,
 		layout: parseLayout(cookies.get(LAYOUT_COOKIE))
 	};
 }

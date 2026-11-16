@@ -1,14 +1,13 @@
 <script lang="ts">
-	import { getContext } from "svelte";
+	import { getDevicesList } from "../../context";
 	import { page } from "$app/state";
 	import EmptyState from "../../components/empty-state.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import type { DevicesContext } from "../+layout.svelte";
 	import DeviceForm from "./device-form.svelte";
 
 	let { data } = $props();
 
-	const ctx = getContext<DevicesContext>("devices-list");
+	const ctx = getDevicesList();
 
 	// Looked up in the layout's data, so a deleted device or a mistyped id lands on "not found".
 	const device = $derived(data.devices.find((d) => d._id === page.params.id));

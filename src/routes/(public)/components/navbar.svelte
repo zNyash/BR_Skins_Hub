@@ -27,7 +27,7 @@
 				<Icon name="brush" />
 				Skins
 			</Button>
-			{#if user?.isAdmin}
+			{#if user?.is_admin}
 				<Button variant="ghost" href="/dashboard">
 					<Icon name="layout-dashboard" />
 					Dashboard

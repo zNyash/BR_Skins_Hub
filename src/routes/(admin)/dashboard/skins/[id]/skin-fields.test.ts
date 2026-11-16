@@ -44,7 +44,7 @@ describe("snapshotFromSkin", () => {
 				{ id: "https://img/a", kind: "url", url: "https://img/a" },
 				{ id: "https://img/b", kind: "url", url: "https://img/b" }
 			],
-			playerIds: ["p1", "p2"],
+			player_ids: ["p1", "p2"],
 			osk: null
 		});
 	});
@@ -70,8 +70,8 @@ describe("draftChanged", () => {
 	});
 
 	it("ignores the order of players but sees who is assigned", () => {
-		expect(changed((d) => d.playerIds.reverse())).toBe(false);
-		expect(changed((d) => d.playerIds.pop())).toBe(true);
+		expect(changed((d) => d.player_ids.reverse())).toBe(false);
+		expect(changed((d) => d.player_ids.pop())).toBe(true);
 	});
 });
 

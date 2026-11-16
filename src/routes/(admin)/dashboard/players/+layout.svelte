@@ -1,17 +1,5 @@
-<script module lang="ts">
-	import type { Doc, Id } from "$convex/_generated/dataModel";
-
-	/** What the editor pages read from this layout (the stepper walks the filtered, sorted list). */
-	export type PlayersContext = {
-		results: Doc<"players">[];
-		skinCounts: Map<Id<"players">, number>;
-		openCreator: () => void;
-		listHref: () => string;
-	};
-</script>
-
 <script lang="ts">
-	import { setContext } from "svelte";
+	import { setDashboardQuery, setPlayersList } from "../context";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
@@ -55,7 +43,7 @@
 	// opens on Profile.
 	const q = useUrlQuery();
 	// The editor reads it for its tab links (page.url lags behind typing).
-	setContext("dashboard-query", q);
+	setDashboardQuery(q);
 	const playerHref = (id: string) => q.hrefWith(resolve(`/dashboard/players/${id}`));
 	const listQuery = useListQuery(
 		() => data.players,
@@ -67,7 +55,7 @@
 		() => ({ skinCounts, now: Date.now() })
 	);
 
-	setContext<PlayersContext>("players-list", {
+	setPlayersList({
 		get results() {
 			return listQuery.results;
 		},

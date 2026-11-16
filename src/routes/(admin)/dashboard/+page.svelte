@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { getDashboardLayout } from "./context";
 	import { goto, invalidate } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import Avatar from "$comp/avatar.svelte";
@@ -25,12 +26,11 @@
 	import { toast } from "svelte-sonner";
 	import Button from "$comp/ui/button/button.svelte";
 	import { DEVICE_ICONS } from "$lib/setup/devices";
-	import { getContext } from "svelte";
 
 	let { data } = $props();
 
 	// Keep the context object: isDesktop is a getter and must be read reactively.
-	const layoutCtx = getContext<{ isDesktop: boolean }>("dashboard-layout");
+	const layoutCtx = getDashboardLayout();
 
 	let playerDialogOpen = $state(false);
 	let skinDialogOpen = $state(false);
@@ -39,7 +39,7 @@
 	let creatingFor = $state<LinkGroup | null>(null);
 	let deviceDialogOpen = $state(false);
 
-	const allGroups = $derived(linkGroups(data.players, data.devices, data.ignoredModels));
+	const allGroups = $derived(linkGroups(data.players, data.devices, data.ignored_models));
 	const groups = $derived(allGroups.filter((g) => !g.ignored));
 	const ignoredGroups = $derived(allGroups.filter((g) => g.ignored));
 	let showIgnored = $state(false);
