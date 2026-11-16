@@ -11,7 +11,11 @@ vi.mock("$env/static/private", () => ({
 }));
 vi.mock("osu-api-extended", () => ({ auth: { authorize } }));
 vi.mock("$lib/server/convex", () => ({ mutate }));
-vi.mock("$lib/server/auth", () => ({ createToken: async () => "token" }));
+vi.mock("$lib/server/auth", () => ({
+	createSessionToken: async () => "token",
+	SESSION_COOKIE: "__Host-session",
+	COOKIE_OPTIONS: { path: "/", httpOnly: true, secure: true, sameSite: "lax" }
+}));
 
 function callback(query: string, cookies: Record<string, string>) {
 	const jar = new Map(Object.entries(cookies));
@@ -45,7 +49,7 @@ describe("GET /auth/callback", () => {
 	it("logs in when the state matches the cookie, and clears the cookie", async () => {
 		const { event, jar } = callback("code=c&state=abc", { oauth_state: "abc" });
 		expect(await location(event)).toBe("/");
-		expect(jar.get("session")).toBe("token");
+		expect(jar.get("__Host-session")).toBe("token");
 		expect(jar.has("oauth_state")).toBe(false);
 	});
 
@@ -53,7 +57,7 @@ describe("GET /auth/callback", () => {
 		const { event, jar } = callback("code=c&state=evil", { oauth_state: "abc" });
 		expect(await location(event)).toBe("/auth/login");
 		expect(authorize).not.toHaveBeenCalled();
-		expect(jar.has("session")).toBe(false);
+		expect(jar.has("__Host-session")).toBe(false);
 	});
 
 	it("restarts the login without a state cookie", async () => {

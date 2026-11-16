@@ -1,5 +1,5 @@
 import { createUploadthing, UploadThingError, UTApi, type FileRouter } from "uploadthing/server";
-import { getSessionUser, isAdmin } from "./auth";
+import { readSessionFromRequest, isAdmin } from "./auth";
 
 // --- Upload route ---
 
@@ -8,7 +8,7 @@ const f = createUploadthing();
 export const ourFileRouter = {
 	imageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 10 } })
 		.middleware(async ({ req }) => {
-			const user = await getSessionUser(req);
+			const user = await readSessionFromRequest(req);
 			if (!user || !isAdmin(user.osu_id)) throw new UploadThingError("Only admins can do this");
 			return {};
 		})

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { isHttpError, type RequestEvent } from "@sveltejs/kit";
 import { createRateLimiter } from "./rate-limit";
 
-const fakeEvent = (ip: string) =>
+const fakeEvent = (ip: string, forwardedFor = ip) =>
 	({
-		request: new Request("http://localhost/", { headers: { "x-forwarded-for": ip } }),
+		request: new Request("http://localhost/", { headers: { "x-forwarded-for": forwardedFor } }),
 		getClientAddress: () => ip
 	}) as unknown as RequestEvent;
 
@@ -39,6 +39,12 @@ describe("createRateLimiter", () => {
 		const limiter = createRateLimiter({ key: "per-ip", maxRequests: 1, windowMs: 60_000 });
 		limiter.check(fakeEvent("3.3.3.3"));
 		expect(() => limiter.check(fakeEvent("4.4.4.4"))).not.toThrow();
+	});
+
+	it("keys on the platform's client address, not the raw x-forwarded-for header", () => {
+		const limiter = createRateLimiter({ key: "client-address", maxRequests: 1, windowMs: 60_000 });
+		limiter.check(fakeEvent("6.6.6.6", "7.7.7.7"));
+		expect(() => limiter.check(fakeEvent("6.6.6.6", "8.8.8.8"))).toThrow();
 	});
 
 	it("counts each scope separately for the same ip", () => {

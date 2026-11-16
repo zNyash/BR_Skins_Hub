@@ -19,6 +19,6 @@ export const POST: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
 	const body = await parseBody(event.request, CreateSkinBody);
 
-	const id = await mutate(api.skins.upsert, { actor_osu_id: admin.osu_id, ...body });
+	const id = await mutate(api.skins.upsert, { ...body, actor_osu_id: admin.osu_id });
 	return json({ id }, { status: 201 });
 };
