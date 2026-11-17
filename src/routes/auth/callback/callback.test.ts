@@ -24,15 +24,19 @@ vi.mock("$lib/server/auth", () => ({
 
 function callback(query: string, cookies: Record<string, string>) {
 	const jar = new Map(Object.entries(cookies));
+	const deleted = new Map<string, { secure?: boolean }>();
 	const event = {
 		url: new URL(`https://brskins.com/auth/callback?${query}`),
 		cookies: {
 			get: (name: string) => jar.get(name),
 			set: (name: string, value: string) => jar.set(name, value),
-			delete: (name: string) => jar.delete(name)
+			delete: (name: string, opts: { secure?: boolean }) => {
+				deleted.set(name, opts);
+				jar.delete(name);
+			}
 		}
 	} as unknown as RequestEvent;
-	return { event, jar };
+	return { event, jar, deleted };
 }
 
 async function location(event: RequestEvent) {
@@ -86,5 +90,13 @@ describe("GET /auth/callback", () => {
 			"__Host-post_login_redirect": "https://evil.com/phish"
 		});
 		expect(await location(event)).toBe("/");
+	});
+
+	// __Host- cookies must be deleted with Secure, or the browser ignores the delete (http dev server).
+	it("deletes the login cookies with Secure", async () => {
+		const { event, deleted } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" });
+		await location(event);
+		expect(deleted.get("__Host-oauth_state")?.secure).toBe(true);
+		expect(deleted.get("__Host-post_login_redirect")?.secure).toBe(true);
 	});
 });

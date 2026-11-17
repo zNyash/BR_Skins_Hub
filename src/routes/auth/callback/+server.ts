@@ -20,7 +20,7 @@ export async function GET(event: RequestEvent) {
 	// Must match the cookie set by /auth/login in this browser (login CSRF); one use only.
 	const state = event.url.searchParams.get("state");
 	const expected = event.cookies.get(OAUTH_STATE_COOKIE);
-	event.cookies.delete(OAUTH_STATE_COOKIE, { path: "/" });
+	event.cookies.delete(OAUTH_STATE_COOKIE, COOKIE_OPTIONS);
 	if (!state || state !== expected) redirect(302, "/auth/login");
 
 	// Fetch osu! profile
@@ -57,7 +57,7 @@ export async function GET(event: RequestEvent) {
 		event.cookies.get(POST_LOGIN_REDIRECT_COOKIE) ?? null,
 		CURRENT_DOMAIN
 	);
-	event.cookies.delete(POST_LOGIN_REDIRECT_COOKIE, { path: "/" });
+	event.cookies.delete(POST_LOGIN_REDIRECT_COOKIE, COOKIE_OPTIONS);
 
 	redirect(302, redirectTo);
 }
