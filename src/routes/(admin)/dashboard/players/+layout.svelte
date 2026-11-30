@@ -21,8 +21,7 @@
 	let creatorOpen = $state(false);
 	const chipIds = PLAYER_FILTERS.map((f) => f.id);
 
-	// The query follows you between players (`?q=` on every link); the tab resets so a new player
-	// opens on Profile.
+	// The tab resets so a new player opens on Profile.
 	const q = useUrlQuery();
 	const listQuery = useListQuery(
 		() => data.players,

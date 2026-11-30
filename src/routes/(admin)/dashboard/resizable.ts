@@ -1,26 +1,17 @@
 import type { Action } from "svelte/action";
 
 /**
- * Drag-to-resize handle for a side panel, with plain pointer events.
- *
- * Usage: put `use:resizable={{ min, max, value, side, onResize, onCommit }}` on the handle element
- * sitting on the panel's edge. `side` is that edge: "left" for a panel anchored to the right (the
- * editor), which grows when the handle moves left; "right" for a panel anchored to the left (the
- * sidebar), which grows when the handle moves right.
- *
- * `onResize(px)` is called on every move with the clamped width (for a live preview); `onCommit(px)`
- * once when the drag or key press ends: the place to save it. Arrow keys resize by 16px (Shift: 64px)
- * and commit, double-click commits `null` (reset to the default width).
+ * `side` is the handle's edge: "left" for a panel anchored to the right (grows when dragged left),
+ * "right" for one anchored to the left. `onResize` runs on every move (live preview), `onCommit`
+ * once at the end (save it); double-click commits `null`, the default width.
  */
 
 export type ResizableOptions = {
 	min: number;
 	max: number;
-	/** Current width, used as the starting point and for `aria-valuenow`. */
 	value: number;
 	side: "left" | "right";
 	onResize: (px: number) => void;
-	/** Called when a resize ends. `null` means "back to the default width". */
 	onCommit: (px: number | null) => void;
 };
 
@@ -31,7 +22,6 @@ export function clampWidth(px: number, min: number, max: number): number {
 	return Math.min(max, Math.max(min, px));
 }
 
-/** New width after the pointer moved from `startX` to `x`, before clamping. */
 export function widthFromPointer(
 	startWidth: number,
 	startX: number,
@@ -99,7 +89,6 @@ export const resizable: Action<HTMLElement, ResizableOptions> = (node, initialOp
 		event.preventDefault();
 
 		const amount = event.shiftKey ? KEY_STEP_SHIFT_PX : KEY_STEP_PX;
-		// Moving the handle left grows a "left" panel and shrinks a "right" one.
 		const grows = (event.key === "ArrowLeft") === (options.side === "left");
 		const next = clampWidth(options.value + (grows ? amount : -amount), options.min, options.max);
 		options.onResize(next);

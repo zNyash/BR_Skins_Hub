@@ -23,7 +23,6 @@ export async function GET(event: RequestEvent) {
 	event.cookies.delete(OAUTH_STATE_COOKIE, COOKIE_OPTIONS);
 	if (!state || state !== expected) redirect(302, "/auth/login");
 
-	// Fetch osu! profile
 	const profile = await auth.authorize({
 		code,
 		client_id: Number(OSU_CLIENT_ID),
@@ -49,8 +48,7 @@ export async function GET(event: RequestEvent) {
 
 	const token = await createSessionToken({ osu_id: profile.id });
 
-	// Create session token cookie
-	event.cookies.set(SESSION_COOKIE, token, { ...COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 30 }); // 30 days
+	event.cookies.set(SESSION_COOKIE, token, { ...COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 30 });
 
 	// Go back where the login started. Checked again here: a cookie isn't proof /auth/login set it.
 	const redirectTo = safeRedirectTarget(

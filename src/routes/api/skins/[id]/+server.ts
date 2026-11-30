@@ -23,7 +23,6 @@ async function skinLinks() {
 	return (await convex.query(api.skins.list, {})).map((skin) => skin.download_url);
 }
 
-/** Saves the skin and who uses it. Removed images (UploadThing) and a replaced .osk (Drive) are cleaned up afterwards. */
 export const PATCH: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
 	const { player_ids, ...fields } = await parseBody(event.request, SkinBody);

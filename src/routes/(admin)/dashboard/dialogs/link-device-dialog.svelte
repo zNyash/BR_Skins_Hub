@@ -42,7 +42,6 @@
 		}
 	}
 
-	// Each opening starts with an empty search.
 	$effect.pre(() => {
 		if (group)
 			untrack(() => {

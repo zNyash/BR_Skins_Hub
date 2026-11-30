@@ -8,7 +8,6 @@ import type { RequestHandler } from "./$types";
 
 const FinishBody = v.object({ file_id: trimmedString });
 
-/** Makes an uploaded .osk public and returns its download link. */
 export const POST: RequestHandler = async (event) => {
 	requireAdmin(event);
 	const { file_id } = await parseBody(event.request, FinishBody);

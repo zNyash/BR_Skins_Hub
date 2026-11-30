@@ -18,7 +18,6 @@
 	import SetupTab from "./setup-tab.svelte";
 	import SkinsTab from "./skins-tab.svelte";
 
-	/** The editor for one existing player: frame, tabs and the draft they all edit. */
 	let {
 		player,
 		players,

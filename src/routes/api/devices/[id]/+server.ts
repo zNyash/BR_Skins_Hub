@@ -6,7 +6,6 @@ import { parseBody } from "$lib/server/validation";
 import { DeviceBody } from "../body";
 import type { RequestHandler } from "./$types";
 
-/** Saves the device. A replaced or removed image (UploadThing) is deleted afterwards. */
 export const PATCH: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
 	const body = await parseBody(event.request, DeviceBody);

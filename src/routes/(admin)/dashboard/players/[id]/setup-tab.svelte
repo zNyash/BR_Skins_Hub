@@ -5,10 +5,8 @@
 	import { hasSetup, linkedDevices, type LinkedDevice } from "$lib/setup/setup";
 	import SetupPreview from "./setup-preview.svelte";
 
-	/** Read-only: the setup is edited on the player's own profile. */
 	let { player }: { player: Doc<"players"> } = $props();
 
-	// The dashboard layout loads the whole catalog.
 	const devices = $derived(linkedDevices(player.setup, page.data.devices as LinkedDevice[]));
 
 	const profileSetup = $derived(playerPath(player.osu_id) + "?tab=setup");
@@ -16,7 +14,6 @@
 
 <div class="flex flex-col gap-4">
 	{#if hasSetup(player.setup)}
-		<!-- The profile's Setup tab, read-only and shrunk to read as a preview. -->
 		<div class="[zoom:0.85]">
 			<SetupPreview setup={player.setup ?? {}} {devices} />
 		</div>

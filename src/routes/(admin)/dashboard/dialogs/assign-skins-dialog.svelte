@@ -13,7 +13,6 @@
 
 	type Props = {
 		allSkins: SkinWithPlayers[];
-		/** Skins already in the editor's draft. They can't be selected again. */
 		assignedIds: Id<"skins">[];
 		playerName: string;
 		onAssign: (skinIds: Id<"skins">[]) => void;
@@ -26,8 +25,8 @@
 	let onlyUnused = $state(false);
 	const selected = new SvelteSet<Id<"skins">>();
 
-	// Search and sort, then the toggles on top. The search lives only in the dialog (no URL), and
-	// picking a suggested skin shouldn't open its page, so the config drops `href` (no Items group).
+	// The search lives only in the dialog (no URL), and picking a suggested skin shouldn't open its
+	// page, so the config drops `href` (no Items group).
 	const query = $state({ value: "" });
 	const skins = useListQuery(() => allSkins, { ...SKIN_LIST, href: undefined }, query);
 
@@ -41,7 +40,6 @@
 	);
 
 	function handleOpenChange(isOpen: boolean) {
-		// Start each session fresh so a cancelled selection doesn't linger.
 		if (isOpen) {
 			selected.clear();
 			query.value = "";

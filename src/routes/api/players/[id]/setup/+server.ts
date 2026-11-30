@@ -6,7 +6,6 @@ import { setupPatch } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 
-/** A Setup tab card edit, by the player themself or an admin. Convex checks the same again. */
 export const PATCH: RequestHandler = async (event) => {
 	const user = requireUser(event);
 	if (!isAdmin(user.osu_id)) {

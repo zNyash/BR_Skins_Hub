@@ -6,7 +6,6 @@ import { safeRedirectTarget } from "$lib/server/redirect";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = (event) => {
-	// Remember where to go back after login (read and cleared in /auth/callback).
 	event.cookies.set(
 		POST_LOGIN_REDIRECT_COOKIE,
 		safeRedirectTarget(event.url.searchParams.get("from"), CURRENT_DOMAIN),

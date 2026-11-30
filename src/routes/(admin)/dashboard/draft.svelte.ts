@@ -2,24 +2,16 @@ import { tick, untrack } from "svelte";
 import { toast } from "svelte-sonner";
 
 export type DraftOptions<T> = {
-	/** The stored item, as the editor's fields. */
 	loaded: () => T;
 	isChanged: (draft: T, base: T) => boolean;
-	/** Why the draft can't be saved yet, shown as a toast; null when it can. */
 	problem?: (draft: T) => string | null;
 	/** Uploads what's pending and sends the change. Gets the live draft, so it can swap in uploaded urls. */
 	send: (draft: T, base: T) => Promise<void>;
-	/** Reloads the data the editor reads, after a save. */
 	reload: () => Promise<unknown>;
 	savedMessage: string;
-	/** Frees what a draft holds (blob urls) when it's thrown away. */
 	release?: (draft: T) => void;
 };
 
-/**
- * One editable copy of a stored item, compared with it to know whether there's anything to save.
- * Call it while a component initializes.
- */
 export function createDraft<T>(options: DraftOptions<T>) {
 	const loaded = $derived(options.loaded());
 
@@ -40,7 +32,6 @@ export function createDraft<T>(options: DraftOptions<T>) {
 		});
 	});
 
-	// Runs once, when the editor goes away.
 	$effect(() => () => options.release?.(untrack(() => draft)));
 
 	function replaceDraft(next: T) {

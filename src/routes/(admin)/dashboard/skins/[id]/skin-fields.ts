@@ -2,7 +2,6 @@ import type { Id } from "$convex/_generated/dataModel";
 import type { SkinWithPlayers } from "$lib/types";
 import type { ImageItem } from "../../skin-images";
 
-/** Everything the skin editor edits. Images can be pending files, uploaded on save. */
 export type SkinDraft = {
 	skin: { name: string; author: string; download_url: string; tags: string[] };
 	images: ImageItem[];
@@ -11,7 +10,6 @@ export type SkinDraft = {
 	osk: File | null;
 };
 
-/** The skin as a draft, with a missing author and tags as empty values. */
 export function snapshotFromSkin(s: SkinWithPlayers): SkinDraft {
 	return {
 		skin: {
@@ -43,7 +41,6 @@ export function draftChanged(draft: SkinDraft, base: SkinDraft): boolean {
 	);
 }
 
-/** Why the draft can't be saved yet, or null when it can. */
 export function draftError(draft: SkinDraft): string | null {
 	if (draft.skin.name.trim() === "") return "Give the skin a name.";
 	// A pending .osk brings its own link.
@@ -53,10 +50,7 @@ export function draftError(draft: SkinDraft): string | null {
 	return null;
 }
 
-/**
- * The PATCH body: the whole skin, with `preview_images` already resolved to urls. The server
- * deletes uploaded images that are no longer in the list.
- */
+// The server deletes uploaded images that are no longer in the list.
 export function skinBody(draft: SkinDraft, preview_images: string[]) {
 	return {
 		name: draft.skin.name.trim(),

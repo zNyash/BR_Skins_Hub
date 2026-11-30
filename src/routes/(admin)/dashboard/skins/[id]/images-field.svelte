@@ -7,7 +7,6 @@
 	import Button from "$comp/ui/button/button.svelte";
 	import type { ImageItem } from "../../skin-images";
 
-	/** The skin's preview images: drag to reorder (first is the thumbnail), add files, remove. */
 	let { images = $bindable(), skinName }: { images: ImageItem[]; skinName: string } = $props();
 
 	let fileInput = $state<HTMLInputElement | null>(null);

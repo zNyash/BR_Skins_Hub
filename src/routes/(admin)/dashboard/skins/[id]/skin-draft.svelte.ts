@@ -13,7 +13,6 @@ import {
 	type SkinDraft
 } from "./skin-fields";
 
-/** One editable copy of a skin. Call it while a component initializes. */
 export function createSkinDraft(skin: () => SkinWithPlayers) {
 	// Not part of the draft: neither makes the skin "changed".
 	let optimizeOsk = $state(true);
@@ -23,7 +22,6 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 		onUploadError: (error) => console.error("[uploadthing]", error)
 	});
 
-	/** Uploads a pending .osk to Google Drive and puts its link in the draft. */
 	async function uploadPendingOsk(draft: SkinDraft) {
 		if (!draft.osk) return;
 		try {
@@ -38,7 +36,6 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 		}
 	}
 
-	/** Uploads the pending images (in their current order) and swaps them for their urls. */
 	async function uploadPendingImages(draft: SkinDraft): Promise<string[]> {
 		const files = draft.images.flatMap((item) => (item.kind === "file" ? [item.file] : []));
 		if (files.length === 0) return resolveImageUrls(draft.images, []);
@@ -84,7 +81,6 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 		set optimizeOsk(value) {
 			optimizeOsk = value;
 		},
-		/** The pending .osk upload's current step, or null. */
 		get oskStatus() {
 			return oskStatus;
 		},

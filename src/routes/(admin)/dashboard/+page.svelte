@@ -253,8 +253,8 @@
 							<li class={ROW}>
 								{@render groupInfo(group)}
 								<div class="flex shrink-0 gap-2">
-									<!-- Buttons on a layer-2 row step up to layer-3. A close match can still be a
-									     different device (Akko FUN60 HE vs TAC75 HE), so Create is always offered. -->
+									<!-- A close match can still be a different device (Akko FUN60 HE vs TAC75 HE), so
+									     Create is always offered. -->
 									<Button
 										type="button"
 										variant="secondary"

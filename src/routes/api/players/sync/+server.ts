@@ -13,7 +13,6 @@ const rateLimiter = createRateLimiter({ key: "player-sync", maxRequests: 3, wind
 
 const SyncBody = v.object({ osu_id: osuId });
 
-/** Refreshes an existing player from osu!. Never creates one. Admins skip the rate limit. */
 export const POST: RequestHandler = async (event) => {
 	const user = requireUser(event);
 	if (!isAdmin(user.osu_id)) rateLimiter.check(event);

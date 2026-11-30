@@ -30,14 +30,12 @@
 	image={data.skin.preview_images[0]}
 />
 <main class="main">
-	<!-- Preview -->
 	<section class="section">
 		<div class="overflow-hidden rounded-lg">
 			<ImageCarousel skin={data.skin} linked={false} eager />
 		</div>
 	</section>
 
-	<!-- Info + players -->
 	<section class="section">
 		<Card class="w-full">
 			<div class="flex w-full items-start justify-between gap-4">

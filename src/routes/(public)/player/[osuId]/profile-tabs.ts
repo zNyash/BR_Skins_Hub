@@ -1,9 +1,7 @@
 export type ProfileTab = "skins" | "about" | "setup";
 
-/** The tabs the bar can show: the stored ones plus the owner-only Settings tab. */
 export type TabId = ProfileTab | "settings";
 
-/** Whether each tab has something to show to visitors. */
 export type TabContent = Record<ProfileTab, boolean>;
 
 export const DEFAULT_TABS: readonly ProfileTab[] = ["skins", "about", "setup"];
@@ -21,7 +19,6 @@ export function resolveTabs(stored?: readonly string[] | null): ProfileTab[] {
 	return [...order];
 }
 
-/** The owner sees every tab (to fill in empty ones); visitors only see tabs with content. */
 export function visibleTabs(
 	order: readonly ProfileTab[],
 	content: TabContent,
@@ -34,7 +31,6 @@ export function hasDescription(description?: string | null): boolean {
 	return Boolean(description?.trim());
 }
 
-/** The tab to open: the requested one when it's visible, otherwise the first visible tab. */
 export function pickTab(requested: string | null, visible: readonly TabId[]): TabId {
 	return requested !== null && (visible as string[]).includes(requested)
 		? (requested as TabId)

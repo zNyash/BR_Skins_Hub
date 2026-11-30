@@ -14,7 +14,6 @@
 	type Props = {
 		open: boolean;
 		onCreated: (deviceId: Id<"devices">) => void;
-		/** Fills the form on open instead of the blank defaults, e.g. from a setup group. */
 		initial?: { name: string; type: DeviceType };
 	};
 
@@ -42,7 +41,6 @@
 			open = false;
 			onCreated(id);
 		} catch (e) {
-			// A duplicate name (409) lands here; the dialog stays open to fix it.
 			toast.error((e as Error).message);
 		} finally {
 			isCreating = false;

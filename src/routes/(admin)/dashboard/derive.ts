@@ -27,12 +27,10 @@ export function skinCountByPlayer(skins: SkinWithPlayers[]): Map<Id<"players">, 
 	return counts;
 }
 
-/** Number of setup cards (0-6) the player has filled in. */
 export function setupFilled(player: Doc<"players">): number {
 	return presentCards(player.setup).size;
 }
 
-/** Never synced from osu!, or not in the last 30 days. */
 export function isStale(player: Doc<"players">, now: number): boolean {
 	return player.synced_at === undefined || now - player.synced_at > STALE_AFTER_MS;
 }
@@ -69,7 +67,6 @@ export const DEVICE_FILTERS: readonly {
 	test: (d: Device) => d.type === type
 }));
 
-/** The public players list plus `is:` (the filter chips); newest edits first. */
 export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = {
 	...PLAYER_LIST,
 	fields: [
@@ -86,7 +83,6 @@ export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = 
 	href: undefined
 };
 
-/** Also finds skins by author and by the players using them (old usernames too). */
 export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers> = {
 	...SKIN_LIST,
 	keys: ["name", "author", "tags", "players.name", "players.previous_usernames"],
@@ -112,7 +108,6 @@ export function parseTab(v: string | null): EditorTab {
 	return TABS.find((t) => t === v) ?? "profile";
 }
 
-/** The `n` most recently edited players and skins together, newest first; undated ones last. */
 export function recentlyEdited(
 	players: Doc<"players">[],
 	skins: SkinWithPlayers[],
@@ -161,7 +156,6 @@ export function shouldBlock(nav: {
 	return nav.type === "leave" ? "leave" : "block";
 }
 
-/** Short relative time for list rows: "just now", "5 min ago", "3 h ago", "2 d ago", "4 mo ago", "1 y ago". */
 export function timeAgo(time: number, now: number): string {
 	const min = Math.floor((now - time) / 60000);
 	if (min < 1) return "just now";
@@ -186,12 +180,10 @@ export function editorTabHref(url: URL, tab: EditorTab, query: string): string {
 	return `${url.pathname}?${params}`;
 }
 
-/** A tablet's full area, "152 × 95 mm", or null when a size is missing. */
 export function formatArea(d: { full_w?: number; full_h?: number }): string | null {
 	return d.full_w && d.full_h ? `${d.full_w} × ${d.full_h} mm` : null;
 }
 
-/** The status line under the Devices header: how the last OpenTabletDriver sync went. */
 export function syncSummary(
 	run: Doc<"deviceSync"> | null,
 	now: number

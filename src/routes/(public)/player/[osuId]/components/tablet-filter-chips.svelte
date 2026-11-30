@@ -9,7 +9,6 @@
 	type Filter = NonNullable<NonNullable<Setup["tablet"]>["filters"]>[number];
 
 	const GAP = 8;
-	// gap-2
 	const CHIP =
 		"flex h-7 shrink-0 items-center gap-1 rounded-md bg-layer-2 px-2 text-caption whitespace-nowrap";
 

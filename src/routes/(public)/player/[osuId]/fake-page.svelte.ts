@@ -1,5 +1,3 @@
-// Test-only: a reactive stand-in for `$app/state`'s `page`, and an `openTab` that can either
-// navigate (change `?tab=`) or behave like a cancelled navigation (change nothing).
 import { SvelteURL } from "svelte/reactivity";
 import type { TabId } from "./profile-tabs";
 

@@ -21,15 +21,12 @@
 	--layer-4: oklch(38% 0.042 var(--hue));
 	--layer-5: oklch(44% 0.048 var(--hue));
 
-	/* ── Text ── */
 	--text: oklch(90% 0.025 var(--hue));
 	--text-muted: oklch(70% 0.025 var(--hue));
 
-	/* ── Accent ── */
 	--accent-color: oklch(75% 0.16 var(--hue));
 	--on-accent-color: oklch(13% 0.1 var(--hue));
 
-	/* ── Semantic ── */
 	--success: oklch(75% 0.16 145);
 	--on-success: oklch(13% 0.1 145);
 	--warning: oklch(75% 0.16 90);
@@ -37,7 +34,6 @@
 	--error: oklch(75% 0.16 25);
 	--on-error: oklch(13% 0.1 25);
 
-	/* ── shadcn token mapping ── */
 	--background: var(--surface);
 	--foreground: var(--text);
 
@@ -68,7 +64,6 @@
 	--radius: 0.375rem;
 	--overlay: oklch(0% 0 0 / 0.6);
 
-	/* ── Sidebar ── */
 	--sidebar: var(--layer-1);
 	--sidebar-foreground: var(--text);
 	--sidebar-primary: var(--accent-color);
@@ -82,7 +77,6 @@
 @theme inline {
 	--font-sans: "Inter Variable", sans-serif;
 
-	/* ── Layer utilities (bg-surface, bg-layer-1, etc.) ── */
 	--color-crust: var(--crust);
 	--color-surface: var(--surface);
 	--color-layer-1: var(--layer-1);
@@ -102,7 +96,6 @@
 	--color-error: var(--error);
 	--color-on-error: var(--on-error);
 
-	/* ── shadcn mappings (unchanged) ── */
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
 	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -190,7 +183,6 @@
 	}
 }
 
-/* Fallback for browsers without scrollbar-color. */
 @supports not (scrollbar-color: auto) {
 	::-webkit-scrollbar {
 		width: 6px;
@@ -249,7 +241,6 @@
 	text-box: trim-both cap alphabetic;
 }
 
-/* Fades one-line text out at its right edge (used when it overflows). */
 @utility fade {
 	mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
 }
@@ -257,10 +248,6 @@
 @utility common-grid {
 	@apply grid w-full max-w-5xl grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3;
 }
-
-/*.corner-conditional {
-	@apply rounded-lg;
-}*/
 
 @supports (corner-shape: squircle) {
 	.corner-conditional {
@@ -301,9 +288,8 @@
 	border-radius: inherit;
 }
 
-/* Unsaved-changes bar: horizontal shake when navigation is blocked. Tailwind v4's
-   -translate-x-1/2 uses the separate `translate` property, so these keyframes only animate
-   `transform` and the bar stays centered. */
+/* Unsaved-changes bar shake. Only `transform` is animated: the bar is centered with the separate
+   `translate` property (Tailwind v4), so shaking doesn't un-center it. */
 @keyframes unsaved-shake {
 	0%,
 	100% {

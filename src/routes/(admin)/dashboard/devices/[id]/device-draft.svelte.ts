@@ -12,13 +12,11 @@ import {
 	type DeviceDraft
 } from "./device-fields";
 
-/** One editable copy of a device. Call it while a component initializes. */
 export function createDeviceDraft(device: () => Device) {
 	const { startUpload } = createUploadThing("imageUploader", {
 		onUploadError: (error) => console.error("[uploadthing]", error)
 	});
 
-	/** Uploads a pending image and swaps it for its url. */
 	async function uploadPendingImage(draft: DeviceDraft): Promise<string | undefined> {
 		const image = draft.image;
 		if (!image) return undefined;

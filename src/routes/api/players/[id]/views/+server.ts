@@ -9,7 +9,6 @@ export const POST: RequestHandler = async (event) => {
 	// Per player, so browsing many profiles quickly doesn't drop views.
 	rateLimiter.check(event, event.params.id);
 
-	// Players looking at their own profile don't count.
 	if (event.locals.user) {
 		const authUser = await queryAsServer(api.auth.getUser, { osu_id: event.locals.user.osu_id });
 		if (authUser?.player_id === event.params.id) return new Response(null, { status: 204 });

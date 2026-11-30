@@ -12,7 +12,6 @@ import {
 	type PlayerDraft
 } from "./player-fields";
 
-/** One editable copy of a player (all tabs). Call it while a component initializes. */
 export function createPlayerDraft(player: () => Doc<"players">, skins: () => SkinWithPlayers[]) {
 	return createDraft<PlayerDraft>({
 		loaded: () => ({

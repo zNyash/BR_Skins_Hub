@@ -50,7 +50,6 @@
 	let initial = "";
 	let saving = $state(false);
 
-	// Catalog link (keyboard, tablet, mouse, monitor).
 	// The device the card links to, for the linked block; the draft only holds its id.
 	let linked = $state<LinkedDevice | PickerDevice | null>(null);
 	let catalog = $state<PickerDevice[] | "loading" | "error">("loading");
@@ -62,7 +61,6 @@
 	let profiles = $state<OtdProfile[]>([]);
 
 	const setup = $derived(player.setup ?? {});
-	// The tablet's full area comes from the device when it has both sizes.
 	const lockedArea = $derived(
 		card === "tablet" && linked?.full_w !== undefined && linked?.full_h !== undefined
 			? { w: linked.full_w, h: linked.full_h }
@@ -109,7 +107,6 @@
 		if (!file) return;
 		try {
 			const found = parseOtdSettings(await file.text());
-			// One tablet fills the card right away; several wait for the user to pick theirs.
 			if (found.length === 1) applyProfile(found[0]);
 			else profiles = found;
 		} catch (err) {
@@ -118,7 +115,6 @@
 	}
 
 	function applyProfile(profile: OtdProfile) {
-		// A different tablet in the file replaces the card's name and drops its link.
 		const renamed = importedTablet(draft, linked?.name, profile.tablet);
 		draft = { ...draft, ...profile.area, ...renamed, filters: profile.filters };
 		if (renamed) {
@@ -191,7 +187,6 @@
 		send({ [card]: null, ...main });
 	}
 
-	// A fresh draft each time a card is opened.
 	$effect(() => {
 		const id = card;
 		untrack(() => {

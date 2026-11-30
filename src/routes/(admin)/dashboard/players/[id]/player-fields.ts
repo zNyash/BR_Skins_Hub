@@ -8,10 +8,8 @@ export type PlayerSnapshot = ReturnType<typeof snapshotFromPlayer>;
 /** Each list item carries its skin doc, so the list renders without looking skins up by id. */
 export type SkinItem = DraftSkin & { skin: SkinWithPlayers };
 
-/** Everything the editor edits, across all tabs. */
 export type PlayerDraft = { player: PlayerSnapshot; skins: SkinItem[] };
 
-/** The player fields the editor changes, with missing lists and bio as empty values. */
 export function snapshotFromPlayer(p: Doc<"players">) {
 	return {
 		name: p.name,
@@ -25,10 +23,6 @@ export function snapshotFromPlayer(p: Doc<"players">) {
 	} satisfies Partial<Doc<"players">>;
 }
 
-/**
- * The player's skins in profile order: the player's relation on each skin has its position and
- * visibility.
- */
 export function playerSkinItems(skins: SkinWithPlayers[], playerId: Id<"players">): SkinItem[] {
 	return sortPlayerSkins(
 		skins.flatMap((skin) => {
@@ -43,7 +37,6 @@ const fieldKeys = (draft: PlayerDraft) => Object.keys(draft.player) as (keyof Pl
 // Field values are plain JSON (strings, numbers, arrays of objects), so comparing their JSON is enough.
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Whether the draft differs from the loaded player: any field, or skin membership/order/visibility. */
 export function draftChanged(draft: PlayerDraft, base: PlayerDraft): boolean {
 	return (
 		fieldKeys(draft).some((key) => !same(draft.player[key], base.player[key])) ||

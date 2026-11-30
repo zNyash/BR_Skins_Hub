@@ -8,7 +8,6 @@ import { parseBody } from "$lib/server/validation";
 import { DeviceBody } from "./body";
 import type { RequestHandler } from "./$types";
 
-/** Devices of one type for the setup pickers. */
 export const GET: RequestHandler = async (event) => {
 	requireUser(event);
 	const parsed = v.safeParse(deviceType, event.url.searchParams.get("type"));

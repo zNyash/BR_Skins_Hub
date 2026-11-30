@@ -14,11 +14,9 @@
 
 	type Props = {
 		allPlayers: Doc<"players">[];
-		/** Players already in the editor's draft. They can't be selected again. */
 		assignedIds: Id<"players">[];
 		skinName: string;
 		onAssign: (playerIds: Id<"players">[]) => void;
-		/** Bind it to open the dialog from somewhere other than its own trigger button. */
 		open?: boolean;
 	};
 

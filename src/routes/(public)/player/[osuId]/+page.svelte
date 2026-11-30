@@ -10,7 +10,6 @@
 
 	let { data } = $props();
 
-	// The Edit toggle (remembered in a cookie). Off, editors see the page the way visitors do.
 	// svelte-ignore state_referenced_locally
 	let editing = $state(data.edit_mode === true);
 

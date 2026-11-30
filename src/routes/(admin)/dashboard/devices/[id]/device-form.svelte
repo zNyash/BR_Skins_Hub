@@ -15,7 +15,6 @@
 	import { createDeviceDraft } from "./device-draft.svelte";
 	import ImageField from "./image-field.svelte";
 
-	/** The editor for one existing device: frame, one form, and the draft it edits. */
 	let { device }: { device: Device } = $props();
 
 	const ctx = getDevicesList();

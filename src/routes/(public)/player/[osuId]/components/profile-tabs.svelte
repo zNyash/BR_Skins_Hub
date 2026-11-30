@@ -47,7 +47,6 @@
 		player: PlayerWithSkins;
 		isOwner: boolean;
 		canEdit: boolean;
-		/** The Edit toggle. Off, editors see the page the way visitors do. */
 		editing?: boolean;
 	} = $props();
 
@@ -71,7 +70,6 @@
 		q
 	);
 
-	// Draws 24 cards at a time; "Load more" adds the next 24.
 	const shownSkins = useShowMore(
 		() => skins.results,
 		() => [q.value, showHidden]
@@ -111,7 +109,6 @@
 		order = moveVisible(order, visible, from, to);
 	}
 
-	/** The Settings tab's ↑/↓ list: apply its new order and save it. */
 	function reorder(next: ProfileTab[]) {
 		order = next;
 		saveOrder();

@@ -24,7 +24,6 @@
 	let syncing = $state(false);
 	const chipIds = DEVICE_FILTERS.map((f) => f.id);
 
-	// The query follows you between devices (`?q=` on every link).
 	const q = useUrlQuery();
 	const listQuery = useListQuery(
 		() => data.devices,
@@ -52,7 +51,6 @@
 		else creatorOpen = true;
 	}
 
-	/** Starts the sync in the background; the list reloads once, a few seconds later, to show it. */
 	async function syncNow() {
 		syncing = true;
 		try {

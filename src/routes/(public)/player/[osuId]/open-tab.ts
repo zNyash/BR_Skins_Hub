@@ -17,9 +17,8 @@ export function tabHref(url: URL, tab: TabId, query?: string): string {
 	return `${url.pathname}?${params}${url.hash}`;
 }
 
-/** Switches the profile tab by changing only `?tab=` on the current page, without a history entry. */
 export function openTab(tab: TabId, query?: string) {
-	// A shallow replaceState (useUrlQuery's `?q=`) doesn't update page.url: the address bar is the truth.
+	// useUrlQuery updates `?q=` in the address bar without telling SvelteKit, so read the address bar.
 	const url = browser ? new URL(location.href) : page.url;
 	// Same page, only the query changes, so there's no route to resolve().
 	// eslint-disable-next-line svelte/no-navigation-without-resolve

@@ -5,7 +5,6 @@ import { setupIgnoreBody } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 
-/** Dashboard: hide players' cards from "Setups to link" until they save them again. */
 export const POST: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
 	const body = await parseBody(event.request, setupIgnoreBody);
