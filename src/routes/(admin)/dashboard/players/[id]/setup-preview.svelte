@@ -119,11 +119,15 @@
 					<div class="flex flex-col gap-3 @2xl:grid @2xl:grid-cols-[17.5rem_1fr]">
 						<div class="flex min-w-0 flex-col gap-3 rounded-md bg-layer-2 p-3">
 							<span
-								class="flex min-h-30 flex-1 items-center justify-center overflow-hidden rounded-md bg-layer-3 text-text-muted @2xl:min-h-0"
+								class="relative flex min-h-30 flex-1 items-center justify-center overflow-hidden rounded-md bg-layer-3 text-text-muted @2xl:min-h-0"
 								aria-hidden="true"
 							>
 								{#if devices.keyboard?.image_url}
-									<img src={devices.keyboard.image_url} alt="" class="size-full object-contain" />
+									<img
+										src={devices.keyboard.image_url}
+										alt=""
+										class="absolute inset-0 size-full object-contain"
+									/>
 								{:else}
 									<Icon name={CARD_INFO.keyboard.icon} class="size-8" />
 								{/if}
