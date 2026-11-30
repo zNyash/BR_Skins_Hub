@@ -22,10 +22,8 @@
 	const emptyForm = { name: "", author: "", download_url: "" };
 	let form = $state({ ...emptyForm });
 	let isCreating = $state(false);
-	/** A dropped .osk: uploaded to Google Drive on create, replacing the download URL field. */
 	let osk = $state<File | null>(null);
 	let optimize = $state(true);
-	/** What the .osk upload is doing, or null when not uploading. */
 	let oskStatus = $state<OskStatus | null>(null);
 
 	const nameValid = $derived(form.name.trim().length > 0);

@@ -5,7 +5,6 @@ import { setupLinkBody } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 
-/** Dashboard: link players' cards to one catalog device by hand. */
 export const POST: RequestHandler = async (event) => {
 	const admin = requireAdmin(event);
 	const body = await parseBody(event.request, setupLinkBody);

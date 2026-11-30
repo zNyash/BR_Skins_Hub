@@ -21,7 +21,6 @@ const PlayerBody = v.object({
 	hue,
 	description: v.optional(description),
 	bio: v.optional(bio),
-	// Blank rows from the editor are dropped rather than rejected.
 	previous_usernames: v.optional(
 		v.pipe(
 			v.array(v.pipe(v.string(), v.trim())),

@@ -1,12 +1,9 @@
-/** Reading OpenTabletDriver's settings.json, in the browser, to fill in the Tablet card. */
 export type OtdFilter = { path: string; settings: { property: string; value: string }[] };
 
 export type OtdProfile = {
-	/** OTD's name for the tablet, e.g. "Wacom CTL-472". */
 	tablet: string;
 	/** The absolute-mode tablet area in mm; X/Y are its centre. Missing for relative-mode profiles. */
 	area?: { area_w: number; area_h: number; center_x: number; center_y: number; rotation: number };
-	/** Only the filters that are turned on. */
 	filters: OtdFilter[];
 };
 
@@ -54,7 +51,6 @@ function readFilters(profile: Json): OtdFilter[] {
 	});
 }
 
-/** Every tablet profile in the file. Throws a readable error for anything that isn't OTD's settings. */
 export function parseOtdSettings(text: string): OtdProfile[] {
 	let root: unknown;
 	try {
@@ -73,7 +69,6 @@ export function parseOtdSettings(text: string): OtdProfile[] {
 	}));
 }
 
-/** "VoiDPlugins.Filter.RadialFollowSmoothing" → "Radial Follow Smoothing"; also snake_case and lowerCamel. */
 export function humanize(name: string): string {
 	const last = name.split(".").pop() ?? name;
 	return last
@@ -84,7 +79,6 @@ export function humanize(name: string): string {
 		.trim();
 }
 
-/** Where OTD keeps settings.json on the visitor's system, and how to paste a path into the file picker. */
 export function otdSettingsHint(userAgent: string): { path: string; howTo: string } {
 	if (/Windows/i.test(userAgent)) {
 		return {

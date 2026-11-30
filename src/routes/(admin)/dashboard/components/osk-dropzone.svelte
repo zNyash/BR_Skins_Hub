@@ -8,10 +8,6 @@
 	import { Progress } from "$comp/ui/progress";
 	import { Switch } from "$comp/ui/switch";
 
-	/**
-	 * Drop or pick one .osk. `onpick` runs after a valid file is chosen. While `status` is set, the
-	 * upload's current step shows as a progress bar.
-	 */
 	let {
 		file = $bindable(),
 		optimize = $bindable(true),

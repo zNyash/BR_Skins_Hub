@@ -4,7 +4,6 @@
 	import Button from "$comp/ui/button/button.svelte";
 	import type { ImageItem } from "../../skin-images";
 
-	/** The device's one image: pick or drop a file to set (or replace) it, or remove it. */
 	let { image = $bindable(), deviceName }: { image: ImageItem | null; deviceName: string } =
 		$props();
 

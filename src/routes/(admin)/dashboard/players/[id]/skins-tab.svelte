@@ -12,7 +12,6 @@
 	let { draft = $bindable(), allSkins }: { draft: PlayerDraft; allSkins: SkinWithPlayers[] } =
 		$props();
 
-	// Icon buttons: 44px on the phone layout, smaller next to a mouse.
 	const iconButton =
 		"flex size-11 shrink-0 items-center justify-center rounded-md transition-colors duration-fast min-[900px]:size-8";
 

@@ -20,7 +20,6 @@
 	import ImagesField from "./images-field.svelte";
 	import { createSkinDraft } from "./skin-draft.svelte";
 
-	/** The editor for one existing skin: frame, one scrolling form, and the draft it edits. */
 	let {
 		skin,
 		players,
@@ -44,7 +43,6 @@
 		[...new Set([...players, ...skins].flatMap((doc) => doc.tags ?? []))].sort()
 	);
 
-	// In the draft's order, so newly assigned players show up at the end.
 	const assigned = $derived(
 		draft.player_ids.flatMap((id) => players.find((p) => p._id === id) ?? [])
 	);
@@ -52,7 +50,6 @@
 	// A pending .osk replaces the link on save, so the current one doesn't need to be valid.
 	const urlValid = $derived(draft.osk !== null || URL.canParse(draft.skin.download_url.trim()));
 
-	/** Fills name and author from the dropped .osk, but only where they're empty. */
 	async function fillFromOsk(file: File) {
 		try {
 			const info = await readOsk(file);

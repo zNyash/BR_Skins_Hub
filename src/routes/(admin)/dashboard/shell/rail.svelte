@@ -41,7 +41,6 @@
 		{ href: resolve("/dashboard/devices"), label: "Devices", icon: "cpu", count: deviceCount }
 	]);
 
-	// Labels are always there when pinned; otherwise they fade in while the rail is expanded.
 	const label = $derived(
 		pinned
 			? "opacity-100"

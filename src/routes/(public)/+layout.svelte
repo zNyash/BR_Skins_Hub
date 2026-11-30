@@ -11,15 +11,12 @@
 	const isFloating = $derived(scroll.y > 60);
 </script>
 
-<!-- Spacer keeps content from jumping under the fixed navbar -->
 <div class="h-11"></div>
 
 <header class="fixed top-0 right-0 left-0 z-50 flex justify-center">
 	<Navbar {isFloating} />
 </header>
 
-<!-- The content always fills at least the screen (minus the navbar spacer), and long pages keep
-     some room below their last element instead of ending flush against the window's edge. -->
 <div class="flex min-h-[calc(100dvh-2.75rem)] flex-col pb-24">
 	{@render children()}
 </div>

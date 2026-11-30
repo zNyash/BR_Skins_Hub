@@ -8,9 +8,7 @@ import { createDraft } from "./draft.svelte";
 
 type Item = { name: string };
 
-/** A draft over a loaded item the test can replace, as a reload would. */
 function setup(overrides: Partial<Parameters<typeof createDraft<Item>>[0]> = {}) {
-	// Plain data, like what a load() returns.
 	let loaded = $state.raw<Item>({ name: "a" });
 	const send = vi.fn(async () => {});
 	const reload = vi.fn(async () => {});

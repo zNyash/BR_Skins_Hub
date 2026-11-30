@@ -7,10 +7,6 @@
 
 	const SWIPE_CLOSE_PX = 120;
 
-	/**
-	 * A list page: the list and the editor side by side on desktop (the editor's left edge resizes
-	 * it), or the list alone on the phone with the editor in a bottom drawer while an item is open.
-	 */
 	let {
 		list,
 		editor,
@@ -25,7 +21,6 @@
 	// narrower, and a drag must start from what is on screen.
 	let editorWidth = $state<number>();
 
-	// Drawer swipe (phone).
 	let swipePointer = $state(-1);
 	let swipeStartY = 0;
 	let swipeDy = $state(0);
@@ -39,7 +34,6 @@
 
 	function onSwipeMove(event: PointerEvent) {
 		if (event.pointerId !== swipePointer) return;
-		// Only downwards: the drawer can't be pulled above its top.
 		swipeDy = Math.max(0, event.clientY - swipeStartY);
 	}
 

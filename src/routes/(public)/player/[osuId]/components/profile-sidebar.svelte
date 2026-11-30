@@ -18,12 +18,10 @@
 		onReadMore
 	}: {
 		player: PlayerWithSkins;
-		/** The owner with the Edit toggle on. */
 		editable: boolean;
 		onReadMore: () => void;
 	} = $props();
 
-	// Bio editing: a draft while the card is in edit mode.
 	let editing = $state(false);
 	let draft = $state("");
 	let saving = $state(false);

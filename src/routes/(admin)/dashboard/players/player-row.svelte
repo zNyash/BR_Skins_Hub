@@ -15,7 +15,6 @@
 		href: string;
 		skinCount: number;
 		current: boolean;
-		/** Why the search matched, e.g. "aka OldNick". */
 		caption?: string;
 	} = $props();
 

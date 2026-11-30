@@ -8,7 +8,7 @@ vi.mock("$lib/server/auth", () => ({
 }));
 
 describe("POST /auth/logout", () => {
-	// __Host- cookies must be deleted with Secure, or the browser ignores the delete (http dev server).
+	// A __Host- cookie is only deleted when the delete also says Secure; otherwise the browser keeps it.
 	it("deletes the session cookie with Secure and goes home", async () => {
 		const remove = vi.fn();
 		const event = { cookies: { delete: remove } } as unknown as RequestEvent;

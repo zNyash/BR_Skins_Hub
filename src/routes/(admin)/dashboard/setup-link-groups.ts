@@ -6,22 +6,17 @@ import type { Device } from "$lib/types";
 
 export type LinkGroup = {
 	type: LinkableCard;
-	/** The normalized model. */
 	key: string;
-	/** The most common typed variant, upper-cased. */
 	label: string;
-	/** Distinct typed variants, most common first. */
 	variants: string[];
 	cards: { player_id: Id<"players">; card: LinkableCard }[];
 	/** Every card has `link: "manual"`: the player removed the link. */
 	allKept: boolean;
-	/** Best Fuse match among the type's devices. */
 	closest: Device | null;
 	/** Hidden by an admin: "cards" = these cards until re-saved, "forever" = the typed model itself. */
 	ignored: "cards" | "forever" | null;
 };
 
-/** What an "Ignore forever" row needs: the type and normalized model. */
 export type IgnoredModel = { type: string; key: string };
 
 /**

@@ -14,7 +14,6 @@
 
 	let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
-	// What the controls show: the color being tried, else the saved one.
 	const shown = $derived(huePreview.value ?? player.hue ?? 0);
 
 	async function save(hue: number) {

@@ -14,7 +14,6 @@ const ProfileBody = v.object({
 	hue
 });
 
-/** The logged-in player editing their own page. Who they are comes from the session, never the body. */
 export const PATCH: RequestHandler = async (event) => {
 	const user = requireUser(event);
 	const body = await parseBody(event.request, ProfileBody);

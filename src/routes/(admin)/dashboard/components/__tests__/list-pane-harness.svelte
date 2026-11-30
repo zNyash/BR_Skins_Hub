@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { setDashboardLayout } from "../../context";
-	// Test-only: a ListPane whose breakpoint the test flips, with a plain input as the editor.
 	import { DEFAULT_LAYOUT } from "../../dashboard-layout";
 	import ListPane from "../list-pane.svelte";
 

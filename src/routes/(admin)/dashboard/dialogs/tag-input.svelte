@@ -5,13 +5,11 @@
 
 	type Props = {
 		tags: string[];
-		/** Every tag already used on any player or skin, offered as autocomplete. */
 		suggestions?: string[];
 		id: string;
 		label?: string;
 		hint?: string;
 		placeholder?: string;
-		/** Cleans the list after an add; tags are lowercased, names keep their case. */
 		normalize?: (values: string[]) => string[];
 	};
 
@@ -30,7 +28,6 @@
 	const unusedSuggestions = $derived(suggestions.filter((tag) => !tags.includes(tag)));
 
 	function addTag() {
-		// normalizeTags also dedupes, so re-adding an existing tag is a no-op.
 		tags = normalize([...tags, input]);
 		input = "";
 	}

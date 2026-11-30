@@ -1,7 +1,5 @@
 import type { CardId, Setup } from "$lib/setup/setup";
 
-// The setup dialog's form: which fields each card shows, and the draft they edit.
-
 type Cards = Required<Omit<Setup, "main_input">>;
 type AllFields = Cards["keyboard"] &
 	Cards["tablet"] &
@@ -18,7 +16,6 @@ export type Field = {
 	unit?: string;
 	number?: boolean;
 	whole?: boolean;
-	/** Takes both columns; other fields sit in left/right pairs. */
 	wide?: boolean;
 };
 
@@ -72,7 +69,6 @@ export const RT_OPTIONS = {
 };
 export const MAX_DRIVES = 8;
 
-/** A fresh draft of a saved card, with its drives and filters copied so editing leaves the card alone. */
 export function draftFromCard(saved: Draft | undefined): Draft {
 	const card = saved ?? {};
 	return {

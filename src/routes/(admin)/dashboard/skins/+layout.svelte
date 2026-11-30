@@ -21,7 +21,6 @@
 	let creatorOpen = $state(false);
 	const chipIds = SKIN_FILTERS.map((f) => f.id);
 
-	// The query follows you between skins (`?q=` on every link).
 	const q = useUrlQuery();
 	const listQuery = useListQuery(
 		() => data.skins,

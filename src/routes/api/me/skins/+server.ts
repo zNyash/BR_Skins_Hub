@@ -11,7 +11,6 @@ const SkinOrderBody = v.object({
 	skin_ids: v.pipe(v.array(convexId), v.maxLength(500, "must have at most 500 skins"))
 });
 
-/** The logged-in player's own skin order. Who they are comes from the session, never the body. */
 export const PATCH: RequestHandler = async (event) => {
 	const user = requireUser(event);
 	const { skin_ids } = await parseBody(event.request, SkinOrderBody);

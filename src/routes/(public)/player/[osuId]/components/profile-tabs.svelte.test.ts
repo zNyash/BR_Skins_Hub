@@ -47,7 +47,6 @@ describe("ProfileTabs", () => {
 			expect(el.closest("[data-sortable-item]")).not.toBeNull();
 			expect(el.hasAttribute("data-sortable-handle")).toBe(true);
 		}
-		// Settings is never part of the stored order.
 		const settings = page.getByRole("tab", { name: "Settings" }).element();
 		expect(settings.closest("[data-sortable-item]")).toBeNull();
 
@@ -120,7 +119,6 @@ describe("ProfileTabs", () => {
 		await page.getByRole("button", { name: "Edit" }).click();
 		await expect.element(page.getByRole("tab", { name: "Setup" })).toBeVisible();
 		await expect.element(page.getByRole("tab", { name: "Settings" })).not.toBeInTheDocument();
-		// Tab order is the owner's: admins never drag.
 		for (const tab of page.getByRole("tab").elements()) {
 			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
 		}

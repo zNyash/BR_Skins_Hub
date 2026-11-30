@@ -8,11 +8,9 @@ export const DEFAULT_LAYOUT: DashboardLayout = { pinned: false, rail: 240, edito
 export const RAIL = { min: 200, max: 320 };
 export const EDITOR = { min: 440, max: 960 };
 
-/** Below this viewport width the sidebar is always the rail, whatever the cookie says. */
 const PIN_MIN_VIEWPORT = 1200;
 const ONE_YEAR_S = 60 * 60 * 24 * 365;
 
-/** Reads the cookie value; anything missing, broken or out of range falls back to the default. */
 export function parseLayout(raw: string | undefined): DashboardLayout {
 	let data: Record<string, unknown> = {};
 	try {
@@ -34,7 +32,6 @@ export function parseLayout(raw: string | undefined): DashboardLayout {
 	};
 }
 
-/** The full `document.cookie` string to save the layout. */
 export function serializeLayout(layout: DashboardLayout): string {
 	const value = encodeURIComponent(JSON.stringify(layout));
 	return `${LAYOUT_COOKIE}=${value}; path=/dashboard; max-age=${ONE_YEAR_S}; SameSite=Lax`;

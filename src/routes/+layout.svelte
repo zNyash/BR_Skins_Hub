@@ -10,12 +10,8 @@
 
 	let { data, children } = $props();
 
-	// While the owner tries a color in Settings, that preview wins. Otherwise a player's page uses
-	// their color, and every other page uses the logged-in player's,
-	// unless they turned "My color everywhere" off (see pickHue).
-	// pickHue only ever returns a plain number, so it's safe to write into the style below.
-	// `html:root` outranks layout.css's `:root, .dark { --hue: 0 }` (<html> has class="dark"),
-	// whichever stylesheet the browser loads last.
+	// pickHue only ever returns a number, so writing it into the style tag below is safe.
+	// `html:root` is more specific than layout.css's default `--hue`, so this one always wins.
 	const hue = $derived(
 		pickHue(page.data.page_hue, data.user?.hue, data.user?.use_my_color ?? false, huePreview.value)
 	);
@@ -36,11 +32,11 @@
 				resolve();
 				await navigation.complete;
 			});
-			// A skipped transition (hidden tab, a second click mid-fade) still navigates; only its
-			// `ready` promise rejects, so don't let that surface as an uncaught error.
+			// If the fade gets skipped (hidden tab, a second click mid-fade) the page still changes;
+			// ignore the error the browser reports for the skipped fade.
 			transition.ready.catch(() => {});
-			// The transition starts on the next frame. A tab that draws no frames (in the background)
-			// would hold the navigation forever, so after 100ms it goes ahead without the fade.
+			// The fade waits for the next frame, and a background tab draws none, so the page would
+			// never change. After 100ms it changes without the fade.
 			setTimeout(() => {
 				if (started) return;
 				transition.skipTransition();

@@ -9,7 +9,6 @@
 	import { getDashboardQuery } from "../context";
 	import { editorTabHref, type EditorTab } from "../derive";
 
-	/** The editor card: header (avatar, name, ⋯ menu), optional tab bar, scrolling body. */
 	let {
 		title,
 		subtitle,
@@ -25,7 +24,6 @@
 		subtitle: string;
 		avatar: Snippet;
 		cover?: string;
-		/** A disabled item shows `hint` as its tooltip, saying why. */
 		menu: {
 			label: string;
 			onSelect: () => void;

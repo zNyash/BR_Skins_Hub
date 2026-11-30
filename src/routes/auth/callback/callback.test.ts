@@ -92,7 +92,7 @@ describe("GET /auth/callback", () => {
 		expect(await location(event)).toBe("/");
 	});
 
-	// __Host- cookies must be deleted with Secure, or the browser ignores the delete (http dev server).
+	// A __Host- cookie is only deleted when the delete also says Secure; otherwise the browser keeps it.
 	it("deletes the login cookies with Secure", async () => {
 		const { event, deleted } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" });
 		await location(event);

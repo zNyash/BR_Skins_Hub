@@ -7,7 +7,6 @@ import type { RequestHandler } from "./$types";
 
 const PreferencesBody = v.object({ use_my_color: v.boolean("must be true or false") });
 
-/** The logged-in user's own browsing preferences. Who they are comes from the session, never the body. */
 export const PATCH: RequestHandler = async (event) => {
 	const user = requireUser(event);
 	const body = await parseBody(event.request, PreferencesBody);
