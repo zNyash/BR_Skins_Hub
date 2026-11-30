@@ -17,7 +17,6 @@ type Row = {
 	hidden?: boolean;
 };
 
-// Just enough of ctx.db for the relation helpers: index queries on playerSkins, insert, patch, delete.
 function fakeDb(initial: Omit<Row, "_id">[]) {
 	let nextId = 0;
 	const rows: Row[] = initial.map((row) => ({ _id: `r${nextId++}`, ...row }));

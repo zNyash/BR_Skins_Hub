@@ -26,13 +26,11 @@ function normalizeDeviceId(ctx: QueryCtx, id: string): Id<"devices"> {
 	return ctx.db.normalizeId("devices", id) ?? fail(404, "Device not found");
 }
 
-/** All devices. A few hundred small rows, loaded whole like players and skins. */
 export const list = query({
 	args: {},
 	handler: (ctx) => ctx.db.query("devices").collect()
 });
 
-/** Devices of one type for the setup pickers: just what a card shows, sorted by name. */
 export const listByType = query({
 	args: { type: deviceType },
 	handler: async (ctx, { type }) => {
@@ -46,13 +44,11 @@ export const listByType = query({
 	}
 });
 
-/** The last OpenTabletDriver sync's outcome, or null before the first one. */
 export const lastSync = query({
 	args: {},
 	handler: async (ctx) => (await ctx.db.query("deviceSync").order("desc").first()) ?? null
 });
 
-/** Creates the device when no id is given, otherwise replaces its editable fields. */
 export const upsert = adminMutation({
 	args: { id: v.optional(v.string()), ...deviceFields },
 	handler: async (ctx, { id, ...input }) => {
@@ -68,7 +64,6 @@ export const upsert = adminMutation({
 		if (!current) {
 			deviceId = await ctx.db.insert("devices", device);
 		} else {
-			// A card can't stay linked to a device of another type.
 			if (current.type !== input.type) await clearDeviceLinks(ctx.db, current._id);
 			// replace() drops what isn't sent (a removed image, sizes of a non-tablet); OTD bookkeeping stays.
 			await ctx.db.replace(current._id, {
@@ -84,7 +79,6 @@ export const upsert = adminMutation({
 	}
 });
 
-/** Deletes a hand-made device. Returns its image url so the caller can delete the file. */
 export const remove = adminMutation({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
@@ -99,7 +93,6 @@ export const remove = adminMutation({
 	}
 });
 
-/** "Sync now": runs the OpenTabletDriver sync in the background, right away. */
 export const requestSync = adminMutation({
 	args: {},
 	handler: async (ctx) => {
@@ -110,8 +103,6 @@ export const requestSync = adminMutation({
 /* -------------------------- */
 /* OpenTabletDriver sync      */
 /* -------------------------- */
-
-/** otd_path → otd_sha of every imported tablet. */
 export const otdShas = internalQuery({
 	args: {},
 	handler: async (ctx) => {
@@ -130,7 +121,6 @@ const otdRow = v.object({
 	full_h: v.number()
 });
 
-/** Writes the synced tablets. Only OTD's fields are touched: image and admin edit time stay. */
 export const applyOtdBatch = internalMutation({
 	args: { rows: v.array(otdRow) },
 	handler: async (ctx, { rows }) => {
@@ -154,7 +144,6 @@ export const applyOtdBatch = internalMutation({
 	}
 });
 
-/** Keeps a single row: the newest run. */
 export const recordSync = internalMutation({
 	args: {
 		ran_at: v.number(),
@@ -183,14 +172,12 @@ function githubHeaders(): Record<string, string> {
 async function fetchJson(url: string, headers: Record<string, string>): Promise<unknown> {
 	const res = await fetch(url, { headers });
 	if (!res.ok) {
-		// GitHub explains rate limits and auth problems in the body's "message".
 		const detail = ((await res.json().catch(() => null)) as { message?: string } | null)?.message;
 		throw new Error(`GitHub ${res.status} for ${url}${detail ? `: ${detail}` : ""}`);
 	}
 	return res.json();
 }
 
-/** Runs `fn` over `items` with at most `limit` running at once. */
 async function mapLimited<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>) {
 	const results: R[] = new Array(items.length);
 	let next = 0;
@@ -204,10 +191,7 @@ async function mapLimited<T, R>(items: T[], limit: number, fn: (item: T) => Prom
 	return results;
 }
 
-/**
- * Imports new and changed tablet configs from OpenTabletDriver. One API call lists every file with
- * its sha; only files whose sha differs from the stored one are downloaded.
- */
+// One API call lists every file with its sha; only files whose sha changed are downloaded.
 export const syncOtd = internalAction({
 	args: {},
 	handler: async (ctx) => {
@@ -223,7 +207,6 @@ export const syncOtd = internalAction({
 
 			const api = { ...headers, Accept: "application/vnd.github+json" };
 			const parsed = await mapLimited(changed, DOWNLOADS_IN_FLIGHT, async (entry) => {
-				// One file failing (gone since the listing, a hiccup) is skipped, not the whole run.
 				try {
 					return { entry, config: configFromBlob(await fetchJson(blobUrl(entry.sha), api)) };
 				} catch {

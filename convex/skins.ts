@@ -10,13 +10,12 @@ function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "Skin not found");
 }
 
-/** All skins, without players (keeps the public listing small). */
+// Without players, so the public listing stays small.
 export const list = query({
 	args: {},
 	handler: (ctx) => ctx.db.query("skins").collect()
 });
 
-/** All skins with the players using them, joined in memory from three collects. */
 export const listWithPlayers = query({
 	args: {},
 	handler: async (ctx) => {
@@ -32,7 +31,6 @@ export const listWithPlayers = query({
 			relationsBySkin.set(r.skin_id, [...(relationsBySkin.get(r.skin_id) ?? []), r]);
 		}
 
-		// Each player also carries this skin's place and visibility on their page (for the dashboard editor).
 		return skins.map((skin) => ({
 			...skin,
 			players: (relationsBySkin.get(skin._id) ?? []).flatMap((r) => {
@@ -43,7 +41,6 @@ export const listWithPlayers = query({
 	}
 });
 
-/** The skin with the players using it, or null (also for malformed ids). */
 export const get = query({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
@@ -61,7 +58,6 @@ export const get = query({
 	}
 });
 
-/** Creates the skin when no id is given, otherwise updates it. player_ids, when sent, sets exactly who uses it. */
 export const upsert = adminMutation({
 	args: {
 		id: v.optional(v.string()),
@@ -70,7 +66,6 @@ export const upsert = adminMutation({
 	},
 	handler: async (ctx, { id, player_ids, ...rest }) => {
 		const now = Date.now();
-		// Pasted Drive share links are stored as direct downloads.
 		const fields = { ...rest, download_url: directDriveLink(rest.download_url) };
 		let skinId: Id<"skins">;
 
@@ -96,7 +91,6 @@ export const incrementDownloads = serverMutation({
 	}
 });
 
-/** Deletes the skin and its relations. Returns its image urls so the caller can delete the files. */
 export const remove = adminMutation({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {

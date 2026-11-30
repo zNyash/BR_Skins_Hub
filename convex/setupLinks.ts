@@ -14,7 +14,6 @@ const linkableCard = v.union(
 );
 const cardRefs = v.array(v.object({ player_id: v.string(), card: linkableCard }));
 
-/** Links every unlinked card whose typed model now matches a catalog device. Run after the catalog changes. */
 export const relinkAll = internalMutation({
 	args: {},
 	handler: async (ctx) => {
@@ -26,7 +25,6 @@ export const relinkAll = internalMutation({
 	}
 });
 
-/** Dashboard: points players' cards at one device by hand. Stays unlinked-by-match; the flag is cleared. */
 export const link = adminMutation({
 	args: {
 		device_id: v.string(),
@@ -43,7 +41,6 @@ export const link = adminMutation({
 			const player = await ctx.db.get(id);
 			if (!player) fail(404, "Player not found");
 			const current = player.setup?.[card];
-			// The card was removed meanwhile.
 			if (!current) continue;
 
 			const next = { ...current, device_id: found._id } as typeof current & {
@@ -57,7 +54,6 @@ export const link = adminMutation({
 	}
 });
 
-/** Sets or clears the `ignored` flag on players' cards. A card removed meanwhile is skipped. */
 async function setIgnored(
 	ctx: MutationCtx,
 	cards: { player_id: string; card: LinkableCard }[],
@@ -77,7 +73,6 @@ async function setIgnored(
 	}
 }
 
-/** Dashboard "Ignore": hides these cards until their players save them again. */
 export const ignoreCards = adminMutation({
 	args: { cards: cardRefs },
 	handler: (ctx, { cards }) => setIgnored(ctx, cards, true)
@@ -88,13 +83,11 @@ export const unignoreCards = adminMutation({
 	handler: (ctx, { cards }) => setIgnored(ctx, cards, false)
 });
 
-/** The typed models hidden for every player. */
 export const ignoredModels = serverQuery({
 	args: {},
 	handler: (ctx) => ctx.db.query("ignoredModels").collect()
 });
 
-/** Dashboard "Ignore forever": hides every unlinked card with this typed model, now and later. */
 export const ignoreModel = adminMutation({
 	args: { type: deviceType, model: v.string() },
 	handler: async (ctx, { type, model }) => {

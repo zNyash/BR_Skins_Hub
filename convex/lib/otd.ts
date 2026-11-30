@@ -1,7 +1,4 @@
-/**
- * Reading OpenTabletDriver's tablet configs from GitHub. The branch is pinned, so a future OTD
- * version with a different file format can't break the import by surprise.
- */
+// The branch is pinned, so a future OTD file format can't break the import by surprise.
 export type TreeEntry = { path: string; type: string; sha: string };
 export type OtdEntry = { otdPath: string; sha: string };
 
@@ -9,7 +6,6 @@ export const OTD_REPO = "OpenTabletDriver/OpenTabletDriver";
 export const OTD_BRANCH = "0.6.x";
 export const OTD_DIR = "OpenTabletDriver.Configurations/Configurations/";
 
-/** The config files in a recursive git tree listing, as "<Vendor>/<Model>" paths with their blob sha. */
 export function otdEntries(tree: { truncated: boolean; tree: TreeEntry[] }): OtdEntry[] {
 	// A cut-off listing would look like removed tablets, so it fails the sync instead.
 	if (tree.truncated) throw new Error("OTD tree is truncated");
@@ -18,7 +14,6 @@ export function otdEntries(tree: { truncated: boolean; tree: TreeEntry[] }): Otd
 		.map((e) => ({ otdPath: e.path.slice(OTD_DIR.length, -".json".length), sha: e.sha }));
 }
 
-/** The entries that are new, or whose file changed since it was last imported. */
 export function changedEntries(entries: OtdEntry[], stored: Map<string, string>): OtdEntry[] {
 	return entries.filter((e) => stored.get(e.otdPath) !== e.sha);
 }
@@ -26,7 +21,6 @@ export function changedEntries(entries: OtdEntry[], stored: Map<string, string>)
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null;
 const positive = (x: unknown): x is number => typeof x === "number" && x > 0;
 
-/** The name and full active area (mm) of one config file, or null when it lacks them. */
 export function parseOtdConfig(
 	json: unknown
 ): { name: string; full_w: number; full_h: number } | null {
@@ -47,10 +41,6 @@ export function blobUrl(sha: string): string {
 	return `https://api.github.com/repos/${OTD_REPO}/git/blobs/${sha}`;
 }
 
-/**
- * The config inside a git blob response (base64 JSON), or null when it can't be read. A broken
- * file is skipped like an incomplete one, so one bad upstream file never fails the whole sync.
- */
 export function configFromBlob(blob: unknown): ReturnType<typeof parseOtdConfig> {
 	if (!isRecord(blob) || blob.encoding !== "base64" || typeof blob.content !== "string") {
 		return null;

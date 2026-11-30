@@ -55,7 +55,6 @@ export function linkPatch(
 	return { patch: next };
 }
 
-/** Links every unlinked, unflagged card whose model confidently matches. Null when nothing changed. */
 export function relinkSetup(setup: Setup | undefined, devices: LinkDevice[]): Setup | null {
 	if (!setup) return null;
 	let changed = false;
@@ -71,7 +70,6 @@ export function relinkSetup(setup: Setup | undefined, devices: LinkDevice[]): Se
 	return changed ? next : null;
 }
 
-/** Removes the link to a deleted device from every card (no manual flag). Null when nothing changed. */
 export function unlinkDevice(setup: Setup | undefined, deviceId: Id<"devices">): Setup | null {
 	if (!setup) return null;
 	let changed = false;
@@ -87,7 +85,6 @@ export function unlinkDevice(setup: Setup | undefined, deviceId: Id<"devices">):
 	return changed ? next : null;
 }
 
-/** Unlinks a device from every player's cards, e.g. before the device is deleted. */
 export async function clearDeviceLinks(db: DatabaseWriter, deviceId: Id<"devices">): Promise<void> {
 	for (const player of await db.query("players").collect()) {
 		const setup = unlinkDevice(player.setup, deviceId);

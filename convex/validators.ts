@@ -15,10 +15,8 @@ export const playerLink = v.object({
 	value: v.string()
 });
 
-/** The tabs of a player's profile page. */
 export const profileTab = v.union(v.literal("skins"), v.literal("about"), v.literal("setup"));
 
-/** Player fields an admin can edit. All optional: only the ones sent are changed. */
 export const playerFields = {
 	name: v.optional(v.string()),
 	cover_url: v.optional(v.string()),
@@ -42,7 +40,6 @@ export const skinFields = {
 /* ------- */
 /* Devices */
 /* ------- */
-
 export const DEVICE_TYPES = ["tablet", "keyboard", "mouse", "monitor"] as const;
 
 export const deviceType = v.union(
@@ -52,7 +49,6 @@ export const deviceType = v.union(
 	v.literal("monitor")
 );
 
-/** Device fields an admin can edit. Sizes are the full active area in mm, tablets only. */
 export const deviceFields = {
 	name: v.string(),
 	type: deviceType,
@@ -64,16 +60,12 @@ export const deviceFields = {
 /* ------------ */
 /* Player setup */
 /* ------------ */
-
 // Lengths are in mm. Every field is optional: empty fields are dropped, and a card with
 // nothing left is removed (see applySetupPatch).
 export const keyboardCard = v.object({
 	model: v.optional(v.string()),
-	/** The catalog device this card is linked to. Cleared when that device is deleted. */
 	device_id: v.optional(v.id("devices")),
-	/** "manual" = the player chose to keep the typed model unlinked; auto-matching skips the card. */
 	link: v.optional(v.literal("manual")),
-	/** Hidden from the dashboard's "Setups to link" by an admin, until the player saves the card again. */
 	ignored: v.optional(v.literal(true)),
 	switch: v.optional(v.string()),
 	actuation: v.optional(v.number()),
@@ -88,11 +80,8 @@ export const keyboardCard = v.object({
 
 export const tabletCard = v.object({
 	model: v.optional(v.string()),
-	/** The catalog device this card is linked to. Cleared when that device is deleted. */
 	device_id: v.optional(v.id("devices")),
-	/** "manual" = the player chose to keep the typed model unlinked; auto-matching skips the card. */
 	link: v.optional(v.literal("manual")),
-	/** Hidden from the dashboard's "Setups to link" by an admin, until the player saves the card again. */
 	ignored: v.optional(v.literal(true)),
 	area_w: v.optional(v.number()),
 	area_h: v.optional(v.number()),
@@ -102,7 +91,6 @@ export const tabletCard = v.object({
 	full_h: v.optional(v.number()),
 	/** Degrees, as OpenTabletDriver stores it. */
 	rotation: v.optional(v.number()),
-	/** The enabled OpenTabletDriver filters, imported from settings.json. `path` is the plugin type. */
 	filters: v.optional(
 		v.array(
 			v.object({
@@ -115,11 +103,8 @@ export const tabletCard = v.object({
 
 export const mouseCard = v.object({
 	model: v.optional(v.string()),
-	/** The catalog device this card is linked to. Cleared when that device is deleted. */
 	device_id: v.optional(v.id("devices")),
-	/** "manual" = the player chose to keep the typed model unlinked; auto-matching skips the card. */
 	link: v.optional(v.literal("manual")),
-	/** Hidden from the dashboard's "Setups to link" by an admin, until the player saves the card again. */
 	ignored: v.optional(v.literal(true)),
 	dpi: v.optional(v.number()),
 	polling_hz: v.optional(v.number())
@@ -127,11 +112,8 @@ export const mouseCard = v.object({
 
 export const monitorCard = v.object({
 	model: v.optional(v.string()),
-	/** The catalog device this card is linked to. Cleared when that device is deleted. */
 	device_id: v.optional(v.id("devices")),
-	/** "manual" = the player chose to keep the typed model unlinked; auto-matching skips the card. */
 	link: v.optional(v.literal("manual")),
-	/** Hidden from the dashboard's "Setups to link" by an admin, until the player saves the card again. */
 	ignored: v.optional(v.literal(true)),
 	refresh_hz: v.optional(v.number()),
 	res_w: v.optional(v.number()),
@@ -175,7 +157,6 @@ export const playerSetup = v.object({
 	pc: v.optional(pcCard)
 });
 
-/** A setup change: each card sent replaces the stored one; null removes it. */
 export const setupPatchFields = {
 	main_input: v.optional(v.union(mainInput, v.null())),
 	keyboard: v.optional(v.union(keyboardCard, v.null())),
