@@ -1,6 +1,5 @@
 import type { DeviceType } from "../validators";
 
-/** What an admin sends when creating or editing a device. */
 export type DeviceInput = {
 	name: string;
 	type: DeviceType;
@@ -9,17 +8,14 @@ export type DeviceInput = {
 	image_url?: string;
 };
 
-/** The parts of a stored device the rules look at. */
 export type DeviceLike = { _id: string; name: string; type: DeviceType; otd_path?: string };
 
 type RuleError = { status: 400 | 409; message: string };
 
-/** How names are compared: case, outer and repeated spaces don't make two names different. */
 export function nameKey(name: string): string {
 	return name.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-/** Trims the name and drops the sizes from anything that isn't a tablet. */
 export function cleanDevice(input: DeviceInput): DeviceInput {
 	const { full_w, full_h, ...rest } = input;
 	const device = { ...rest, name: input.name.trim() };
@@ -28,11 +24,8 @@ export function cleanDevice(input: DeviceInput): DeviceInput {
 
 const notPositive = (n: number | undefined) => n !== undefined && !(n > 0);
 
-/**
- * Why this create (`current` null) or edit can't be saved, or null when it can. The name is only
- * checked against the others when it or the type changes, so imported duplicates never block a
- * photo-only save.
- */
+// The name is only checked when it or the type changes, so imported duplicates never block a
+// photo-only save.
 export function deviceEditError(
 	next: DeviceInput,
 	current: DeviceLike | null,
@@ -57,7 +50,6 @@ export function deviceEditError(
 	return null;
 }
 
-/** Why this device can't be deleted, or null when it can. */
 export function deleteError(device: DeviceLike): { status: 409; message: string } | null {
 	if (!device.otd_path) return null;
 	return {
@@ -66,7 +58,6 @@ export function deleteError(device: DeviceLike): { status: 409; message: string 
 	};
 }
 
-/** Whether saving this device can change which typed models match it: a create, a rename or a type change. */
 export function relinkNeeded(next: DeviceInput, current: DeviceLike | null): boolean {
 	if (!current) return true;
 	return nameKey(next.name) !== nameKey(current.name) || next.type !== current.type;

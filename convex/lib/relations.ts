@@ -2,7 +2,6 @@ import { fail } from "./functions";
 import type { Id } from "../_generated/dataModel";
 import type { DatabaseReader, DatabaseWriter } from "../_generated/server";
 
-/** A skin on a player's page: which one, and whether the player hid it. */
 export type SkinEntry = { id: Id<"skins">; hidden: boolean };
 
 function playerRelations(db: DatabaseReader, playerId: Id<"players">) {
@@ -12,11 +11,6 @@ function playerRelations(db: DatabaseReader, playerId: Id<"players">) {
 		.collect();
 }
 
-/**
- * Makes the player use exactly `skins`, in that order (array index = position) and with those
- * hidden flags. Missing relations are added, the rest removed, and only changed rows are patched.
- * Duplicate ids: the first one wins.
- */
 export async function setPlayerSkins(
 	db: DatabaseWriter,
 	playerId: Id<"players">,
@@ -78,10 +72,6 @@ export async function setSkinPlayers(
 	);
 }
 
-/**
- * For the player settings page: puts the player's skins in the given order.
- * Can't add or remove relations: the list must be exactly the skins the player uses.
- */
 export async function reorderSkins(
 	db: DatabaseWriter,
 	playerId: Id<"players">,
@@ -105,10 +95,6 @@ export async function reorderSkins(
 	);
 }
 
-/**
- * For the player settings page: hides or shows one of the player's skins on their profile.
- * Can't add or remove relations.
- */
 export async function setSkinHidden(
 	db: DatabaseWriter,
 	playerId: Id<"players">,
@@ -124,7 +110,6 @@ export async function setSkinHidden(
 	await db.patch(row._id, { hidden });
 }
 
-/** Removes every relation of a player or a skin, used before deleting it. */
 export async function deleteRelations(
 	db: DatabaseWriter,
 	by: { player: Id<"players"> } | { skin: Id<"skins"> }

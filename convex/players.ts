@@ -25,7 +25,6 @@ export const list = query({
 	handler: (ctx) => ctx.db.query("players").collect()
 });
 
-/** The player with the skins they use (custom order, with hidden flags), or null. */
 export const get = query({
 	args: { osu_id: v.number() },
 	handler: async (ctx, { osu_id }) => {
@@ -70,11 +69,8 @@ export const get = query({
 	}
 });
 
-/**
- * Writes osu! data to the player, creating it if needed, and marks it as synced.
- * Previous usernames are curated by admins, so new ones are added but none are dropped.
- * With only_if_exists (logins, refreshes) a missing player is not created and null is returned.
- */
+// Previous usernames are curated by admins, so new ones are added but none are dropped.
+// With only_if_exists (logins, refreshes) a missing player is not created and null is returned.
 export const syncFromOsu = serverMutation({
 	args: {
 		osu_id: v.number(),
@@ -112,7 +108,6 @@ export const syncFromOsu = serverMutation({
 	}
 });
 
-/** Admin edit: changes only the fields sent, and sets exactly which skins the player uses, in order. */
 export const update = adminMutation({
 	args: {
 		id: v.string(),
@@ -132,7 +127,6 @@ export const update = adminMutation({
 	}
 });
 
-/** A player editing their own page. The server passes who is asking (actor_osu_id). */
 export const updateOwnProfile = serverMutation({
 	args: {
 		actor_osu_id: v.number(),
@@ -161,10 +155,6 @@ export const updateOwnProfile = serverMutation({
 	}
 });
 
-/**
- * A player dragging their own skins into a new order. `skin_ids` must be all of their skins
- * (hidden ones too), first shows first; anything else means the page was stale.
- */
 export const reorderOwnSkins = serverMutation({
 	args: { actor_osu_id: v.number(), skin_ids: v.array(v.id("skins")) },
 	handler: async (ctx, { actor_osu_id, skin_ids }) => {
@@ -197,10 +187,7 @@ export const reorderOwnSkins = serverMutation({
 	}
 });
 
-/**
- * The Setup tab's cards, edited by the player themself or an admin. Only the cards sent change,
- * merged here inside the transaction, so two people editing different cards don't clash.
- */
+// Merged inside the transaction, so two people editing different cards don't clash.
 export const updateSetup = serverMutation({
 	args: { actor_osu_id: v.number(), id: v.string(), ...setupPatchFields },
 	handler: async (ctx, { actor_osu_id, id, ...patch }) => {
@@ -236,7 +223,6 @@ export const incrementViews = serverMutation({
 	}
 });
 
-/** Deletes the player, its skin relations, and unlinks any login account pointing at it. */
 export const remove = adminMutation({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {

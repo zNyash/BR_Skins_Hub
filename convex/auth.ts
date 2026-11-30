@@ -1,7 +1,6 @@
 import { v } from "convex/values";
 import { fail, serverMutation, serverQuery } from "./lib/functions";
 
-/** The logged-in user, plus their player's color (the site uses it on every page but profiles). */
 export const getUser = serverQuery({
 	args: { osu_id: v.number() },
 	handler: async (ctx, { osu_id }) => {
@@ -16,7 +15,6 @@ export const getUser = serverQuery({
 	}
 });
 
-/** Called on every login: keeps the username fresh and links the account to its player page, if any. */
 export const upsertUser = serverMutation({
 	args: { osu_id: v.number(), username: v.string() },
 	handler: async (ctx, { osu_id, username }) => {
@@ -39,7 +37,6 @@ export const upsertUser = serverMutation({
 	}
 });
 
-/** The logged-in user's "Use my color across the site" toggle. Who they are comes from the session. */
 export const setUseMyColor = serverMutation({
 	args: { actor_osu_id: v.number(), use_my_color: v.boolean() },
 	handler: async (ctx, { actor_osu_id, use_my_color }) => {

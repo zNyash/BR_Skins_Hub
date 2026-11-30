@@ -1,9 +1,4 @@
-/**
- * The order of a player's skins: the ones with a custom position first (lowest first),
- * then the rest newest first. Players who never reordered have no positions, so they get date order.
- *
- * Pure (no Convex server imports) so the dashboard can sort the same way as the server.
- */
+// No Convex server imports, so the dashboard can sort the same way as the server.
 export function sortPlayerSkins<T extends { position?: number; skin: { _creationTime: number } }>(
 	entries: readonly T[]
 ): T[] {
@@ -15,7 +10,6 @@ export function sortPlayerSkins<T extends { position?: number; skin: { _creation
 	});
 }
 
-/** True when `wanted` lists exactly the ids in `current`, each once, in any order. */
 export function isSameSet<T>(current: readonly T[], wanted: readonly T[]): boolean {
 	const set = new Set(wanted);
 	return (

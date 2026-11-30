@@ -2,16 +2,8 @@ import { customMutation, customQuery } from "convex-helpers/server/customFunctio
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 
-/**
- * Access levels for Convex functions:
- * - public: plain `query` from _generated/server, for data that is public anyway.
- * - server: only our SvelteKit server can call it, proven by CONVEX_SERVER_SECRET.
- * - admin: server, plus the acting user (passed by the server) must be in ADMIN_OSU_IDS.
- */
-
 export type ErrorData = { status: number; message: string };
 
-/** Throws an error the SvelteKit server turns into a response with this status and message. */
 export function fail(status: number, message: string): never {
 	throw new ConvexError<ErrorData>({ status, message });
 }
