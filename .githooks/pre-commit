@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs before every commit (enabled by `bun install`, via the "prepare" script).
+# Skip it once with: git commit --no-verify
+set -e
+
+# Format the staged files and stage the result again.
+bun fmt --staged
+# bun fmt --check + eslint, then svelte-kit sync + svelte-check.
+bun lint
+bun check
