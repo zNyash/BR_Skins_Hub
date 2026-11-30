@@ -9,7 +9,6 @@ export type OsuProfile = {
 	previous_usernames: string[];
 };
 
-/** Fetches a public osu! profile. 404 if the user doesn't exist, 502 if osu! can't be reached. */
 export async function fetchOsuProfile(osuId: number): Promise<OsuProfile> {
 	let profile: Awaited<ReturnType<typeof v2.users.details>>;
 	try {

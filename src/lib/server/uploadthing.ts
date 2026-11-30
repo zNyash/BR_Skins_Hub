@@ -4,7 +4,6 @@ import { readSessionFromRequest, isAdmin } from "./auth";
 export type OurFileRouter = typeof ourFileRouter;
 
 // --- Upload route ---
-
 const f = createUploadthing();
 
 export const ourFileRouter = {
@@ -18,11 +17,9 @@ export const ourFileRouter = {
 } satisfies FileRouter;
 
 // --- File cleanup ---
-
 // Current files live on "<app-id>.ufs.sh"; older ones on utfs.io or "*.ufs.uploadthing.com".
 const UPLOADTHING_HOSTS = ["ufs.sh", "utfs.io", "ufs.uploadthing.com"];
 
-/** Returns the UploadThing file key of an image url, or null if it isn't hosted on UploadThing. */
 export function getUploadThingKey(url: string): string | null {
 	if (!URL.canParse(url)) return null;
 	const { hostname, pathname } = new URL(url);
@@ -32,17 +29,13 @@ export function getUploadThingKey(url: string): string | null {
 	);
 	if (!isUploadThing) return null;
 
-	// Urls look like /f/<key>, so the key is the last path segment.
 	return pathname.split("/").filter(Boolean).at(-1) ?? null;
 }
 
 const utapi = new UTApi();
 
-/**
- * Deletes the UploadThing-hosted images among `urls`; external urls (Drive, s-ul, ...) are skipped.
- * Called after the database write succeeds, and a failure here never fails the request:
- * a leftover file only wastes storage, while a missing file would break the skin.
- */
+// Runs after the database write, and never fails the request: a leftover file only wastes
+// storage, while a missing file would break the skin.
 export async function deleteUploadThingImages(urls: string[]) {
 	const keys = urls.map(getUploadThingKey).filter((key) => key !== null);
 	if (keys.length === 0) return;

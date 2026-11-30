@@ -1,5 +1,4 @@
 <script lang="ts">
-	// Test-only: an input bound to useUrlQuery, and a link built with hrefWith.
 	import { useUrlQuery } from "../url-query.svelte";
 
 	const q = useUrlQuery();

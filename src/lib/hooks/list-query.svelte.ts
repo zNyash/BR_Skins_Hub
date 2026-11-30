@@ -13,12 +13,9 @@ import type { Device, PlayerSkin } from "$lib/types";
 export type ListQuery<T, C = void> = ReturnType<typeof useListQuery<T, C>>;
 
 // --- Shared fields and sorts ---
-
 type Timestamps = { _creationTime: number; updated_at?: number };
 
 // --- Hook ---
-
-/** The visible results of a list for a query text (`key:value` filters, `sort:`, fuzzy free text). */
 export function useListQuery<T, C = void>(
 	list: () => readonly T[],
 	config: ListConfig<T, C>,
@@ -35,14 +32,12 @@ export function useListQuery<T, C = void>(
 		get parsed() {
 			return parsed;
 		},
-		/** The whole list and the filter context, for the toolbar's suggestions. */
 		get items() {
 			return list();
 		},
 		get ctx() {
 			return ctx?.() as C;
 		},
-		/** The config's caption for an item under the current free text (e.g. a matched old username). */
 		caption: (item: T) => config.caption?.(item, parsed.text),
 		config,
 		query
@@ -69,7 +64,6 @@ const byUpdated = {
 	compare: (a: Timestamps, b: Timestamps) => updatedAt(a) - updatedAt(b)
 } satisfies Sort<Timestamps>;
 
-/** When it was added to the site (`added` for players, `uploaded` for skins). */
 const byCreated = (key: string, label: string) =>
 	({
 		key,
@@ -87,7 +81,6 @@ const byDownloads = {
 	compare: (a: Doc<"skins">, b: Doc<"skins">) => a.download_count - b.download_count
 } satisfies Sort<Doc<"skins">>;
 
-/** The player's own order (the server sends each skin's place). */
 const byCustom = {
 	key: "custom",
 	label: "Custom",
@@ -112,7 +105,6 @@ const tagField = {
 } satisfies Field<{ tags?: string[] }>;
 
 // --- Configs ---
-
 export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	keys: ["name", "osu_id", "previous_usernames", "tags"],
 	fields: [createdField("added"), updatedField, tagField],
@@ -165,7 +157,6 @@ export const DEVICE_LIST: ListConfig<Device> = {
 		{
 			key: "type",
 			kind: "enum",
-			// The same choices as the dashboard's DEVICE_FILTERS chips.
 			values: DEVICE_TYPES.map((type) => ({
 				value: type,
 				label: DEVICE_LABELS[type].many,

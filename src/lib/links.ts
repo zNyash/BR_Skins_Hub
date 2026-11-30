@@ -33,7 +33,6 @@ const PLATFORMS: Record<
 	github: { hosts: ["github.com"], url: (u) => `https://github.com/${u}`, label: (u) => u }
 };
 
-/** A bare username, optionally with a leading @. Anything with ":" or "/" is not one. */
 const USERNAME = /^@?([\w.-]+)$/;
 
 function parseHttpUrl(value: string): URL | null {

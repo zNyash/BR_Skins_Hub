@@ -61,7 +61,6 @@ export function setupLayout(present: ReadonlySet<CardId>): { id: CardId; shape: 
 	} else {
 		if (present.has("tablet")) layout.push({ id: "tablet", shape: "full" });
 		const halves = (["mouse", "monitor"] as const).filter((id) => present.has(id)) as CardId[];
-		// An odd half card gets in-game as its partner; with no in-game it goes full width.
 		const gameJoins = halves.length === 1 && present.has("in_game");
 		if (gameJoins) halves.push("in_game");
 		const shape: Shape = halves.length === 2 ? "half" : "full";
@@ -97,7 +96,6 @@ export function tabletDiagram(
 	};
 }
 
-/** How the keyboard card shows rapid trigger: not at all, one value, or press and release. */
 export function rtMode(keyboard: Setup["keyboard"]): "none" | "single" | "split" {
 	if (keyboard?.rapid_trigger !== "enabled") return "none";
 	return keyboard.rt_release !== undefined ? "split" : "single";
@@ -156,7 +154,6 @@ export function visibleChips(
 	return count;
 }
 
-/** Width ÷ height of what the tablet diagram draws: the full tablet, else the area alone, else a square. */
 export function diagramRatio(tablet: Setup["tablet"]): number {
 	const { full_w, full_h, area_w, area_h } = tablet ?? {};
 	if (full_w && full_h) return full_w / full_h;
@@ -164,10 +161,6 @@ export function diagramRatio(tablet: Setup["tablet"]): number {
 	return 1;
 }
 
-/**
- * The setup as shown: a linked card takes its device's name, and a linked tablet its full area
- * (only when the device has both sizes). Stored data is not touched.
- */
 export function displaySetup(setup: Setup, devices: LinkedDevices): Setup {
 	const shown: Setup = { ...setup };
 	for (const card of LINKABLE_CARDS) {
@@ -182,7 +175,6 @@ export function displaySetup(setup: Setup, devices: LinkedDevices): Setup {
 	return shown;
 }
 
-/** The devices a setup's cards link to, looked up in the full catalog. Missing devices count as unlinked. */
 export function linkedDevices(setup: Setup | undefined, all: LinkedDevice[]): LinkedDevices {
 	const found: LinkedDevices = {};
 	for (const card of LINKABLE_CARDS) {

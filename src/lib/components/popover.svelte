@@ -7,19 +7,8 @@
 
 	const HIDE_DELAY = 120;
 
-	/**
-	 * A popover on the native `popover` attribute.
-	 *
-	 * Hover (and focus) shows it as `popover="manual"`; it hides 120ms after the pointer leaves both the
-	 * trigger and the popover, so the pointer can travel into it. Clicking the trigger pins it: it is
-	 * re-shown as `popover="auto"`, which makes the browser close it on an outside click or Escape and
-	 * keep only one pinned popover open. Clicking the trigger again closes it.
-	 *
-	 * `trigger` gets props to spread onto your own trigger element.
-	 *
-	 * Opening is animated in CSS (`motion`): "rise" slides up from one popover-height below while
-	 * fading in; "fade" only fades in. Closing stays instant.
-	 */
+	// Hovering shows it, and it hides 120ms after the pointer leaves, so you can move into it.
+	// Clicking pins it open; the browser then closes it on an outside click or Escape.
 	let {
 		trigger,
 		children,
@@ -45,8 +34,8 @@
 	let open = $state(false);
 	let pinned = $state(false);
 	let hideTimer: ReturnType<typeof setTimeout> | undefined;
-	// When a pinned popover was last light-dismissed. A click on the trigger dismisses it on
-	// pointerdown, before `click`, and that click must not open it again.
+	// Clicking the trigger of a pinned popover: the browser closes it on mouse-down, then the click
+	// would open it again. This timestamp lets that click be ignored.
 	let dismissedAt = 0;
 
 	const triggerProps: HTMLAttributes<HTMLElement> = $derived({
@@ -59,7 +48,6 @@
 		onblur: onfocusout,
 		onclick,
 		"aria-expanded": pin ? pinned : undefined,
-		// Lets the trigger style itself while the popover shows (popover-trigger keeps its outline).
 		"data-open": open ? "" : undefined,
 		"aria-describedby": hover ? id : undefined
 	});
@@ -78,7 +66,7 @@
 
 	function show(mode: "manual" | "auto") {
 		clearTimeout(hideTimer);
-		// The popover attribute only changes while hidden, so a hover-open popover is closed first.
+		// The browser can't switch a showing popover from hover mode to pinned, so close it first.
 		if (mode === "auto" && open) {
 			popoverEl.hidePopover();
 			open = false;
@@ -104,7 +92,6 @@
 		hideTimer = setTimeout(() => open && popoverEl.hidePopover(), HIDE_DELAY);
 	}
 
-	// Keeps a hover/focus popover open while focus is inside it.
 	function onfocusout(event: FocusEvent) {
 		const next = event.relatedTarget as Node | null;
 		if (next && (popoverEl.contains(next) || triggerEl?.contains(next))) return;
@@ -130,7 +117,7 @@
 
 	$effect(() => {
 		if (!open || pinned) return;
-		// popover="auto" closes on Escape by itself; a hover/focus popover must too.
+		// A pinned popover closes on Escape by itself; a hover one needs this.
 		const onkeydown = (event: KeyboardEvent) => event.key === "Escape" && popoverEl.hidePopover();
 		document.addEventListener("keydown", onkeydown);
 		return () => document.removeEventListener("keydown", onkeydown);
@@ -158,8 +145,7 @@
 	class={cn(
 		"fixed inset-auto m-0 rounded-md bg-layer-2 text-text shadow-float",
 		className,
-		// A display class passed in (e.g. `flex`) would otherwise beat the browser's hiding of a
-		// closed popover and leave its empty box on the page.
+		// Without this, a class like `flex` keeps a closed popover on the page as an empty box.
 		"[&:not(:popover-open)]:hidden"
 	)}
 	onpointerenter={() => clearTimeout(hideTimer)}
@@ -175,8 +161,6 @@
 </div>
 
 <style>
-	/* @starting-style gives the values the popover starts from when the browser opens it; the
-	   transition takes it to its resting place with a quick ease-out. */
 	@media (prefers-reduced-motion: no-preference) {
 		[popover]:popover-open {
 			transition:

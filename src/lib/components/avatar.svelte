@@ -2,7 +2,6 @@
 	import { osuAvatar } from "$lib/osu";
 	import * as Avatar from "$comp/ui/avatar";
 
-	/** sm: list rows (40px), md: editor header (56px), lg: profile header (128px). */
 	type Size = "sm" | "md" | "lg";
 
 	let { osuId, size, alt = "" }: { osuId: number; size: Size; alt?: string } = $props();

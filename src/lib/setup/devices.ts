@@ -7,7 +7,6 @@ export const DEVICE_LABELS: Record<DeviceType, { one: string; many: string }> = 
 	monitor: { one: "Monitor", many: "Monitors" }
 };
 
-/** Lucide icon per device type, shown when a device has no image. */
 export const DEVICE_ICONS: Record<DeviceType, string> = {
 	tablet: "tablet",
 	keyboard: "keyboard",

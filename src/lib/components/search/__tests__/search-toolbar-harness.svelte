@@ -1,6 +1,4 @@
 <script lang="ts">
-	// Test-only: a SearchToolbar over three named items with an href (unless `noHref`), an `is:` enum,
-	// a `tag:` text field, a date and a number.
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
 	import type { ListConfig } from "$lib/search/types";
 	import SearchToolbar from "../search-toolbar.svelte";
@@ -52,7 +50,6 @@
 </script>
 
 <SearchToolbar {list} {total} {onPick} placeholder="Search items" />
-<!-- Changes the query from outside, like ?q= on load or a dashboard chip tap. -->
 <button
 	type="button"
 	onmousedown={(e) => e.preventDefault()}

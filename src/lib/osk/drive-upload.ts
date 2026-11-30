@@ -1,13 +1,9 @@
 import { request } from "$lib/api";
 import type { OptimizeMessage } from "$lib/osk/osk-optimize.worker";
 
-/** What a .osk upload is doing right now. `percent` is null while a step can't measure it. */
 export type OskStatus = { label: string; percent: number | null };
 
-/**
- * Losslessly shrinks a .osk and adds missing SD images, in a worker so the page stays responsive.
- * Optimizing is a bonus: if it fails, the original file is returned.
- */
+// Optimizing is a bonus: if it fails, the original file is used.
 function optimizeOsk(file: File, onStatus: (status: OskStatus) => void): Promise<File> {
 	return new Promise((resolve) => {
 		const worker = new Worker(new URL("./osk-optimize.worker.ts", import.meta.url), {
@@ -40,7 +36,6 @@ function optimizeOsk(file: File, onStatus: (status: OskStatus) => void): Promise
 	});
 }
 
-/** Sends the file to a Google Drive upload session, reporting progress. Resolves the new file id. */
 function putFile(uploadUrl: string, file: File, onProgress: (percent: number) => void) {
 	// fetch can't report upload progress, so this is the one place we use XMLHttpRequest.
 	return new Promise<string>((resolve, reject) => {
@@ -63,11 +58,7 @@ function putFile(uploadUrl: string, file: File, onProgress: (percent: number) =>
 	});
 }
 
-/**
- * Optimizes a .osk (unless `optimize` is off), then uploads it to the admin's Google Drive (into the
- * skin's letter folder) and returns its public download link. The file goes from the browser straight
- * to Google, not through our server.
- */
+// The file goes from the browser straight to Google, not through our server.
 export async function uploadOsk(
 	file: File,
 	skinName: string,

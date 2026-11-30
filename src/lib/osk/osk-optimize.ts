@@ -4,14 +4,12 @@ type Rgba = { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: numbe
 
 const JUNK_FILES = new Set([".ds_store", "thumbs.db", "desktop.ini"]);
 
-/** OS leftovers that osu! never reads: macOS resource forks, Finder and Explorer metadata. */
 export function isJunk(path: string): boolean {
 	const parts = path.split("/");
 	if (parts.some((part) => part === "__MACOSX")) return true;
 	return JUNK_FILES.has(parts.at(-1)!.toLowerCase());
 }
 
-/** `dir/name@2x.png` → `dir/name.png`; null for anything that isn't an HD png. */
 export function sdPathFor(path: string): string | null {
 	const match = /^(.*)@2x(\.png)$/i.exec(path);
 	return match ? match[1] + match[2] : null;

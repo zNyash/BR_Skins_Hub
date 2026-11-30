@@ -10,7 +10,6 @@ type WithoutSecret<F extends FunctionReference<"query" | "mutation">> = Omit<
 	"secret"
 >;
 
-/** For public queries. Protected functions go through queryAsServer/mutateAsServer, which add the secret. */
 export const convex = new ConvexHttpClient(PUBLIC_CONVEX_URL);
 
 export async function queryAsServer<F extends FunctionReference<"query">>(
@@ -35,7 +34,6 @@ export async function mutateAsServer<F extends FunctionReference<"mutation">>(
 	}
 }
 
-/** Convex functions fail with { status, message } (see convex/lib/functions.ts); send those to the client as is. */
 export function rethrowAsHttpError(e: unknown): never {
 	if (e instanceof ConvexError) {
 		const { data } = e;

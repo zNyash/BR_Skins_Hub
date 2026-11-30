@@ -15,7 +15,6 @@
 		value: number;
 		onPreview?: (hue: number) => void;
 		onPick: (hue: number) => void;
-		// Slider `change` (fires on every arrow-key step); falls back to `onPick`.
 		onSlide?: (hue: number) => void;
 		label?: string;
 	} = $props();

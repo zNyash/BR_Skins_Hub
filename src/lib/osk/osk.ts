@@ -2,10 +2,8 @@ import { unzipSync } from "fflate";
 
 type SkinInfo = { name: string | null; author: string | null };
 
-/** Largest .osk the dashboard accepts (300 MB). */
 export const MAX_OSK_BYTES = 300 * 1024 * 1024;
 
-/** Reads `Name` and `Author` from the `[General]` section of an osu! skin.ini. */
 export function parseSkinIni(text: string): SkinInfo {
 	const info: SkinInfo = { name: null, author: null };
 	let section = "";
@@ -38,10 +36,7 @@ function isSkinIni(path: string) {
 	return parts.length <= 2 && parts.at(-1)!.toLowerCase() === "skin.ini";
 }
 
-/**
- * Name and author of a .osk (a zip). Only skin.ini is inflated, so big skins stay fast.
- * Without a name in skin.ini, the file name is used.
- */
+// Only skin.ini is inflated, so big skins stay fast.
 export async function readOsk(file: File): Promise<{ name: string; author: string | null }> {
 	let entries: Record<string, Uint8Array>;
 	try {
@@ -62,7 +57,6 @@ export async function readOsk(file: File): Promise<{ name: string; author: strin
 	};
 }
 
-/** The Drive folder a skin goes in: its first character, accents dropped, letters uppercased. */
 export function letterFolder(skinName: string): string {
 	const plain = skinName.trim().normalize("NFD").replace(/\p{M}/gu, "");
 	const first = [...plain][0];

@@ -48,7 +48,6 @@ const names = (text: string, items: Item[]) =>
 	applyQuery(items, parseQuery(text, config), config, ctx).map((i) => i.name);
 
 describe("applyQuery date filters", () => {
-	// October has a month edge: before = Sep 30, inside = Oct 15, after = Nov 1
 	const items = [
 		make("before", { updated: day(9, 30) }),
 		make("inside", { updated: day(10, 15) }),

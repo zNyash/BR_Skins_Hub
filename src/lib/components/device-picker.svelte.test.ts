@@ -36,7 +36,6 @@ describe("DevicePicker", () => {
 		await page.getByRole("combobox").click();
 		await expect.element(page.getByText("Huion H420X")).toBeVisible();
 		expect(below.getBoundingClientRect().top).toBe(before);
-		// In the top layer, so a dialog's scroll box can't clip it.
 		expect(document.querySelector("[popover]:popover-open")).not.toBeNull();
 	});
 

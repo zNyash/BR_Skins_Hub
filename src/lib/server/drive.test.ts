@@ -5,14 +5,9 @@ const config = { clientId: "cid", clientSecret: "secret", refreshToken: "rt", fo
 
 type Call = { url: string; init: RequestInit };
 
-/**
- * A fake Google: answers by url, records every request. `folders` is what the letter-folder
- * search returns.
- */
 function fakeGoogle({
 	folders = [] as { id: string }[],
 	status = 200,
-	/** Metadata for `GET files/<id>?fields=mimeType,parents`. */
 	meta = {} as Record<string, { mimeType: string; parents: string[] }>
 } = {}) {
 	const calls: Call[] = [];

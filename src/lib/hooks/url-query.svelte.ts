@@ -5,15 +5,11 @@ import { page } from "$app/state";
 
 const DEBOUNCE_MS = 300;
 
-/**
- * A search query kept in the URL (`?q=`), so a reload, a shared link or the back button brings the
- * same search back. Typing updates `value` at once and rewrites the URL after a pause, with a shallow
- * `replaceState` (not `goto`, which pages with unsaved edits block, and which would add history
- * entries). Call while a component initializes.
- */
+// The URL is rewritten after a pause with a shallow replaceState, not goto: goto is blocked by
+// pages with unsaved edits and would add history entries.
 export function useUrlQuery(param = "q") {
-	// In the browser the address bar is the truth: a shallow replaceState rewrites it, but going back
-	// to that entry hands us SvelteKit's own copy of the URL, which has no `q`. The server only has page.url.
+	// Read `?q=` from the address bar, not SvelteKit's page.url: we update the address bar without
+	// telling SvelteKit, so its copy can be missing `q`. The server only has page.url.
 	const search = () => (browser ? location.search : page.url.search);
 	const read = () => new SvelteURLSearchParams(search()).get(param) ?? "";
 
@@ -33,10 +29,9 @@ export function useUrlQuery(param = "q") {
 		replaceState(url, page.state);
 	}
 
-	// Leaving the page with a write still waiting: save it on the page being left, so going back
-	// restores what was typed, and so the timer can't fire later on the destination page.
-	// Back/forward is the exception: the address bar already shows the destination by then, so a
-	// write would land on the wrong history entry. That write is dropped instead.
+	// Leaving while a URL update is still waiting: write it now, on the page being left, so Back
+	// brings the search back. Not on Back/Forward though: the address bar already shows the next
+	// page by then, so the write would land on the wrong page. Then it's dropped.
 	beforeNavigate((nav) => {
 		if (timer === undefined) return;
 		clearTimeout(timer);
@@ -64,7 +59,6 @@ export function useUrlQuery(param = "q") {
 			clearTimeout(timer);
 			timer = setTimeout(write, DEBOUNCE_MS);
 		},
-		/** A link to `path` that carries the current query. */
 		hrefWith(path: string) {
 			return value ? `${path}?${param}=${encodeURIComponent(value)}` : path;
 		}
