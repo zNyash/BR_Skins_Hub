@@ -3,7 +3,6 @@
 </script>
 
 <script lang="ts">
-	// Test-only: FilterChips over two fixed chips, recording every onchange call.
 	import FilterChips from "../filter-chips.svelte";
 
 	let { value }: { value: string | null } = $props();

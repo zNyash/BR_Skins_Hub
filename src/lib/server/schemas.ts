@@ -19,7 +19,6 @@ export const osuId = v.pipe(
 
 export const convexId = v.pipe(v.string(), v.minLength(1, "is required"));
 
-/** null clears the color. */
 export const hue = v.nullish(
 	v.pipe(
 		v.number("must be between 0 and 360"),
@@ -29,7 +28,6 @@ export const hue = v.nullish(
 	)
 );
 
-/** Links with an empty value are dropped. */
 export const playerLinks = v.pipe(
 	v.array(
 		v.object({
@@ -42,7 +40,7 @@ export const playerLinks = v.pipe(
 
 export const tags = v.pipe(v.array(v.string()), v.transform(normalizeTags));
 
-/** A player's skins in display order, each with its hidden flag. The same skin twice would make the order ambiguous. */
+// The same skin twice would make the order ambiguous.
 export const playerSkins = v.pipe(
 	v.array(v.object({ id: convexId, hidden: v.boolean() })),
 	v.check(
@@ -51,10 +49,8 @@ export const playerSkins = v.pipe(
 	)
 );
 
-/** The short plain-text bio shown in the profile sidebar. */
 export const bio = v.pipe(v.string(), v.trim(), v.maxLength(200, "must be at most 200 characters"));
 
-/** The About tab's text (raw markup). Same cap as an osu! userpage. */
 export const description = v.pipe(
 	v.string(),
 	v.maxLength(
@@ -65,7 +61,6 @@ export const description = v.pipe(
 
 const PROFILE_TABS = ["skins", "about", "setup"] as const;
 
-/** The owner's profile tab order: every tab exactly once. */
 export const tabOrder = v.pipe(
 	v.array(v.picklist(PROFILE_TABS, "must list each tab exactly once")),
 	v.check(
@@ -77,7 +72,6 @@ export const tabOrder = v.pipe(
 /* ------------ */
 /* Player setup */
 /* ------------ */
-
 // Empty inputs arrive as "" or null and become undefined, so they're dropped instead of stored.
 
 const setupText = v.pipe(
@@ -103,7 +97,6 @@ function setupNumber(min: number, max: number, integer = false) {
 const mm = setupNumber(0.01, 4);
 const tabletMm = setupNumber(0.01, 500);
 
-/** The catalog link fields shared by the four device cards. */
 const deviceLink = {
 	device_id: v.pipe(
 		v.nullish(v.pipe(v.string(), v.trim())),
@@ -115,7 +108,6 @@ const deviceLink = {
 	)
 };
 
-/** A Setup tab change: each card sent replaces the stored one, null removes it. */
 export const setupPatch = v.strictObject({
 	main_input: v.nullish(v.picklist(["tablet", "mouse"])),
 	keyboard: v.nullish(
@@ -230,7 +222,6 @@ export const setupPatch = v.strictObject({
 	)
 });
 
-/** Size in bytes of a .osk about to be uploaded to Google Drive. */
 export const oskSize = v.pipe(
 	v.number("must be a size in bytes"),
 	v.integer("must be a size in bytes"),
@@ -243,7 +234,6 @@ export const deviceType = v.picklist(
 	"must be tablet, keyboard, mouse or monitor"
 );
 
-/** A device size in mm (a tablet's full area). Missing = unset. */
 export const positiveMm = v.optional(
 	v.pipe(
 		v.number("must be a number"),
@@ -251,7 +241,6 @@ export const positiveMm = v.optional(
 	)
 );
 
-/** Dashboard: link these players' cards to one catalog device. */
 const setupCardRefs = v.pipe(
 	v.array(
 		v.object({
@@ -269,18 +258,15 @@ export const setupLinkBody = v.object({
 	cards: setupCardRefs
 });
 
-/** Dashboard: Ignore / Unignore these players' cards in "Setups to link". */
 export const setupIgnoreBody = v.object({ cards: setupCardRefs });
 
 const linkableType = v.picklist(LINKABLE_CARDS, "must be keyboard, tablet, mouse or monitor");
 
-/** Dashboard: Ignore forever a typed model. */
 export const ignoreModelBody = v.object({
 	type: linkableType,
 	model: v.pipe(v.string("must be a string"), v.trim(), v.minLength(1, "must not be empty"))
 });
 
-/** Dashboard: stop ignoring a typed model (by its normalized key). */
 export const unignoreModelBody = v.object({
 	type: linkableType,
 	key: v.pipe(v.string("must be a string"), v.minLength(1, "must not be empty"))

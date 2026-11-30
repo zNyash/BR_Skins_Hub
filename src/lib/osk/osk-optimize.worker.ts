@@ -1,4 +1,3 @@
-// Shrinks a .osk off the main thread: lossless PNG recompression, missing SD images, junk removal.
 import { unzipSync, zipSync } from "fflate";
 import optimisePng from "@jsquash/oxipng/optimise";
 import decodePng from "@jsquash/png/decode";
@@ -16,11 +15,9 @@ const post = (message: OptimizeMessage, transfer: Transferable[] = []) =>
 const status = (label: string, percent: number | null = null) =>
 	post({ type: "status", status: { label, percent } });
 
-/** "Compressing images (3/120)" with its percent. */
 const counted = (label: string, done: number, total: number) =>
 	status(`${label} (${done}/${total})`, Math.round((done / total) * 100));
 
-/** Lossless recompression; keeps the original when oxipng can't beat it or can't read it. */
 async function shrinkPng(bytes: Uint8Array): Promise<Uint8Array> {
 	try {
 		const out = new Uint8Array(await optimisePng(bytes.slice().buffer));

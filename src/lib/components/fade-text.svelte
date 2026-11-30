@@ -4,10 +4,6 @@
 	import { cn } from "$lib/utils";
 	import Popover from "./popover.svelte";
 
-	/**
-	 * One line of text that never wraps. When it doesn't fit, it fades out at the right edge and
-	 * hovering (or tapping) it shows the full text. `children` render after the text (e.g. a unit).
-	 */
 	let {
 		text,
 		class: className = "",
@@ -47,7 +43,6 @@
 			<span
 				{@attach watch}
 				class={cn(
-					// The padding gives descenders room inside the clip (and the fade mask) without taking up space.
 					"-my-[0.5em] block min-w-0 overflow-hidden py-[0.5em] whitespace-nowrap",
 					overflowing && "fade",
 					className

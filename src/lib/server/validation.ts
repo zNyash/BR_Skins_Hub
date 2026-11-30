@@ -1,7 +1,6 @@
 import { error } from "@sveltejs/kit";
 import * as v from "valibot";
 
-/** Reads a JSON body and validates it. Fails with a 400 whose message names the first bad field. */
 export async function parseBody<S extends v.GenericSchema>(
 	request: Request,
 	schema: S

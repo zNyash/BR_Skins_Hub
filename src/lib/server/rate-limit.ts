@@ -26,7 +26,6 @@ function cleanupExpiredBuckets() {
 
 export function createRateLimiter({ key, maxRequests, windowMs }: RateLimiterOptions) {
 	return {
-		/** `scope` splits the limit further, e.g. per player instead of per ip alone. */
 		check(event: RequestEvent, scope?: string) {
 			cleanupExpiredBuckets();
 

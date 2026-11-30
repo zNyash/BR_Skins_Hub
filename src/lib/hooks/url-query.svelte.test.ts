@@ -60,7 +60,6 @@ describe("useUrlQuery", () => {
 		nav.before.forEach((fn) => fn({ type: "link" }));
 		expect(window.location.search).toBe("?q=abc");
 
-		// The click went through: the destination page is showing and the component is gone.
 		window.history.replaceState({}, "", "/skins/xyz");
 		screen.unmount();
 		await wait(450);
@@ -75,7 +74,6 @@ describe("useUrlQuery", () => {
 		window.history.replaceState({}, "", "/");
 		nav.before.forEach((fn) => fn({ type: "popstate" }));
 		expect(window.location.href).toMatch(/\/$/);
-		// Nor does the timer fire later.
 		await wait(450);
 		expect(window.location.href).toMatch(/\/$/);
 	});

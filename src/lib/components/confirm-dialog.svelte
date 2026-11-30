@@ -6,9 +6,9 @@
 	const pending = $derived(confirmState.pending);
 </script>
 
-<!-- Mounted only while asking: bits-ui adds a dialog's portal to <body> when the component mounts,
-     and dialogs share one z-index, so the later portal wins. Mounting on demand puts this one
-     after any dialog already open (e.g. the setup editor asking to discard). -->
+<!-- Only added to the page while asking. All dialogs share one layer, so the one added last shows
+     on top: this way the question appears above a dialog that's already open (e.g. the setup
+     editor asking to discard). -->
 {#if pending}
 	<Dialog.Root
 		open

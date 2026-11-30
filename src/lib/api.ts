@@ -1,7 +1,3 @@
-/**
- * Turns a failed fetch response into a message worth showing to a person.
- * SvelteKit's error() responds with JSON like { "message": "..." }; other errors may be plain text.
- */
 export async function readErrorMessage(response: Response): Promise<string> {
 	const fallback = `Request failed (${response.status})`;
 	const text = (await response.text()).trim();
@@ -13,14 +9,10 @@ export async function readErrorMessage(response: Response): Promise<string> {
 			body && typeof body === "object" && "message" in body ? body.message : undefined;
 		return typeof message === "string" && message ? message : fallback;
 	} catch {
-		return text; // not JSON, so it's already a plain text message
+		return text;
 	}
 }
 
-/**
- * Calls our API with a JSON body. Resolves the parsed response (undefined for 204),
- * or rejects with the backend's error message, ready to show in a toast.
- */
 export async function request<T = undefined>(
 	path: string,
 	options: { method?: string; body?: unknown } = {}

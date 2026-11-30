@@ -16,7 +16,6 @@
 		"custom"
 	];
 
-	// `children` is an optional action (e.g. a Save button) shown opposite "Add link".
 	let {
 		links = $bindable(),
 		children

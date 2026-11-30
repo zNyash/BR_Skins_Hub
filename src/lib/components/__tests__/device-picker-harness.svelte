@@ -1,5 +1,4 @@
 <script lang="ts">
-	// Test-only: a tablet picker over two devices that shows the bound query.
 	import type { Id } from "$convex/_generated/dataModel";
 	import type { PickerDevice } from "$lib/setup/device-catalog";
 	import DevicePicker from "../device-picker.svelte";

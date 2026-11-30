@@ -1,5 +1,4 @@
 <script lang="ts">
-	// Test-only: a Popover with a trigger, plus a button outside it.
 	import Popover from "../popover.svelte";
 </script>
 

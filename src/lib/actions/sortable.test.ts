@@ -23,7 +23,6 @@ describe("moveItem", () => {
 });
 
 describe("slotAtPoint", () => {
-	// A 2x2 grid of 100x50 slots with a 10px gap.
 	const slots: Rect[] = [
 		{ left: 0, top: 0, width: 100, height: 50 },
 		{ left: 110, top: 0, width: 100, height: 50 },

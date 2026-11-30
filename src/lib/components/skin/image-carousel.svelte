@@ -25,7 +25,6 @@
 		skin: Doc<"skins">;
 		linked?: boolean;
 		radius?: Radius;
-		/** Load the first image right away (a page's main image). Lists leave it lazy. */
 		eager?: boolean;
 	} = $props();
 
@@ -38,7 +37,6 @@
 
 	const total = $derived(skin.preview_images.length);
 
-	// Both wrap around: previous from the first image goes to the last, and vice versa.
 	const prev = () => (currentIndex = (currentIndex - 1 + total) % total);
 	const next = () => (currentIndex = (currentIndex + 1) % total);
 	function warmUp() {
@@ -80,7 +78,6 @@
 	</div>
 
 	{#if total > 1}
-		<!-- Indicators -->
 		<div class="absolute bottom-0 left-1/2 flex w-full -translate-x-1/2">
 			{#each skin.preview_images as image, i (image)}
 				<button
@@ -99,7 +96,6 @@
 			{/each}
 		</div>
 
-		<!-- Buttons -->
 		<span class="absolute top-1/2 left-1 -translate-y-1/2">
 			<Button onclick={prev} variant="secondary" size="icon">
 				<Icon name="chevron-left" class="size-6" />

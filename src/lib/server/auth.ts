@@ -6,18 +6,14 @@ import { ADMIN_OSU_IDS, JWT_SECRET } from "$env/static/private";
 type SessionUser = { osu_id: number };
 
 // --- Session cookie ---
-
 /** `__Host-` makes browsers only accept it from this exact host, over https, for the whole site. */
 export const SESSION_COOKIE = "__Host-session";
-/** Short-lived cookies for one login: the OAuth state, and where to go back afterwards. */
 export const OAUTH_STATE_COOKIE = "__Host-oauth_state";
 export const POST_LOGIN_REDIRECT_COOKIE = "__Host-post_login_redirect";
 
-/** Shared by every cookie the auth flow sets. */
 export const COOKIE_OPTIONS = { path: "/", httpOnly: true, secure: true, sameSite: "lax" } as const;
 
 // --- Session tokens ---
-
 const secret = new TextEncoder().encode(JWT_SECRET);
 // Scope the token to its one job, so a token signed with the same secret for anything else
 // can't pass as a session.
@@ -35,7 +31,6 @@ export async function createSessionToken(user: SessionUser): Promise<string> {
 		.sign(secret);
 }
 
-/** The session's user, or null for anything that isn't a valid, unexpired session token of ours. */
 export async function verifySessionToken(token: string): Promise<SessionUser | null> {
 	try {
 		const { payload } = await jwtVerify(token, secret, {
@@ -58,7 +53,6 @@ export async function readSessionFromRequest(request: Request): Promise<SessionU
 }
 
 // --- Guards ---
-
 const adminIds = new Set(ADMIN_OSU_IDS.split(",").map(Number).filter(Boolean));
 
 export const isAdmin = (osuId: number) => adminIds.has(osuId);
@@ -74,7 +68,6 @@ export function requireAdmin(event: RequestEvent): SessionUser {
 	return user;
 }
 
-/** For admin pages: visitors go to the login, signed-in non-admins to the home page. */
 export function assertAdminPage(locals: App.Locals): void {
 	if (!locals.user) redirect(302, "/auth/login");
 	if (!isAdmin(locals.user.osu_id)) redirect(302, "/");

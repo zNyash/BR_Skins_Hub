@@ -2,20 +2,16 @@ import { error } from "@sveltejs/kit";
 import { env } from "$env/dynamic/private";
 import { letterFolder } from "$lib/osk/osk";
 
-/** Uploads skins to the admin's Google Drive with a refresh token from env vars. Plain REST, no SDK. */
-
 export type DriveConfig = {
 	clientId: string;
 	clientSecret: string;
 	refreshToken: string;
-	/** The `skins` folder: each skin goes into a per-letter folder inside it. */
 	folderId: string;
 };
 
 const FILES = "https://www.googleapis.com/drive/v3/files";
 const FOLDER = "application/vnd.google-apps.folder";
 
-/** The Drive file id in a drive.google.com link (`uc?id=`, `open?id=`, `/file/d/<id>/`), or null. */
 export function getDriveFileId(url: string): string | null {
 	if (!URL.canParse(url)) return null;
 	const { hostname, pathname, searchParams } = new URL(url);
@@ -92,10 +88,7 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 	}
 
 	return {
-		/**
-		 * Opens a resumable upload in the skin's letter folder and returns its session url. The
-		 * browser PUTs the file there directly; `origin` is what lets it do that cross-origin.
-		 */
+		// `origin` is what lets the browser PUT the file to the session url cross-origin.
 		async startUpload(o: { fileName: string; size: number; skinName: string; origin: string }) {
 			const parent = await folderFor(o.skinName);
 			const response = await call(
@@ -115,7 +108,6 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 			return location;
 		},
 
-		/** Makes the file public (anyone with the link) and returns its direct download link. */
 		async publish(fileId: string) {
 			await call(`${FILES}/${encodeURIComponent(fileId)}/permissions`, {
 				method: "POST",
@@ -137,7 +129,6 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 			if (file.mimeType === FOLDER) return;
 			const inSkins = async () => {
 				if (file.parents.includes(config.folderId)) return true;
-				// One level down: the letter folders.
 				for (const parent of file.parents) {
 					if ((await meta(parent)).parents.includes(config.folderId)) return true;
 				}
@@ -155,7 +146,6 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 
 let drive: ReturnType<typeof createDrive> | null = null;
 
-/** The Drive client from env vars. Fails with 500 when they aren't set. */
 export function getDrive() {
 	if (drive) return drive;
 	const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN, GOOGLE_DRIVE_FOLDER_ID } =
@@ -177,10 +167,7 @@ export function getDrive() {
 	return drive;
 }
 
-/**
- * Trashes the Drive file behind a skin's old link, unless a `keep` link still uses it. Cleanup must
- * never fail a save, so errors are only logged.
- */
+// Cleanup must never fail a save, so errors are only logged.
 export async function trashDriveFile(url: string, keep: string[] = []) {
 	if (!getDriveFileId(url)) return;
 	try {

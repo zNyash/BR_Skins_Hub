@@ -1,8 +1,3 @@
-/**
- * An in-app replacement for the browser's `confirm()`. `askConfirm` opens the dialog rendered once
- * by `<ConfirmDialog />` in the root layout and resolves to true (confirmed) or false (cancelled,
- * Escape, or a click outside).
- */
 export type ConfirmOptions = {
 	title: string;
 	description?: string;
@@ -23,7 +18,6 @@ export function askConfirm(options: ConfirmOptions): Promise<boolean> {
 	});
 }
 
-/** Answers the open question and closes the dialog. */
 export function answerConfirm(confirmed: boolean) {
 	const pending = confirmState.pending;
 	confirmState.pending = null;

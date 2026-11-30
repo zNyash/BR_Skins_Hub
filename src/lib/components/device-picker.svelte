@@ -25,16 +25,12 @@
 		type: DeviceType;
 		devices: PickerDevice[] | "loading" | "error";
 		query: string;
-		/** true: the list floats under the input and opens on click, typing or ↑/↓. false: the list is always shown, in flow. */
 		inline?: boolean;
-		/** Shown first, e.g. the dashboard's "Closest" match. */
 		pinned?: Id<"devices">;
 		onPick: (device: PickerDevice) => void;
-		/** Shows the "Not listed?" row while there is typed text. */
 		onKeepTyped?: () => void;
 		onFocus?: () => void;
 		inputId?: string;
-		/** Extra classes for the input, e.g. the fill it needs on a dialog. */
 		inputClass?: string;
 	} = $props();
 
@@ -81,9 +77,9 @@
 		if (!root?.contains(event.relatedTarget as Node | null)) open = false;
 	}
 
-	// The inline list floats in the top layer (popover API), so it never shifts the form and a
-	// dialog's scroll box can't clip it. It's placed under the input, or above when there's more
-	// room there, and follows the input while anything scrolls.
+	// The list is a native popover, so it floats above everything: it never pushes the form down
+	// and a dialog can't cut it off. It sits under the input (above when there's more room there)
+	// and follows it while anything scrolls.
 	$effect(() => {
 		if (!inline || !panel) return;
 		const el = panel;

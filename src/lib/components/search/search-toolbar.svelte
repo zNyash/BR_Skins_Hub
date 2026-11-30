@@ -26,10 +26,8 @@
 		list: ListQuery<T, C>;
 		placeholder: string;
 		total?: number;
-		/** A small control on the right of the "x of y shown" line, e.g. "Show hidden skins". */
 		countAction?: Snippet;
 		children?: Snippet;
-		/** Replaces opening `config.href(item)` when an item suggestion is picked. */
 		onPick?: (item: T) => void;
 	} = $props();
 
@@ -52,7 +50,6 @@
 	const showPanel = $derived(
 		open && (suggestions.items.length > 0 || suggestions.filters.length > 0)
 	);
-	// The first row is highlighted whenever the suggestions change, so Enter picks it.
 	let highlighted = $derived.by(() => {
 		if (suggestions.items.length) return "item-0";
 		const first = suggestions.filters.find((s) => s.kind === "filter");
@@ -115,7 +112,6 @@
 	function complete(): boolean {
 		if (!open) return false;
 		const at = tokenAt(text, caret);
-		// Nothing typed at the caret: Tab keeps moving focus.
 		if (!at.raw) return false;
 		const filters = suggestions.filters.filter((s) => s.kind === "filter");
 		const chosen = filters.find((s) => highlighted === `filter-${s.insert}`) || filters[0];
@@ -135,7 +131,6 @@
 		return true;
 	}
 
-	/** Ctrl/Cmd+Enter: the highlighted item, or the first one when a filter row is highlighted. */
 	function openItem() {
 		const items = suggest(text, caret, list.config, list.items, list.ctx).items;
 		const index = open && highlighted.startsWith("item-") ? Number(highlighted.slice(5)) : 0;
@@ -153,8 +148,8 @@
 			if (event.ctrlKey || event.metaKey) openItem();
 			else open = false;
 		} else if (event.key === "Escape") {
-			// Only an empty, closed field lets Escape through, e.g. to close a dialog around it.
-			// stopPropagation is needed: bits-ui's escape layer ignores defaultPrevented.
+			// Escape only reaches a dialog around the field once the field is empty and closed.
+			// preventDefault alone isn't enough: the dialog library (bits-ui) would still close.
 			if (!showPanel && !text) return;
 			event.preventDefault();
 			event.stopPropagation();
@@ -172,7 +167,6 @@
 		if (!root?.contains(event.relatedTarget as Node | null)) open = false;
 	}
 
-	// The list floats in the top layer (popover API), under the field, like device-picker.
 	$effect(() => {
 		if (!panel || !root) return;
 		const el = panel;
@@ -376,7 +370,6 @@
 							</CommandPrimitive.Group>
 						{/if}
 					</Command.List>
-					<!-- Keyboard hints only where there is a keyboard-and-mouse setup (phones have no Tab/Ctrl). -->
 					<p
 						class="mt-1 hidden border-t border-layer-3 px-2 pt-2 pb-1 text-caption text-text-muted pointer-fine:block"
 					>
@@ -404,7 +397,6 @@
 </div>
 
 <style>
-	/* Rise/fade in when the browser opens the popover (@starting-style); closing stays instant. */
 	@media (prefers-reduced-motion: no-preference) {
 		.suggestions:popover-open {
 			transition:

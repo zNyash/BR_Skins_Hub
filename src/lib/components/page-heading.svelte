@@ -19,11 +19,9 @@
 </script>
 
 <svelte:head>
-	<!-- HTML Meta Tags -->
 	<title>{fullTitle}</title>
 	<meta name="description" content={description} />
 
-	<!-- Open Graph Meta Tags -->
 	<meta property="og:url" content={page.url.href} />
 	<meta property="og:type" content="website" />
 	<meta property="og:title" content={title} />

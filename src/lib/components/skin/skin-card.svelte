@@ -11,12 +11,10 @@
 	import Button from "$comp/ui/button/button.svelte";
 	import Separator from "$comp/ui/separator/separator.svelte";
 
-	/** `hidden`: the player hid this skin from their page; shown dimmed when revealed. */
 	let { skin, hidden = false }: { skin: Doc<"skins">; hidden?: boolean } = $props();
 
 	const clipboard = useCopyLink();
 
-	// The name's popover is only for names cut off by the card's width.
 	let nameEl = $state<HTMLElement>();
 	let nameCut = $state(false);
 
@@ -49,7 +47,6 @@
 	{/if}
 
 	<div class={cn("flex w-full flex-col p-1 px-2 pb-1", hidden && "opacity-60")}>
-		<!-- Skin Name -->
 		<!-- Only a cut-off name is a button (for its popover): text in a button can't be selected. -->
 		{#if nameCut}
 			<Popover class="px-2 py-1">
@@ -67,13 +64,11 @@
 		<Separator class="mt-1 mb-2 bg-layer-5" />
 
 		<span class="flex items-center gap-1">
-			<!-- Download Count -->
 			<span class="flex gap-1">
 				<Icon name="arrow-down-to-line" class="size-4 text-text-muted" />
 				<p class="text-xs text-text-muted">{skin.download_count}</p>
 			</span>
 
-			<!-- Created At -->
 			<Popover class="px-2 py-1">
 				{#snippet trigger(props)}
 					<button {...props} type="button" class="ml-auto text-start leading-0 popover-trigger">

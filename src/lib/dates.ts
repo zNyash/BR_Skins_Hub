@@ -1,4 +1,3 @@
-/** A day like "Jul (7) 18, 2026": the month's name and number, so nobody has to count months. */
 export function formatDay(timestamp: number): string {
 	const date = new Date(timestamp);
 	const month = date.toLocaleString("en-US", { month: "short" });
@@ -16,10 +15,6 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 	["minute", 60]
 ];
 
-/**
- * How long ago (or until) `timestamp` is, in the largest whole unit: "4 months ago", "yesterday",
- * "in 2 days". Under a minute is "just now". Rounds down, so 11 months stays "11 months ago".
- */
 export function timeAgo(timestamp: number, now = Date.now()): string {
 	const seconds = (timestamp - now) / 1000;
 	for (const [unit, size] of UNITS) {

@@ -12,7 +12,6 @@ export type PickerDevice = {
 
 const cache = new Map<DeviceType, Promise<PickerDevice[]>>();
 
-/** The catalog list for one device type, fetched once and reused by every dialog that opens. */
 export function loadDevices(
 	type: DeviceType,
 	load: (url: string) => Promise<PickerDevice[]> = (url) => request<PickerDevice[]>(url)

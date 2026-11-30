@@ -44,7 +44,6 @@ export function cn(...inputs: ClassValue[]) {
 /** `tv` that merges with the same config as `cn`. Use this in ui components. */
 export const tv = createTV({ twMergeConfig });
 
-/** "Nov 4, 2026" in the viewer's locale. */
 export function formatDate(ms: number) {
 	return new Date(ms).toLocaleDateString(undefined, {
 		year: "numeric",
