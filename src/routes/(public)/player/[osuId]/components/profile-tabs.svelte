@@ -51,20 +51,18 @@
 		editing?: boolean;
 	} = $props();
 
-	// A local copy so dragging can reorder the bar right away; it follows the saved order whenever
+	// A local copy so dragging can reorder the bar right away; it resets to the saved order whenever
 	// that changes (after a save or a reload).
-	// svelte-ignore state_referenced_locally
-	let order = $state(resolveTabs(player.tab_order));
+	let order = $derived(resolveTabs(player.tab_order));
 
 	let editingCard = $state<CardId | null>(null);
 
 	// Skins the player hid only show up (dimmed, in their place) after "Show hidden skins".
 	// Filtering before the list query keeps search from finding them while they're hidden.
 	let showHidden = $state(false);
-	// A local copy of the player's order (hidden skins too), so a drag shows right away; it follows
-	// the saved order whenever that changes.
-	// svelte-ignore state_referenced_locally
-	let skinOrder = $state(player.skins);
+	// A local copy of the player's order (hidden skins too), so a drag shows right away; it resets
+	// to the saved order whenever that changes.
+	let skinOrder = $derived(player.skins);
 	// Only the Skins tab reads `?q=`; it stays in the URL when switching tabs.
 	const q = useUrlQuery();
 	const skins = useListQuery(
@@ -149,13 +147,6 @@
 			toast.error(err instanceof Error ? err.message : "Couldn't save the skin order");
 		}
 	}
-
-	$effect(() => {
-		order = resolveTabs(player.tab_order);
-	});
-	$effect(() => {
-		skinOrder = player.skins;
-	});
 </script>
 
 <section aria-label="Profile content" class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4">

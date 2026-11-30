@@ -32,7 +32,8 @@ export default defineConfig(
 				projectService: true,
 				extraFileExtensions: [".svelte"],
 				parser: ts.parser,
-				svelteConfig
+				// ESLint's --cache can't store the runes() function; linted files are never in node_modules.
+				svelteConfig: { ...svelteConfig, compilerOptions: { runes: true } }
 			}
 		}
 	},
