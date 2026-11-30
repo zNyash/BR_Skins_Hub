@@ -51,7 +51,10 @@ function fakeDb(initial: Omit<Row, "_id">[]) {
 		},
 		patch: async (id: string, fields: Partial<Row>) => {
 			patched.push(id);
-			Object.assign(rows.find((row) => row._id === id)!, fields);
+			Object.assign(
+				rows.find((row) => row._id === id)!,
+				fields
+			);
 		},
 		delete: async (id: string) => {
 			rows.splice(

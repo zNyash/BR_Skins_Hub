@@ -130,8 +130,7 @@ export function apply<T, C>(
 	ctx: C
 ): T[];
 export type Suggestion =
-	| { kind: "filter"; label: string; insert: string }
-	| { kind: "hint"; label: string };
+	{ kind: "filter"; label: string; insert: string } | { kind: "hint"; label: string };
 export function suggest<T, C>(
 	text: string,
 	caret: number,
