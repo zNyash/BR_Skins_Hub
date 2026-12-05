@@ -2,9 +2,10 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 import { sveltekit } from "@sveltejs/kit/vite";
+import { bundledIcons } from "./src/lib/icons/vite-plugin";
 
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()],
+	plugins: [tailwindcss(), bundledIcons(), sveltekit()],
 	// The .osk optimizer worker loads its PNG codecs (wasm) with dynamic imports.
 	worker: { format: "es" },
 	// Pre-bundling breaks how @jsquash finds its .wasm files.
