@@ -3,6 +3,7 @@
 	import { page } from "$app/state";
 	import favicon from "$lib/assets/favicon.svg";
 	import { pickHue } from "$lib/hue";
+	import { transitionKind } from "$lib/transition";
 	import { huePreview } from "$lib/hue-preview.svelte";
 	import ConfirmDialog from "$comp/confirm-dialog.svelte";
 	import { Toaster } from "$comp/ui/sonner";
@@ -24,10 +25,10 @@
 	// The motion (and its plain-fade version for reduced motion) lives in layout.css.
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
-		// Same page, other tab or query: a plain crossfade. The page rise is for going somewhere new;
-		// on a tab switch it made the content under the tabs jump.
-		const samePage = navigation.from?.url.pathname === navigation.to?.url.pathname;
-		document.documentElement.dataset.transition = samePage ? "same-page" : "page";
+		document.documentElement.dataset.transition = transitionKind(
+			navigation.from?.url,
+			navigation.to?.url
+		);
 		return new Promise((resolve) => {
 			let started = false;
 			const transition = document.startViewTransition(async () => {
