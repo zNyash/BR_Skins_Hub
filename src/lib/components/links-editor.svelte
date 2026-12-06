@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import { hasBlankLink, isBlankLink, type LinkType } from "$lib/links";
+	import { detectLink, hasBlankLink, isBlankLink, normalizeLink, type LinkType } from "$lib/links";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { Input } from "$comp/ui/input";
@@ -20,6 +20,18 @@
 		links = $bindable(),
 		children
 	}: { links: { type: LinkType; value: string }[]; children?: Snippet } = $props();
+
+	// A pasted or typed platform URL picks its platform right away. Other sites become Custom only
+	// on leaving the field, so a half-typed URL ("https://t") doesn't flip the row mid-word.
+	function follow(link: { type: LinkType; value: string }, value: string) {
+		const detected = detectLink(value);
+		if (detected && detected.type !== "custom") link.type = detected.type;
+	}
+
+	// On leaving the field, a platform URL is cut down to its handle (what gets saved anyway).
+	function tidy(link: { type: LinkType; value: string }) {
+		Object.assign(link, normalizeLink(link));
+	}
 </script>
 
 {#each links as link, i (i)}
@@ -39,6 +51,8 @@
 			aria-label="Link"
 			aria-invalid={isBlankLink(link) || undefined}
 			bind:value={link.value}
+			oninput={(event) => follow(link, event.currentTarget.value)}
+			onchange={() => tidy(link)}
 			placeholder="URL or username"
 			class="bg-layer-2"
 		/>

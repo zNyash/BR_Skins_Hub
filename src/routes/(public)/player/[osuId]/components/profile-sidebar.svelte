@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
-	import { LINK_ICONS } from "$lib/links";
+	import { LINK_ICONS, normalizeLink } from "$lib/links";
 	import type { PlayerWithSkins } from "$lib/types";
 	import Card from "$comp/card.svelte";
 	import Icon from "$comp/icon.svelte";
@@ -32,7 +32,8 @@
 		() => (editing = false)
 	);
 
-	const links = $derived(player.links ?? []);
+	// Stored links can be URLs in any form, even on the wrong platform: shown as what they are.
+	const links = $derived((player.links ?? []).map(normalizeLink));
 	let linksOpen = $state(false);
 	const length = $derived(draft.trim().length);
 
