@@ -40,7 +40,7 @@
 />
 <main class="main">
 	<!-- Named so it stays put while the tabs below dissolve (see layout.css). -->
-	<header class="w-full max-w-6xl px-2 [view-transition-name:profile-header]">
+	<header class="w-full max-w-6xl px-2 [view-transition-name:profile-header] max-sm:px-4">
 		<!-- osu! profile covers are 2400×640, so the banner keeps that shape and only scales. -->
 		<div
 			class="relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
@@ -85,7 +85,7 @@
 		</div>
 	</header>
 
-	<div class="mt-4 flex w-full max-w-6xl flex-wrap items-start gap-7 px-2">
+	<div class="mt-4 flex w-full max-w-6xl flex-wrap items-start gap-7 px-2 max-sm:px-4">
 		<ProfileSidebar {player} editable={ownerEditing} onReadMore={() => openTab("about")} />
 		<ProfileTabs {player} {isOwner} {canEdit} bind:editing />
 	</div>
