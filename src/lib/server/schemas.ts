@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
 import type { Id } from "$convex/_generated/dataModel";
 import { DESCRIPTION_MAX } from "$lib/limits";
@@ -270,4 +271,11 @@ export const ignoreModelBody = v.object({
 export const unignoreModelBody = v.object({
 	type: linkableType,
 	key: v.pipe(v.string("must be a string"), v.minLength(1, "must not be empty"))
+});
+
+/** A player's flags on one of their skins (profile "⋯" popover). Only the keys being changed. */
+export const playerSkinPatch = v.strictObject({
+	main: v.optional(v.boolean()),
+	hidden: v.optional(v.boolean()),
+	mods: v.optional(v.array(v.picklist(MODS)))
 });
