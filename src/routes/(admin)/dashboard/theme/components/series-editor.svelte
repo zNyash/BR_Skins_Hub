@@ -51,7 +51,7 @@
 				<NumberInput
 					bind:value={series.round}
 					label="{label} rounding step"
-					min={0.001}
+					min={step}
 					max={range[1] - range[0]}
 					{step}
 				/>

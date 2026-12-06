@@ -1,6 +1,6 @@
 import "../../../layout.css";
 import { describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { DRAFT_KEY } from "./draft";
 import Page from "./+page.svelte";
@@ -49,5 +49,15 @@ describe("Theme page", () => {
 		await expect.element(page.getByRole("alert")).toBeVisible();
 		const saved = JSON.parse(localStorage.getItem(DRAFT_KEY)!);
 		expect(saved.aliases.card.custom.css).toMatch(/^oklch\(/);
+	});
+
+	it("steps the lightness rounding by whole units", async () => {
+		localStorage.removeItem(DRAFT_KEY);
+		render(Page);
+		const round = page.getByRole("spinbutton", { name: "Lightness rounding step" });
+		await round.click();
+		await userEvent.keyboard("{ArrowUp}");
+		await expect.element(round).toHaveValue(2);
+		await expect.poll(() => JSON.parse(localStorage.getItem(DRAFT_KEY)!).layers.l.round).toBe(2);
 	});
 });
