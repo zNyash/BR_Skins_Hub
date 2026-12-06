@@ -4,7 +4,8 @@ import { DEVICE_TYPES } from "$convex/validators";
 import type { Doc } from "$convex/_generated/dataModel";
 import { playerPath } from "$lib/paths";
 import { DEVICE_LABELS } from "$lib/setup/devices";
-import { osuAvatar } from "$lib/osu";
+import { CARD_IDS, hasSetup, presentCards } from "$lib/setup/setup";
+import { LINK_ICONS, type LinkType } from "$lib/links";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
 import type { Field, ListConfig, Sort } from "$lib/search/types";
@@ -92,27 +93,102 @@ const byCustom = {
 const updatedField = {
 	key: "updated",
 	kind: "date",
-	get: updatedAt
+	get: updatedAt,
+	description: "When it last changed",
+	example: "updated:after(2026-10)"
 } satisfies Field<Timestamps>;
 
-const createdField = (key: string) =>
-	({ key, kind: "date", get: (d: Timestamps) => d._creationTime }) satisfies Field<Timestamps>;
+const createdField = (key: string, description: string, example: string) =>
+	({
+		key,
+		kind: "date",
+		get: (d: Timestamps) => d._creationTime,
+		description,
+		example
+	}) satisfies Field<Timestamps>;
 
 const tagField = {
 	key: "tag",
 	kind: "text",
-	get: (d: { tags?: string[] }) => d.tags
+	get: (d: { tags?: string[] }) => d.tags,
+	description: "Has this tag",
+	example: "tag:anime"
 } satisfies Field<{ tags?: string[] }>;
+
+// `in_game` reads as `in-game` in a query.
+const SETUP_KINDS = CARD_IDS.map((id) => ({
+	value: id.replace("_", "-"),
+	label: `Filled the ${id.replace("_", "-")} card`,
+	test: (p: Doc<"players">) => presentCards(p.setup).has(id)
+}));
+
+// Players use a tablet or a mouse, rarely both, so either one completes the setup.
+const FULL_SETUP = {
+	value: "full",
+	label: "Filled every card (tablet or mouse)",
+	test: (p: Doc<"players">) => {
+		const cards = presentCards(p.setup);
+		const rest = CARD_IDS.filter((id) => id !== "tablet" && id !== "mouse");
+		return rest.every((id) => cards.has(id)) && (cards.has("tablet") || cards.has("mouse"));
+	}
+};
+
+const LINK_KINDS = (Object.keys(LINK_ICONS) as LinkType[]).map((type) => ({
+	value: type,
+	label: type === "custom" ? "Links to another site" : `Links to ${type}`,
+	test: (p: Doc<"players">) => p.links?.some((l) => l.type === type) ?? false
+}));
+
+const playerHas = {
+	key: "has",
+	kind: "has",
+	things: [
+		{
+			value: "setup",
+			label: "Filled any setup card · add :mouse, :full…",
+			test: (p) => hasSetup(p.setup),
+			kinds: [...SETUP_KINDS, FULL_SETUP]
+		},
+		{
+			value: "links",
+			label: "Has any link · add :twitch, :youtube…",
+			test: (p) => (p.links?.length ?? 0) > 0,
+			kinds: LINK_KINDS
+		},
+		{ value: "bio", label: "Wrote a bio", test: (p) => Boolean(p.bio?.trim()) }
+	],
+	description: "Has a setup, links or a bio",
+	example: "has:setup:mouse"
+} satisfies Field<Doc<"players">>;
+
+/** Only where each skin comes with its players (`/skins`, dashboard skins). */
+export const SKIN_HAS = {
+	key: "has",
+	kind: "has",
+	things: [
+		{
+			value: "players",
+			label: "Used by at least one player · add (3) for at least 3",
+			test: (s) => (s.players?.length ?? 0) > 0,
+			count: (s) => s.players?.length ?? 0
+		}
+	],
+	description: "Used by players",
+	example: "has:players(3)"
+} satisfies Field<{ players?: readonly unknown[] }>;
 
 // --- Configs ---
 export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	keys: ["name", "osu_id", "previous_usernames", "tags"],
-	fields: [createdField("added"), updatedField, tagField],
+	fields: [
+		createdField("added", "When the player joined the hub", "added:2026"),
+		updatedField,
+		tagField,
+		playerHas
+	],
 	sorts: [byName, byCreated("added", "Added"), byUpdated],
 	defaultSort: "name",
 	href: (p) => playerPath(p.osu_id),
-	label: (p) => p.name,
-	image: (p) => ({ src: osuAvatar(p.osu_id), shape: "avatar" }),
 	caption: (p, text) => {
 		// A player found by an old username shows that name, so the match makes sense.
 		// Same fuzzy matching as the search: the old name is shown only when it beats the current one.
@@ -120,29 +196,43 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 		if (!needle || !p.previous_usernames?.length) return undefined;
 		const best = new Fuse([p.name, ...p.previous_usernames], { threshold: 0.4 }).search(needle)[0];
 		return best && best.refIndex > 0 ? `aka ${best.item}` : undefined;
-	},
-	itemsHeading: "Players"
+	}
 };
 
 export const SKIN_LIST: ListConfig<Doc<"skins">> = {
-	keys: ["name", "tags"],
+	keys: ["name", "tags", "author"],
 	fields: [
-		createdField("uploaded"),
+		createdField("uploaded", "When the skin was added", "uploaded:after(2025)"),
 		updatedField,
-		{ key: "downloads", kind: "number", get: (s) => s.download_count },
+		{
+			key: "downloads",
+			kind: "number",
+			get: (s) => s.download_count,
+			description: "How many times it was downloaded",
+			example: "downloads:over(100)"
+		},
 		tagField,
-		{ key: "author", kind: "text", get: (s) => s.author }
+		{
+			key: "author",
+			kind: "text",
+			get: (s) => s.author,
+			description: "Who made the skin",
+			example: "author:cosuichi"
+		}
 	],
 	sorts: [byCreated("uploaded", "Uploaded"), byName, byUpdated, byDownloads],
 	defaultSort: "uploaded",
 	href: (s) => resolve("/(public)/skins/[skinId]", { skinId: s._id }),
-	label: (s) => s.name,
-	image: (s) => ({ src: s.preview_images[0], shape: "thumb" }),
 	caption: (s) => {
 		const downloads = `${s.download_count.toLocaleString("en-US")} downloads`;
 		return s.author ? `by ${s.author} · ${downloads}` : downloads;
-	},
-	itemsHeading: "Skins"
+	}
+};
+
+/** `/skins`: its skins carry their players, so `has:players` works there. */
+export const PUBLIC_SKIN_LIST: ListConfig<Doc<"skins"> & { players?: readonly unknown[] }> = {
+	...SKIN_LIST,
+	fields: [...SKIN_LIST.fields, SKIN_HAS]
 };
 
 export const PLAYER_SKIN_LIST: ListConfig<PlayerSkin> = {
@@ -161,7 +251,9 @@ export const DEVICE_LIST: ListConfig<Device> = {
 				value: type,
 				label: DEVICE_LABELS[type].many,
 				test: (d: Device) => d.type === type
-			}))
+			})),
+			description: "Kind of device",
+			example: "type:tablet"
 		},
 		updatedField
 	],

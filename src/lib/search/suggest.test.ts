@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { suggest } from "./suggest";
+import { suggest, type Suggestion } from "./suggest";
 import type { ListConfig } from "./types";
 
 type Item = { name: string; tags: string[] };
@@ -7,16 +7,54 @@ type Item = { name: string; tags: string[] };
 const base: ListConfig<Item> = {
 	keys: ["name"],
 	fields: [
-		{ key: "updated", kind: "date", get: () => 0 },
-		{ key: "downloads", kind: "number", get: () => 0 },
-		{ key: "tag", kind: "text", get: (i) => i.tags },
+		{
+			key: "updated",
+			kind: "date",
+			get: () => 0,
+			description: "When it last changed",
+			example: "updated:after(2026-10)"
+		},
+		{
+			key: "downloads",
+			kind: "number",
+			get: () => 0,
+			description: "How many times it was downloaded",
+			example: "downloads:over(100)"
+		},
+		{
+			key: "tag",
+			kind: "text",
+			get: (i) => i.tags,
+			description: "Has this tag",
+			example: "tag:anime"
+		},
 		{
 			key: "is",
 			kind: "enum",
 			values: [
 				{ value: "no-skins", label: "No skins", test: () => true },
 				{ value: "hidden", label: "Hidden", test: () => true }
-			]
+			],
+			description: "Needs attention",
+			example: "is:no-skins"
+		},
+		{
+			key: "has",
+			kind: "has",
+			things: [
+				{
+					value: "setup",
+					label: "Setup",
+					test: () => true,
+					kinds: [
+						{ value: "mouse", label: "mouse", test: () => true },
+						{ value: "keyboard", label: "keyboard", test: () => true }
+					]
+				},
+				{ value: "players", label: "Players", test: () => true, count: () => 0 }
+			],
+			description: "Has a setup",
+			example: "has:setup:mouse"
 		}
 	],
 	sorts: [
@@ -36,91 +74,126 @@ const items: Item[] = [
 	{ name: "alpine", tags: ["standard"] },
 	{ name: "beta", tags: ["taiko"] }
 ];
-const inserts = (r: { filters: { kind: string; insert?: string }[] }) =>
-	r.filters.map((f) => f.insert);
+const cards = (text: string, caret = text.length, list = items) =>
+	suggest(text, caret, base, list).filter(
+		(s): s is Extract<Suggestion, { kind: "card" }> => s.kind === "card"
+	);
+const inserts = (text: string, caret = text.length, list = items) =>
+	cards(text, caret, list).map((c) => c.insert);
 
-describe("suggest filters", () => {
-	it("suggests keys by prefix", () => {
-		expect(inserts(suggest("upd", 3, base, items, undefined))).toContain("updated:");
-		expect(inserts(suggest("upd", 3, base, items, undefined))).not.toContain("tag:");
+describe("key cards", () => {
+	it("shows every filter as a card on an empty bar, with what it does and an example", () => {
+		expect(inserts("")).toEqual(["sort:", "updated:", "downloads:", "tag:", "is:", "has:"]);
+		expect(cards("").find((c) => c.insert === "downloads:")).toMatchObject({
+			label: "downloads:",
+			description: "How many times it was downloaded",
+			example: "downloads:over(100)"
+		});
+		expect(cards("").find((c) => c.insert === "sort:")).toMatchObject({
+			description: "Order the list",
+			example: "sort:updated"
+		});
 	});
 
-	it("suggests sorts with their opposite direction", () => {
-		expect(inserts(suggest("sort:", 5, base, items, undefined))).toEqual([
+	it("narrows cards by the typed prefix", () => {
+		expect(inserts("upd")).toEqual(["updated:"]);
+	});
+
+	it("keeps the negation on inserted cards, - or !", () => {
+		expect(inserts("!h")).toEqual(["!has:"]);
+		expect(inserts("-h")).toEqual(["-has:"]);
+	});
+});
+
+describe("value cards", () => {
+	it("offers before/after with the caret inside the parentheses, plus a date hint", () => {
+		const r = suggest("updated:", 8, base, items);
+		expect(r.filter((s) => s.kind === "card").map((s) => s.kind === "card" && s.insert)).toEqual([
+			"updated:before()",
+			"updated:after()"
+		]);
+		expect(r.find((s) => s.kind === "card")).toMatchObject({ caret: "updated:before(".length });
+		expect(r.find((s) => s.kind === "hint")).toMatchObject({ examples: ["2026-10", "2026-10-05"] });
+	});
+
+	it("offers over/under for numbers", () => {
+		expect(inserts("downloads:")).toEqual(["downloads:over()", "downloads:under()"]);
+		expect(cards("downloads:")[0]).toMatchObject({ caret: "downloads:over(".length });
+	});
+
+	it("marks final values, so picking them ends the filter", () => {
+		const final = (text: string) => cards(text).map((c) => Boolean(c.final));
+		expect(final("sort:")).toEqual([true, true, true, true]);
+		expect(final("is:no")).toEqual([true]);
+		expect(final("tag:st")).toEqual([true, true]);
+		expect(final("has:setup:")).toEqual([true, true]);
+		// setup leads on to kinds and players to a count; keys and words lead on too.
+		expect(final("has:")).toEqual([false, false]);
+		expect(final("")).toEqual([false, false, false, false, false, false]);
+		expect(final("downloads:")).toEqual([false, false]);
+	});
+
+	it("describes has: things and kinds with their labels", () => {
+		expect(cards("has:").map((c) => c.description)).toEqual(["Setup", "Players"]);
+		expect(cards("has:setup:").map((c) => c.description)).toEqual(["mouse", "keyboard"]);
+	});
+
+	it("offers has: things, then a thing's kinds", () => {
+		expect(inserts("has:")).toEqual(["has:setup", "has:players"]);
+		expect(inserts("has:setup:")).toEqual(["has:setup:mouse", "has:setup:keyboard"]);
+		expect(inserts("has:setup:k")).toEqual(["has:setup:keyboard"]);
+		expect(inserts("!has:")).toEqual(["!has:setup", "!has:players"]);
+	});
+
+	it("offers sorts with their opposite direction and marks the default", () => {
+		expect(inserts("sort:")).toEqual([
 			"sort:name",
 			"sort:name-desc",
 			"sort:updated",
 			"sort:updated-asc"
 		]);
-	});
-
-	it("captions sorts with direction words and marks the default", () => {
-		const labels = suggest("sort:", 5, base, items, undefined).filters.map((f) => f.label);
-		expect(labels).toEqual(["A–Z · default", "Z–A", "descending", "ascending"]);
-	});
-
-	it("describes keys", () => {
-		const r = suggest("", 0, base, items, undefined).filters;
-		const label = (insert: string) =>
-			r.find((f) => f.kind === "filter" && f.insert === insert)?.label;
-		expect(label("sort:")).toBe("change the order");
-		expect(label("updated:")).toBe("a date, e.g. updated:>2026-10");
-		expect(label("is:")).toBe("no-skins, hidden");
-	});
-
-	it("suggests enum values", () => {
-		expect(inserts(suggest("is:no", 5, base, items, undefined))).toEqual(["is:no-skins"]);
-	});
-
-	it("hints for dates and numbers", () => {
-		const r = suggest("updated:", 8, base, items, undefined);
-		expect(r.filters).toHaveLength(1);
-		expect(r.filters[0]).toMatchObject({
-			kind: "hint",
-			examples: ["2026-10", ">2026-10-01", "<2026"]
-		});
-		expect(suggest("downloads:", 10, base, items, undefined).filters[0].kind).toBe("hint");
-	});
-
-	it("suggests distinct text values from items", () => {
-		expect(inserts(suggest("tag:st", 6, base, items, undefined))).toEqual([
-			"tag:std",
-			"tag:standard"
+		expect(cards("sort:").map((c) => c.description)).toEqual([
+			"A–Z · default",
+			"Z–A",
+			"descending",
+			"ascending"
 		]);
 	});
 
-	it("ranks text values exact first, then by prefix, then the rest", () => {
-		const tagged: Item[] = [
+	it("offers enum values", () => {
+		expect(inserts("is:no")).toEqual(["is:no-skins"]);
+		expect(inserts("-is:no")).toEqual(["-is:no-skins"]);
+	});
+
+	it("offers distinct text values, exact first, then by prefix", () => {
+		expect(inserts("tag:st")).toEqual(["tag:std", "tag:standard"]);
+		const tagged = [
 			{ name: "a", tags: ["neo-anime"] },
 			{ name: "b", tags: ["anime-style"] },
 			{ name: "c", tags: ["anime"] }
 		];
-		expect(inserts(suggest("tag:anime", 9, base, tagged, undefined))).toEqual([
+		expect(inserts("tag:anime", 9, tagged)).toEqual([
 			"tag:anime",
 			"tag:anime-style",
 			"tag:neo-anime"
 		]);
 	});
 
-	it("keeps the negation prefix", () => {
-		expect(inserts(suggest("-is:no", 6, base, items, undefined))).toEqual(["-is:no-skins"]);
-	});
-
 	it("suggests nothing for unknown keys", () => {
-		expect(suggest("foo:b", 5, base, items, undefined).filters).toEqual([]);
+		expect(suggest("foo:b", 5, base, items)).toEqual([]);
 	});
 });
 
-describe("suggest items", () => {
-	it("is empty without href", () => {
-		expect(suggest("alp", 3, base, items, undefined).items).toEqual([]);
-	});
-
-	it("returns up to 5 matches with href", () => {
-		const config = { ...base, href: (i: Item) => `/${i.name}` };
-		const r = suggest("alp", 3, config, items, undefined);
-		expect(r.items.map((i) => i.name).sort()).toEqual(["alpha", "alpine"]);
-		const many = Array.from({ length: 9 }, (_, n) => ({ name: `alp${n}`, tags: [] }));
-		expect(suggest("alp", 3, config, many, undefined).items).toHaveLength(5);
+describe("inside parentheses", () => {
+	it("shows only the format hint", () => {
+		expect(suggest("downloads:over(", 15, base, items)).toEqual([
+			expect.objectContaining({ kind: "hint", label: "A number" })
+		]);
+		expect(suggest("updated:after(20", 16, base, items)).toEqual([
+			expect.objectContaining({ kind: "hint", label: "A date: a year, month or day" })
+		]);
+		expect(suggest("has:players(", 12, base, items)).toEqual([
+			expect.objectContaining({ kind: "hint", label: "A number" })
+		]);
 	});
 });

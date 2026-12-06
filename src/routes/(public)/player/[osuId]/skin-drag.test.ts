@@ -14,7 +14,7 @@ describe("canDragSkins", () => {
 	it("is off for any other sort, text or filter", () => {
 		expect(can("sort:custom-desc")).toBe(false);
 		expect(can("abc")).toBe(false);
-		expect(can("downloads:>1")).toBe(false);
+		expect(can("downloads:over(1)")).toBe(false);
 		expect(can("sort:name")).toBe(false);
 	});
 });

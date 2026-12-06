@@ -1,18 +1,18 @@
 import Fuse from "fuse.js";
 import { dateRange } from "./parse";
-import type { Filter, ListConfig, Op, ParsedQuery } from "./types";
+import type { Filter, ListConfig, ParsedQuery } from "./types";
 
-function compareOp(op: Op, actual: number, value: number): boolean {
-	if (op === ">") return actual > value;
-	if (op === "<") return actual < value;
-	if (op === ">=") return actual >= value;
-	if (op === "<=") return actual <= value;
-	return actual === value;
-}
-
-function matches<T, C>({ field, op, value }: Filter<T, C>, item: T, ctx: C): boolean {
+function matches<T, C>({ field, op, value, count }: Filter<T, C>, item: T, ctx: C): boolean {
 	if (field.kind === "enum") {
 		return field.values.find((v) => v.value === value)?.test(item, ctx) ?? false;
+	}
+	if (field.kind === "has") {
+		const [thingKey, kindKey] = value.split(":");
+		const thing = field.things.find((t) => t.value === thingKey);
+		if (!thing) return false;
+		if (count !== undefined) return (thing.count?.(item) ?? 0) >= count;
+		if (kindKey === undefined) return thing.test(item);
+		return thing.kinds?.find((k) => k.value === kindKey)?.test(item) ?? false;
 	}
 	if (field.kind === "text") {
 		const got = field.get(item);
@@ -21,14 +21,15 @@ function matches<T, C>({ field, op, value }: Filter<T, C>, item: T, ctx: C): boo
 		return list.some((v) => v.toLowerCase().includes(needle));
 	}
 	const actual = field.get(item);
-	if (field.kind === "number") return compareOp(op, actual, Number(value));
+	if (field.kind === "number") {
+		const n = Number(value);
+		return op === "over" ? actual > n : op === "under" ? actual < n : actual === n;
+	}
 	const range = dateRange(value);
 	if (!range) return false;
 	const [start, end] = range;
-	if (op === ">") return actual >= end;
-	if (op === ">=") return actual >= start;
-	if (op === "<") return actual < start;
-	if (op === "<=") return actual < end;
+	if (op === "after") return actual >= end;
+	if (op === "before") return actual < start;
 	return actual >= start && actual < end;
 }
 

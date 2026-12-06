@@ -1,12 +1,14 @@
 import { tokenAt, tokenize } from "./parse";
 
+/** `insertCaret`: where the caret lands inside `insert` (default: its end), e.g. inside `over()`. */
 export function replaceToken(
 	text: string,
 	caret: number,
-	insert: string
+	insert: string,
+	insertCaret = insert.length
 ): { text: string; caret: number } {
 	const { start, end } = tokenAt(text, caret);
-	return { text: text.slice(0, start) + insert + text.slice(end), caret: start + insert.length };
+	return { text: text.slice(0, start) + insert + text.slice(end), caret: start + insertCaret };
 }
 
 function chipTokens(text: string, key: string) {
@@ -24,8 +26,8 @@ export function chipValue(text: string, key: string, values: readonly string[]):
 	const tokens = chipTokens(text, key);
 	if (tokens.length === 0) return null;
 	const [token] = tokens;
-	if (tokens.length > 1 || token.kind !== "pair" || token.op !== ":") return "";
-	const value = token.value.toLowerCase();
+	if (tokens.length > 1 || token.kind !== "pair" || token.arg !== undefined) return "";
+	const value = token.rest.toLowerCase();
 	return values.find((v) => v.toLowerCase() === value) ?? "";
 }
 

@@ -4,16 +4,35 @@ import type { ListConfig } from "./types";
 
 type Item = { name: string; updated: number };
 
+const card = { description: "", example: "" };
 const config: ListConfig<Item> = {
 	keys: ["name"],
 	fields: [
-		{ key: "name", kind: "text", get: (i) => i.name },
-		{ key: "updated", kind: "date", get: (i) => i.updated },
-		{ key: "downloads", kind: "number", get: () => 0 },
+		{ key: "name", kind: "text", get: (i) => i.name, ...card },
+		{ key: "updated", kind: "date", get: (i) => i.updated, ...card },
+		{ key: "downloads", kind: "number", get: () => 0, ...card },
 		{
 			key: "is",
 			kind: "enum",
-			values: [{ value: "no-skins", label: "No skins", test: () => true }]
+			values: [{ value: "no-skins", label: "No skins", test: () => true }],
+			...card
+		},
+		{
+			key: "has",
+			kind: "has",
+			things: [
+				{
+					value: "setup",
+					label: "Setup",
+					test: () => true,
+					kinds: [
+						{ value: "mouse", label: "Mouse", test: () => true },
+						{ value: "keyboard", label: "Keyboard", test: () => true }
+					]
+				},
+				{ value: "players", label: "Players", test: () => true, count: () => 0 }
+			],
+			...card
 		}
 	],
 	sorts: [
@@ -33,23 +52,38 @@ describe("tokenize", () => {
 				end: 23,
 				negated: false,
 				key: "sort",
-				op: ":",
-				value: "downloads"
+				rest: "downloads",
+				segments: ["downloads"],
+				arg: undefined
 			}
 		]);
 	});
 
-	it("reads operators", () => {
-		const [a] = tokenize("downloads:>=10");
-		const [b] = tokenize("updated:<2026-10");
-		expect(a).toMatchObject({ op: ">=", value: "10" });
-		expect(b).toMatchObject({ op: "<", value: "2026-10" });
+	it("reads chains and parenthesised values", () => {
+		expect(tokenize("!has:setup:mouse")[0]).toMatchObject({
+			kind: "pair",
+			negated: true,
+			key: "has",
+			segments: ["setup", "mouse"],
+			arg: undefined
+		});
+		expect(tokenize("downloads:over(100)")[0]).toMatchObject({ segments: ["over"], arg: "100" });
+		expect(tokenize("downloads:over(10")[0]).toMatchObject({ segments: ["over"], arg: "10" });
+		expect(tokenize("downloads:over()")[0]).toMatchObject({ segments: ["over"], arg: "" });
+	});
+
+	it("keeps quoted values whole", () => {
+		expect(tokenize('tag:"a:b (c)"')[0]).toMatchObject({
+			rest: "a:b (c)",
+			segments: [],
+			arg: undefined
+		});
 	});
 
 	it("handles quotes", () => {
 		expect(tokenize('"white cat" author:"a b"')).toMatchObject([
 			{ kind: "text", value: "white cat" },
-			{ kind: "pair", key: "author", value: "a b" }
+			{ kind: "pair", key: "author", rest: "a b" }
 		]);
 		expect(tokenize('"white cat')).toMatchObject([{ kind: "text", value: "white cat" }]);
 	});
@@ -57,7 +91,7 @@ describe("tokenize", () => {
 	it("handles negation and empty values", () => {
 		expect(tokenize("-is:no-skins")[0]).toMatchObject({ kind: "pair", negated: true });
 		expect(tokenize("-foo")).toMatchObject([{ kind: "text", value: "-foo" }]);
-		expect(tokenize("sort:")[0]).toMatchObject({ kind: "pair", key: "sort", value: "" });
+		expect(tokenize("sort:")[0]).toMatchObject({ kind: "pair", key: "sort", rest: "" });
 	});
 });
 
@@ -77,11 +111,50 @@ describe("parseQuery", () => {
 	});
 
 	it("builds filters and is case-insensitive", () => {
-		const r = parseQuery("IS:No-Skins -downloads:>=10", config);
+		const r = parseQuery("IS:No-Skins -downloads:OVER(10)", config);
 		expect(r.filters).toHaveLength(2);
-		expect(r.filters[0]).toMatchObject({ op: ":", value: "no-skins", negated: false });
-		expect(r.filters[1]).toMatchObject({ op: ">=", value: "10", negated: true });
+		expect(r.filters[0]).toMatchObject({ op: "eq", value: "no-skins", negated: false });
+		expect(r.filters[1]).toMatchObject({ op: "over", value: "10", negated: true });
 		expect(r.tokens.map((t) => t.status)).toEqual(["filter", "filter"]);
+	});
+
+	it("parses date and number words", () => {
+		const r = parseQuery("updated:before(2024-02-01) downloads:under(5) updated:2024-10", config);
+		expect(r.filters.map((f) => [f.field.key, f.op, f.value])).toEqual([
+			["updated", "before", "2024-02-01"],
+			["downloads", "under", "5"],
+			["updated", "eq", "2024-10"]
+		]);
+		expect(parseQuery("updated:after(2026-13)", config).tokens[0].status).toBe("invalid");
+		expect(parseQuery("updated:over(5)", config).tokens[0].status).toBe("invalid");
+	});
+
+	it("marks old operators invalid and keeps the rest", () => {
+		const r = parseQuery("downloads:>100 name:anime updated:<2026", config);
+		expect(r.tokens.map((t) => t.status)).toEqual(["invalid", "filter", "invalid"]);
+		expect(r.filters).toHaveLength(1);
+	});
+
+	it("treats empty parentheses as pending", () => {
+		for (const q of ["downloads:over(", "downloads:over()", "updated:after(", "has:players("]) {
+			const r = parseQuery(q, config);
+			expect(r.tokens[0].status).toBe("pending");
+			expect(r.filters).toHaveLength(0);
+		}
+	});
+
+	it("parses has with kinds and counts", () => {
+		const r = parseQuery("has:setup:mouse -has:players(3) has:setup:fridge has:setup(2)", config);
+		expect(r.filters.map((f) => [f.value, f.count, f.negated])).toEqual([
+			["setup:mouse", undefined, false],
+			["players", 3, true]
+		]);
+		expect(r.tokens.map((t) => t.status)).toEqual(["filter", "filter", "invalid", "invalid"]);
+		expect(parseQuery("has:bogus", config).tokens[0].status).toBe("invalid");
+	});
+
+	it("negates with ! as well as -", () => {
+		expect(parseQuery("!is:no-skins", config).filters[0]).toMatchObject({ negated: true });
 	});
 
 	it("resolves sort", () => {
@@ -114,10 +187,8 @@ describe("parseQuery", () => {
 		expect(parseQuery("downloads:-1.5", config).filters).toHaveLength(1);
 	});
 
-	it("rejects comparison ops on enum and text fields", () => {
-		expect(parseQuery("is:>no-skins", config).tokens[0].status).toBe("invalid");
-		expect(parseQuery("name:>foo", config).tokens[0].status).toBe("invalid");
-		expect(parseQuery("name:>foo", config).filters).toEqual([]);
+	it("keeps text values literal, colons and parentheses included", () => {
+		expect(parseQuery('name:"a:b (c)"', config).filters[0]).toMatchObject({ value: "a:b (c)" });
 	});
 
 	it("joins text tokens", () => {
@@ -151,6 +222,12 @@ describe("dateRange", () => {
 describe("tokenAt", () => {
 	it("finds the value part", () => {
 		expect(tokenAt("sort:na", 7)).toMatchObject({ start: 0, end: 7, part: "value", key: "sort" });
+	});
+
+	it("finds the arg part inside parentheses", () => {
+		expect(tokenAt("downloads:over(1", 16)).toMatchObject({ part: "arg", key: "downloads" });
+		expect(tokenAt("downloads:over(", 15)).toMatchObject({ part: "arg", key: "downloads" });
+		expect(tokenAt("!has:", 5)).toMatchObject({ part: "value", key: "has" });
 	});
 
 	it("returns an empty token after whitespace", () => {
