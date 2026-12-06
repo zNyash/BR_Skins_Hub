@@ -6,9 +6,9 @@
 	import type { DeviceType } from "$convex/validators";
 	import { request } from "$lib/api";
 	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Dialog from "$comp/ui/dialog";
-	import { Input } from "$comp/ui/input";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import { Input } from "@brskins/ui/primitives/input";
 	import TypeSelect from "../devices/type-select.svelte";
 
 	type Props = {

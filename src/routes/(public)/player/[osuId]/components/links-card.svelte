@@ -4,7 +4,7 @@
 	import { hasBlankLink } from "$lib/links";
 	import type { PlayerWithSkins } from "$lib/types";
 	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 	import LinksEditor from "$comp/links-editor.svelte";
 	import Card from "$comp/card.svelte";
 	import { errorMessage, saveProfile } from "../save-profile";

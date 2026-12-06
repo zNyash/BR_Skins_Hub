@@ -3,7 +3,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
 	import Icon from "$comp/icon.svelte";
-	import * as Select from "$comp/ui/select";
+	import * as Select from "@brskins/ui/primitives/select";
 
 	let {
 		value = $bindable(),

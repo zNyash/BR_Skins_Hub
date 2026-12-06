@@ -10,7 +10,7 @@
 	import ImageViewer from "$comp/skin/image-viewer.svelte";
 	import PageHeading from "$comp/page-heading.svelte";
 	import ListRow from "$comp/list-row.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 
 	let { data } = $props();
 

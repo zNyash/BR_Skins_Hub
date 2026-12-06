@@ -4,9 +4,9 @@
 	import { osuAvatar } from "$lib/osu";
 	import Icon from "$comp/icon.svelte";
 	import IOsuStandard from "$comp/icons/i-osu-standard.svelte";
-	import * as Avatar from "$comp/ui/avatar";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as DropdownMenu from "$comp/ui/dropdown-menu";
+	import * as Avatar from "@brskins/ui/primitives/avatar";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 
 	const user = $derived(page.data.user);
 	const initials = $derived(user?.username?.slice(0, 2) ?? "");

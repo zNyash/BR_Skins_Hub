@@ -3,7 +3,7 @@
 	import { SvelteSet } from "svelte/reactivity";
 	import type { Doc } from "$convex/_generated/dataModel";
 	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 
 	type Radius = "top" | "bottom" | "left" | "right" | "full" | "none";
 

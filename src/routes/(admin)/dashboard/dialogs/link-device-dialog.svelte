@@ -7,7 +7,7 @@
 	import type { PickerDevice } from "$lib/setup/device-catalog";
 	import type { Device } from "$lib/types";
 	import DevicePicker from "$comp/device-picker.svelte";
-	import * as Dialog from "$comp/ui/dialog";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import type { LinkGroup } from "../setup-link-groups";
 
 	type Props = {

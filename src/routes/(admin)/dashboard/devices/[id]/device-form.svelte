@@ -5,7 +5,7 @@
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
 	import type { Device } from "$lib/types";
 	import Icon from "$comp/icon.svelte";
-	import { Input } from "$comp/ui/input";
+	import { Input } from "@brskins/ui/primitives/input";
 	import { getDevicesList } from "../../context";
 	import { formatArea } from "../../derive";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";

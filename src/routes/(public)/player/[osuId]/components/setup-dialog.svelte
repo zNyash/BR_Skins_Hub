@@ -17,10 +17,10 @@
 	import type { PlayerWithSkins } from "$lib/types";
 	import DevicePicker from "$comp/device-picker.svelte";
 	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Dialog from "$comp/ui/dialog";
-	import { Input } from "$comp/ui/input";
-	import * as Select from "$comp/ui/select";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import { Input } from "@brskins/ui/primitives/input";
+	import * as Select from "@brskins/ui/primitives/select";
 	import { humanize, otdSettingsHint, parseOtdSettings, type OtdProfile } from "../otd";
 	import { saveSetup } from "../save-setup";
 	import { errorMessage } from "../save-profile";

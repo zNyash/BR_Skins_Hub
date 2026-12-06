@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { answerConfirm, confirmState } from "$lib/confirm.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Dialog from "$comp/ui/dialog";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
 
 	const pending = $derived(confirmState.pending);
 </script>

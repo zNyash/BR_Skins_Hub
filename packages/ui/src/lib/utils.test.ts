@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cn } from "./utils";
-import { buttonVariants } from "$lib/components/ui/button/button.svelte";
+import { buttonVariants } from "@brskins/ui/primitives/button";
 
 describe("cn", () => {
 	it("cn keeps a type utility next to a text color", () => {

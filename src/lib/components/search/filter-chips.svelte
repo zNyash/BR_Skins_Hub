@@ -1,5 +1,5 @@
 <script lang="ts">
-	import * as ToggleGroup from "$comp/ui/toggle-group";
+	import * as ToggleGroup from "@brskins/ui/primitives/toggle-group";
 
 	let {
 		chips,

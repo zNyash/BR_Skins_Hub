@@ -9,7 +9,7 @@
 	import Icon from "$comp/icon.svelte";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { setDashboardQuery, setPlayersList } from "../context";
 	import { DASHBOARD_PLAYER_LIST, PLAYER_FILTERS, skinCountByPlayer } from "../derive";
 	import PlayerCreatorDialog from "../dialogs/player-creator-dialog.svelte";

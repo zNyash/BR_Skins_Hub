@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ConfirmDialog from "$comp/confirm-dialog.svelte";
-	import * as Dialog from "$comp/ui/dialog";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
 
 	// Like the app: the confirm dialog mounts first (root layout), an editor dialog later (a page).
 	let editorMounted = $state(false);

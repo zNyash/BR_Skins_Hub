@@ -7,9 +7,9 @@
 	import { uploadOsk, type OskStatus } from "$lib/osk/drive-upload";
 	import { readOsk } from "$lib/osk/osk";
 	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Dialog from "$comp/ui/dialog";
-	import { Input } from "$comp/ui/input";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import { Input } from "@brskins/ui/primitives/input";
 	import OskDropzone from "../components/osk-dropzone.svelte";
 
 	type Props = {

@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { cn } from "@brskins/ui/utils";
-	import { Textarea } from "$lib/components/ui/textarea/index.js";
 	import type { ComponentProps } from "svelte";
+	import { Input } from "@brskins/ui/primitives/input";
 
 	let {
 		ref = $bindable(null),
 		value = $bindable(),
 		class: className,
 		...props
-	}: ComponentProps<typeof Textarea> = $props();
+	}: ComponentProps<typeof Input> = $props();
 </script>
 
-<Textarea
+<Input
 	bind:ref
 	data-slot="input-group-control"
 	class={cn(
-		"flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
+		"flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
 		className
 	)}
 	bind:value

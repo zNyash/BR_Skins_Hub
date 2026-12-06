@@ -6,7 +6,7 @@
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import SkinCard from "$comp/skin/skin-card.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 
 	let { data } = $props();
 

@@ -3,8 +3,8 @@
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
 	import { cn } from "@brskins/ui/utils";
 	import Icon from "$comp/icon.svelte";
-	import { Badge } from "$comp/ui/badge";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Badge } from "@brskins/ui/primitives/badge";
+	import { Button } from "@brskins/ui/primitives/button";
 	import type { ImageItem } from "../../skin-images";
 
 	let { images = $bindable(), skinName }: { images: ImageItem[]; skinName: string } = $props();

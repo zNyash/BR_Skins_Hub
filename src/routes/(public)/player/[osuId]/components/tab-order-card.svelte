@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { moveVisible } from "$lib/actions/sortable";
 	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 	import Card from "$comp/card.svelte";
 	import { type ProfileTab } from "../profile-tabs";
 

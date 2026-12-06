@@ -14,7 +14,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import FadeText from "$comp/fade-text.svelte";
 	import Icon from "$comp/icon.svelte";
-	import { Badge, type BadgeVariant } from "$comp/ui/badge";
+	import { Badge, type BadgeVariant } from "@brskins/ui/primitives/badge";
 	import FilterChips from "../../../../(public)/player/[osuId]/components/tablet-filter-chips.svelte";
 	import SetupCard from "../../../../(public)/player/[osuId]/components/setup-card.svelte";
 	import { CARD_INFO } from "$lib/setup/setup";

@@ -9,7 +9,7 @@ export type WithoutChildren<T> = T extends { children?: any } ? Omit<T, "childre
 export type WithoutChildrenOrChild<T> = WithoutChildren<WithoutChild<T>>;
 export type WithElementRef<T, U extends HTMLElement = HTMLElement> = T & { ref?: U | null };
 
-/** Teaches tailwind-merge our `text-*` type utilities (layout.css) are font sizes, not colors. */
+/** Teaches tailwind-merge our `text-*` type utilities (theme.css) are font sizes, not colors. */
 export const twMergeConfig = {
 	extend: {
 		classGroups: {

@@ -3,7 +3,7 @@
 	import type { Device } from "$lib/types";
 	import Icon from "$comp/icon.svelte";
 	import ListRow from "$comp/list-row.svelte";
-	import { Badge } from "$comp/ui/badge";
+	import { Badge } from "@brskins/ui/primitives/badge";
 	import { formatArea } from "../derive";
 
 	let { device, href, current }: { device: Device; href: string; current: boolean } = $props();

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { untrack } from "svelte";
 	import { unsaved } from "../unsaved.svelte";
 

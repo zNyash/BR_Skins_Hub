@@ -5,7 +5,7 @@
 	import * as Dialog from "./index.js";
 	import { cn, type WithoutChildrenOrChild } from "@brskins/ui/utils";
 	import type { ComponentProps } from "svelte";
-	import { Button } from "$lib/components/ui/button/index.js";
+	import { Button } from "@brskins/ui/primitives/button";
 	import XIcon from "@lucide/svelte/icons/x";
 
 	let {

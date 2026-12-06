@@ -5,7 +5,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import type { SkinWithPlayers } from "$lib/types";
 	import Icon from "$comp/icon.svelte";
-	import { Badge } from "$comp/ui/badge";
+	import { Badge } from "@brskins/ui/primitives/badge";
 	import AssignSkinsDialog from "../../dialogs/assign-skins-dialog.svelte";
 	import type { PlayerDraft } from "./player-fields";
 

@@ -6,9 +6,9 @@
 	import { request } from "$lib/api";
 	import { parseOsuId } from "$lib/osu";
 	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Dialog from "$comp/ui/dialog";
-	import { Input } from "$comp/ui/input";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import { Input } from "@brskins/ui/primitives/input";
 
 	type Props = {
 		open: boolean;

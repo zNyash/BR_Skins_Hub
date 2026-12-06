@@ -6,10 +6,10 @@
 	import type { SkinWithPlayers } from "$lib/types";
 	import Icon from "$comp/icon.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import { Badge } from "$comp/ui/badge";
-	import * as Dialog from "$comp/ui/dialog";
-	import * as Tooltip from "$comp/ui/tooltip";
+	import { Button } from "@brskins/ui/primitives/button";
+	import { Badge } from "@brskins/ui/primitives/badge";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import * as Tooltip from "@brskins/ui/primitives/tooltip";
 
 	type Props = {
 		allSkins: SkinWithPlayers[];

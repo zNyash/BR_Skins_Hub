@@ -1,0 +1,4 @@
+/* Styles for the package's browser tests: Tailwind plus the library theme, without the app. */
+@import "tailwindcss";
+@import "./theme.css";
+@source "./";

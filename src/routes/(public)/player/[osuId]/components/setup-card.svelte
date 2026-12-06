@@ -3,8 +3,8 @@
 	import { cn } from "@brskins/ui/utils";
 	import Card from "$comp/card.svelte";
 	import Icon from "$comp/icon.svelte";
-	import { Badge } from "$comp/ui/badge";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Badge } from "@brskins/ui/primitives/badge";
+	import { Button } from "@brskins/ui/primitives/button";
 
 	let {
 		title,

@@ -8,8 +8,8 @@
 	import Avatar from "$comp/avatar.svelte";
 	import Card from "$comp/card.svelte";
 	import Icon from "$comp/icon.svelte";
-	import * as DropdownMenu from "$comp/ui/dropdown-menu";
-	import Button from "$comp/ui/button/button.svelte";
+	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { getDashboardLayout } from "./context";
 	import EmptyState from "./components/empty-state.svelte";
 	import {

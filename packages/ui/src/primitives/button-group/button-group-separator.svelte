@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { cn } from "@brskins/ui/utils";
 	import type { ComponentProps } from "svelte";
-	import { Separator } from "$lib/components/ui/separator/index.js";
+	import { Separator } from "@brskins/ui/primitives/separator";
 
 	let {
 		ref = $bindable(null),

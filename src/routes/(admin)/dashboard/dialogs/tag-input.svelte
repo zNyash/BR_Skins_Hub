@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { normalizeTags } from "$lib/tags";
-	import { Input } from "$comp/ui/input";
+	import { Input } from "@brskins/ui/primitives/input";
 	import TagChip from "../components/tag-chip.svelte";
 
 	type Props = {

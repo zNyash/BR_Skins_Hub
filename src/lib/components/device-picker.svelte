@@ -7,8 +7,8 @@
 	import { cn } from "@brskins/ui/utils";
 	import type { PickerDevice } from "$lib/setup/device-catalog";
 	import Icon from "$comp/icon.svelte";
-	import { Input } from "$comp/ui/input";
-	import * as Command from "$comp/ui/command";
+	import { Input } from "@brskins/ui/primitives/input";
+	import * as Command from "@brskins/ui/primitives/command";
 
 	let {
 		type,

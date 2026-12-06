@@ -5,8 +5,8 @@
 	import Avatar from "$comp/avatar.svelte";
 	import Icon from "$comp/icon.svelte";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
-	import AvatarGroup from "$comp/ui/avatar/avatar-group.svelte";
-	import Badge from "$comp/ui/badge/badge.svelte";
+	import { AvatarGroup } from "@brskins/ui/primitives/avatar";
+	import { Badge } from "@brskins/ui/primitives/badge";
 
 	type CardPlayer = { osu_id: number; name: string };
 
