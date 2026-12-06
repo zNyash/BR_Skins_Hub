@@ -7,6 +7,7 @@
 	import { chipValue, setChip } from "$lib/search/edit";
 	import FilterChips from "$comp/search/filter-chips.svelte";
 	import Icon from "$comp/icon.svelte";
+	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { setDashboardQuery, setPlayersList } from "../context";
@@ -88,7 +89,13 @@
 					/>
 				</li>
 			{:else}
-				<li class="p-4 text-center text-body text-text-muted">No players match.</li>
+				<li>
+					{#if q.value.trim()}
+						<SearchEmpty noun="players" query={q.value} onclear={() => (q.value = "")} />
+					{:else}
+						<p class="p-4 text-center text-body text-text-muted">No players yet.</p>
+					{/if}
+				</li>
 			{/each}
 		</ul>
 	{/snippet}

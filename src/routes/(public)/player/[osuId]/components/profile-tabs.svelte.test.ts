@@ -63,7 +63,7 @@ describe("ProfileTabs", () => {
 		render(ProfileTabs, { player, isOwner: true, canEdit: true, editing: true });
 
 		// No pause after typing: the debounced ?q= write hasn't happened yet.
-		await page.getByPlaceholder("Search skins by name...").fill("whitecat");
+		await page.getByPlaceholder("Search skins").fill("whitecat");
 		await page.getByRole("tab", { name: "Setup" }).click();
 		expect(openTab).toHaveBeenCalledWith("setup", "whitecat");
 	});
@@ -153,7 +153,7 @@ describe("ProfileTabs", () => {
 		expect(page.getByRole("button", { name: /to reorder/ }).elements()).toHaveLength(2);
 
 		// A search hides the handles: a filtered list has no place in the full order.
-		await page.getByPlaceholder("Search skins by name...").fill("Skin a");
+		await page.getByPlaceholder("Search skins").fill("Skin a");
 		await expect
 			.element(page.getByRole("button", { name: "Drag Skin a to reorder" }))
 			.not.toBeInTheDocument();

@@ -1,7 +1,7 @@
 import { DEVICE_TYPES, type DeviceType } from "$convex/validators";
 import type { Doc, Id } from "$convex/_generated/dataModel";
 import { DEVICE_LABELS } from "$lib/setup/devices";
-import { PLAYER_LIST, SKIN_LIST } from "$lib/hooks/list-query.svelte";
+import { PLAYER_LIST, SKIN_HAS, SKIN_LIST } from "$lib/hooks/list-query.svelte";
 import { presentCards } from "$lib/setup/setup";
 import type { Field, ListConfig } from "$lib/search/types";
 import type { Device, SkinWithPlayers } from "$lib/types";
@@ -75,7 +75,9 @@ export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = 
 		{
 			key: "is",
 			kind: "enum",
-			values: PLAYER_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test }))
+			values: PLAYER_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test })),
+			description: "Needs attention",
+			example: "is:no-skins"
 		}
 	],
 	defaultSort: "updated",
@@ -91,13 +93,18 @@ export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers> = {
 		{
 			key: "is",
 			kind: "enum",
-			values: SKIN_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test }))
+			values: SKIN_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test })),
+			description: "Needs attention",
+			example: "is:no-players"
 		},
 		{
 			key: "player",
 			kind: "text",
-			get: (s) => s.players.flatMap((p) => [p.name, ...(p.previous_usernames ?? [])])
-		}
+			get: (s) => s.players.flatMap((p) => [p.name, ...(p.previous_usernames ?? [])]),
+			description: "Used by this player",
+			example: "player:logemi"
+		},
+		SKIN_HAS
 	],
 	defaultSort: "updated",
 	// The layouts add an href that keeps `?q=`; the public page link doesn't belong here.

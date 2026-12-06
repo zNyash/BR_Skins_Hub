@@ -1,6 +1,7 @@
 import type { IFuseOptions } from "fuse.js";
 
-export type Op = ":" | ">" | "<" | ">=" | "<=";
+/** `eq` = `key:value`; the rest are `key:word(value)`. */
+export type Compare = "eq" | "before" | "after" | "over" | "under";
 export type Dir = "asc" | "desc";
 
 export type Token =
@@ -11,18 +12,37 @@ export type Token =
 			end: number;
 			negated: boolean;
 			key: string;
-			op: Op;
-			value: string;
+			/** Everything after `key:`, quotes removed. */
+			rest: string;
+			/** `rest` before any `(`, split on `:`; empty when the value is quoted, so it never chains. */
+			segments: string[];
+			/** Inside `(…)` (the closing paren is optional); undefined without a `(`. */
+			arg?: string;
 	  };
 
-export type Field<T, C = void> =
-	| { key: string; kind: "date" | "number"; get: (item: T) => number }
-	| { key: string; kind: "text"; get: (item: T) => string | readonly string[] | undefined }
-	| {
-			key: string;
-			kind: "enum";
-			values: readonly { value: string; label: string; test: (item: T, ctx: C) => boolean }[];
-	  };
+/** What a filter card says about a field. */
+export type CardInfo = { description: string; example: string };
+
+export type HasKind<T> = { value: string; label: string; test: (item: T) => boolean };
+
+/** One `has:` value, e.g. `setup` (with kinds `setup:mouse`) or `players` (with a count). */
+export type HasThing<T> = HasKind<T> & {
+	kinds?: readonly HasKind<T>[];
+	/** Enables `has:thing(n)`: at least n. */
+	count?: (item: T) => number;
+};
+
+export type Field<T, C = void> = CardInfo &
+	(
+		| { key: string; kind: "date" | "number"; get: (item: T) => number }
+		| { key: string; kind: "text"; get: (item: T) => string | readonly string[] | undefined }
+		| {
+				key: string;
+				kind: "enum";
+				values: readonly { value: string; label: string; test: (item: T, ctx: C) => boolean }[];
+		  }
+		| { key: string; kind: "has"; things: readonly HasThing<T>[] }
+	);
 
 export type Sort<T> = {
 	key: string;
@@ -38,15 +58,26 @@ export type ListConfig<T, C = void> = {
 	fields: readonly Field<T, C>[];
 	sorts: readonly Sort<T>[];
 	defaultSort: string;
+	/** The item's page, for Ctrl/Cmd+Enter on the first result. */
 	href?: (item: T) => string;
-	label?: (item: T) => string;
-	image?: (item: T) => { src: string | undefined; shape: "avatar" | "thumb" };
+	/** A list row's caption line; `text` is the query's free text, e.g. to say which old username matched. */
 	caption?: (item: T, text: string) => string | undefined;
-	itemsHeading?: string;
 };
 
-export type Filter<T, C> = { field: Field<T, C>; op: Op; value: string; negated: boolean };
-export type TokenState = { start: number; end: number; status: "text" | "filter" | "invalid" };
+/** For `has:`, `value` is `thing` or `thing:kind`, and `count` the `(n)` when given. */
+export type Filter<T, C> = {
+	field: Field<T, C>;
+	op: Compare;
+	value: string;
+	negated: boolean;
+	count?: number;
+};
+/** `pending`: a half-typed `word(` with nothing in it yet; shown plain and not applied. */
+export type TokenState = {
+	start: number;
+	end: number;
+	status: "text" | "filter" | "invalid" | "pending";
+};
 export type ParsedQuery<T, C> = {
 	text: string;
 	filters: Filter<T, C>[];

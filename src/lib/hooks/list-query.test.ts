@@ -3,7 +3,14 @@ import type { Doc } from "$convex/_generated/dataModel";
 import type { PlayerSkin } from "$lib/types";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
-import { DEVICE_LIST, PLAYER_LIST, PLAYER_SKIN_LIST, SKIN_LIST } from "./list-query.svelte";
+import { suggest } from "$lib/search/suggest";
+import {
+	DEVICE_LIST,
+	PLAYER_LIST,
+	PLAYER_SKIN_LIST,
+	PUBLIC_SKIN_LIST,
+	SKIN_LIST
+} from "./list-query.svelte";
 
 const player = (over: Partial<Doc<"players">>) =>
 	({ _id: "p", _creationTime: 0, name: "p", osu_id: 1, ...over }) as Doc<"players">;
@@ -63,13 +70,63 @@ describe("PLAYER_LIST", () => {
 		expect(q("updated:2026-10")).toEqual(["a"]);
 	});
 
-	it("links to the player page and says which old name matched", () => {
-		const p = player({ name: "Rafis", osu_id: 42, previous_usernames: ["OldNick"] });
-		expect(PLAYER_LIST.href!(p)).toBe("/player/42");
-		expect(PLAYER_LIST.caption!(p, "oldn")).toBe("aka OldNick");
-		expect(PLAYER_LIST.caption!(p, "raf")).toBeUndefined();
-		expect(PLAYER_LIST.caption!(p, "oldnik")).toBe("aka OldNick");
-		expect(PLAYER_LIST.caption!(p, "")).toBeUndefined();
+	it("links to the player page", () => {
+		expect(PLAYER_LIST.href!(player({ osu_id: 42 }))).toBe("/player/42");
+	});
+
+	it("filters by has: setup, links and bio", () => {
+		const list = [
+			player({
+				name: "a",
+				setup: { mouse: { model: "G Pro" }, in_game: { sensitivity: 1 } },
+				links: [{ type: "twitch", value: "a" }],
+				bio: "hi"
+			} as Partial<Doc<"players">>),
+			player({ name: "b", bio: "" })
+		];
+		const q = (text: string) =>
+			applyQuery(list, parseQuery(text, PLAYER_LIST), PLAYER_LIST, undefined).map((p) => p.name);
+		expect(q("has:setup")).toEqual(["a"]);
+		expect(q("has:setup:mouse")).toEqual(["a"]);
+		expect(q("has:setup:in-game")).toEqual(["a"]);
+		expect(q("has:setup:keyboard")).toEqual([]);
+		expect(q("has:links:twitch has:bio")).toEqual(["a"]);
+		expect(q("!has:setup")).toEqual(["b"]);
+	});
+
+	it("has:setup:full needs every card, with a tablet or a mouse as the input", () => {
+		const rest = { keyboard: { model: "K" }, monitor: { model: "M" }, in_game: { sensitivity: 1 } };
+		const list = [
+			player({ name: "tablet", setup: { ...rest, pc: { cpu: "x" }, tablet: { model: "T" } } }),
+			player({ name: "mouse", setup: { ...rest, pc: { cpu: "x" }, mouse: { model: "G" } } }),
+			player({ name: "no-pc", setup: { ...rest, mouse: { model: "G" } } }),
+			player({ name: "no-input", setup: { ...rest, pc: { cpu: "x" } } })
+		] as Doc<"players">[];
+		const q = (text: string) =>
+			applyQuery(list, parseQuery(text, PLAYER_LIST), PLAYER_LIST, undefined).map((p) => p.name);
+		expect(q("has:setup:full")).toEqual(["mouse", "tablet"]);
+		expect(q("!has:setup:full")).toEqual(["no-input", "no-pc"]);
+		const kinds = suggest("has:setup:", 10, PLAYER_LIST, []).map((c) => c.label);
+		expect(kinds).toContain("full");
+	});
+});
+
+describe("has: cards explain themselves", () => {
+	it("say what each thing means and which kinds exist", () => {
+		const has = (text: string) =>
+			suggest(text, text.length, PLAYER_LIST, []).map((c) =>
+				c.kind === "card" ? c.description : ""
+			);
+		const [setup, links, bio] = has("has:");
+		expect(setup).toMatch(/:mouse/);
+		expect(links).toMatch(/:twitch/);
+		expect(bio).toBeTruthy();
+		expect(has("has:setup:")).toContain("Filled the mouse card");
+		expect(has("has:links:")).toContain("Links to twitch");
+		const [players] = suggest("has:", 4, PUBLIC_SKIN_LIST, []).map((c) =>
+			c.kind === "card" ? c.description : ""
+		);
+		expect(players).toMatch(/\(3\)/);
 	});
 });
 
@@ -82,8 +139,33 @@ describe("SKIN_LIST", () => {
 		];
 		const q = (text: string) =>
 			applyQuery(list, parseQuery(text, SKIN_LIST), SKIN_LIST, undefined).map((s) => s.name);
-		expect(q("downloads:>10 sort:downloads")).toEqual(["c", "b"]);
+		expect(q("downloads:over(10) sort:downloads")).toEqual(["c", "b"]);
 		expect(q("author:white")).toEqual(["a"]);
+	});
+
+	it("finds skins by author in plain text", () => {
+		const list = [skin({ name: "a", author: "cosuichi" }), skin({ name: "b" })];
+		const r = applyQuery(list, parseQuery("cosuichi", SKIN_LIST), SKIN_LIST, undefined);
+		expect(r.map((s) => s.name)).toEqual(["a"]);
+	});
+
+	it("PUBLIC_SKIN_LIST counts players with has:", () => {
+		const p = { osu_id: 1, name: "x" };
+		const list = [
+			{ ...skin({ name: "three" }), players: [p, p, p] },
+			{ ...skin({ name: "one" }), players: [p] },
+			{ ...skin({ name: "none" }), players: [] }
+		];
+		const q = (text: string) =>
+			applyQuery(list, parseQuery(text, PUBLIC_SKIN_LIST), PUBLIC_SKIN_LIST, undefined).map(
+				(s) => s.name
+			);
+		expect(q("has:players(3)")).toEqual(["three"]);
+		expect(q("-has:players")).toEqual(["none"]);
+	});
+
+	it("profile skins offer no has:", () => {
+		expect(PLAYER_SKIN_LIST.fields.some((f) => f.key === "has")).toBe(false);
 	});
 
 	it("links to the skin page", () => {

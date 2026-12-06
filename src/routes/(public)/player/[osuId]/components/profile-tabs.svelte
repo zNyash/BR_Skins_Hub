@@ -14,6 +14,7 @@
 	import Icon from "$comp/icon.svelte";
 	import * as Tabs from "$comp/ui/tabs";
 	import { Toggle } from "$comp/ui/toggle";
+	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import SkinCard from "$comp/skin/skin-card.svelte";
 	import Button from "$comp/ui/button/button.svelte";
@@ -207,7 +208,7 @@
 		<div role="tabpanel" class="flex flex-col gap-4">
 			<SearchToolbar
 				list={skins}
-				placeholder="Search skins by name..."
+				placeholder="Search skins"
 				total={showHidden ? player.skins.length : player.skins.length - hiddenCount}
 			>
 				{#snippet countAction()}
@@ -229,6 +230,9 @@
 					{/if}
 				{/snippet}
 			</SearchToolbar>
+			{#if skins.results.length === 0 && q.value.trim()}
+				<SearchEmpty noun="skins" query={q.value} onclear={() => (q.value = "")} />
+			{/if}
 			<div
 				class="common-grid"
 				use:sortable={{ onMove: moveSkin, onDrop: saveSkinOrder, disabled: !dragEnabled }}

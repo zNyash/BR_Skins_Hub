@@ -1,121 +1,194 @@
-import { applyQuery } from "./apply";
-import { parseQuery, tokenAt } from "./parse";
-import type { Dir, Field, ListConfig, Sort } from "./types";
+import { tokenAt } from "./parse";
+import type { Dir, ListConfig, Sort } from "./types";
 
+/**
+ * A row in the search panel. A card inserts `insert` in place of the token under the caret, then
+ * puts the caret at `caret` inside it (default: the end); a `final` card completes a filter, so a
+ * space follows it. A hint only explains, nothing to pick.
+ */
 export type Suggestion =
-	| { kind: "filter"; label: string; insert: string }
+	| {
+			kind: "card";
+			label: string;
+			description?: string;
+			example?: string;
+			insert: string;
+			caret?: number;
+			final?: boolean;
+	  }
 	| { kind: "hint"; label: string; examples: string[] };
 
-function describe<T, C>(f: Field<T, C>): string {
-	if (f.kind === "date") return `a date, e.g. ${f.key}:>2026-10`;
-	if (f.kind === "number") return `a number, e.g. ${f.key}:>100`;
-	if (f.kind === "enum") return f.values.map((v) => v.value).join(", ");
-	return "contains text";
-}
+const MAX_VALUES = 8;
+
+const NUMBER_HINT: Suggestion = { kind: "hint", label: "A number", examples: ["100", "5"] };
+const DATE_HINT: Suggestion = {
+	kind: "hint",
+	label: "A date: a year, month or day",
+	examples: ["2026", "2026-10", "2026-10-05"]
+};
 
 function sortCaption<T>(s: Sort<T>, dir: Dir, isDefault: boolean): string {
 	const word = s.words?.[dir] ?? (dir === "asc" ? "ascending" : "descending");
 	return isDefault ? `${word} · default` : word;
 }
 
-const MAX_ITEMS = 5;
-const MAX_VALUES = 8;
-
 function quote(value: string): string {
 	return /\s/.test(value) ? `"${value}"` : value;
+}
+
+/** A card for `key:word()` with the caret between the parentheses. */
+function wordCard(prefix: string, word: string, description: string, example: string): Suggestion {
+	const insert = `${prefix}${word}()`;
+	return {
+		kind: "card",
+		label: `${word}(…)`,
+		description,
+		example,
+		insert,
+		caret: insert.length - 1
+	};
 }
 
 export function suggest<T, C>(
 	text: string,
 	caret: number,
 	config: ListConfig<T, C>,
-	items: readonly T[],
-	ctx: C
-): { items: T[]; filters: Suggestion[] } {
-	const matched = config.href
-		? applyQuery(items, parseQuery(text, config), config, ctx).slice(0, MAX_ITEMS)
-		: [];
-	return { items: matched, filters: filterSuggestions(text, caret, config, items) };
-}
-
-function filterSuggestions<T, C>(
-	text: string,
-	caret: number,
-	config: ListConfig<T, C>,
 	items: readonly T[]
 ): Suggestion[] {
 	const at = tokenAt(text, caret);
-	const negated = at.raw.startsWith("-");
-	const neg = negated ? "-" : "";
-	const raw = negated ? at.raw.slice(1) : at.raw;
+	const neg = /^[-!]/.test(at.raw) ? at.raw[0] : "";
+	const raw = neg ? at.raw.slice(1) : at.raw;
 
 	if (at.part === "key") {
 		if (raw.includes(":") || raw.includes('"')) return [];
 		const prefix = raw.toLowerCase();
 		const out: Suggestion[] = [];
-		if (!negated && "sort".startsWith(prefix)) {
-			out.push({ kind: "filter", label: "change the order", insert: "sort:" });
+		if (!neg && "sort".startsWith(prefix)) {
+			const other = config.sorts.find((s) => s.key !== config.defaultSort) ?? config.sorts[0];
+			out.push({
+				kind: "card",
+				label: "sort:",
+				description: "Order the list",
+				example: `sort:${other.key}`,
+				insert: "sort:"
+			});
 		}
 		for (const f of config.fields) {
 			if (!f.key.toLowerCase().startsWith(prefix)) continue;
-			out.push({ kind: "filter", label: describe(f), insert: `${neg}${f.key}:` });
+			out.push({
+				kind: "card",
+				label: `${f.key}:`,
+				description: f.description,
+				example: f.example,
+				insert: `${neg}${f.key}:`
+			});
 		}
 		return out;
 	}
 
 	const key = at.key!;
-	const colon = raw.indexOf(":");
+	const field = config.fields.find((f) => f.key.toLowerCase() === key);
+
+	if (at.part === "arg") {
+		if (field?.kind === "date") return [DATE_HINT];
+		if (field?.kind === "number") return [NUMBER_HINT];
+		if (field?.kind === "has") {
+			const thing = raw
+				.slice(raw.indexOf(":") + 1)
+				.split(/[:(]/)[0]
+				.toLowerCase();
+			return field.things.find((t) => t.value === thing)?.count ? [NUMBER_HINT] : [];
+		}
+		return [];
+	}
+
 	const value = raw
-		.slice(colon + 1)
-		.replace(/^(>=|<=|>|<)/, "")
+		.slice(raw.indexOf(":") + 1)
 		.replaceAll('"', "")
 		.toLowerCase();
+	const prefix = `${neg}${raw.slice(0, raw.indexOf(":") + 1)}`;
 
 	if (key === "sort") {
-		if (negated) return [];
+		if (neg) return [];
 		const out: Suggestion[] = [];
 		for (const s of config.sorts) {
 			if (!s.key.toLowerCase().includes(value)) continue;
 			const opposite = s.dir === "asc" ? "desc" : "asc";
-			const isDefault = s.key === config.defaultSort;
 			out.push({
-				kind: "filter",
-				label: sortCaption(s, s.dir, isDefault),
-				insert: `sort:${s.key}`
+				kind: "card",
+				label: s.key,
+				description: sortCaption(s, s.dir, s.key === config.defaultSort),
+				insert: `sort:${s.key}`,
+				final: true
 			});
 			out.push({
-				kind: "filter",
-				label: sortCaption(s, opposite, false),
-				insert: `sort:${s.key}-${opposite}`
+				kind: "card",
+				label: `${s.key}-${opposite}`,
+				description: sortCaption(s, opposite, false),
+				insert: `sort:${s.key}-${opposite}`,
+				final: true
 			});
 		}
 		return out;
 	}
 
-	const field = config.fields.find((f) => f.key.toLowerCase() === key);
 	if (!field) return [];
 	if (field.kind === "date") {
+		// Only words that start with what's typed: Tab on a finished `updated:2026-10` must not
+		// swap it for a word card.
 		return [
+			...[
+				wordCard(prefix, "before", "Before this date", `${field.key}:before(2026-10)`),
+				wordCard(prefix, "after", "After this date", `${field.key}:after(2026-10)`)
+			].filter((c) => c.label.startsWith(value)),
 			{
 				kind: "hint",
-				label: "A date: a year, month or day. Add > < >= <= to compare.",
-				examples: ["2026-10", ">2026-10-01", "<2026"]
+				label: "Or a date: a year, month or day",
+				examples: ["2026-10", "2026-10-05"]
 			}
 		];
 	}
 	if (field.kind === "number") {
 		return [
-			{
-				kind: "hint",
-				label: "A number. Add > < >= <= to compare.",
-				examples: [">100", "<10", "50"]
-			}
-		];
+			wordCard(prefix, "over", "More than this", `${field.key}:over(100)`),
+			wordCard(prefix, "under", "Fewer than this", `${field.key}:under(10)`)
+		].filter((c) => c.label.startsWith(value));
+	}
+	if (field.kind === "has") {
+		const [thingKey, kindKey] = value.split(":");
+		if (kindKey === undefined) {
+			return field.things
+				.filter((t) => t.value.startsWith(thingKey))
+				.map((t) => ({
+					kind: "card",
+					label: t.value,
+					description: t.label,
+					insert: `${prefix}${t.value}`,
+					// Things with kinds or a count lead on, so no space after them.
+					final: !t.kinds && !t.count
+				}));
+		}
+		const thing = field.things.find((t) => t.value === thingKey);
+		return (thing?.kinds ?? [])
+			.filter((k) => k.value.startsWith(kindKey))
+			.map((k) => ({
+				kind: "card",
+				label: k.value,
+				description: k.label,
+				insert: `${prefix}${thing!.value}:${k.value}`,
+				final: true
+			}));
 	}
 	if (field.kind === "enum") {
 		return field.values
 			.filter((v) => v.value.toLowerCase().includes(value))
-			.map((v) => ({ kind: "filter", label: v.label, insert: `${neg}${field.key}:${v.value}` }));
+			.map((v) => ({
+				kind: "card",
+				label: v.value,
+				description: v.label,
+				insert: `${prefix}${v.value}`,
+				final: true
+			}));
 	}
 	if (field.kind !== "text") return [];
 	const seen = new Set<string>();
@@ -134,5 +207,5 @@ function filterSuggestions<T, C>(
 	return [...seen]
 		.sort((a, b) => rank(a) - rank(b))
 		.slice(0, MAX_VALUES)
-		.map((v) => ({ kind: "filter", label: v, insert: `${neg}${field.key}:${quote(v)}` }));
+		.map((v) => ({ kind: "card", label: v, insert: `${prefix}${quote(v)}`, final: true }));
 }

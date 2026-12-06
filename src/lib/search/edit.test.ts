@@ -12,12 +12,24 @@ describe("replaceToken", () => {
 	it("inserts a new token after a trailing space", () => {
 		expect(replaceToken("foo ", 4, "updated:")).toEqual({ text: "foo updated:", caret: 12 });
 	});
+
+	it("places the caret inside the insert when asked", () => {
+		expect(replaceToken("down", 4, "downloads:over()", 15)).toEqual({
+			text: "downloads:over()",
+			caret: 15
+		});
+	});
 });
 
 describe("chipValue", () => {
 	const values = ["no-skins", "no-links"];
 	it("reads a single token", () => {
 		expect(chipValue("x is:no-skins", "is", values)).toBe("no-skins");
+	});
+
+	it("ignores negated tokens, ! included", () => {
+		expect(chipValue("!is:no-skins", "is", values)).toBeNull();
+		expect(chipValue("-is:no-skins", "is", values)).toBeNull();
 	});
 	it("is null (All) when there's no token of the key", () => {
 		expect(chipValue("x", "is", values)).toBeNull();

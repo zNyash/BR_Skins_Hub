@@ -9,24 +9,46 @@ type Item = {
 	tags: string[];
 	downloads: number;
 	updated: number;
+	players: number;
 	previous_usernames?: string[];
 };
 type Ctx = { hidden: Set<string> };
 
 const day = (m: number, d: number) => new Date(2026, m - 1, d, 12).getTime();
 
+const card = { description: "", example: "" };
 const config: ListConfig<Item, Ctx> = {
 	keys: ["name", "previous_usernames"],
 	fields: [
-		{ key: "author", kind: "text", get: (i) => i.author },
-		{ key: "tag", kind: "text", get: (i) => i.tags },
-		{ key: "player", kind: "text", get: (i) => [i.name, ...(i.previous_usernames ?? [])] },
-		{ key: "downloads", kind: "number", get: (i) => i.downloads },
-		{ key: "updated", kind: "date", get: (i) => i.updated },
+		{ key: "author", kind: "text", get: (i) => i.author, ...card },
+		{ key: "tag", kind: "text", get: (i) => i.tags, ...card },
+		{
+			key: "player",
+			kind: "text",
+			get: (i) => [i.name, ...(i.previous_usernames ?? [])],
+			...card
+		},
+		{ key: "downloads", kind: "number", get: (i) => i.downloads, ...card },
+		{ key: "updated", kind: "date", get: (i) => i.updated, ...card },
 		{
 			key: "is",
 			kind: "enum",
-			values: [{ value: "hidden", label: "Hidden", test: (i, ctx) => ctx.hidden.has(i.name) }]
+			values: [{ value: "hidden", label: "Hidden", test: (i, ctx) => ctx.hidden.has(i.name) }],
+			...card
+		},
+		{
+			key: "has",
+			kind: "has",
+			things: [
+				{
+					value: "tags",
+					label: "Tags",
+					test: (i) => i.tags.length > 0,
+					kinds: [{ value: "std", label: "std", test: (i) => i.tags.includes("std") }]
+				},
+				{ value: "players", label: "Players", test: (i) => i.players > 0, count: (i) => i.players }
+			],
+			...card
 		}
 	],
 	sorts: [
@@ -42,6 +64,7 @@ const make = (name: string, extra: Partial<Item> = {}): Item => ({
 	tags: [],
 	downloads: 0,
 	updated: 0,
+	players: 0,
 	...extra
 });
 const names = (text: string, items: Item[]) =>
@@ -57,24 +80,22 @@ describe("applyQuery date filters", () => {
 	it("matches ':' inside the period", () => {
 		expect(names("updated:2026-10", items)).toEqual(["inside"]);
 	});
-	it("'>' is on or after the period end", () => {
-		expect(names("updated:>2026-10", items)).toEqual(["after"]);
+	it("after() is on or after the period end", () => {
+		expect(names("updated:after(2026-10)", items)).toEqual(["after"]);
 	});
-	it("'>=' is on or after the period start", () => {
-		expect(names("updated:>=2026-10", items)).toEqual(["after", "inside"]);
+	it("before() is before the period start", () => {
+		expect(names("updated:before(2026-10)", items)).toEqual(["before"]);
 	});
-	it("'<' is before the period start", () => {
-		expect(names("updated:<2026-10", items)).toEqual(["before"]);
-	});
-	it("'<=' is before the period end", () => {
-		expect(names("updated:<=2026-10", items)).toEqual(["before", "inside"]);
+	it("a day works at the month edge", () => {
+		expect(names("updated:before(2026-11-01)", items)).toEqual(["before", "inside"]);
 	});
 });
 
 describe("applyQuery other filters", () => {
 	it("filters a number range", () => {
 		const items = [5, 50, 500].map((n) => make(`n${n}`, { downloads: n }));
-		expect(names("downloads:>10 downloads:<100", items)).toEqual(["n50"]);
+		expect(names("downloads:over(10) downloads:under(100)", items)).toEqual(["n50"]);
+		expect(names("downloads:over(50)", items)).toEqual(["n500"]);
 		expect(names("downloads:50", items)).toEqual(["n50"]);
 	});
 
@@ -96,6 +117,26 @@ describe("applyQuery other filters", () => {
 	it("negation excludes", () => {
 		const items = [make("a", { tags: ["std"] }), make("b", { tags: ["taiko"] })];
 		expect(names("-tag:std", items)).toEqual(["b"]);
+	});
+
+	it("has: tests a thing, a kind, and a count", () => {
+		const items = [
+			make("a", { tags: ["std"], players: 3 }),
+			make("b", { tags: ["taiko"], players: 1 }),
+			make("c")
+		];
+		expect(names("has:tags", items)).toEqual(["a", "b"]);
+		expect(names("has:tags:std", items)).toEqual(["a"]);
+		expect(names("!has:tags", items)).toEqual(["c"]);
+		expect(names("has:players(3)", items)).toEqual(["a"]);
+		expect(names("has:players(0)", items)).toEqual(["a", "b", "c"]);
+		expect(names("-has:players(1)", items)).toEqual(["c"]);
+	});
+
+	it("ignores half-typed and old-style filters but keeps the rest", () => {
+		const items = [make("a", { tags: ["std"], downloads: 500 }), make("b")];
+		expect(names("downloads:over( tag:std", items)).toEqual(["a"]);
+		expect(names("downloads:>100 tag:std", items)).toEqual(["a"]);
 	});
 
 	it("enum uses test with ctx", () => {
