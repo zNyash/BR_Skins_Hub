@@ -55,7 +55,54 @@ function parseHttpUrl(value: string): URL | null {
 	}
 }
 
-const bareHost = (url: URL) => url.hostname.replace(/^www\./, "");
+const bareHost = (url: URL) => url.hostname.replace(/^(www|m|mobile)\./, "");
+
+const platformOf = (url: URL) =>
+	(Object.keys(PLATFORMS) as Platform[]).find((p) => PLATFORMS[p].hosts.includes(bareHost(url)));
+
+const SCHEME = /^https?:\/\//i;
+const HOST_AND_PATH = /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
+
+// A URL as people paste it, with or without https://. Without it, only text with a path or a
+// known platform host counts, so a handle with a dot ("vitor.nyash") stays a handle.
+function parseLooseUrl(value: string): URL | null {
+	const text = value.trim();
+	if (SCHEME.test(text)) return parseHttpUrl(text);
+	if (!HOST_AND_PATH.test(text)) return null;
+	const url = parseHttpUrl(`https://${text}`);
+	return url && (text.includes("/") || platformOf(url)) ? url : null;
+}
+
+/**
+ * What a typed or pasted link is, when it's a URL: a platform profile becomes that platform with
+ * just the handle, another page on a platform keeps its full URL, any other site is a custom link.
+ * Null for a bare handle (or a platform URL with no handle yet): the chosen platform stays.
+ */
+export function detectLink(value: string): { type: LinkType; value: string } | null {
+	const url = parseLooseUrl(value);
+	if (!url) return null;
+	const type = platformOf(url);
+	if (!type) return { type: "custom", value: url.href };
+
+	const segments = url.pathname.split("/").filter(Boolean);
+	if (segments.length === 0) return null;
+	const [first] = segments;
+	const profile = segments.length === 1 && (type !== "youtube" || first.startsWith("@"));
+	return profile ? { type, value: first.replace(/^@/, "") } : { type, value: url.href };
+}
+
+/** A link as it's saved: platform URLs moved to their platform as a handle, handles without @. */
+export function normalizeLink(link: { type: LinkType; value: string }): {
+	type: LinkType;
+	value: string;
+} {
+	const value = link.value.trim();
+	const detected = detectLink(value);
+	if (detected) return detected;
+	if (link.type === "discord") return { type: "discord", value };
+	const bare = link.type === "custom" ? null : USERNAME.exec(value)?.[1];
+	return { type: link.type, value: bare ?? value };
+}
 
 /**
  * Turns a stored link (a full URL or a bare username, both exist in the data) into what the
@@ -66,7 +113,7 @@ export function linkTarget(type: LinkType, value: string): { href: string | null
 
 	if (type === "discord") return plain; // no profile URL: the button copies the username
 	if (type === "custom") {
-		const url = parseHttpUrl(value);
+		const url = parseLooseUrl(value);
 		return url ? { href: url.href, label: bareHost(url) } : plain;
 	}
 
@@ -76,7 +123,7 @@ export function linkTarget(type: LinkType, value: string): { href: string | null
 	const bare = USERNAME.exec(value)?.[1];
 	if (bare) return profile(bare);
 
-	const url = parseHttpUrl(value);
+	const url = parseLooseUrl(value);
 	if (!url || !platform.hosts.includes(bareHost(url))) return plain;
 
 	// Only a single path segment is a profile (`x.com/foo`, `youtube.com/@foo`). Longer paths

@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { MAX_OSK_BYTES } from "$lib/osk/osk";
 import {
+	playerLinks,
 	bio,
 	description,
 	deviceType,
@@ -33,6 +34,22 @@ describe("playerSkins", () => {
 
 	it("rejects bare ids", () => {
 		expect(v.safeParse(playerSkins, ["a"]).success).toBe(false);
+	});
+});
+
+describe("playerLinks", () => {
+	it("saves platform URLs as their platform's handle and drops blank rows", () => {
+		const links = v.parse(playerLinks, [
+			{ type: "custom", value: "twitch.tv/darkopticwolfs2" },
+			{ type: "twitch", value: "https://x.com/foo" },
+			{ type: "custom", value: "https://anilist.co/user/X/" },
+			{ type: "github", value: "  " }
+		]);
+		expect(links).toEqual([
+			{ type: "twitch", value: "darkopticwolfs2" },
+			{ type: "twitter", value: "foo" },
+			{ type: "custom", value: "https://anilist.co/user/X/" }
+		]);
 	});
 });
 

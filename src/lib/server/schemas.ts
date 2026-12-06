@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
+import { normalizeLink } from "$lib/links";
 import type { Id } from "$convex/_generated/dataModel";
 import { DESCRIPTION_MAX } from "$lib/limits";
 import { MAX_OSK_BYTES } from "$lib/osk/osk";
@@ -36,7 +37,7 @@ export const playerLinks = v.pipe(
 			value: v.pipe(v.string(), v.trim())
 		})
 	),
-	v.transform((list) => list.filter((link) => link.value !== ""))
+	v.transform((list) => list.filter((link) => link.value !== "").map(normalizeLink))
 );
 
 export const tags = v.pipe(v.array(v.string()), v.transform(normalizeTags));
