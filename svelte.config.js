@@ -9,6 +9,12 @@ const config = {
 	kit: {
 		// Vercel runs the server functions on Bun (without `runtime` the adapter picks Node).
 		adapter: adapter({ runtime: "experimental_bun1.x" }),
+		// The UI library (packages/ui) is source code too: type-check it with the app.
+		typescript: {
+			config: (config) => {
+				config.include.push("../packages/**/*.ts", "../packages/**/*.svelte");
+			}
+		},
 		alias: {
 			$convex: "./convex",
 			$comp: "./src/lib/components"

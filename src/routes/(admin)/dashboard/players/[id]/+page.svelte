@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { getPlayersList } from "../../context";
 	import EmptyState from "../../components/empty-state.svelte";
 	import PlayerForm from "./player-form.svelte";

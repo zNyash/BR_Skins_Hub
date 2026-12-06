@@ -1,0 +1,30 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"target": "esnext",
+		"verbatimModuleSyntax": true,
+		"isolatedModules": true,
+		"skipLibCheck": true,
+		"allowImportingTsExtensions": true,
+		"noEmit": true,
+		"lib": ["esnext", "DOM", "DOM.Iterable"],
+		"types": ["vite/client", "node"],
+		// Mirrors package.json "exports", so the shadcn CLI (which reads these) installs into the package.
+		"paths": {
+			"@brskins/ui": ["./src/components"],
+			"@brskins/ui/utils": ["./src/lib/utils.ts"],
+			"@brskins/ui/hue": ["./src/lib/hue.ts"],
+			"@brskins/ui/dates": ["./src/lib/dates.ts"],
+			"@brskins/ui/lib": ["./src/lib"],
+			"@brskins/ui/lib/*": ["./src/lib/*"],
+			"@brskins/ui/hooks": ["./src/lib/hooks"],
+			"@brskins/ui/hooks/*": ["./src/lib/hooks/*"],
+			"@brskins/ui/primitives": ["./src/primitives"],
+			"@brskins/ui/primitives/*": ["./src/primitives/*"],
+			"@brskins/ui/*": ["./src/components/*"]
+		}
+	},
+	"include": ["src/**/*.ts", "src/**/*.svelte"]
+}

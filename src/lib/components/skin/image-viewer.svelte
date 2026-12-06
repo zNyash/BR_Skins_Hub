@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { Dialog as DialogPrimitive } from "bits-ui";
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { wrapIndex } from "./viewer";
 
 	/** A skin's previews fullscreen: a top bar (name, count, download), the image, thumbnails. */

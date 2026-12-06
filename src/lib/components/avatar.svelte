@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { osuAvatar } from "$lib/osu";
-	import * as Avatar from "$comp/ui/avatar";
+	import * as Avatar from "@brskins/ui/primitives/avatar";
 
 	/** xs: skin card "used by" (24px), sm: list rows (40px), md: editor header (56px), lg: profile header (128px). */
 	type Size = "xs" | "sm" | "md" | "lg";

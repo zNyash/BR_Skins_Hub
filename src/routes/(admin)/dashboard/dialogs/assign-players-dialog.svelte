@@ -4,13 +4,13 @@
 	import type { Doc, Id } from "$convex/_generated/dataModel";
 	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { osuAvatar } from "$lib/osu";
-	import { cn, formatDate } from "$lib/utils";
-	import Icon from "$comp/icon.svelte";
+	import { cn, formatDate } from "@brskins/ui/utils";
+	import { Icon } from "@brskins/ui/icon";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import { Badge } from "$comp/ui/badge";
-	import * as Dialog from "$comp/ui/dialog";
-	import * as Tooltip from "$comp/ui/tooltip";
+	import { Button } from "@brskins/ui/primitives/button";
+	import { Badge } from "@brskins/ui/primitives/badge";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import * as Tooltip from "@brskins/ui/primitives/tooltip";
 
 	type Props = {
 		allPlayers: Doc<"players">[];

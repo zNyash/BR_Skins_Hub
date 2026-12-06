@@ -1,5 +1,5 @@
 import { beforeNavigate, goto } from "$app/navigation";
-import { askConfirm } from "$lib/confirm.svelte";
+import { askConfirm } from "@brskins/ui/confirm-dialog";
 
 type Editor = { isDirty: () => boolean; discard: () => void };
 

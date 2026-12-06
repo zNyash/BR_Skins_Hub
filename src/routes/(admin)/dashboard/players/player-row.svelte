@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Doc } from "$convex/_generated/dataModel";
 	import Avatar from "$comp/avatar.svelte";
-	import ListRow from "$comp/list-row.svelte";
+	import { ListRow } from "@brskins/ui/list-row";
 	import { setupFilled, timeAgo } from "../derive";
 
 	let {

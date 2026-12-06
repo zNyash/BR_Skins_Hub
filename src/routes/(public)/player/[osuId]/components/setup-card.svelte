@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import { cn } from "$lib/utils";
-	import Card from "$comp/card.svelte";
-	import Icon from "$comp/icon.svelte";
-	import { Badge } from "$comp/ui/badge";
-	import Button from "$comp/ui/button/button.svelte";
+	import { cn } from "@brskins/ui/utils";
+	import { Card } from "@brskins/ui/card";
+	import { Icon } from "@brskins/ui/icon";
+	import { Badge } from "@brskins/ui/primitives/badge";
+	import { Button } from "@brskins/ui/primitives/button";
 
 	let {
 		title,

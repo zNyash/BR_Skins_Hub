@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import PageHeading from "$comp/page-heading.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 
 	const isNotFound = $derived(page.status === 404);
 	// SvelteKit's own message for unknown urls is just "Not Found"; ours (e.g. "Player not found") say more.

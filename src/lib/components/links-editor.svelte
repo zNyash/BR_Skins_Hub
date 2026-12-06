@@ -1,10 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { detectLink, hasBlankLink, isBlankLink, normalizeLink, type LinkType } from "$lib/links";
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import { Input } from "$comp/ui/input";
-	import * as Select from "$comp/ui/select";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import { Input } from "@brskins/ui/primitives/input";
+	import * as Select from "@brskins/ui/primitives/select";
 
 	const LINK_TYPES: LinkType[] = [
 		"twitter",

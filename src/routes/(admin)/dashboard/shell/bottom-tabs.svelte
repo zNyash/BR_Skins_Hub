@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 
 	const tabs = [
 		{ href: resolve("/dashboard"), label: "Home", icon: "house", exact: true },

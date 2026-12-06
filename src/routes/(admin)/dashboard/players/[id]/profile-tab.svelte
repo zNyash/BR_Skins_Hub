@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { DESCRIPTION_MAX } from "$lib/limits";
-	import HuePicker from "$comp/hue-picker.svelte";
-	import { Input } from "$comp/ui/input";
-	import { Textarea } from "$comp/ui/textarea";
+	import { HuePicker } from "@brskins/ui/hue-picker";
+	import { Input } from "@brskins/ui/primitives/input";
+	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import TagInput from "../../dialogs/tag-input.svelte";
 	import type { PlayerDraft } from "./player-fields";
 

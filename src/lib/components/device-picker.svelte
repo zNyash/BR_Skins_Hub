@@ -4,11 +4,11 @@
 	import type { Id } from "$convex/_generated/dataModel";
 	import type { DeviceType } from "$convex/validators";
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import type { PickerDevice } from "$lib/setup/device-catalog";
-	import Icon from "$comp/icon.svelte";
-	import { Input } from "$comp/ui/input";
-	import * as Command from "$comp/ui/command";
+	import { Icon } from "@brskins/ui/icon";
+	import { Input } from "@brskins/ui/primitives/input";
+	import * as Command from "@brskins/ui/primitives/command";
 
 	let {
 		type,

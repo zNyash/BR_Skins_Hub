@@ -5,9 +5,9 @@
 	import { request } from "$lib/api";
 	import { readOsk } from "$lib/osk/osk";
 	import type { SkinWithPlayers } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import { Input } from "$comp/ui/input";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import { Input } from "@brskins/ui/primitives/input";
 	import { getSkinsList } from "../../context";
 	import EmptyState from "../../components/empty-state.svelte";
 	import TagChip from "../../components/tag-chip.svelte";

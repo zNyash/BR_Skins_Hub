@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
 	import type { Device } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
-	import ListRow from "$comp/list-row.svelte";
-	import { Badge } from "$comp/ui/badge";
+	import { Icon } from "@brskins/ui/icon";
+	import { ListRow } from "@brskins/ui/list-row";
+	import { Badge } from "@brskins/ui/primitives/badge";
 	import { formatArea } from "../derive";
 
 	let { device, href, current }: { device: Device; href: string; current: boolean } = $props();

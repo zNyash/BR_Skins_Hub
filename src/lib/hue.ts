@@ -1,7 +1,4 @@
-export function clampHue(value: unknown): number | null {
-	if (typeof value !== "number" || !Number.isFinite(value)) return null;
-	return Math.min(360, Math.max(0, value));
-}
+import { clampHue } from "@brskins/ui/hue";
 
 export function pickHue(
 	pageHue: unknown,
@@ -15,11 +12,4 @@ export function pickHue(
 	// a player without one gets the site default, never the visitor's color.
 	if (pageHue !== undefined) return clampHue(pageHue);
 	return useMyColor ? clampHue(userHue) : null;
-}
-
-export function parseHue(input: string): number | null {
-	const text = input.trim();
-	if (text === "") return null;
-	const value = Number(text);
-	return Number.isFinite(value) ? clampHue(Math.round(value)) : null;
 }

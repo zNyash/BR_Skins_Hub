@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
 	import UserIcon from "./user-icon.svelte";
 
 	let { isFloating }: { isFloating: boolean } = $props();

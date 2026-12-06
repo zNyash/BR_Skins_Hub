@@ -11,10 +11,10 @@
 		type Setup,
 		type Shape
 	} from "$lib/setup/setup";
-	import { cn } from "$lib/utils";
-	import FadeText from "$comp/fade-text.svelte";
-	import Icon from "$comp/icon.svelte";
-	import { Badge, type BadgeVariant } from "$comp/ui/badge";
+	import { cn } from "@brskins/ui/utils";
+	import { FadeText } from "@brskins/ui/fade-text";
+	import { Icon } from "@brskins/ui/icon";
+	import { Badge, type BadgeVariant } from "@brskins/ui/primitives/badge";
 	import FilterChips from "../../../../(public)/player/[osuId]/components/tablet-filter-chips.svelte";
 	import SetupCard from "../../../../(public)/player/[osuId]/components/setup-card.svelte";
 	import { CARD_INFO } from "$lib/setup/setup";

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import type { PlayerSkin } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
-	import Badge from "$comp/ui/badge/badge.svelte";
+	import { Badge } from "@brskins/ui/primitives/badge";
 	import { othersTitle, skinMeta } from "../skin-card-meta";
 	import SkinOptions from "./skin-options.svelte";
 

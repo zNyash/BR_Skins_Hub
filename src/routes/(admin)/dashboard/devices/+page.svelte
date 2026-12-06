@@ -1,6 +1,6 @@
 <script lang="ts">
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { getDevicesList } from "../context";
 	import EmptyState from "../components/empty-state.svelte";
 

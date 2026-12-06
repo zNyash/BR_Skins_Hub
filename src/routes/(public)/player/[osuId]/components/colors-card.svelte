@@ -2,8 +2,8 @@
 	import { toast } from "svelte-sonner";
 	import { huePreview } from "$lib/hue-preview.svelte";
 	import type { PlayerWithSkins } from "$lib/types";
-	import HuePicker from "$comp/hue-picker.svelte";
-	import Card from "$comp/card.svelte";
+	import { HuePicker } from "@brskins/ui/hue-picker";
+	import { Card } from "@brskins/ui/card";
 	import { errorMessage, saveProfile } from "../save-profile";
 
 	// The slider fires `change` on every arrow-key step, so its save waits until the value has

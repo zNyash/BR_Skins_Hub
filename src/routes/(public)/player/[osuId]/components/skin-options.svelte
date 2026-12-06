@@ -3,9 +3,9 @@
 	import { invalidate } from "$app/navigation";
 	import { MODS, orderMods, type Mod } from "$convex/lib/playerSkins";
 	import type { PlayerSkin } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
-	import * as Popover from "$comp/ui/popover";
-	import { Switch } from "$comp/ui/switch";
+	import { Icon } from "@brskins/ui/icon";
+	import * as Popover from "@brskins/ui/primitives/popover";
+	import { Switch } from "@brskins/ui/primitives/switch";
 	import { saveSkin } from "../save-skin";
 
 	let {

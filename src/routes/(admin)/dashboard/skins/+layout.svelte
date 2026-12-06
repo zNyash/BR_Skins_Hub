@@ -6,10 +6,10 @@
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 	import { chipValue, setChip } from "$lib/search/edit";
 	import FilterChips from "$comp/search/filter-chips.svelte";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { setDashboardQuery, setSkinsList } from "../context";
 	import { DASHBOARD_SKIN_LIST, SKIN_FILTERS } from "../derive";
 	import SkinCreatorDialog from "../dialogs/skin-creator-dialog.svelte";

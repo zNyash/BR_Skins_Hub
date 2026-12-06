@@ -11,11 +11,11 @@
 		type CardId,
 		type Shape
 	} from "$lib/setup/setup";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import type { PlayerWithSkins } from "$lib/types";
-	import FadeText from "$comp/fade-text.svelte";
-	import Icon from "$comp/icon.svelte";
-	import { Badge, type BadgeVariant } from "$comp/ui/badge";
+	import { FadeText } from "@brskins/ui/fade-text";
+	import { Icon } from "@brskins/ui/icon";
+	import { Badge, type BadgeVariant } from "@brskins/ui/primitives/badge";
 	import FilterChips from "./tablet-filter-chips.svelte";
 	import SetupCard from "./setup-card.svelte";
 	import TabletDiagram from "./tablet-diagram.svelte";

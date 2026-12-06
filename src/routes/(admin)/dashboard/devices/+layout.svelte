@@ -8,10 +8,10 @@
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 	import { chipValue, setChip } from "$lib/search/edit";
 	import FilterChips from "$comp/search/filter-chips.svelte";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { setDashboardQuery, setDevicesList } from "../context";
 	import { DEVICE_FILTERS, syncSummary } from "../derive";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";

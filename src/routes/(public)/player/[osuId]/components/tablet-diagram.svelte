@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { diagramRatio, tabletDiagram, type Setup } from "$lib/setup/setup";
-	import { cn } from "$lib/utils";
-	import Popover from "$comp/popover.svelte";
+	import { cn } from "@brskins/ui/utils";
+	import { Popover } from "@brskins/ui/popover";
 
 	/**
 	 * Fills whatever slot it's given and never decides the card's height: the drawing keeps the

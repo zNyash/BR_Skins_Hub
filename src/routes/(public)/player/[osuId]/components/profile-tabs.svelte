@@ -8,15 +8,15 @@
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "$lib/actions/sortable";
 	import { request } from "$lib/api";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import { hasSetup, type CardId } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
-	import * as Tabs from "$comp/ui/tabs";
-	import { Toggle } from "$comp/ui/toggle";
+	import { Icon } from "@brskins/ui/icon";
+	import * as Tabs from "@brskins/ui/primitives/tabs";
+	import { Toggle } from "@brskins/ui/primitives/toggle";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
-	import Button from "$comp/ui/button/button.svelte";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { rememberEditMode } from "../edit-mode";
 	import {
 		hasDescription,

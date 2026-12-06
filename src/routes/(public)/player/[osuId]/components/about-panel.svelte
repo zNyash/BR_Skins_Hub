@@ -2,10 +2,10 @@
 	import { toast } from "svelte-sonner";
 	import { DESCRIPTION_MAX } from "$lib/limits";
 	import type { PlayerWithSkins } from "$lib/types";
-	import Card from "$comp/card.svelte";
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import { Textarea } from "$comp/ui/textarea";
+	import { Card } from "@brskins/ui/card";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import { hasDescription } from "../profile-tabs";
 	import { errorMessage, saveProfile } from "../save-profile";
 	import { guardUnsaved } from "../unsaved-guard.svelte";

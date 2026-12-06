@@ -9,10 +9,10 @@
 	import { suggest, type Suggestion } from "$lib/search/suggest";
 	import { modKey } from "$lib/components/search/platform";
 	import type { ListQuery } from "$lib/hooks/list-query.svelte";
-	import Icon from "$comp/icon.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Command from "$comp/ui/command";
-	import * as InputGroup from "$comp/ui/input-group";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as Command from "@brskins/ui/primitives/command";
+	import * as InputGroup from "@brskins/ui/primitives/input-group";
 
 	let {
 		list,

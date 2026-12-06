@@ -5,8 +5,8 @@
 	import { pickHue } from "$lib/hue";
 	import { transitionKind } from "$lib/transition";
 	import { huePreview } from "$lib/hue-preview.svelte";
-	import ConfirmDialog from "$comp/confirm-dialog.svelte";
-	import { Toaster } from "$comp/ui/sonner";
+	import { ConfirmDialog } from "@brskins/ui/confirm-dialog";
+	import { Toaster } from "@brskins/ui/primitives/sonner";
 	import "./layout.css";
 
 	let { data, children } = $props();

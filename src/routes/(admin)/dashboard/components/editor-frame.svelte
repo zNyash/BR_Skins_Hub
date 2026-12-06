@@ -2,10 +2,10 @@
 	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
 	import type { Snippet } from "svelte";
-	import Icon from "$comp/icon.svelte";
-	import Popover from "$comp/popover.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import * as Tabs from "$comp/ui/tabs";
+	import { Icon } from "@brskins/ui/icon";
+	import { Popover } from "@brskins/ui/popover";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as Tabs from "@brskins/ui/primitives/tabs";
 	import { getDashboardQuery } from "../context";
 	import { editorTabHref, type EditorTab } from "../derive";
 
