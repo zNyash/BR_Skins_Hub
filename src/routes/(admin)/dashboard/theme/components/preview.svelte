@@ -20,7 +20,7 @@
 		.join(", ")})`;
 
 	let wrapperEl = $state<HTMLElement>();
-	// Only used while the preview sits above the controls (narrow page): it can fold away.
+	// Phones only: the preview sits above the controls there, so it can fold away.
 	let open = $state(true);
 	let tab = $state("about");
 
@@ -40,14 +40,14 @@
 <section
 	bind:this={wrapperEl}
 	aria-label="Preview"
-	class="flex flex-col gap-3 rounded-xl bg-background p-3 text-body text-foreground shadow-[0_0_0_1px_var(--layer-3)] @min-[1000px]:gap-4 @min-[1000px]:p-4"
+	class="@container flex flex-col gap-3 rounded-xl bg-background p-3 text-body text-foreground shadow-[0_0_0_1px_var(--layer-3)] min-[900px]:gap-4 min-[900px]:p-4"
 	{style}
 >
 	<div class="flex flex-wrap items-center gap-3">
-		<!-- Narrow: the title is the fold toggle. Wide: plain title. -->
+		<!-- Phones: the title is the fold toggle. Desktop: plain title. -->
 		<button
 			type="button"
-			class="-m-3 flex min-h-11 flex-1 items-center gap-2 rounded-xl p-3 text-left text-body-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color @min-[1000px]:hidden"
+			class="-m-3 flex min-h-11 flex-1 items-center gap-2 rounded-xl p-3 text-left text-body-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color min-[900px]:hidden"
 			aria-expanded={open}
 			onclick={() => (open = !open)}
 		>
@@ -64,18 +64,18 @@
 				)}
 			/>
 		</button>
-		<span class="hidden items-center gap-3 @min-[1000px]:flex">
+		<span class="hidden items-center gap-3 min-[900px]:flex">
 			<span class="font-semibold">Preview</span>
 			<span class="text-caption text-text-muted">draft theme</span>
 		</span>
-		<span class="hidden flex-1 @min-[1000px]:block"></span>
+		<span class="hidden flex-1 min-[900px]:block"></span>
 		<label
 			class={cn(
-				"flex w-full items-center gap-3 text-caption text-text-muted @min-[1000px]:w-auto",
-				!open && "@max-[999px]:hidden"
+				"flex w-full items-center gap-3 text-caption text-text-muted min-[900px]:w-auto",
+				!open && "max-[899px]:hidden"
 			)}
 		>
-			<span class="hidden @min-[1000px]:inline">Page hue</span>
+			<span class="hidden min-[900px]:inline">Page hue</span>
 			<input
 				type="range"
 				min="0"
@@ -83,7 +83,7 @@
 				step="1"
 				aria-label="Preview hue"
 				bind:value={hue}
-				class="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-accent-color @min-[1000px]:w-48 @min-[1000px]:flex-none"
+				class="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-accent-color min-[900px]:w-48 min-[900px]:flex-none"
 				style:background={TRACK}
 			/>
 			<Input
@@ -91,51 +91,51 @@
 				min="0"
 				max="360"
 				aria-label="Preview hue value"
-				class="h-11 w-20 bg-layer-2 @min-[1000px]:h-8 @min-[1000px]:w-16"
+				class="h-11 w-20 bg-layer-2 min-[900px]:h-8 min-[900px]:w-16"
 				value={hue}
 				onchange={fromNumber}
 			/>
 		</label>
 	</div>
 
-	<div class={cn("flex flex-col gap-3 @min-[1000px]:gap-4", !open && "@max-[999px]:hidden")}>
+	<div class={cn("flex flex-col gap-3 min-[900px]:gap-4", !open && "max-[899px]:hidden")}>
 		<!-- Layer staircase -->
-		<div class="grid grid-cols-7 overflow-hidden rounded-md @min-[1000px]:rounded-lg">
+		<div class="grid grid-cols-7 overflow-hidden rounded-md @min-[480px]:rounded-lg">
 			{#each LAYER_NAMES as name, i (name)}
 				<div
 					class={cn(
-						"h-10 text-caption @min-[1000px]:h-auto @min-[1000px]:px-2 @min-[1000px]:pt-8 @min-[1000px]:pb-2",
+						"h-10 text-caption @min-[480px]:h-auto @min-[480px]:px-2 @min-[480px]:pt-8 @min-[480px]:pb-2",
 						i >= 5 ? "text-text" : "text-text-muted"
 					)}
 					style:background="var(--{name})"
 				>
-					<span class="sr-only @min-[1000px]:not-sr-only">{name}</span>
+					<span class="sr-only @min-[480px]:not-sr-only">{name}</span>
 				</div>
 			{/each}
 		</div>
 
-		<div class="grid gap-4 @min-[1000px]:grid-cols-2">
+		<div class="grid gap-4 @min-[600px]:grid-cols-2">
 			<div
 				data-testid="sample-card"
-				class="flex flex-col gap-2 rounded-lg bg-card p-3 @min-[1000px]:gap-3 @min-[1000px]:p-4"
+				class="flex flex-col gap-2 rounded-lg bg-card p-3 min-[900px]:gap-3 min-[900px]:p-4"
 			>
 				<span class="text-card-title text-accent-color">whitecat</span>
-				<span class="hidden @min-[1000px]:inline">Plays on a Wacom CTL-472, area 72 × 45 mm.</span>
+				<span class="hidden min-[900px]:inline">Plays on a Wacom CTL-472, area 72 × 45 mm.</span>
 				<span class="text-caption text-text-muted">Joined 3 months ago</span>
-				<label class="hidden flex-col gap-1 text-label @min-[1000px]:flex">
+				<label class="hidden flex-col gap-1 text-label min-[900px]:flex">
 					Display name
 					<Input value="whitecat" class="bg-layer-2" />
 				</label>
 				<div class="flex flex-wrap gap-2">
 					<Button>Save</Button>
 					<Button variant="secondary">Cancel</Button>
-					<Button variant="ghost" class="hidden @min-[1000px]:inline-flex">Ghost</Button>
-					<Button variant="destructive" class="hidden @min-[1000px]:inline-flex">Delete</Button>
-					<Button variant="link" class="hidden @min-[1000px]:inline-flex">Link</Button>
+					<Button variant="ghost" class="hidden min-[900px]:inline-flex">Ghost</Button>
+					<Button variant="destructive" class="hidden min-[900px]:inline-flex">Delete</Button>
+					<Button variant="link" class="hidden min-[900px]:inline-flex">Link</Button>
 				</div>
 			</div>
 
-			<div class="hidden flex-col gap-3 @min-[1000px]:flex">
+			<div class="hidden flex-col gap-3 min-[900px]:flex">
 				<Tabs.Root bind:value={tab}>
 					<Tabs.List variant="line" aria-label="Sample tabs">
 						<Tabs.Trigger value="about">About</Tabs.Trigger>
@@ -172,7 +172,7 @@
 			</div>
 		</div>
 
-		<div class="hidden flex-wrap items-center gap-3 @min-[1000px]:flex">
+		<div class="hidden flex-wrap items-center gap-3 min-[900px]:flex">
 			<!-- A static stand-in for a toast, with the Toaster's own colors (sonner primitive). -->
 			<div class="flex items-center gap-2 rounded-md bg-layer-2 p-4 text-text shadow-float">
 				<Icon name="circle-check" class="size-4 text-success" />

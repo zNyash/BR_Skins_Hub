@@ -75,16 +75,16 @@
 </script>
 
 <div class="@container h-full overflow-y-auto p-4 min-[900px]:p-6">
-	<div class="flex flex-col gap-4 @min-[1000px]:gap-6">
+	<div class="flex flex-col gap-4 min-[900px]:gap-6">
 		<header class="flex flex-wrap items-center justify-between gap-3">
 			<div class="flex min-w-0 flex-1 flex-col gap-1">
 				<h1 class="text-page-title">Theme</h1>
-				<p class="hidden text-caption text-text-muted @min-[720px]:block">
+				<p class="hidden text-caption text-text-muted min-[900px]:block">
 					Draft saved in this browser
 				</p>
 			</div>
 			<div class="flex flex-wrap gap-2">
-				<div class="hidden gap-2 @min-[720px]:flex">
+				<div class="hidden gap-2 min-[900px]:flex">
 					<Button variant="ghost" onclick={reset}>
 						<Icon name="rotate-ccw" />
 						Reset to default
@@ -98,7 +98,7 @@
 						Copy JSON
 					</Button>
 				</div>
-				<div class="@min-[720px]:hidden">
+				<div class="min-[900px]:hidden">
 					<DropdownMenu.Root>
 						<DropdownMenu.Trigger>
 							{#snippet child({ props })}
