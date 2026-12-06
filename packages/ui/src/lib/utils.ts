@@ -14,7 +14,7 @@ export const twMergeConfig = {
 	extend: {
 		classGroups: {
 			shadow: [{ shadow: ["float"] }],
-			duration: [{ duration: ["fast", "base"] }],
+			duration: [{ duration: ["fast", "base", "slow"] }],
 			"font-size": [
 				{
 					text: [

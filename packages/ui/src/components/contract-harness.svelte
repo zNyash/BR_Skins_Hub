@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Card } from "./card";
+	import { CurveEditor } from "./curve-editor";
 	import { FadeText } from "./fade-text";
 	import { Icon } from "./icon";
 	import { ListRow } from "./list-row";
@@ -15,6 +16,14 @@
 
 {#if name === "card"}
 	<Card bind:ref class="contract-x" data-testid="root">body</Card>
+{:else if name === "curve-editor"}
+	<CurveEditor
+		bind:ref
+		value={[0.4, 0.25, 0.8, 0.95]}
+		label="Curve"
+		class="contract-x"
+		data-testid="root"
+	/>
 {:else if name === "fade-text"}
 	<FadeText bind:ref text="Some text" class="contract-x" data-testid="root" />
 {:else if name === "icon"}
