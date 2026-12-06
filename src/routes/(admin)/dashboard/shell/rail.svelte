@@ -55,7 +55,7 @@
 <div class="relative z-20 shrink-0" style:width="{pinned ? width : RAIL_PX}px">
 	<nav
 		aria-label="Dashboard"
-		class="group absolute inset-y-0 left-0 flex flex-col gap-1 overflow-hidden bg-layer-1 p-2 transition-[width] duration-base {pinned
+		class="group absolute inset-y-0 left-0 flex flex-col gap-1 overflow-hidden bg-layer-1 p-2 transition-[width] duration-base ease-out has-[:focus-visible]:transition-none {pinned
 			? ''
 			: 'w-16 hover:w-(--rail-w) hover:shadow-float has-[:focus-visible]:w-(--rail-w) has-[:focus-visible]:shadow-float'}"
 		style:--rail-w="{width}px"
@@ -68,9 +68,15 @@
 				aria-current={isActive(item) ? "page" : undefined}
 			>
 				<Icon name={item.icon} class="size-5 shrink-0" />
-				<span class="flex-1 transition-opacity {label}">{item.label}</span>
+				<span
+					class="flex-1 transition-opacity duration-base group-has-[:focus-visible]:transition-none {label}"
+					>{item.label}</span
+				>
 				{#if item.count !== null}
-					<span class="text-caption tabular-nums transition-opacity {label}">{item.count}</span>
+					<span
+						class="text-caption tabular-nums transition-opacity duration-base group-has-[:focus-visible]:transition-none {label}"
+						>{item.count}</span
+					>
 				{/if}
 			</a>
 		{/each}
@@ -83,13 +89,18 @@
 				onclick={onTogglePin}
 			>
 				<Icon name={pinned ? "pin-off" : "pin"} class="size-5 shrink-0" />
-				<span class="flex-1 text-left transition-opacity {label}">
+				<span
+					class="flex-1 text-left transition-opacity duration-base group-has-[:focus-visible]:transition-none {label}"
+				>
 					{pinned ? "Unpin sidebar" : "Pin sidebar"}
 				</span>
 			</button>
 			<a href={resolve("/")} class={row}>
 				<Icon name="arrow-left" class="size-5 shrink-0" />
-				<span class="flex-1 transition-opacity {label}">Back to site</span>
+				<span
+					class="flex-1 transition-opacity duration-base group-has-[:focus-visible]:transition-none {label}"
+					>Back to site</span
+				>
 			</a>
 		</div>
 

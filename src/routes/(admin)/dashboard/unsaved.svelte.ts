@@ -9,6 +9,7 @@ const SHAKE_MS = 600;
 let editor = $state.raw<Editor | null>(null);
 let saving = $state(false);
 let shaking = $state(false);
+let shakes = $state(0);
 let shakeTimer: ReturnType<typeof setTimeout> | undefined;
 
 export const unsaved = {
@@ -21,9 +22,13 @@ export const unsaved = {
 	get shaking() {
 		return shaking;
 	},
+	get shakes() {
+		return shakes;
+	},
 	shake() {
 		clearTimeout(shakeTimer);
 		shaking = true;
+		shakes++;
 		shakeTimer = setTimeout(() => (shaking = false), SHAKE_MS);
 	},
 	reset() {
