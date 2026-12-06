@@ -7,6 +7,7 @@ import {
 	deviceType,
 	hue,
 	oskSize,
+	playerSkinPatch,
 	playerSkins,
 	positiveMm,
 	setupPatch,
@@ -217,5 +218,13 @@ describe("positiveMm", () => {
 			expect(result.success).toBe(false);
 			expect(result.issues?.[0].message).toBe("must be a positive number");
 		}
+	});
+});
+
+describe("playerSkinPatch", () => {
+	it("accepts a skin patch and rejects unknown mods and keys", () => {
+		expect(v.safeParse(playerSkinPatch, { main: true, mods: ["HD"] }).success).toBe(true);
+		expect(v.safeParse(playerSkinPatch, { mods: ["XX"] }).success).toBe(false);
+		expect(v.safeParse(playerSkinPatch, { order: 1 }).success).toBe(false);
 	});
 });

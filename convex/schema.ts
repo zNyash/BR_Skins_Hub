@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { modValidator } from "./lib/playerSkins";
 import { deviceFields, deviceType, playerLink, playerSetup, profileTab } from "./validators";
 
 export default defineSchema({
@@ -47,7 +48,9 @@ export default defineSchema({
 		skin_id: v.id("skins"),
 		/** Lower shows first. Missing = falls back to date order (newest first). */
 		position: v.optional(v.number()),
-		hidden: v.optional(v.boolean())
+		hidden: v.optional(v.boolean()),
+		main: v.optional(v.boolean()),
+		mods: v.optional(v.array(modValidator))
 	})
 		.index("by_player", ["player_id"])
 		.index("by_skin", ["skin_id"])

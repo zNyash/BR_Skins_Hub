@@ -3,6 +3,7 @@ import { query, type QueryCtx } from "./_generated/server";
 import { adminMutation, fail, isAdmin, serverMutation } from "./lib/functions";
 import { deleteRelations, setPlayerSkins } from "./lib/relations";
 import { isSameSet, sortPlayerSkins } from "./lib/order";
+import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
@@ -36,11 +37,27 @@ export const get = query({
 			.withIndex("by_player", (q) => q.eq("player_id", player._id))
 			.collect();
 		const entries = await Promise.all(
-			relations.map(async (r) => ({
-				skin: await ctx.db.get(r.skin_id),
-				position: r.position,
-				hidden: r.hidden ?? false
-			}))
+			relations.map(async (r) => {
+				const users = await ctx.db
+					.query("playerSkins")
+					.withIndex("by_skin", (q) => q.eq("skin_id", r.skin_id))
+					.collect();
+				const people = await Promise.all(
+					users.filter((u) => u.player_id !== player._id).map((u) => ctx.db.get(u.player_id))
+				);
+				const byId = new Map(people.flatMap((p) => (p ? [[p._id as string, p]] : [])));
+				return {
+					skin: await ctx.db.get(r.skin_id),
+					position: r.position,
+					hidden: r.hidden ?? false,
+					main: r.main ?? false,
+					mods: r.mods ?? [],
+					others: otherPlayers(users, byId, player._id).map((p) => ({
+						osu_id: p.osu_id,
+						name: p.name
+					}))
+				};
+			})
 		);
 		const existing = entries.filter((e): e is typeof e & { skin: Doc<"skins"> } => e.skin !== null);
 
@@ -48,6 +65,9 @@ export const get = query({
 		const skins = sortPlayerSkins(existing).map((e, order) => ({
 			...e.skin,
 			hidden: e.hidden,
+			main: e.main,
+			mods: e.mods,
+			others: e.others,
 			order
 		}));
 
@@ -211,6 +231,38 @@ export const updateSetup = serverMutation({
 			setup: applySetupPatch(player.setup, linked.patch),
 			updated_at: Date.now()
 		});
+	}
+});
+
+/** A player's main/hidden/mods flags on one of their skins, by the player themself or an admin. */
+export const updateSkin = serverMutation({
+	args: {
+		actor_osu_id: v.number(),
+		id: v.string(),
+		skin_id: v.string(),
+		main: v.optional(v.boolean()),
+		hidden: v.optional(v.boolean()),
+		mods: v.optional(v.array(modValidator))
+	},
+	handler: async (ctx, { actor_osu_id, id, skin_id, ...flags }) => {
+		const playerId = normalizePlayerId(ctx, id);
+		const skinId = ctx.db.normalizeId("skins", skin_id) ?? fail(404, "Skin not found");
+
+		if (!isAdmin(actor_osu_id)) {
+			const authUser = await ctx.db
+				.query("authUsers")
+				.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
+				.unique();
+			if (authUser?.player_id !== playerId) fail(403, "You can only edit your own skins");
+		}
+
+		const relation = await ctx.db
+			.query("playerSkins")
+			.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skinId))
+			.unique();
+		if (!relation) fail(404, "This player doesn't use that skin");
+
+		await ctx.db.patch(relation._id, skinPatch(flags));
 	}
 });
 
