@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
 import { sveltekit } from "@sveltejs/kit/vite";
-import { bundledIcons } from "./src/lib/icons/vite-plugin";
+import { bundledIcons } from "@brskins/ui/vite";
 
 export default defineConfig({
 	plugins: [tailwindcss(), bundledIcons(), sveltekit()],
