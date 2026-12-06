@@ -55,6 +55,12 @@ describe("parseColor", () => {
 		expect(c.alpha).toBe(0.6);
 	});
 
+	it("clamps oklch lightness and chroma", () => {
+		expect(parseColor("oklch(500% 0.1 0)")!.l).toBe(100);
+		expect(parseColor("oklch(-5% 0.1 0)")!.l).toBe(0);
+		expect(parseColor("oklch(75% -1 0)")!.c).toBe(0);
+	});
+
 	it("accepts whitespace and uppercase", () => {
 		expect(parseColor("  #FF0000 ")).not.toBeNull();
 		expect(parseColor(" RGB(255 0 0) ")).not.toBeNull();

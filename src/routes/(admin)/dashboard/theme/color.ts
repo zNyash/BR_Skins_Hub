@@ -128,7 +128,12 @@ function parseOklchFn(body: string): Oklch | null {
 	if (!num.test(hue)) return null;
 	const alpha = parseAlpha(args.alpha);
 	if (alpha === null) return null;
-	return { l, c: parseFloat(cs), h: ((parseFloat(hue) % 360) + 360) % 360, alpha };
+	return {
+		l: Math.min(100, Math.max(0, l)),
+		c: Math.max(0, parseFloat(cs)),
+		h: ((parseFloat(hue) % 360) + 360) % 360,
+		alpha
+	};
 }
 
 export function parseColor(input: string): Oklch | null {
