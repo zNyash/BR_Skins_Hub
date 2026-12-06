@@ -31,6 +31,30 @@ describe("draft storage", () => {
 		expect(loadDraft(memoryStorage({ [DRAFT_KEY]: JSON.stringify(bad) }))).toEqual(DEFAULT_THEME);
 	});
 
+	it("falls back to the default when a key is missing", () => {
+		const partial: Partial<typeof DEFAULT_THEME> = structuredClone(DEFAULT_THEME);
+		delete partial.radius;
+		const stored = memoryStorage({ [DRAFT_KEY]: JSON.stringify(partial) });
+		expect(loadDraft(stored)).toEqual(DEFAULT_THEME);
+	});
+
+	it("falls back to the default when there is no localStorage", () => {
+		const saved = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+		Object.defineProperty(globalThis, "localStorage", {
+			configurable: true,
+			get: () => {
+				throw new ReferenceError("localStorage is not defined");
+			}
+		});
+		try {
+			expect(loadDraft()).toEqual(DEFAULT_THEME);
+			expect(() => saveDraft(DEFAULT_THEME)).not.toThrow();
+		} finally {
+			if (saved) Object.defineProperty(globalThis, "localStorage", saved);
+			else delete (globalThis as { localStorage?: Storage }).localStorage;
+		}
+	});
+
 	it("falls back to the default when nothing is stored", () => {
 		expect(loadDraft(memoryStorage())).toEqual(DEFAULT_THEME);
 	});
