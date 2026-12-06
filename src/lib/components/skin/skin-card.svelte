@@ -1,38 +1,42 @@
 <script lang="ts">
+	import { resolve } from "$app/paths";
 	import type { Doc } from "$convex/_generated/dataModel";
-	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
-	import { formatDay } from "$lib/dates";
 	import { cn } from "$lib/utils";
+	import Avatar from "$comp/avatar.svelte";
 	import Icon from "$comp/icon.svelte";
-	import RelativeTime from "$comp/relative-time.svelte";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
-	import Popover from "$comp/popover.svelte";
+	import AvatarGroup from "$comp/ui/avatar/avatar-group.svelte";
 	import Badge from "$comp/ui/badge/badge.svelte";
-	import Button from "$comp/ui/button/button.svelte";
-	import Separator from "$comp/ui/separator/separator.svelte";
 
-	let { skin, hidden = false }: { skin: Doc<"skins">; hidden?: boolean } = $props();
+	type CardPlayer = { osu_id: number; name: string };
 
-	const clipboard = useCopyLink();
+	let {
+		skin,
+		players = [],
+		hidden = false
+	}: {
+		skin: Doc<"skins">;
+		/** Who uses the skin, shown as "used by" avatars. Left empty on a player's own page. */
+		players?: CardPlayer[];
+		/** The player hid this skin from their page; shown dimmed when revealed. */
+		hidden?: boolean;
+	} = $props();
 
-	let nameEl = $state<HTMLElement>();
-	let nameCut = $state(false);
-
-	$effect(() => {
-		const el = nameEl;
-		if (!el) return;
-		const check = () => (nameCut = el.scrollWidth > el.clientWidth);
-		check();
-		const observer = new ResizeObserver(check);
-		observer.observe(el);
-		return () => observer.disconnect();
-	});
+	const MAX_AVATARS = 3;
+	const shownPlayers = $derived(players.slice(0, MAX_AVATARS));
+	const usedBy = $derived(
+		players.length === 0
+			? ""
+			: players.length === 1
+				? players[0].name
+				: `${players[0].name} +${players.length - 1}`
+	);
 </script>
 
-<div
-	class="relative flex flex-col items-center justify-center overflow-clip rounded-lg bg-layer-1 ring-accent-color transition-colors duration-fast hover:bg-layer-2"
+<article
+	class="group/card relative flex flex-col overflow-clip rounded-lg bg-layer-1 transition-colors duration-fast hover:bg-layer-2 has-[a:focus-visible]:bg-layer-2 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent-color"
 >
-	<div class={cn("w-full", hidden && "brightness-60 grayscale")}>
+	<div class={cn(hidden && "brightness-60 grayscale")}>
 		<ImageCarousel {skin} />
 	</div>
 
@@ -46,48 +50,35 @@
 		</Badge>
 	{/if}
 
-	<div class={cn("flex w-full flex-col p-1 px-2 pb-1", hidden && "opacity-60")}>
-		<!-- Only a cut-off name is a button (for its popover): text in a button can't be selected. -->
-		{#if nameCut}
-			<Popover class="px-2 py-1">
-				{#snippet trigger(props)}
-					<button {...props} type="button" class="w-fit max-w-full text-start popover-trigger">
-						<p bind:this={nameEl} class="truncate">{skin.name}</p>
-					</button>
-				{/snippet}
-				<p>{skin.name}</p>
-			</Popover>
-		{:else}
-			<p bind:this={nameEl} class="truncate">{skin.name}</p>
-		{/if}
+	<!-- The title link stretches over this whole area, so the card is one target below the image. -->
+	<div class={cn("relative flex flex-1 flex-col gap-2 p-2", hidden && "opacity-60")}>
+		<a
+			href={resolve("/(public)/skins/[skinId]", { skinId: skin._id })}
+			class="line-clamp-2 outline-none after:absolute after:inset-0"
+		>
+			{skin.name}
+		</a>
 
-		<Separator class="mt-1 mb-2 bg-layer-5" />
+		<div class="mt-auto flex items-center gap-2 text-caption text-text-muted">
+			{#if shownPlayers.length > 0}
+				<AvatarGroup
+					class="-space-x-1.5 *:data-[slot=avatar]:ring-layer-1 group-hover/card:*:data-[slot=avatar]:ring-layer-2"
+				>
+					{#each shownPlayers as player (player.osu_id)}
+						<Avatar osuId={player.osu_id} size="xs" />
+					{/each}
+				</AvatarGroup>
+				<span class="min-w-0 truncate">
+					<span class="sr-only">Used by</span>
+					{usedBy}
+				</span>
+			{/if}
 
-		<span class="flex items-center gap-1">
-			<span class="flex gap-1">
-				<Icon name="arrow-down-to-line" class="size-4 text-text-muted" />
-				<p class="text-xs text-text-muted">{skin.download_count}</p>
+			<span class="ml-auto flex shrink-0 items-center gap-1 tabular-nums">
+				<Icon name="arrow-down-to-line" class="size-4" />
+				{skin.download_count.toLocaleString("en-US")}
+				<span class="sr-only">downloads</span>
 			</span>
-
-			<Popover class="px-2 py-1">
-				{#snippet trigger(props)}
-					<button {...props} type="button" class="ml-auto text-start leading-0 popover-trigger">
-						<RelativeTime class="text-xs text-text-muted" timestamp={skin._creationTime} />
-					</button>
-				{/snippet}
-				<p>{formatDay(skin._creationTime)}</p>
-			</Popover>
-
-			<Button
-				onclick={() => clipboard.copy(`${window.location.origin}/skins/${skin._id}`)}
-				variant="ghost"
-				size="icon-xs"
-				class={clipboard.copied
-					? "bg-success/20 text-success hover:bg-success/20 hover:text-success"
-					: "text-text-muted"}
-			>
-				<Icon name={clipboard.copied ? "check" : "copy"} class="size-4" />
-			</Button>
-		</span>
+		</div>
 	</div>
-</div>
+</article>
