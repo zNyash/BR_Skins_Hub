@@ -9,7 +9,7 @@
 	const detail = $derived(page.error?.message === "Not Found" ? null : page.error?.message);
 	// Back to the list the visitor came through: a missing skin goes back to the skins.
 	const back = $derived(
-		page.url.pathname.startsWith("/skins")
+		page.url.pathname === "/skins" || page.url.pathname.startsWith("/skins/")
 			? { href: "/skins", label: "Back to skins" }
 			: { href: "/", label: "Back to players" }
 	);

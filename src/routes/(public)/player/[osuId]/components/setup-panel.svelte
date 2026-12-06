@@ -1,19 +1,7 @@
-<script lang="ts" module>
-	import type { CardId as Card } from "$lib/setup/setup";
-
-	export const CARD_INFO: Record<Card, { title: string; icon: string }> = {
-		keyboard: { title: "Keyboard", icon: "keyboard" },
-		tablet: { title: "Tablet", icon: "tablet" },
-		mouse: { title: "Mouse", icon: "mouse" },
-		monitor: { title: "Monitor", icon: "monitor" },
-		in_game: { title: "In-game", icon: "gamepad-2" },
-		pc: { title: "PC", icon: "cpu" }
-	};
-</script>
-
 <script lang="ts">
 	import {
 		CARD_IDS,
+		CARD_INFO,
 		displaySetup,
 		STORAGE_LABELS,
 		presentCards,

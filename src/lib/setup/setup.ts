@@ -4,6 +4,15 @@ import type { Id } from "$convex/_generated/dataModel";
 import type { Setup } from "$convex/lib/setup";
 
 export type CardId = "keyboard" | "tablet" | "mouse" | "monitor" | "in_game" | "pc";
+
+export const CARD_INFO: Record<CardId, { title: string; icon: string }> = {
+	keyboard: { title: "Keyboard", icon: "keyboard" },
+	tablet: { title: "Tablet", icon: "tablet" },
+	mouse: { title: "Mouse", icon: "mouse" },
+	monitor: { title: "Monitor", icon: "monitor" },
+	in_game: { title: "In-game", icon: "gamepad-2" },
+	pc: { title: "PC", icon: "cpu" }
+};
 export type Shape = "full" | "half" | "tall";
 type MainInput = "tablet" | "mouse";
 

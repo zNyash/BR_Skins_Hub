@@ -49,7 +49,7 @@
 							<img src={image} alt="" class="size-10 rounded-md bg-layer-2 object-contain" />
 						</button>
 					{/snippet}
-					<img src={image} alt={title ?? ""} class="size-64 rounded-md bg-layer-2 object-contain" />
+					<img src={image} alt="" class="size-64 rounded-md bg-layer-2 object-contain" />
 				</Popover>
 			{:else if icon}
 				<div

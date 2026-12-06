@@ -2,9 +2,8 @@
 	import { playerPath } from "$lib/paths";
 	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
-	import { CARD_IDS, presentCards } from "$lib/setup/setup";
+	import { CARD_IDS, CARD_INFO, presentCards } from "$lib/setup/setup";
 	import Icon from "$comp/icon.svelte";
-	import { CARD_INFO } from "./player/[osuId]/components/setup-panel.svelte";
 	import PageHeading from "$comp/page-heading.svelte";
 	import Avatar from "$comp/avatar.svelte";
 	import ListRow from "$comp/list-row.svelte";
@@ -38,7 +37,8 @@
 						{/if}
 					</p>
 					{#snippet trailing()}
-						{@const cards = CARD_IDS.filter((id) => presentCards(player.setup).has(id))}
+						{@const filled = presentCards(player.setup)}
+						{@const cards = CARD_IDS.filter((id) => filled.has(id))}
 						<div class="flex flex-col items-end gap-1">
 							<span>{player.skin_count} {player.skin_count === 1 ? "skin" : "skins"}</span>
 							{#if cards.length > 0}
