@@ -121,6 +121,14 @@ describe("value cards", () => {
 		expect(cards("downloads:")[0]).toMatchObject({ caret: "downloads:over(".length });
 	});
 
+	it("narrows compare words by what's typed, and offers none for a typed value", () => {
+		expect(inserts("downloads:un")).toEqual(["downloads:under()"]);
+		// A finished value: Tab must not replace it with a word card.
+		expect(inserts("downloads:100")).toEqual([]);
+		expect(inserts("updated:2026-10")).toEqual([]);
+		expect(inserts("updated:af")).toEqual(["updated:after()"]);
+	});
+
 	it("marks final values, so picking them ends the filter", () => {
 		const final = (text: string) => cards(text).map((c) => Boolean(c.final));
 		expect(final("sort:")).toEqual([true, true, true, true]);
@@ -195,5 +203,7 @@ describe("inside parentheses", () => {
 		expect(suggest("has:players(", 12, base, items)).toEqual([
 			expect.objectContaining({ kind: "hint", label: "A number" })
 		]);
+		// setup takes no count, so there's no format to hint at.
+		expect(suggest("has:setup(", 10, base, items)).toEqual([]);
 	});
 });

@@ -91,7 +91,14 @@ export function suggest<T, C>(
 
 	if (at.part === "arg") {
 		if (field?.kind === "date") return [DATE_HINT];
-		if (field?.kind === "number" || field?.kind === "has") return [NUMBER_HINT];
+		if (field?.kind === "number") return [NUMBER_HINT];
+		if (field?.kind === "has") {
+			const thing = raw
+				.slice(raw.indexOf(":") + 1)
+				.split(/[:(]/)[0]
+				.toLowerCase();
+			return field.things.find((t) => t.value === thing)?.count ? [NUMBER_HINT] : [];
+		}
 		return [];
 	}
 
@@ -127,9 +134,13 @@ export function suggest<T, C>(
 
 	if (!field) return [];
 	if (field.kind === "date") {
+		// Only words that start with what's typed: Tab on a finished `updated:2026-10` must not
+		// swap it for a word card.
 		return [
-			wordCard(prefix, "before", "Before this date", `${field.key}:before(2026-10)`),
-			wordCard(prefix, "after", "After this date", `${field.key}:after(2026-10)`),
+			...[
+				wordCard(prefix, "before", "Before this date", `${field.key}:before(2026-10)`),
+				wordCard(prefix, "after", "After this date", `${field.key}:after(2026-10)`)
+			].filter((c) => c.label.startsWith(value)),
 			{
 				kind: "hint",
 				label: "Or a date: a year, month or day",
@@ -141,7 +152,7 @@ export function suggest<T, C>(
 		return [
 			wordCard(prefix, "over", "More than this", `${field.key}:over(100)`),
 			wordCard(prefix, "under", "Fewer than this", `${field.key}:under(10)`)
-		];
+		].filter((c) => c.label.startsWith(value));
 	}
 	if (field.kind === "has") {
 		const [thingKey, kindKey] = value.split(":");
