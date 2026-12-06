@@ -67,9 +67,9 @@
 			</DropdownMenu.Content>
 		</DropdownMenu.Root>
 	{:else}
-		<Button onclick={login}>
-			Login
-			<Icon name="log-in" />
+		<Button variant="ghost" onclick={login}>
+			<IOsuStandard class="size-4" />
+			Log in
 		</Button>
 	{/if}
 </div>

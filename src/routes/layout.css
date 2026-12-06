@@ -61,7 +61,7 @@
 	--input: var(--layer-2);
 	--ring: var(--accent-color);
 
-	--radius: 0.375rem;
+	--radius: 0.25rem;
 	--overlay: oklch(0% 0 0 / 0.6);
 
 	--sidebar: var(--layer-1);
@@ -72,6 +72,15 @@
 	--sidebar-accent-foreground: var(--text);
 	--sidebar-border: var(--border);
 	--sidebar-ring: var(--accent-color);
+}
+
+/* Motion tokens. `static` so the variables always exist on :root: component <style> blocks use
+   var(--ease-out) directly. Overriding --ease-out also makes Tailwind's `ease-out` utility use it. */
+@theme static {
+	/* The site's one curve: a strong ease-out, fast start and a soft landing. */
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	/* Sheets and drawers sliding in from an edge (iOS-like). */
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
@@ -128,10 +137,10 @@
 	--color-foreground: var(--foreground);
 	--color-background: var(--background);
 	--radius-xs: 2px;
-	--radius-sm: 4px;
-	--radius-md: 6px;
-	--radius-lg: 8px;
-	--radius-xl: 12px;
+	--radius-sm: 2px;
+	--radius-md: 4px;
+	--radius-lg: 6px;
+	--radius-xl: 8px;
 	--text-page-title: 1.5rem;
 	--text-page-title--line-height: 2rem;
 	--text-page-title--font-weight: 700;
@@ -232,7 +241,7 @@
 }
 
 @utility section {
-	@apply flex w-full max-w-5xl flex-col gap-2 p-2;
+	@apply flex w-full max-w-5xl flex-col gap-2 p-2 max-sm:px-4;
 }
 
 /* Line box cut down to the letters, so the visible gap around text equals the spacing value. */
@@ -309,6 +318,29 @@
 	animation: unsaved-shake 0.6s ease-in-out;
 }
 
+/* Reduced motion for the shadcn menus, dialogs, popovers and tooltips (tw-animate-css): they
+   keep their fade but no longer zoom or slide. Unlayered, so it beats the zoom/slide utilities. */
+@media (prefers-reduced-motion: reduce) {
+	[class*="animate-in"],
+	[class*="animate-out"] {
+		--tw-enter-scale: 1;
+		--tw-enter-translate-x: 0;
+		--tw-enter-translate-y: 0;
+		--tw-exit-scale: 1;
+		--tw-exit-translate-x: 0;
+		--tw-exit-translate-y: 0;
+	}
+}
+
+/* Their default easing is plain `ease`; the site curve instead. In the base layer, so an explicit
+   `ease-*` utility on a component still wins. */
+@layer base {
+	[class*="animate-in"],
+	[class*="animate-out"] {
+		--tw-ease: var(--ease-out);
+	}
+}
+
 @utility duration-fast {
 	transition-duration: 100ms;
 }
@@ -317,12 +349,60 @@
 	transition-duration: 150ms;
 }
 
-/* Page and tab changes (see onNavigate in +layout.svelte): a quick dissolve. The navbar and the
-   profile header have their own names, so they stay put instead of fading with the page. */
-::view-transition-old(root),
+/* Press feedback for small controls (buttons, chips, toggles): shrinks to 97% while held. Carries
+   the colour transitions too, since it replaces `transition-colors duration-fast`. Not for cards or
+   list rows: a large surface shrinking reads as wobble. */
+@utility press {
+	transition-property:
+		color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, scale;
+	transition-duration: 100ms;
+	transition-timing-function: var(--ease-out);
+	/* Reduced motion: colours only, no shrink. */
+	@media (prefers-reduced-motion: no-preference) {
+		&:active:not(:disabled, [aria-disabled="true"]) {
+			scale: 0.97;
+		}
+	}
+}
+
+/* Page and tab changes (see onNavigate in +layout.svelte): the old page fades out fast, the new
+   one fades in while rising 8px, so the change reads as "here's the next page" rather than a
+   flicker. The navbar and the profile header have their own names, so they stay put. */
+::view-transition-old(root) {
+	animation: vt-fade-out 100ms var(--ease-out) both;
+}
 ::view-transition-new(root) {
-	animation-duration: 150ms;
-	animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+	animation: vt-rise-in 200ms var(--ease-out) both;
+}
+@keyframes vt-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes vt-rise-in {
+	from {
+		opacity: 0;
+		translate: 0 8px;
+	}
+}
+@keyframes vt-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+/* A tab or query change on the same page, and reduced motion: no rise, just a short crossfade
+   (for reduced motion: fewer and gentler, not none). */
+:root[data-transition="same-page"]::view-transition-old(root),
+:root[data-transition="same-page"]::view-transition-new(root) {
+	animation: vt-fade-in 150ms var(--ease-out) both;
+}
+:root[data-transition="same-page"]::view-transition-old(root) {
+	animation-direction: reverse;
+}
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-new(root) {
+		animation: vt-fade-in 150ms var(--ease-out) both;
+	}
 }
 
 ::view-transition-group(profile-header) {
@@ -330,7 +410,7 @@
 }
 
 /* The navbar shows its live new state with no morph: after a page change it un-floats with its own
-   300ms transition (the new page starts at the top), and a morph between the compact and the wide
+   200ms transition (the new page starts at the top), and a morph between the compact and the wide
    snapshot on top of that showed the bar twice and made it pulse. */
 ::view-transition-old(navbar) {
 	display: none;
