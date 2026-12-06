@@ -3,14 +3,13 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { sampleSeries } from "../bezier";
-	import { RADIUS_STEPS, type RadiusStep, type Series } from "../model";
+	import { RADIUS_RANGE, RADIUS_STEPS, type RadiusStep, type Series } from "../model";
 	import NumberInput from "./number-input.svelte";
 	import SeriesEditor from "./series-editor.svelte";
 
 	let { radius = $bindable() }: { radius: Series } = $props();
 
-	const RANGE: [number, number] = [0, 64];
-	const values = $derived(sampleSeries(radius, RADIUS_STEPS, RANGE));
+	const values = $derived(sampleSeries(radius, RADIUS_STEPS, RADIUS_RANGE));
 
 	function togglePin(step: RadiusStep) {
 		if (radius.pins[step] !== undefined) delete radius.pins[step];
@@ -18,7 +17,13 @@
 	}
 </script>
 
-<SeriesEditor bind:series={radius} names={RADIUS_STEPS} unit="px" range={RANGE} label="Scale" />
+<SeriesEditor
+	bind:series={radius}
+	names={RADIUS_STEPS}
+	unit="px"
+	range={RADIUS_RANGE}
+	label="Scale"
+/>
 
 <div class="grid grid-cols-5 gap-2">
 	{#each RADIUS_STEPS as step (step)}
@@ -35,8 +40,8 @@
 				<NumberInput
 					bind:value={() => radius.pins[step]!, (v) => (radius.pins[step] = v)}
 					label="Radius {step} in px"
-					min={RANGE[0]}
-					max={RANGE[1]}
+					min={RADIUS_RANGE[0]}
+					max={RADIUS_RANGE[1]}
 					class="w-full max-w-14"
 				/>
 			{:else}

@@ -17,6 +17,11 @@ export type Token =
 	| { kind: "derived"; l: number; chroma: Chroma; hue: HueSource; alpha?: number }
 	| { kind: "manual"; css: string };
 
+// The allowed range of each series, shared by the editors, the summary and the emitter.
+export const LIGHTNESS_RANGE: [min: number, max: number] = [0, 100];
+export const CHROMA_RANGE: [min: number, max: number] = [0, 0.4];
+export const RADIUS_RANGE: [min: number, max: number] = [0, 64];
+
 export const LAYER_NAMES = [
 	"crust",
 	"surface",

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button } from "@brskins/ui/primitives/button";
 	import { hueValue, swatchCss, tokenAt, tokenCss } from "../resolve";
-	import type { Token } from "../model";
+	import { CHROMA_RANGE, type Token } from "../model";
 	import ChromaControl from "./chroma-control.svelte";
 	import ColorInput from "./color-input.svelte";
 	import HueSourceControl from "./hue-source-control.svelte";
@@ -28,7 +28,7 @@
 		token = {
 			kind: "derived",
 			l: Number(l.toFixed(1)),
-			chroma: { kind: "fixed", c: Math.min(0.4, Number(c.toFixed(3))) },
+			chroma: { kind: "fixed", c: Math.min(CHROMA_RANGE[1], Number(c.toFixed(3))) },
 			hue: { kind: "fixed", deg: Math.round(h) },
 			...(alpha < 1 && { alpha: Number(alpha.toFixed(3)) })
 		};

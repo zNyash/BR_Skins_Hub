@@ -3,7 +3,15 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { fmtC } from "../color";
-	import { LAYER_NAMES, type LayerName, type PaletteName, type Theme, type Token } from "../model";
+	import {
+		CHROMA_RANGE,
+		LAYER_NAMES,
+		LIGHTNESS_RANGE,
+		type LayerName,
+		type PaletteName,
+		type Theme,
+		type Token
+	} from "../model";
 	import { swatchCss, tokenAt } from "../resolve";
 	import HueSourceControl from "./hue-source-control.svelte";
 	import NumberInput from "./number-input.svelte";
@@ -54,7 +62,7 @@
 	bind:series={theme.layers.l}
 	names={LAYER_NAMES}
 	unit="%"
-	range={[0, 100]}
+	range={LIGHTNESS_RANGE}
 	label="Lightness"
 />
 
@@ -80,7 +88,7 @@
 					bind:value={theme.layers.chroma.c}
 					label="Layer chroma"
 					min={0}
-					max={0.4}
+					max={CHROMA_RANGE[1]}
 					step={0.001}
 					class="w-20"
 				/>
@@ -98,7 +106,7 @@
 			bind:series={theme.layers.chroma.series}
 			names={LAYER_NAMES}
 			unit="%"
-			range={[0, 0.4]}
+			range={CHROMA_RANGE}
 			label="Chroma curve"
 		/>
 	{/if}

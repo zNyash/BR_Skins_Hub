@@ -1,7 +1,9 @@
 import { sampleSeries } from "./bezier";
 import { fmtH, formatOklch, parseColor, type Oklch } from "./color";
 import {
+	CHROMA_RANGE,
 	LAYER_NAMES,
+	LIGHTNESS_RANGE,
 	STATUS_NAMES,
 	type Chroma,
 	type HueSource,
@@ -51,10 +53,10 @@ function linked(source: Token, deg: number): Token {
 
 export function resolvePalette(theme: Theme): Record<PaletteName, Token> {
 	const { layers } = theme;
-	const ls = sampleSeries(layers.l, LAYER_NAMES, [0, 100]);
+	const ls = sampleSeries(layers.l, LAYER_NAMES, LIGHTNESS_RANGE);
 	const cs =
 		layers.chroma.kind === "series"
-			? sampleSeries(layers.chroma.series, LAYER_NAMES, [0, 0.5])
+			? sampleSeries(layers.chroma.series, LAYER_NAMES, CHROMA_RANGE)
 			: null;
 
 	const out = {} as Record<PaletteName, Token>;

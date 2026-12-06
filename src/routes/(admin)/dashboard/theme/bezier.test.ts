@@ -55,6 +55,13 @@ describe("sampleSeries", () => {
 		expect(pinned).toEqual({ xs: 2, sm: 2, md: 5, lg: 6, xl: 8 });
 	});
 
+	it("clamps pins to the range", () => {
+		const radius = { from: 2, to: 8, curve: [0.1, 0, 0.4, 0] as Bezier, round: 1 };
+		expect(sampleSeries({ ...radius, pins: { md: -4 } }, RADIUS_STEPS, [0, 64]).md).toBe(0);
+		const l = { from: 12, to: 44, curve: [0, 0, 1, 1] as Bezier, round: 1 };
+		expect(sampleSeries({ ...l, pins: { crust: 150 } }, LAYER_NAMES, [0, 100]).crust).toBe(100);
+	});
+
 	it("rounds without float noise", () => {
 		const series = { from: 0, to: 100, curve: [0, 0, 1, 1] as Bezier, round: 0.1, pins: {} };
 		const values = Object.values(sampleSeries(series, ["a", "b", "c"], [0, 100]));

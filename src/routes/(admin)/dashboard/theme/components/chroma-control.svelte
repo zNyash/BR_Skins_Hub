@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Chroma } from "../model";
+	import { CHROMA_RANGE, type Chroma } from "../model";
 	import NumberInput from "./number-input.svelte";
 	import Segmented from "./segmented.svelte";
 
@@ -17,7 +17,7 @@
 	// Each switch keeps the current C at this lightness, so the color doesn't jump.
 	function change(kind: Chroma["kind"]) {
 		if (kind === "fixed" && value.kind === "follow")
-			value = { kind, c: Math.min(0.4, Number((l * value.factor).toFixed(3))) };
+			value = { kind, c: Math.min(CHROMA_RANGE[1], Number((l * value.factor).toFixed(3))) };
 		else if (kind === "follow" && value.kind === "fixed")
 			value = { kind, factor: l > 0 ? Number((value.c / l).toFixed(5)) : 0.001 };
 	}
@@ -42,7 +42,7 @@
 				bind:value={value.c}
 				label="{label} C"
 				min={0}
-				max={0.4}
+				max={CHROMA_RANGE[1]}
 				step={0.001}
 				class="w-20"
 			/>

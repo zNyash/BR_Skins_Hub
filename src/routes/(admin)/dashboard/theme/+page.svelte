@@ -19,7 +19,14 @@
 	import { DEFAULT_THEME } from "./default-theme";
 	import { loadDraft, saveDraft } from "./draft";
 	import { themeToCss } from "./emit";
-	import { ALIAS_NAMES, RADIUS_STEPS, STATUS_NAMES, type PaletteName, type Token } from "./model";
+	import {
+		ALIAS_NAMES,
+		RADIUS_RANGE,
+		RADIUS_STEPS,
+		STATUS_NAMES,
+		type PaletteName,
+		type Token
+	} from "./model";
 	import { resolvePalette, swatchCss } from "./resolve";
 	import { parseThemeJson } from "./theme-json";
 
@@ -29,7 +36,7 @@
 	$effect(() => saveDraft($state.snapshot(theme)));
 
 	const palette = $derived(resolvePalette(theme));
-	const radii = $derived(sampleSeries(theme.radius, RADIUS_STEPS, [0, 64]));
+	const radii = $derived(sampleSeries(theme.radius, RADIUS_STEPS, RADIUS_RANGE));
 	const unlinked = $derived(
 		STATUS_NAMES.filter((n) => n !== "destructive" && !theme.status[n].linked).length
 	);

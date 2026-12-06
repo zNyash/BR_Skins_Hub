@@ -27,13 +27,17 @@ export function sampleSeries<N extends string>(
 ) {
 	const { from, to, curve, round, pins } = series;
 	const last = Math.max(names.length - 1, 1);
+	const clamp = (v: number) => Math.min(max, Math.max(min, v));
 	const out = {} as Record<N, number>;
 	names.forEach((name, i) => {
-		const raw = from + (to - from) * bezierY(curve, i / last);
-		const clamped = Math.min(max, Math.max(min, raw));
+		const pin = pins[name];
+		if (pin !== undefined) {
+			out[name] = clamp(pin);
+			return;
+		}
+		const clamped = clamp(from + (to - from) * bezierY(curve, i / last));
 		// toFixed drops the float noise that rounding to a step like 0.1 leaves behind
-		const rounded = Number((Math.round(clamped / round) * round).toFixed(4));
-		out[name] = pins[name] ?? rounded;
+		out[name] = Number((Math.round(clamped / round) * round).toFixed(4));
 	});
 	return out;
 }

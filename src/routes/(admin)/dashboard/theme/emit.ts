@@ -3,6 +3,7 @@ import {
 	ALIAS_NAMES,
 	LAYER_NAMES,
 	PALETTE_NAMES,
+	RADIUS_RANGE,
 	RADIUS_STEPS,
 	type Bezier,
 	type PaletteName,
@@ -21,7 +22,7 @@ const DURATIONS = ["fast", "base", "slow"] as const;
 // caller: the site and each preview set their own.
 export function themeDeclarations(theme: Theme): Declaration[] {
 	const palette = resolvePalette(theme);
-	const radius = sampleSeries(theme.radius, RADIUS_STEPS, [0, Infinity]);
+	const radius = sampleSeries(theme.radius, RADIUS_STEPS, RADIUS_RANGE);
 	return [
 		...PALETTE_NAMES.map((name): Declaration => [name, tokenCss(palette[name])]),
 		...ALIAS_NAMES.map((name): Declaration => {
