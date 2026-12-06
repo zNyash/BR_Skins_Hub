@@ -19,12 +19,15 @@
 	// A color the owner was trying out never follows them to another page.
 	afterNavigate(() => (huePreview.value = null));
 
-	// Pages and profile tabs dissolve into each other with the browser's View Transitions: it fades
-	// snapshots of the old and new screen on the GPU, so nothing re-renders during the fade.
-	// Older browsers and reduced motion just switch. The timing lives in layout.css.
+	// Pages and profile tabs change with the browser's View Transitions: it animates snapshots of the
+	// old and new screen on the GPU, so nothing re-renders meanwhile. Older browsers just switch.
+	// The motion (and its plain-fade version for reduced motion) lives in layout.css.
 	onNavigate((navigation) => {
 		if (!document.startViewTransition) return;
-		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		// Same page, other tab or query: a plain crossfade. The page rise is for going somewhere new;
+		// on a tab switch it made the content under the tabs jump.
+		const samePage = navigation.from?.url.pathname === navigation.to?.url.pathname;
+		document.documentElement.dataset.transition = samePage ? "same-page" : "page";
 		return new Promise((resolve) => {
 			let started = false;
 			const transition = document.startViewTransition(async () => {
