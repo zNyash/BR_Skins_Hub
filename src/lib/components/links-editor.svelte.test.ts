@@ -25,4 +25,12 @@ describe("LinksEditor", () => {
 			.element(page.getByTestId("links"))
 			.toHaveTextContent('[{"type":"twitch","value":"someone"}]');
 	});
+
+	it("keeps the chosen platform while a URL is half typed", async () => {
+		render(Harness, { initial: [{ type: "kick", value: "" }] });
+		await page.getByRole("textbox", { name: "Link" }).fill("https://t");
+		await expect
+			.element(page.getByRole("combobox", { name: "Link type" }))
+			.toHaveTextContent("kick");
+	});
 });

@@ -37,7 +37,7 @@ export const playerLinks = v.pipe(
 			value: v.pipe(v.string(), v.trim())
 		})
 	),
-	v.transform((list) => list.filter((link) => link.value !== "").map(normalizeLink))
+	v.transform((list) => list.map(normalizeLink).filter((link) => link.value !== ""))
 );
 
 export const tags = v.pipe(v.array(v.string()), v.transform(normalizeTags));

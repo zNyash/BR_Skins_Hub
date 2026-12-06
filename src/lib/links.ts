@@ -65,12 +65,13 @@ const HOST_AND_PATH = /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i;
 
 // A URL as people paste it, with or without https://. Without it, only text with a path or a
 // known platform host counts, so a handle with a dot ("vitor.nyash") stays a handle.
-function parseLooseUrl(value: string): URL | null {
+// `site`: the text is meant as a website (a Custom row), so a bare host like "osu.ppy.sh" counts.
+function parseLooseUrl(value: string, site = false): URL | null {
 	const text = value.trim();
 	if (SCHEME.test(text)) return parseHttpUrl(text);
 	if (!HOST_AND_PATH.test(text)) return null;
 	const url = parseHttpUrl(`https://${text}`);
-	return url && (text.includes("/") || platformOf(url)) ? url : null;
+	return url && (site || text.includes("/") || platformOf(url)) ? url : null;
 }
 
 /**
@@ -87,7 +88,8 @@ export function detectLink(value: string): { type: LinkType; value: string } | n
 	const segments = url.pathname.split("/").filter(Boolean);
 	if (segments.length === 0) return null;
 	const [first] = segments;
-	const profile = segments.length === 1 && (type !== "youtube" || first.startsWith("@"));
+	const profile =
+		segments.length === 1 && USERNAME.test(first) && (type !== "youtube" || first.startsWith("@"));
 	return profile ? { type, value: first.replace(/^@/, "") } : { type, value: url.href };
 }
 
@@ -113,7 +115,7 @@ export function linkTarget(type: LinkType, value: string): { href: string | null
 
 	if (type === "discord") return plain; // no profile URL: the button copies the username
 	if (type === "custom") {
-		const url = parseLooseUrl(value);
+		const url = parseLooseUrl(value, true);
 		return url ? { href: url.href, label: bareHost(url) } : plain;
 	}
 

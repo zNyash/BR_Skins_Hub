@@ -40,7 +40,9 @@ describe("linkTarget", () => {
 		// Stored without https:// (people paste them like that).
 		["twitch", "twitch.tv/foo", "https://twitch.tv/foo", "foo"],
 		["twitter", "www.x.com/foo", "https://x.com/foo", "@foo"],
-		["custom", "anilist.co/user/X", "https://anilist.co/user/X", "anilist.co"]
+		["custom", "anilist.co/user/X", "https://anilist.co/user/X", "anilist.co"],
+		// A Custom row is a site already, so a bare host is enough.
+		["custom", "osu.ppy.sh", "https://osu.ppy.sh/", "osu.ppy.sh"]
 	])("%s %j", (type, value, href, label) => {
 		expect(linkTarget(type as LinkType, value)).toEqual({ href, label });
 	});
@@ -77,7 +79,9 @@ describe("detectLink", () => {
 		["https://youtube.com/channel/UC1", "youtube", "https://youtube.com/channel/UC1"],
 		// Any other site is a custom link.
 		["https://anilist.co/user/DARKOPTICWOLF/", "custom", "https://anilist.co/user/DARKOPTICWOLF/"],
-		["anilist.co/user/X", "custom", "https://anilist.co/user/X"]
+		["anilist.co/user/X", "custom", "https://anilist.co/user/X"],
+		// Not a handle: the platform's URL stays whole.
+		["https://x.com/foo bar", "twitter", "https://x.com/foo%20bar"]
 	])("%s → %s %s", (input, type, value) => {
 		expect(detectLink(input)).toEqual({ type, value });
 	});

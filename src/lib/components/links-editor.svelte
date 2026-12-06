@@ -21,10 +21,11 @@
 		children
 	}: { links: { type: LinkType; value: string }[]; children?: Snippet } = $props();
 
-	// A pasted or typed URL picks its platform right away; a bare handle keeps the chosen one.
+	// A pasted or typed platform URL picks its platform right away. Other sites become Custom only
+	// on leaving the field, so a half-typed URL ("https://t") doesn't flip the row mid-word.
 	function follow(link: { type: LinkType; value: string }, value: string) {
 		const detected = detectLink(value);
-		if (detected) link.type = detected.type;
+		if (detected && detected.type !== "custom") link.type = detected.type;
 	}
 
 	// On leaving the field, a platform URL is cut down to its handle (what gets saved anyway).

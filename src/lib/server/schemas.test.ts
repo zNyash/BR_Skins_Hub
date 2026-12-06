@@ -43,7 +43,8 @@ describe("playerLinks", () => {
 			{ type: "custom", value: "twitch.tv/darkopticwolfs2" },
 			{ type: "twitch", value: "https://x.com/foo" },
 			{ type: "custom", value: "https://anilist.co/user/X/" },
-			{ type: "github", value: "  " }
+			{ type: "github", value: "  " },
+			{ type: "custom", value: "  " }
 		]);
 		expect(links).toEqual([
 			{ type: "twitch", value: "darkopticwolfs2" },
