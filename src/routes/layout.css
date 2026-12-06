@@ -318,6 +318,36 @@
 	animation: unsaved-shake 0.6s ease-in-out;
 }
 
+/* Download button: the arrow drops out of the bottom and comes back in from the top. */
+@keyframes download-drop {
+	0% {
+		transform: none;
+		opacity: 1;
+	}
+	45% {
+		transform: translateY(10px);
+		opacity: 0;
+	}
+	46% {
+		transform: translateY(-10px);
+		opacity: 0;
+	}
+	100% {
+		transform: none;
+		opacity: 1;
+	}
+}
+
+.download-drop {
+	animation: download-drop 0.5s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.download-drop {
+		animation: none;
+	}
+}
+
 /* Reduced motion for the shadcn menus, dialogs, popovers and tooltips (tw-animate-css): they
    keep their fade but no longer zoom or slide. Unlayered, so it beats the zoom/slide utilities. */
 @media (prefers-reduced-motion: reduce) {

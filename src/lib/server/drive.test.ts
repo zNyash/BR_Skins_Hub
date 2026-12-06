@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createDrive, getDriveFileId, trashDriveFile } from "./drive";
+import { createDrive, directDownloadUrl, getDriveFileId, trashDriveFile } from "./drive";
 
 const config = { clientId: "cid", clientSecret: "secret", refreshToken: "rt", folderId: "SKINS" };
 
@@ -52,6 +52,25 @@ describe("getDriveFileId", () => {
 		expect(getDriveFileId("https://drive.google.com.evil.com/uc?id=abc")).toBeNull();
 		expect(getDriveFileId("not a url")).toBeNull();
 		expect(getDriveFileId("https://drive.google.com/drive/folders/xyz")).toBeNull();
+	});
+});
+
+describe("directDownloadUrl", () => {
+	it("turns any Drive file link into a usercontent link that skips the virus-scan page", () => {
+		const direct = "https://drive.usercontent.google.com/download?id=abc&export=download&confirm=t";
+		expect(directDownloadUrl("https://drive.google.com/uc?export=download&id=abc")).toBe(direct);
+		expect(directDownloadUrl("https://drive.google.com/file/d/abc/view?usp=sharing")).toBe(direct);
+	});
+
+	it("leaves links with a resourcekey alone, since the usercontent link would drop it", () => {
+		expect(
+			directDownloadUrl("https://drive.google.com/file/d/abc/view?resourcekey=0-xyz")
+		).toBeNull();
+	});
+
+	it("returns null for links that aren't Drive files", () => {
+		expect(directDownloadUrl("https://drive.google.com/drive/folders/xyz")).toBeNull();
+		expect(directDownloadUrl("https://drive.proton.me/urls/S7PW#key")).toBeNull();
 	});
 });
 

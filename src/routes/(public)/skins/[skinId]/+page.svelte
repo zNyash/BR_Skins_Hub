@@ -5,19 +5,27 @@
 	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
 	import RelativeTime from "$comp/relative-time.svelte";
 	import Avatar from "$comp/avatar.svelte";
-	import Card from "$comp/card.svelte";
 	import Icon from "$comp/icon.svelte";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
 	import PageHeading from "$comp/page-heading.svelte";
 	import ListRow from "$comp/list-row.svelte";
 	import Button from "$comp/ui/button/button.svelte";
-	import Separator from "$comp/ui/separator/separator.svelte";
 
 	let { data } = $props();
 
 	const clipboard = useCopyLink();
 
+	// Counted here as well as on the server, so the click shows up without a reload.
+	// Both reset when another skin's page reuses this component.
+	let extraDownloads = $derived.by(() => (data.skin._id, 0));
+	// Bumped on each click to restart the arrow's drop animation.
+	let drops = $derived.by(() => (data.skin._id, 0));
+	const downloads = $derived(data.skin.download_count + extraDownloads);
+	const playerCount = $derived(data.skin.players.length);
+
 	function handleDownload() {
+		extraDownloads++;
+		drops++;
 		fetch(resolve("/api/skins/[id]/download", { id: data.skin._id }), {
 			method: "POST"
 		});
@@ -30,88 +38,78 @@
 	image={data.skin.preview_images[0]}
 />
 <main class="main">
-	<section class="section">
+	<div class="section lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+		<!-- Preview -->
 		<div class="overflow-hidden rounded-lg">
 			<ImageCarousel skin={data.skin} linked={false} eager />
 		</div>
-	</section>
 
-	<section class="section">
-		<Card class="w-full">
-			<div class="flex w-full items-start justify-between gap-4">
-				<div class="flex flex-col gap-1">
-					<h1 class="text-page-title text-text">{data.skin.name}</h1>
-					<span class="flex gap-2">
-						{#if data.skin.author}
-							<p class="text-caption text-text-muted">by {data.skin.author}</p>
-
-							<Separator
-								orientation="vertical"
-								class="bg-layer-5 data-[orientation=vertical]:h-4"
-							/>
-						{/if}
-
-						<span class="flex items-center gap-1 text-caption text-text-muted">
-							<Icon name="arrow-down-to-line" class="size-4" />
-							{data.skin.download_count}
-						</span>
-
-						<Separator orientation="vertical" class="bg-layer-5 data-[orientation=vertical]:h-4" />
-
-						<span class="flex items-center gap-1 text-caption text-text-muted">
-							<Icon name="cloud-upload" class="size-4" />
-							<RelativeTime
-								timestamp={data.skin._creationTime}
-								title={formatDay(data.skin._creationTime)}
-							/>
-						</span>
-					</span>
-				</div>
-				<div class="flex flex-col items-center gap-2">
-					<span class="flex gap-1">
-						<Button href={data.skin.download_url} onclick={handleDownload} target="_blank">
-							<Icon name="download" class="size-4" />
-							Download
-						</Button>
-						<Button
-							variant="secondary"
-							onclick={() => clipboard.copy(`${window.location.origin}/skins/${data.skin._id}`)}
-							class={clipboard.copied
-								? " bg-success/20 text-success transition-colors"
-								: "transition-colors"}
-						>
-							<Icon name={clipboard.copied ? "check" : "copy"} class="size-4" />
-						</Button>
-					</span>
-				</div>
+		<!-- Info panel: beside the preview on wide screens, under it on narrow ones. -->
+		<aside class="flex flex-col gap-4 rounded-lg bg-layer-1 p-4">
+			<div class="flex flex-col gap-1">
+				<h1 class="text-page-title text-balance text-text">{data.skin.name}</h1>
+				{#if data.skin.author}
+					<p class="text-caption text-text-muted">by {data.skin.author}</p>
+				{/if}
 			</div>
-		</Card>
 
-		{#if data.skin.players.length > 0}
-			<Card
-				class="w-full"
-				title="Used by {data.skin.players.length} {data.skin.players.length === 1
-					? 'player'
-					: 'players'}"
-				icon="users"
-				level={2}
-			>
-				<div class="common-grid">
-					{#each data.skin.players as player (player._id)}
-						<ListRow
-							href={playerPath(player.osu_id)}
-							class="rounded-md bg-layer-2 hover:bg-layer-3"
-						>
-							{#snippet leading()}
-								<Avatar size="sm" osuId={player.osu_id} />
-							{/snippet}
-							<p class="truncate text-body-strong text-text">{player.name}</p>
-						</ListRow>
-					{/each}
-				</div>
-			</Card>
-		{:else}
-			<p class="text-caption text-text-muted">No players are using this skin yet.</p>
-		{/if}
-	</section>
+			<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-caption">
+				<dt class="text-text-muted">Downloads</dt>
+				<dd class="text-text tabular-nums">{downloads.toLocaleString("en-US")}</dd>
+				<dt class="text-text-muted">Added</dt>
+				<dd class="text-text">
+					<RelativeTime
+						timestamp={data.skin._creationTime}
+						title={formatDay(data.skin._creationTime)}
+					/>
+				</dd>
+			</dl>
+
+			<div class="flex gap-2">
+				<Button
+					href={data.skin.download_url}
+					onclick={handleDownload}
+					target={data.downloadInPlace ? undefined : "_blank"}
+					class="flex-1"
+				>
+					{#key drops}
+						<Icon name="download" class="size-4 {drops > 0 ? 'download-drop' : ''}" />
+					{/key}
+					Download .osk
+				</Button>
+				<Button
+					variant="secondary"
+					size="icon"
+					aria-label="Copy link to this skin"
+					onclick={() => clipboard.copy(`${window.location.origin}/skins/${data.skin._id}`)}
+					class={clipboard.copied ? "bg-success/20 text-success hover:bg-success/20" : ""}
+				>
+					<Icon name={clipboard.copied ? "check" : "link"} class="size-4" />
+				</Button>
+			</div>
+
+			<section aria-labelledby="used-by" class="flex flex-col gap-2">
+				<h2 id="used-by" class="text-caption text-text-muted">
+					{playerCount === 0
+						? "No players are using this skin yet."
+						: `Used by ${playerCount} ${playerCount === 1 ? "player" : "players"}`}
+				</h2>
+				{#if playerCount > 0}
+					<div class="flex flex-col gap-1">
+						{#each data.skin.players as player (player._id)}
+							<ListRow
+								href={playerPath(player.osu_id)}
+								class="rounded-md bg-layer-2 hover:bg-layer-3"
+							>
+								{#snippet leading()}
+									<Avatar size="sm" osuId={player.osu_id} />
+								{/snippet}
+								<p class="truncate text-name text-text">{player.name}</p>
+							</ListRow>
+						{/each}
+					</div>
+				{/if}
+			</section>
+		</aside>
+	</div>
 </main>

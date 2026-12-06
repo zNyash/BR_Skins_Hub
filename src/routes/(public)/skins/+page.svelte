@@ -28,7 +28,7 @@
 		/>
 		<div class="common-grid">
 			{#each shown.shown as skin (skin._id)}
-				<SkinCard {skin} />
+				<SkinCard {skin} players={skin.players} />
 			{/each}
 		</div>
 		{#if shown.remaining > 0}

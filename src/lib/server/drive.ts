@@ -19,6 +19,16 @@ export function getDriveFileId(url: string): string | null {
 	return searchParams.get("id") ?? /^\/file\/d\/([^/]+)/.exec(pathname)?.[1] ?? null;
 }
 
+// `uc?export=download` shows a "can't scan for viruses" page for some files (not only big ones);
+// `confirm=t` on the usercontent host skips it. Undocumented, so if downloads start landing on a
+// Google page again, this is the place to look.
+export function directDownloadUrl(url: string): string | null {
+	const id = getDriveFileId(url);
+	// Older shared files need their resourcekey, which the usercontent link can't carry.
+	if (!id || new URL(url).searchParams.has("resourcekey")) return null;
+	return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
+}
+
 // Drive query strings are single-quoted: backslashes and quotes inside need escaping.
 const quote = (value: string) => `'${value.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`;
 
