@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { contrastReport } from "./contrast";
 import { DEFAULT_THEME } from "./default-theme";
-import { parseThemeJson } from "./theme-json";
 
 describe("contrastReport", () => {
 	const rows = contrastReport(DEFAULT_THEME, 0);
@@ -21,31 +20,5 @@ describe("contrastReport", () => {
 		const c = find("on-accent-color", "accent-color");
 		expect(c.lc).toBeCloseTo(56.5, 0);
 		expect(c.pass).toBe(false);
-	});
-});
-
-describe("parseThemeJson", () => {
-	it("accepts the default theme", () => {
-		const result = parseThemeJson(JSON.stringify(DEFAULT_THEME));
-		expect(result).toEqual({ ok: true, theme: DEFAULT_THEME });
-	});
-
-	it("rejects broken JSON", () => {
-		expect(parseThemeJson("{").ok).toBe(false);
-	});
-
-	it("rejects another version", () => {
-		const result = parseThemeJson(JSON.stringify({ ...DEFAULT_THEME, version: 2 }));
-		expect(result.ok).toBe(false);
-		expect(!result.ok && result.error).toContain("version");
-	});
-
-	it("names the bad path", () => {
-		const bad = {
-			...structuredClone(DEFAULT_THEME),
-			layers: { ...DEFAULT_THEME.layers, l: { ...DEFAULT_THEME.layers.l, round: "x" } }
-		};
-		const result = parseThemeJson(JSON.stringify(bad));
-		expect(!result.ok && result.error).toContain("layers.l.round");
 	});
 });

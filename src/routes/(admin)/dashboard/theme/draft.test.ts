@@ -26,6 +26,11 @@ describe("draft storage", () => {
 		expect(loadDraft(memoryStorage({ [DRAFT_KEY]: old }))).toEqual(DEFAULT_THEME);
 	});
 
+	it("falls back to the default when a manual color is invalid", () => {
+		const bad = { ...DEFAULT_THEME, text: { kind: "manual", css: "banana" } };
+		expect(loadDraft(memoryStorage({ [DRAFT_KEY]: JSON.stringify(bad) }))).toEqual(DEFAULT_THEME);
+	});
+
 	it("falls back to the default when nothing is stored", () => {
 		expect(loadDraft(memoryStorage())).toEqual(DEFAULT_THEME);
 	});
