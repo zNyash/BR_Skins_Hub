@@ -1,0 +1,225 @@
+<script lang="ts">
+	import type { Snippet } from "svelte";
+	import { Dialog as DialogPrimitive } from "bits-ui";
+	import Icon from "$comp/icon.svelte";
+	import Button from "$comp/ui/button/button.svelte";
+	import { wrapIndex } from "./viewer";
+
+	/** A skin's previews fullscreen: a top bar (name, count, download), the image, thumbnails. */
+	let {
+		open = $bindable(false),
+		index = $bindable(0),
+		skin,
+		download,
+		opener = null
+	}: {
+		open?: boolean;
+		index?: number;
+		skin: { name: string; author?: string; preview_images: string[] };
+		/** The page's download button, so a download here counts on the page too. */
+		download?: Snippet;
+		/** What gets focus back on close: the image that opened the viewer (Safari doesn't focus a
+		 * clicked button, so the default "whatever had focus" would be the page itself). */
+		opener?: HTMLElement | null;
+	} = $props();
+
+	const total = $derived(skin.preview_images.length);
+	let scroller = $state<HTMLElement>();
+	let thumbs = $state<HTMLElement[]>([]);
+	// The first scroll after opening jumps straight to the image; later ones glide.
+	let placed = false;
+	// Set when a swipe (not a key, arrow or thumbnail) changed `index`: the strip is already there.
+	let fromScroll = false;
+
+	function go(to: number) {
+		index = wrapIndex(to, total);
+	}
+
+	// Keys, arrows and thumbnails change `index`; the swipe strip follows it.
+	$effect(() => {
+		const el = scroller;
+		const target = index;
+		if (!el || !open) {
+			placed = false;
+			return;
+		}
+		if (fromScroll) {
+			fromScroll = false;
+			placed = true;
+			thumbs[target]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+			return;
+		}
+		const left = target * el.clientWidth;
+		if (Math.abs(el.scrollLeft - left) > 1) {
+			const smooth = placed && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+			el.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
+		}
+		placed = true;
+		thumbs[target]?.scrollIntoView({ block: "nearest", inline: "nearest" });
+	});
+
+	// A swipe moves the strip; `index` follows once it has settled. Reading it mid-scroll would grab
+	// the slides a smooth scroll glides past (e.g. two quick "Next" clicks).
+	let settle: ReturnType<typeof setTimeout> | undefined;
+	function onScroll() {
+		clearTimeout(settle);
+		settle = setTimeout(() => {
+			if (!scroller) return;
+			const reached = Math.round(scroller.scrollLeft / scroller.clientWidth);
+			if (reached === index) return;
+			// Only the counter and thumbnails follow; scrolling the strip from here would fight a
+			// finger that is still on it.
+			fromScroll = true;
+			index = reached;
+		}, 120);
+	}
+
+	/** A click on empty space (not a button, image or text inside it) closes, like the backdrop. */
+	function closeOnEmpty(event: MouseEvent) {
+		if (event.target === event.currentTarget) open = false;
+	}
+
+	function onKeydown(event: KeyboardEvent) {
+		if (event.key === "ArrowRight") go(index + 1);
+		else if (event.key === "ArrowLeft") go(index - 1);
+		else return;
+		event.preventDefault();
+	}
+</script>
+
+<DialogPrimitive.Root bind:open>
+	<DialogPrimitive.Portal>
+		<DialogPrimitive.Overlay
+			class="viewer-fade fixed inset-0 z-50 bg-black/90 data-closed:animate-out data-closed:fade-out-0"
+		/>
+		<DialogPrimitive.Content
+			class="fixed inset-0 z-50 flex flex-col text-text outline-none data-closed:animate-out data-closed:fade-out-0"
+			onkeydown={onKeydown}
+			onCloseAutoFocus={(event) => {
+				if (!opener) return;
+				event.preventDefault();
+				opener.focus({ preventScroll: true });
+			}}
+		>
+			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+			<header class="flex items-center gap-3 bg-surface/80 px-4 py-2" onclick={closeOnEmpty}>
+				<div class="flex min-w-0 flex-col">
+					<DialogPrimitive.Title class="truncate text-body-strong"
+						>{skin.name}</DialogPrimitive.Title
+					>
+					{#if skin.author}
+						<p class="truncate text-caption text-text-muted">by {skin.author}</p>
+					{/if}
+				</div>
+				{#if total > 1}
+					<span class="ml-auto shrink-0 text-caption text-text-muted tabular-nums"
+						>{index + 1} / {total}</span
+					>
+				{/if}
+				<div class="flex shrink-0 items-center gap-2 {total > 1 ? '' : 'ml-auto'}">
+					{@render download?.()}
+					<DialogPrimitive.Close>
+						{#snippet child({ props })}
+							<Button {...props} variant="ghost" size="icon" aria-label="Close">
+								<Icon name="x" class="size-5" />
+							</Button>
+						{/snippet}
+					</DialogPrimitive.Close>
+				</div>
+			</header>
+
+			<!-- The images side by side with scroll snapping, so a swipe moves between them on touch. -->
+			<div class="viewer-pop relative min-h-0 flex-1">
+				<div
+					bind:this={scroller}
+					onscroll={onScroll}
+					tabindex="-1"
+					class="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+				>
+					{#each skin.preview_images as src, i (src)}
+						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+						<div
+							class="flex size-full shrink-0 snap-start items-center justify-center p-4"
+							onclick={closeOnEmpty}
+						>
+							<img
+								{src}
+								alt="Preview {i + 1} of {skin.name}"
+								loading={Math.abs(i - index) <= 1 ? "eager" : "lazy"}
+								decoding="async"
+								class="max-h-full max-w-full rounded-md object-contain"
+							/>
+						</div>
+					{/each}
+				</div>
+				{#if total > 1}
+					{#each [{ side: "left-3", icon: "chevron-left", label: "Previous image", to: -1 }, { side: "right-3", icon: "chevron-right", label: "Next image", to: 1 }] as arrow (arrow.side)}
+						<span class="absolute top-1/2 {arrow.side} -translate-y-1/2 pointer-coarse:hidden">
+							<Button
+								variant="secondary"
+								size="icon"
+								aria-label={arrow.label}
+								onclick={() => go(index + arrow.to)}
+							>
+								<Icon name={arrow.icon} class="size-5" />
+							</Button>
+						</span>
+					{/each}
+				{/if}
+			</div>
+
+			{#if total > 1}
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+				<div
+					data-viewer-thumbs
+					class="flex gap-2 overflow-x-auto bg-surface/80 p-2 sm:justify-center"
+					onclick={closeOnEmpty}
+				>
+					{#each skin.preview_images as src, i (src)}
+						<button
+							bind:this={thumbs[i]}
+							type="button"
+							aria-label="Preview {i + 1}"
+							aria-current={i === index}
+							onclick={() => (index = i)}
+							class="h-12 shrink-0 overflow-hidden rounded-md outline-2 outline-offset-2 transition-opacity duration-fast sm:h-14 {i ===
+							index
+								? 'outline-accent-color'
+								: 'opacity-50 outline-transparent hover:opacity-100'}"
+						>
+							<img {src} alt="" loading="lazy" class="aspect-video h-full object-cover" />
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</DialogPrimitive.Content>
+	</DialogPrimitive.Portal>
+</DialogPrimitive.Root>
+
+<style>
+	/* Opening: the backdrop fades in and the image grows from 97% (just a fade with reduced motion). */
+	:global(.viewer-fade) {
+		animation: viewer-fade 200ms var(--ease-out);
+	}
+	.viewer-pop {
+		animation: viewer-pop 200ms var(--ease-out);
+	}
+
+	@keyframes viewer-fade {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes viewer-pop {
+		from {
+			opacity: 0;
+			scale: 0.97;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.viewer-pop {
+			animation-name: viewer-fade;
+		}
+	}
+</style>
