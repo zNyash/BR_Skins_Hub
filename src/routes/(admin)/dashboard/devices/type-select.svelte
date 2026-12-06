@@ -2,7 +2,7 @@
 	import { DEVICE_TYPES, type DeviceType } from "$convex/validators";
 	import { cn } from "@brskins/ui/utils";
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import * as Select from "@brskins/ui/primitives/select";
 
 	let {

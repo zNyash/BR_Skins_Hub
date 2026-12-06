@@ -4,7 +4,7 @@
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
 	import { cn } from "@brskins/ui/utils";
 	import type { SkinWithPlayers } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Badge } from "@brskins/ui/primitives/badge";
 	import AssignSkinsDialog from "../../dialogs/assign-skins-dialog.svelte";
 	import type { PlayerDraft } from "./player-fields";

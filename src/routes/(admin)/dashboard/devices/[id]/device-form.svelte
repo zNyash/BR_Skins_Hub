@@ -4,7 +4,7 @@
 	import { request } from "$lib/api";
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
 	import type { Device } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Input } from "@brskins/ui/primitives/input";
 	import { getDevicesList } from "../../context";
 	import { formatArea } from "../../derive";

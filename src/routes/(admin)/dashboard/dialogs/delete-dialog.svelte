@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { osuAvatar } from "$lib/osu";
 	import Avatar from "$comp/avatar.svelte";
-	import Icon from "$comp/icon.svelte";
-	import Popover from "$comp/popover.svelte";
+	import { Icon } from "@brskins/ui/icon";
+	import { Popover } from "@brskins/ui/popover";
 	import PageHeading from "$comp/page-heading.svelte";
 	import { claimView } from "./views";
 	import { openTab } from "./open-tab";

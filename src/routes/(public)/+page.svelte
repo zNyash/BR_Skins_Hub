@@ -3,10 +3,10 @@
 	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 	import { CARD_IDS, CARD_INFO, presentCards } from "$lib/setup/setup";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import PageHeading from "$comp/page-heading.svelte";
 	import Avatar from "$comp/avatar.svelte";
-	import ListRow from "$comp/list-row.svelte";
+	import { ListRow } from "@brskins/ui/list-row";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 

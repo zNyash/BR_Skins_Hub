@@ -2,7 +2,7 @@
 	import { page } from "$app/state";
 	import { playerPath } from "$lib/paths";
 	import { osuAvatar } from "$lib/osu";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import IOsuStandard from "$comp/icons/i-osu-standard.svelte";
 	import * as Avatar from "@brskins/ui/primitives/avatar";
 	import { Button } from "@brskins/ui/primitives/button";

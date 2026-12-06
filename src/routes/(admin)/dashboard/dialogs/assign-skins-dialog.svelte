@@ -4,7 +4,7 @@
 	import { SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { cn, formatDate } from "@brskins/ui/utils";
 	import type { SkinWithPlayers } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Badge } from "@brskins/ui/primitives/badge";

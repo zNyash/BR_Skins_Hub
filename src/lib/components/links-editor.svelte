@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { detectLink, hasBlankLink, isBlankLink, normalizeLink, type LinkType } from "$lib/links";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
 	import * as Select from "@brskins/ui/primitives/select";

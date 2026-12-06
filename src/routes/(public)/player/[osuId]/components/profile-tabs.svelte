@@ -11,7 +11,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import { hasSetup, type CardId } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import * as Tabs from "@brskins/ui/primitives/tabs";
 	import { Toggle } from "@brskins/ui/primitives/toggle";
 	import SearchEmpty from "$comp/search/search-empty.svelte";

@@ -2,7 +2,7 @@
 	import { tick, type Snippet } from "svelte";
 	import { createAttachmentKey } from "svelte/attachments";
 	import type { HTMLAttributes } from "svelte/elements";
-	import { placePopover } from "$lib/popover";
+	import { placePopover } from "./place";
 	import { cn } from "@brskins/ui/utils";
 
 	const HIDE_DELAY = 120;

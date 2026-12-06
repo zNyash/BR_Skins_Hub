@@ -2,8 +2,8 @@
 	import type { Attachment } from "svelte/attachments";
 	import { visibleChips, type Setup } from "$lib/setup/setup";
 	import { cn } from "@brskins/ui/utils";
-	import Icon from "$comp/icon.svelte";
-	import Popover from "$comp/popover.svelte";
+	import { Icon } from "@brskins/ui/icon";
+	import { Popover } from "@brskins/ui/popover";
 	import { humanize } from "../otd";
 
 	type Filter = NonNullable<NonNullable<Setup["tablet"]>["filters"]>[number];

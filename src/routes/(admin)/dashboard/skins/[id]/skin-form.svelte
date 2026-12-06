@@ -5,7 +5,7 @@
 	import { request } from "$lib/api";
 	import { readOsk } from "$lib/osk/osk";
 	import type { SkinWithPlayers } from "$lib/types";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
 	import { getSkinsList } from "../../context";

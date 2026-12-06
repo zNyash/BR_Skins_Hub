@@ -3,7 +3,7 @@
 	import type { Doc } from "$convex/_generated/dataModel";
 	import { cn } from "@brskins/ui/utils";
 	import Avatar from "$comp/avatar.svelte";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
 	import { AvatarGroup } from "@brskins/ui/primitives/avatar";
 	import { Badge } from "@brskins/ui/primitives/badge";

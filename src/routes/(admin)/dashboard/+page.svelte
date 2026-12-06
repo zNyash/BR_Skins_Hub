@@ -6,8 +6,8 @@
 	import { cn } from "@brskins/ui/utils";
 	import { DEVICE_ICONS } from "$lib/setup/devices";
 	import Avatar from "$comp/avatar.svelte";
-	import Card from "$comp/card.svelte";
-	import Icon from "$comp/icon.svelte";
+	import { Card } from "@brskins/ui/card";
+	import { Icon } from "@brskins/ui/icon";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getDashboardLayout } from "./context";

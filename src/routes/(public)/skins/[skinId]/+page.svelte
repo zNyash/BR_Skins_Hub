@@ -3,13 +3,13 @@
 	import { playerPath } from "$lib/paths";
 	import { formatDay } from "@brskins/ui/dates";
 	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
-	import RelativeTime from "$comp/relative-time.svelte";
+	import { RelativeTime } from "@brskins/ui/relative-time";
 	import Avatar from "$comp/avatar.svelte";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
 	import ImageViewer from "$comp/skin/image-viewer.svelte";
 	import PageHeading from "$comp/page-heading.svelte";
-	import ListRow from "$comp/list-row.svelte";
+	import { ListRow } from "@brskins/ui/list-row";
 	import { Button } from "@brskins/ui/primitives/button";
 
 	let { data } = $props();

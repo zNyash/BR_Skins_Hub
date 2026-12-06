@@ -6,7 +6,7 @@
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
 	import { cn } from "@brskins/ui/utils";
 	import type { PickerDevice } from "$lib/setup/device-catalog";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Input } from "@brskins/ui/primitives/input";
 	import * as Command from "@brskins/ui/primitives/command";
 

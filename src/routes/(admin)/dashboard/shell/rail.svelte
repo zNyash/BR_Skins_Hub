@@ -2,7 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { cn } from "@brskins/ui/utils";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { resizable } from "../resizable";
 
 	const RAIL_PX = 64;

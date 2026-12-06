@@ -4,7 +4,7 @@
 	import { page } from "$app/state";
 	import { request } from "$lib/api";
 	import { cn } from "@brskins/ui/utils";
-	import Card from "$comp/card.svelte";
+	import { Card } from "@brskins/ui/card";
 	import { errorMessage } from "../save-profile";
 
 	let saving = $state(false);

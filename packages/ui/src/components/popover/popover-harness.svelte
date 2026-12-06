@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Popover from "../popover.svelte";
+	import Popover from "./popover.svelte";
 </script>
 
 <Popover class="p-3">

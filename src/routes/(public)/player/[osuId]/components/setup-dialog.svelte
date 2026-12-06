@@ -2,7 +2,7 @@
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
-	import { askConfirm } from "$lib/confirm.svelte";
+	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
 	import { DEVICE_ICONS } from "$lib/setup/devices";
 	import {
@@ -16,7 +16,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import type { PlayerWithSkins } from "$lib/types";
 	import DevicePicker from "$comp/device-picker.svelte";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";

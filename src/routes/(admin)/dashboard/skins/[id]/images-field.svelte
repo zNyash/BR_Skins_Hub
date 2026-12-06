@@ -2,7 +2,7 @@
 	import { flip } from "svelte/animate";
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
 	import { cn } from "@brskins/ui/utils";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Badge } from "@brskins/ui/primitives/badge";
 	import { Button } from "@brskins/ui/primitives/button";
 	import type { ImageItem } from "../../skin-images";

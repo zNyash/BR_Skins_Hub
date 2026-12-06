@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { answerConfirm, confirmState } from "$lib/confirm.svelte";
+	import { answerConfirm, confirmState } from "./confirm.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 

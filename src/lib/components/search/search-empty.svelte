@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 
 	/** Shown in place of a list when the search matches nothing. `noun` is plural, e.g. "skins". */

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getPlayersList } from "../context";
 	import EmptyState from "../components/empty-state.svelte";

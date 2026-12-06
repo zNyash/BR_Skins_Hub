@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from "$app/state";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import PageHeading from "$comp/page-heading.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 

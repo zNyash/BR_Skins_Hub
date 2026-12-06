@@ -2,7 +2,7 @@
 	import { toast } from "svelte-sonner";
 	import { LINK_ICONS, LINK_NAMES, linkTarget, type LinkType } from "$lib/links";
 	import { cn } from "@brskins/ui/utils";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 
 	let {
 		type,

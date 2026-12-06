@@ -1,8 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { cn } from "@brskins/ui/utils";
-	import Icon from "$comp/icon.svelte";
-	import Popover from "$comp/popover.svelte";
+	import { Icon } from "../icon";
+	import { Popover } from "../popover";
 
 	let {
 		title,

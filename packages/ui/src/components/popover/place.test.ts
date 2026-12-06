@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placePopover } from "./popover";
+import { placePopover } from "./place";
 
 const viewport = { width: 1000, height: 800 };
 const popover = { width: 300, height: 150 };

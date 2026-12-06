@@ -2,7 +2,7 @@
 	import type { Snippet } from "svelte";
 	import type { Attachment } from "svelte/attachments";
 	import { cn } from "@brskins/ui/utils";
-	import Popover from "./popover.svelte";
+	import { Popover } from "../popover";
 
 	let {
 		text,

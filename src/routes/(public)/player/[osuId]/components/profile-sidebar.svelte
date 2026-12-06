@@ -2,8 +2,8 @@
 	import { toast } from "svelte-sonner";
 	import { LINK_ICONS, normalizeLink } from "$lib/links";
 	import type { PlayerWithSkins } from "$lib/types";
-	import Card from "$comp/card.svelte";
-	import Icon from "$comp/icon.svelte";
+	import { Card } from "@brskins/ui/card";
+	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import { hasDescription } from "../profile-tabs";

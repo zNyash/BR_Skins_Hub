@@ -3,7 +3,7 @@
 	import { MAX_OSK_BYTES } from "$lib/osk/osk";
 	import { cn } from "@brskins/ui/utils";
 	import type { OskStatus } from "$lib/osk/drive-upload";
-	import Icon from "$comp/icon.svelte";
+	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Progress } from "@brskins/ui/primitives/progress";
 	import { Switch } from "@brskins/ui/primitives/switch";
