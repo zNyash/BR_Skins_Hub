@@ -8,7 +8,9 @@
 
 	let {
 		title,
+		caption,
 		icon,
+		image,
 		mainInput = false,
 		canEdit,
 		onEdit,
@@ -17,7 +19,9 @@
 		children
 	}: {
 		title: string;
+		caption?: string;
 		icon: string;
+		image?: string;
 		mainInput?: boolean;
 		canEdit: boolean;
 		onEdit: () => void;
@@ -27,7 +31,7 @@
 	} = $props();
 </script>
 
-<Card {title} {icon} class={cn("@container min-w-0", className)}>
+<Card {title} {caption} {icon} {image} class={cn("@container min-w-0", className)}>
 	{#snippet trailing()}
 		<!-- Wraps on narrow cards, where the keyboard's two badges don't fit next to the title. -->
 		<div class="flex flex-wrap items-center justify-end gap-2">
@@ -39,7 +43,7 @@
 				<Button
 					variant="ghost"
 					size="icon"
-					aria-label="Edit {title.toLowerCase()}"
+					aria-label="Edit {(caption ?? title).toLowerCase()}"
 					title="Edit"
 					onclick={onEdit}
 				>
