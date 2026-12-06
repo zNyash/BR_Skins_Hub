@@ -49,8 +49,8 @@
 		>
 			<span
 				class={cn(
-					"absolute top-1 size-5 rounded-full bg-text transition-[left] duration-fast",
-					useMyColor ? "left-6" : "left-1"
+					"absolute top-1 left-1 size-5 rounded-full bg-text transition-[translate] duration-fast ease-out",
+					useMyColor ? "translate-x-5" : "translate-x-0"
 				)}
 			></span>
 		</button>

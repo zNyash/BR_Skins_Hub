@@ -318,6 +318,29 @@
 	animation: unsaved-shake 0.6s ease-in-out;
 }
 
+/* Reduced motion for the shadcn menus, dialogs, popovers and tooltips (tw-animate-css): they
+   keep their fade but no longer zoom or slide. Unlayered, so it beats the zoom/slide utilities. */
+@media (prefers-reduced-motion: reduce) {
+	[class*="animate-in"],
+	[class*="animate-out"] {
+		--tw-enter-scale: 1;
+		--tw-enter-translate-x: 0;
+		--tw-enter-translate-y: 0;
+		--tw-exit-scale: 1;
+		--tw-exit-translate-x: 0;
+		--tw-exit-translate-y: 0;
+	}
+}
+
+/* Their default easing is plain `ease`; the site curve instead. In the base layer, so an explicit
+   `ease-*` utility on a component still wins. */
+@layer base {
+	[class*="animate-in"],
+	[class*="animate-out"] {
+		--tw-ease: var(--ease-out);
+	}
+}
+
 @utility duration-fast {
 	transition-duration: 100ms;
 }
