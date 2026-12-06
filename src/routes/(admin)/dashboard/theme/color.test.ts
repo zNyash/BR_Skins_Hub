@@ -6,6 +6,7 @@ import {
 	fmtL,
 	formatOklch,
 	inSrgbGamut,
+	oklchToHex,
 	oklchToRgb,
 	parseColor,
 	rgbToOklch
@@ -105,5 +106,15 @@ describe("formatting", () => {
 		expect(formatOklch(12, 0.013, "var(--hue)")).toBe("oklch(12% 0.013 var(--hue))");
 		expect(formatOklch(0, 0, "0", 0.6)).toBe("oklch(0% 0 0 / 0.6)");
 		expect(formatOklch(0, 0, "0", 1)).toBe("oklch(0% 0 0)");
+	});
+});
+
+describe("oklchToHex", () => {
+	it("round-trips a hex color", () => {
+		expect(oklchToHex(parseColor("#e8f0a0")!)).toBe("#e8f0a0");
+	});
+
+	it("clamps an out-of-gamut color into sRGB", () => {
+		expect(oklchToHex({ l: 75, c: 0.4, h: 0 })).toMatch(/^#[0-9a-f]{6}$/);
 	});
 });

@@ -44,6 +44,15 @@ export function clampRgb(rgb: Rgb): Rgb {
 	return rgb.map((v) => Math.min(1, Math.max(0, v))) as Rgb;
 }
 
+// For the native color picker, which only takes #rrggbb.
+export function oklchToHex(o: Pick<Oklch, "l" | "c" | "h">): string {
+	const byte = (v: number) =>
+		Math.round(v * 255)
+			.toString(16)
+			.padStart(2, "0");
+	return `#${clampRgb(oklchToRgb(o)).map(byte).join("")}`;
+}
+
 // -- Parsing --
 
 const NUM = "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)";

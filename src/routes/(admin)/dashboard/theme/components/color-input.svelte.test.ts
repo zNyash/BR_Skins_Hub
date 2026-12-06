@@ -1,0 +1,33 @@
+import "../../../../layout.css";
+import { describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
+import { render } from "vitest-browser-svelte";
+import Harness from "./color-input-harness.svelte";
+
+function setup(css = "#000000") {
+	const state = { css };
+	render(Harness, { css, oncss: (next: string) => (state.css = next) });
+	return { state, field: page.getByRole("textbox", { name: "on-accent-color value" }) };
+}
+
+describe("ColorInput", () => {
+	it("keeps the last valid color when the text isn't one", async () => {
+		const { state, field } = setup();
+		await field.fill("banana");
+		await expect.element(page.getByRole("alert")).toBeVisible();
+		expect(state.css).toBe("#000000");
+	});
+
+	it("commits a valid color", async () => {
+		const { state, field } = setup();
+		await field.fill("#e8f0a0");
+		await expect.poll(() => state.css).toBe("#e8f0a0");
+		await expect.element(page.getByText("= oklch(", { exact: false })).toBeVisible();
+	});
+
+	it("warns about colors outside sRGB", async () => {
+		const { field } = setup();
+		await field.fill("oklch(75% 0.4 0)");
+		await expect.element(page.getByText(/outside sRGB/i)).toBeVisible();
+	});
+});

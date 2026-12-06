@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_THEME } from "./default-theme";
 import type { Theme } from "./model";
-import { hueCss, hueValue, resolvePalette, tokenCss } from "./resolve";
+import { hueCss, hueValue, resolvePalette, swatchCss, tokenCss } from "./resolve";
 
 const clone = (): Theme => structuredClone(DEFAULT_THEME);
 
@@ -82,5 +82,19 @@ describe("tokenCss", () => {
 		expect(tokenCss({ kind: "manual", css: "#e8f0a0" })).toMatch(
 			/^oklch\(\d+(\.\d)?% \d(\.\d+)? \d+\)$/
 		);
+	});
+});
+
+describe("swatchCss", () => {
+	it("resolves the page hue to a number", () => {
+		expect(swatchCss(DEFAULT_THEME.accent, 250)).toBe("oklch(75% 0.16 250)");
+	});
+
+	it("keeps alpha", () => {
+		expect(swatchCss(DEFAULT_THEME.overlay, 250)).toBe("oklch(0% 0 0 / 0.6)");
+	});
+
+	it("shows nothing for an invalid hand-picked color instead of throwing", () => {
+		expect(swatchCss({ kind: "manual", css: "banana" }, 250)).toBe("transparent");
 	});
 });

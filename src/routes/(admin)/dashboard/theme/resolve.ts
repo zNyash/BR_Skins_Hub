@@ -100,3 +100,13 @@ export function tokenAt(token: Token, pageHue: number): Oklch {
 		alpha: token.alpha ?? 1
 	};
 }
+
+// A swatch for the controls: the hue as a number, and nothing shown for a color that won't parse.
+export function swatchCss(token: Token, pageHue: number): string {
+	try {
+		const { l, c, h, alpha } = tokenAt(token, pageHue);
+		return formatOklch(l, c, fmtH(h), alpha);
+	} catch {
+		return "transparent";
+	}
+}
