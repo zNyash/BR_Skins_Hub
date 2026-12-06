@@ -357,8 +357,11 @@
 		color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, scale;
 	transition-duration: 100ms;
 	transition-timing-function: var(--ease-out);
-	&:active:not(:disabled, [aria-disabled="true"]) {
-		scale: 0.97;
+	/* Reduced motion: colours only, no shrink. */
+	@media (prefers-reduced-motion: no-preference) {
+		&:active:not(:disabled, [aria-disabled="true"]) {
+			scale: 0.97;
+		}
 	}
 }
 
