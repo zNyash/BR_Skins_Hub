@@ -62,6 +62,12 @@ describe("directDownloadUrl", () => {
 		expect(directDownloadUrl("https://drive.google.com/file/d/abc/view?usp=sharing")).toBe(direct);
 	});
 
+	it("leaves links with a resourcekey alone, since the usercontent link would drop it", () => {
+		expect(
+			directDownloadUrl("https://drive.google.com/file/d/abc/view?resourcekey=0-xyz")
+		).toBeNull();
+	});
+
 	it("returns null for links that aren't Drive files", () => {
 		expect(directDownloadUrl("https://drive.google.com/drive/folders/xyz")).toBeNull();
 		expect(directDownloadUrl("https://drive.proton.me/urls/S7PW#key")).toBeNull();

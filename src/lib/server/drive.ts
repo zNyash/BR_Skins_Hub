@@ -24,7 +24,8 @@ export function getDriveFileId(url: string): string | null {
 // Google page again, this is the place to look.
 export function directDownloadUrl(url: string): string | null {
 	const id = getDriveFileId(url);
-	if (!id) return null;
+	// Older shared files need their resourcekey, which the usercontent link can't carry.
+	if (!id || new URL(url).searchParams.has("resourcekey")) return null;
 	return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(id)}&export=download&confirm=t`;
 }
 

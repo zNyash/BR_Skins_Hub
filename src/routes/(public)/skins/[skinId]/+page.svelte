@@ -16,9 +16,10 @@
 	const clipboard = useCopyLink();
 
 	// Counted here as well as on the server, so the click shows up without a reload.
-	let extraDownloads = $state(0);
+	// Both reset when another skin's page reuses this component.
+	let extraDownloads = $derived.by(() => (data.skin._id, 0));
 	// Bumped on each click to restart the arrow's drop animation.
-	let drops = $state(0);
+	let drops = $derived.by(() => (data.skin._id, 0));
 	const downloads = $derived(data.skin.download_count + extraDownloads);
 	const playerCount = $derived(data.skin.players.length);
 

@@ -75,10 +75,12 @@
 	onpointerenter={warmUp}
 	onfocusin={warmUp}
 >
-	<!-- Native scroll snapping: swipes on touch, and each slide keeps its full width in every browser. -->
+	<!-- Native scroll snapping: swipes on touch, and each slide keeps its full width in every browser.
+	     Browsers make a scroller a tab stop when nothing inside takes focus; the arrows are the keyboard path. -->
 	<div
 		bind:this={scroller}
 		onscroll={onScroll}
+		tabindex="-1"
 		class="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 	>
 		{#each skin.preview_images as image, i (image)}

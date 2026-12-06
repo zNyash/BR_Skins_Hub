@@ -28,6 +28,9 @@ describe("SkinCard", () => {
 			"a:not([tabindex='-1']), button:not([tabindex='-1'])"
 		);
 		expect(focusable).toHaveLength(1);
+		// Browsers make a scroll container a tab stop when nothing inside it can take focus.
+		const scroller = container.querySelector<HTMLElement>(".snap-x");
+		expect(scroller?.getAttribute("tabindex")).toBe("-1");
 	});
 
 	it("shows up to three players who use it", async () => {
