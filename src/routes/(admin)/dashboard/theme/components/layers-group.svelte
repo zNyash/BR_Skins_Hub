@@ -105,7 +105,6 @@
 		<SeriesEditor
 			bind:series={theme.layers.chroma.series}
 			names={LAYER_NAMES}
-			unit="%"
 			range={CHROMA_RANGE}
 			label="Chroma curve"
 		/>

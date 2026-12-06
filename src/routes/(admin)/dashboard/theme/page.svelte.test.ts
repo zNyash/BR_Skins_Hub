@@ -60,4 +60,14 @@ describe("Theme page", () => {
 		await expect.element(round).toHaveValue(2);
 		await expect.poll(() => JSON.parse(localStorage.getItem(DRAFT_KEY)!).layers.l.round).toBe(2);
 	});
+
+	it("names the chroma curve fields without a unit", async () => {
+		localStorage.removeItem(DRAFT_KEY);
+		await page.viewport(1400, 900);
+		render(Page);
+		await page.getByRole("radio", { name: "Curve" }).click();
+		await expect
+			.element(page.getByRole("spinbutton", { name: "Chroma curve from", exact: true }))
+			.toBeVisible();
+	});
 });

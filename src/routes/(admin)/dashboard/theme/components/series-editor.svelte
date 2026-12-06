@@ -13,12 +13,13 @@
 	}: {
 		series: Series;
 		names: readonly string[];
-		unit: "%" | "px";
+		unit?: "%" | "px";
 		range: [number, number];
 		label: string;
 	} = $props();
 
 	const samples = $derived(names.map((_, i) => i / Math.max(names.length - 1, 1)));
+	const suffix = $derived(unit ? ` (${unit})` : "");
 	const step = $derived(range[1] <= 1 ? 0.001 : 1);
 </script>
 
@@ -30,7 +31,7 @@
 				from
 				<NumberInput
 					bind:value={series.from}
-					label="{label} from ({unit})"
+					label="{label} from{suffix}"
 					min={range[0]}
 					max={range[1]}
 					{step}
@@ -40,7 +41,7 @@
 				to
 				<NumberInput
 					bind:value={series.to}
-					label="{label} to ({unit})"
+					label="{label} to{suffix}"
 					min={range[0]}
 					max={range[1]}
 					{step}
