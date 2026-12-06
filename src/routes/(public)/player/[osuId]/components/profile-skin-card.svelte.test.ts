@@ -5,12 +5,15 @@ import type { PlayerSkin } from "$lib/types";
 import ProfileSkinCard from "./profile-skin-card.svelte";
 import SkinOptions from "./skin-options.svelte";
 
-const { saveSkin } = vi.hoisted(() => ({ saveSkin: vi.fn() }));
+const { saveSkin, reload } = vi.hoisted(() => ({
+	saveSkin: vi.fn(),
+	reload: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {})
+}));
 vi.mock("../save-skin", () => ({ saveSkin }));
 // The router isn't running: the reload after saving has nothing to reload.
 vi.mock("$app/navigation", async (original) => ({
 	...(await original<typeof import("$app/navigation")>()),
-	invalidate: vi.fn(async () => {})
+	invalidate: (...args: unknown[]) => reload(...args)
 }));
 
 const player = { _id: "p1", osu_id: 1 };
@@ -35,6 +38,7 @@ function skin(over: Partial<PlayerSkin>): PlayerSkin {
 beforeEach(() => {
 	saveSkin.mockReset();
 	saveSkin.mockResolvedValue(undefined);
+	reload.mockClear();
 });
 
 describe("ProfileSkinCard", () => {
@@ -92,6 +96,24 @@ describe("SkinOptions", () => {
 			main: false,
 			hidden: false,
 			mods: ["HD", "HR", "DT"]
+		});
+	});
+
+	it("still saves a toggle made while the player reloads", async () => {
+		let finishReload!: () => void;
+		reload.mockImplementationOnce(() => new Promise<void>((r) => (finishReload = r)));
+		render(SkinOptions, { skin: skin({}), player });
+		await page.getByRole("button", { name: /Options for/ }).click();
+		await page.getByRole("button", { name: "HD" }).click();
+		await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+		// The first save is done and the reload is running.
+		await page.getByRole("button", { name: "DT" }).click();
+		finishReload();
+		await vi.waitFor(() => expect(saveSkin).toHaveBeenCalledTimes(2));
+		expect(saveSkin).toHaveBeenLastCalledWith("p1", 1, "s1", {
+			main: false,
+			hidden: false,
+			mods: ["HD", "DT"]
 		});
 	});
 

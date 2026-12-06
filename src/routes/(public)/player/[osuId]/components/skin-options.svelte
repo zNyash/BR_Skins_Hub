@@ -56,8 +56,13 @@
 			flags = saved();
 			toast.error(err instanceof Error ? err.message : "Couldn't save the skin");
 		}
-		await invalidate(`app:player:${player.osu_id}`);
-		busy = false;
+		try {
+			await invalidate(`app:player:${player.osu_id}`);
+		} finally {
+			busy = false;
+		}
+		// A toggle made while the player reloaded is still waiting: send it too.
+		if (wanted) flush();
 	}
 
 	function toggleMod(mod: Mod) {
