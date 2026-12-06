@@ -3,7 +3,7 @@
 	import { invalidateAll } from "$app/navigation";
 	import { page } from "$app/state";
 	import { request } from "$lib/api";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import Card from "$comp/card.svelte";
 	import { errorMessage } from "../save-profile";
 

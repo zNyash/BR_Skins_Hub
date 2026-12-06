@@ -11,7 +11,7 @@
 		type CardId,
 		type Shape
 	} from "$lib/setup/setup";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import type { PlayerWithSkins } from "$lib/types";
 	import FadeText from "$comp/fade-text.svelte";
 	import Icon from "$comp/icon.svelte";

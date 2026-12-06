@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { type VariantProps } from "tailwind-variants";
-	import { tv } from "$lib/utils.js";
+	import { tv } from "@brskins/ui/utils";
 
 	export const tabsListVariants = tv({
 		base: "group/tabs-list text-text-muted inline-flex w-fit items-center justify-center group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col",
@@ -20,7 +20,7 @@
 
 <script lang="ts">
 	import { Tabs as TabsPrimitive } from "bits-ui";
-	import { cn } from "$lib/utils.js";
+	import { cn } from "@brskins/ui/utils";
 
 	let {
 		ref = $bindable(null),

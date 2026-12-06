@@ -11,7 +11,7 @@
 		type Setup,
 		type Shape
 	} from "$lib/setup/setup";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import FadeText from "$comp/fade-text.svelte";
 	import Icon from "$comp/icon.svelte";
 	import { Badge, type BadgeVariant } from "$comp/ui/badge";

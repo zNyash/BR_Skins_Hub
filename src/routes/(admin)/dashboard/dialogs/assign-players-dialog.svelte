@@ -4,7 +4,7 @@
 	import type { Doc, Id } from "$convex/_generated/dataModel";
 	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { osuAvatar } from "$lib/osu";
-	import { cn, formatDate } from "$lib/utils";
+	import { cn, formatDate } from "@brskins/ui/utils";
 	import Icon from "$comp/icon.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import Button from "$comp/ui/button/button.svelte";

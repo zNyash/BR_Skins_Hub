@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import type { PlayerSkin } from "$lib/types";
 	import Icon from "$comp/icon.svelte";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";

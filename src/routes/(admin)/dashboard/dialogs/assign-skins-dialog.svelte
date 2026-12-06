@@ -2,7 +2,7 @@
 	import { SvelteSet } from "svelte/reactivity";
 	import type { Id } from "$convex/_generated/dataModel";
 	import { SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
-	import { cn, formatDate } from "$lib/utils";
+	import { cn, formatDate } from "@brskins/ui/utils";
 	import type { SkinWithPlayers } from "$lib/types";
 	import Icon from "$comp/icon.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";

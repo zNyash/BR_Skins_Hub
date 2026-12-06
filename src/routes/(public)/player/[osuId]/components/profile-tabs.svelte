@@ -8,7 +8,7 @@
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
 	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "$lib/actions/sortable";
 	import { request } from "$lib/api";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import { hasSetup, type CardId } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
 	import Icon from "$comp/icon.svelte";

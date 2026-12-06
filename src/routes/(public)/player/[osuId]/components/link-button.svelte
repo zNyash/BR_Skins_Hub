@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
 	import { LINK_ICONS, LINK_NAMES, linkTarget, type LinkType } from "$lib/links";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import Icon from "$comp/icon.svelte";
 
 	let {

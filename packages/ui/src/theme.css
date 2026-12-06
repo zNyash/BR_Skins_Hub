@@ -1,0 +1,348 @@
+/* @brskins/ui design tokens and shared utilities. The app imports this after tailwindcss and
+   overrides any variable here to restyle everything (e.g. --hue). */
+
+@import "tw-animate-css";
+@import "shadcn-svelte/tailwind.css";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:is(.dark *));
+
+:root,
+.dark {
+	/* ── Hue — change this one value to recolor everything ── */
+	--hue: 0;
+
+	/* ── Elevation layers ──
+	   Lightness eases in from the surface: +4, +5, then +6 per step.
+	   Chroma follows lightness (L × 0.0011), so lighter layers keep their color instead of greying out. */
+	--crust: oklch(12% 0.013 var(--hue));
+	--surface: oklch(17% 0.019 var(--hue));
+	--layer-1: oklch(21% 0.023 var(--hue)); /* card */
+	--layer-2: oklch(26% 0.029 var(--hue)); /* popover */
+	--layer-3: oklch(32% 0.035 var(--hue)); /* accent */
+	--layer-4: oklch(38% 0.042 var(--hue));
+	--layer-5: oklch(44% 0.048 var(--hue));
+
+	--text: oklch(90% 0.025 var(--hue));
+	--text-muted: oklch(70% 0.025 var(--hue));
+
+	--accent-color: oklch(75% 0.16 var(--hue));
+	--on-accent-color: oklch(13% 0.1 var(--hue));
+
+	--success: oklch(75% 0.16 145);
+	--on-success: oklch(13% 0.1 145);
+	--warning: oklch(75% 0.16 90);
+	--on-warning: oklch(13% 0.1 90);
+	--error: oklch(75% 0.16 25);
+	--on-error: oklch(13% 0.1 25);
+
+	--background: var(--surface);
+	--foreground: var(--text);
+
+	--card: var(--layer-1);
+	--card-foreground: var(--text);
+
+	--popover: var(--layer-2);
+	--popover-foreground: var(--text);
+
+	--primary: var(--accent-color);
+	--primary-foreground: var(--on-accent-color);
+
+	--secondary: var(--layer-2);
+	--secondary-foreground: var(--text);
+
+	--muted: var(--layer-1);
+	--muted-foreground: var(--text-muted);
+
+	--accent: var(--layer-3);
+	--accent-foreground: var(--text);
+
+	--destructive: oklch(68% 0.2 25);
+
+	--border: var(--layer-5);
+	--input: var(--layer-2);
+	--ring: var(--accent-color);
+
+	--radius: 0.25rem;
+	--overlay: oklch(0% 0 0 / 0.6);
+
+	--sidebar: var(--layer-1);
+	--sidebar-foreground: var(--text);
+	--sidebar-primary: var(--accent-color);
+	--sidebar-primary-foreground: var(--on-accent-color);
+	--sidebar-accent: var(--layer-3);
+	--sidebar-accent-foreground: var(--text);
+	--sidebar-border: var(--border);
+	--sidebar-ring: var(--accent-color);
+}
+
+/* Motion tokens. `static` so the variables always exist on :root: component <style> blocks use
+   var(--ease-out) directly. Overriding --ease-out also makes Tailwind's `ease-out` utility use it. */
+@theme static {
+	/* The site's one curve: a strong ease-out, fast start and a soft landing. */
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	/* Sheets and drawers sliding in from an edge (iOS-like). */
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@theme inline {
+	--font-sans: "Inter Variable", sans-serif;
+
+	--color-crust: var(--crust);
+	--color-surface: var(--surface);
+	--color-layer-1: var(--layer-1);
+	--color-layer-2: var(--layer-2);
+	--color-layer-3: var(--layer-3);
+	--color-layer-4: var(--layer-4);
+	--color-layer-5: var(--layer-5);
+	--color-text: var(--text);
+	--color-muted: var(--text-muted);
+	--color-text-muted: var(--text-muted);
+	--color-accent-color: var(--accent-color);
+	--color-on-accent: var(--on-accent-color);
+	--color-success: var(--success);
+	--color-on-success: var(--on-success);
+	--color-warning: var(--warning);
+	--color-on-warning: var(--on-warning);
+	--color-error: var(--error);
+	--color-on-error: var(--on-error);
+
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar: var(--sidebar);
+	--color-chart-5: var(--chart-5);
+	--color-chart-4: var(--chart-4);
+	--color-chart-3: var(--chart-3);
+	--color-chart-2: var(--chart-2);
+	--color-chart-1: var(--chart-1);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+	--radius-xs: 2px;
+	--radius-sm: 2px;
+	--radius-md: 4px;
+	--radius-lg: 6px;
+	--radius-xl: 8px;
+	--text-page-title: 1.5rem;
+	--text-page-title--line-height: 2rem;
+	--text-page-title--font-weight: 700;
+	--text-section-title: 1.125rem;
+	--text-section-title--line-height: 1.5rem;
+	--text-section-title--font-weight: 700;
+	--text-card-title: 1rem;
+	--text-card-title--line-height: 1.5rem;
+	--text-card-title--font-weight: 700;
+	--text-tab: 1rem;
+	--text-tab--line-height: 1.5rem;
+	--text-tab--font-weight: 500;
+	--text-name: 1rem;
+	--text-name--line-height: 1.5rem;
+	--text-name--font-weight: 600;
+	--text-body: 0.875rem;
+	--text-body--line-height: 1.25rem;
+	--text-body--font-weight: 400;
+	--text-body-strong: 0.875rem;
+	--text-body-strong--line-height: 1.25rem;
+	--text-body-strong--font-weight: 500;
+	--text-label: 0.75rem;
+	--text-label--line-height: 1rem;
+	--text-label--font-weight: 500;
+	--text-caption: 0.75rem;
+	--text-caption--line-height: 1rem;
+	--text-caption--font-weight: 400;
+	--text-value-lg: 1.5rem;
+	--text-value-lg--line-height: 1.75rem;
+	--text-value-lg--font-weight: 700;
+	--color-overlay: var(--overlay);
+	--shadow-float: 0 8px 32px oklch(0% 0 0 / 0.6);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	body {
+		@apply bg-background text-foreground;
+	}
+	html {
+		@apply font-sans;
+		scrollbar-gutter: stable;
+	}
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: color-mix(in oklch, var(--accent-color) 30%, transparent) transparent;
+	}
+}
+
+@supports not (scrollbar-color: auto) {
+	::-webkit-scrollbar {
+		width: 6px;
+		height: 6px;
+	}
+	::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	::-webkit-scrollbar-thumb {
+		border-radius: 9999px;
+		background: color-mix(in oklch, var(--accent-color) 30%, transparent);
+	}
+	::-webkit-scrollbar-button {
+		display: none;
+	}
+}
+
+/* Scrolling list: inner padding so hover and focus rings of the rows aren't clipped. */
+@utility scroll-list {
+	padding: 4px;
+	margin: -4px;
+	overflow-y: auto;
+}
+
+/* What a hover popover belongs to: a dashed accent outline around the trigger while it's hovered,
+   keyboard-focused, or its popover is open. It follows the element's corners: square on text, rounded on chips. */
+@utility popover-trigger {
+	outline: 1px dashed transparent;
+	outline-offset: 2px;
+
+	&:hover,
+	&:focus-visible,
+	&[data-open] {
+		outline-color: var(--accent-color);
+	}
+}
+
+@utility no-scrollbar {
+	scrollbar-width: none;
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+/* Line box cut down to the letters, so the visible gap around text equals the spacing value. */
+@utility trim {
+	line-height: 1;
+	text-box: trim-both cap alphabetic;
+}
+
+@utility fade {
+	mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+}
+
+@supports (corner-shape: squircle) {
+	.corner-conditional {
+		corner-shape: squircle;
+		border-radius: 100%;
+	}
+}
+
+::selection {
+	background-color: var(--accent-color);
+	color: var(--on-accent-color);
+}
+
+@utility shape-squircle {
+	@supports (corner-shape: squircle) {
+		corner-shape: squircle;
+		border-radius: 100% !important;
+	}
+}
+
+@utility radius-t-inherit {
+	border-top-left-radius: inherit;
+	border-top-right-radius: inherit;
+}
+@utility radius-b-inherit {
+	border-bottom-left-radius: inherit;
+	border-bottom-right-radius: inherit;
+}
+@utility radius-l-inherit {
+	border-top-left-radius: inherit;
+	border-bottom-left-radius: inherit;
+}
+@utility radius-r-inherit {
+	border-top-right-radius: inherit;
+	border-bottom-right-radius: inherit;
+}
+@utility radius-inherit {
+	border-radius: inherit;
+}
+
+/* Reduced motion for the shadcn menus, dialogs, popovers and tooltips (tw-animate-css): they
+   keep their fade but no longer zoom or slide. Unlayered, so it beats the zoom/slide utilities. */
+@media (prefers-reduced-motion: reduce) {
+	[class*="animate-in"],
+	[class*="animate-out"] {
+		--tw-enter-scale: 1;
+		--tw-enter-translate-x: 0;
+		--tw-enter-translate-y: 0;
+		--tw-exit-scale: 1;
+		--tw-exit-translate-x: 0;
+		--tw-exit-translate-y: 0;
+	}
+}
+
+/* Their default easing is plain `ease`; the site curve instead. In the base layer, so an explicit
+   `ease-*` utility on a component still wins. */
+@layer base {
+	[class*="animate-in"],
+	[class*="animate-out"] {
+		--tw-ease: var(--ease-out);
+	}
+}
+
+/* Line tabs: each tab draws its own underline until the list's shared, sliding one is placed
+   (tabs-list.svelte), so the server-rendered page has an underline before the script runs. */
+[data-slot="tabs-list"][data-indicator] [data-slot="tabs-trigger"]::after {
+	opacity: 0;
+}
+
+/* During a tab switch's crossfade the underline is its own layer, so one bar slides instead of
+   an old and a new one fading over each other. */
+::view-transition-group(tabs-indicator) {
+	animation-duration: 200ms;
+	animation-timing-function: var(--ease-out);
+}
+
+@utility duration-fast {
+	transition-duration: 100ms;
+}
+
+@utility duration-base {
+	transition-duration: 150ms;
+}
+
+/* Press feedback for small controls (buttons, chips, toggles): shrinks to 97% while held. Carries
+   the colour transitions too, since it replaces `transition-colors duration-fast`. Not for cards or
+   list rows: a large surface shrinking reads as wobble. */
+@utility press {
+	transition-property:
+		color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, scale;
+	transition-duration: 100ms;
+	transition-timing-function: var(--ease-out);
+	/* Reduced motion: colours only, no shrink. */
+	@media (prefers-reduced-motion: no-preference) {
+		&:active:not(:disabled, [aria-disabled="true"]) {
+			scale: 0.97;
+		}
+	}
+}

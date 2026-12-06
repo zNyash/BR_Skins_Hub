@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import Icon from "$comp/icon.svelte";
 	import { resizable } from "../resizable";
 

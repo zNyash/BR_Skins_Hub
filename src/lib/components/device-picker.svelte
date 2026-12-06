@@ -4,7 +4,7 @@
 	import type { Id } from "$convex/_generated/dataModel";
 	import type { DeviceType } from "$convex/validators";
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import type { PickerDevice } from "$lib/setup/device-catalog";
 	import Icon from "$comp/icon.svelte";
 	import { Input } from "$comp/ui/input";

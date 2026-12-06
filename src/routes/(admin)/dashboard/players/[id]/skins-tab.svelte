@@ -2,7 +2,7 @@
 	import { flip } from "svelte/animate";
 	import type { Id } from "$convex/_generated/dataModel";
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import type { SkinWithPlayers } from "$lib/types";
 	import Icon from "$comp/icon.svelte";
 	import { Badge } from "$comp/ui/badge";

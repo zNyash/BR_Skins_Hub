@@ -3,7 +3,7 @@
 	import { resolve } from "$app/paths";
 	import { toast } from "svelte-sonner";
 	import { request } from "$lib/api";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import { DEVICE_ICONS } from "$lib/setup/devices";
 	import Avatar from "$comp/avatar.svelte";
 	import Card from "$comp/card.svelte";

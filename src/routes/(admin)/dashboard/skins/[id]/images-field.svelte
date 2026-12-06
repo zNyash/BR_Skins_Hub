@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { flip } from "svelte/animate";
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import Icon from "$comp/icon.svelte";
 	import { Badge } from "$comp/ui/badge";
 	import Button from "$comp/ui/button/button.svelte";

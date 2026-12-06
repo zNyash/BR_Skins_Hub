@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	/* eslint-disable svelte/no-navigation-without-resolve */
-	import { cn, tv, type WithElementRef } from "$lib/utils.js";
+	import { cn, tv, type WithElementRef } from "@brskins/ui/utils";
 	import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
 	import { type VariantProps } from "tailwind-variants";
 

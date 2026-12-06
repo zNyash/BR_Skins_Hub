@@ -1,6 +1,6 @@
 <script lang="ts">
 	import icons from "virtual:icons";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 
 	let {
 		name,

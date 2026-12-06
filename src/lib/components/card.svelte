@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import Icon from "$comp/icon.svelte";
 	import Popover from "$comp/popover.svelte";
 

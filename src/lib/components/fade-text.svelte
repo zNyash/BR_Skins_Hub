@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import type { Attachment } from "svelte/attachments";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import Popover from "./popover.svelte";
 
 	let {

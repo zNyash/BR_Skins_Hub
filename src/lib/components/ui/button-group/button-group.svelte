@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { type VariantProps } from "tailwind-variants";
-	import { tv } from "$lib/utils.js";
+	import { tv } from "@brskins/ui/utils";
 
 	export const buttonGroupVariants = tv({
 		base: "has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md flex w-fit items-stretch [&>*]:focus-visible:relative [&>*]:focus-visible:z-10 [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
@@ -21,7 +21,7 @@
 </script>
 
 <script lang="ts">
-	import { cn, type WithElementRef } from "$lib/utils.js";
+	import { cn, type WithElementRef } from "@brskins/ui/utils";
 	import type { HTMLAttributes } from "svelte/elements";
 
 	let {

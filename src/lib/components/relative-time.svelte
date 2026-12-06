@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { HTMLAttributes } from "svelte/elements";
-	import { timeAgo } from "$lib/dates";
+	import { timeAgo } from "@brskins/ui/dates";
 
 	let { timestamp, ...rest }: { timestamp: number } & HTMLAttributes<HTMLElement> = $props();
 

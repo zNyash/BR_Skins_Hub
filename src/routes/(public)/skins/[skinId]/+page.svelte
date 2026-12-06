@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { playerPath } from "$lib/paths";
-	import { formatDay } from "$lib/dates";
+	import { formatDay } from "@brskins/ui/dates";
 	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
 	import RelativeTime from "$comp/relative-time.svelte";
 	import Avatar from "$comp/avatar.svelte";

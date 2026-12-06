@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import type { Doc } from "$convex/_generated/dataModel";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import Avatar from "$comp/avatar.svelte";
 	import Icon from "$comp/icon.svelte";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";

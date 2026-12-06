@@ -3,7 +3,7 @@
 	import { createAttachmentKey } from "svelte/attachments";
 	import type { HTMLAttributes } from "svelte/elements";
 	import { placePopover } from "$lib/popover";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 
 	const HIDE_DELAY = 120;
 

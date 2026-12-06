@@ -30,8 +30,13 @@ export default defineConfig(
 				projectService: true,
 				extraFileExtensions: [".svelte"],
 				parser: ts.parser,
-				// ESLint's --cache can't store the runes() function; linted files are never in node_modules.
-				svelteConfig: { ...svelteConfig, compilerOptions: { runes: true } }
+				// ESLint's --cache can't store functions (runes(), kit.typescript.config); linted files are
+				// never in node_modules, and the typescript hook only matters to svelte-check.
+				svelteConfig: {
+					...svelteConfig,
+					compilerOptions: { runes: true },
+					kit: { ...svelteConfig.kit, typescript: undefined }
+				}
 			}
 		}
 	},

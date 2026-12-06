@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { parseHue } from "$lib/hue";
-	import { cn } from "$lib/utils";
+	import { parseHue } from "@brskins/ui/hue";
+	import { cn } from "@brskins/ui/utils";
 	import { Input } from "$comp/ui/input";
 
 	const SWATCHES = [0, 25, 60, 95, 140, 190, 230, 265, 300, 330];

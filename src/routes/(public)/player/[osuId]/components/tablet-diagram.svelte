@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { diagramRatio, tabletDiagram, type Setup } from "$lib/setup/setup";
-	import { cn } from "$lib/utils";
+	import { cn } from "@brskins/ui/utils";
 	import Popover from "$comp/popover.svelte";
 
 	/**

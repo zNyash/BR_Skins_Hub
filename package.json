@@ -1,6 +1,9 @@
 {
 	"name": "br-skins-hub-svelte",
 	"private": true,
+	"workspaces": [
+		"packages/*"
+	],
 	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
@@ -52,6 +55,7 @@
 		"vitest-browser-svelte": "^2.1.0"
 	},
 	"dependencies": {
+		"@brskins/ui": "workspace:*",
 		"@jsquash/oxipng": "2.3.0",
 		"@jsquash/png": "3.1.1",
 		"@uploadthing/svelte": "^7.3.3",
