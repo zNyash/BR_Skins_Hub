@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { osuAvatar } from "$lib/osu";
 	import Avatar from "$comp/avatar.svelte";
-	import PageHeading from "$comp/page-heading.svelte";
+	import Icon from "$comp/icon.svelte";
 	import Popover from "$comp/popover.svelte";
+	import PageHeading from "$comp/page-heading.svelte";
 	import { claimView } from "./views";
 	import { openTab } from "./open-tab";
+	import { hasDescription } from "./profile-tabs";
+	import { viewsLabel } from "./skin-card-meta";
 	import ProfileSidebar from "./components/profile-sidebar.svelte";
 	import ProfileTabs from "./components/profile-tabs.svelte";
 
@@ -22,6 +25,14 @@
 	// Admins can fill in anyone's Setup tab, e.g. for players who never log in.
 	const canEdit = $derived(isOwner || Boolean(data.user?.is_admin));
 	const ownerEditing = $derived(isOwner && editing);
+	// No bio, description or links: skip the sidebar so the skins take the full width.
+	const hasSidebar = $derived(
+		Boolean(player.bio?.trim()) ||
+			hasDescription(player.description) ||
+			(player.links?.length ?? 0) > 0 ||
+			ownerEditing
+	);
+	const views = $derived(viewsLabel(player.views));
 	const showCover = $derived(Boolean(player.cover_url) && player.cover_url !== failedCover);
 
 	// Re-runs when navigating to another player (same component, new data). The owner check
@@ -70,23 +81,48 @@
 			<a href={`https://osu.ppy.sh/users/${player.osu_id}`} target="_blank" class="shrink-0">
 				<Avatar osuId={player.osu_id} size="lg" alt="{player.name} Profile Picture" />
 			</a>
-			{#if player.previous_usernames && player.previous_usernames.length > 0}
-				<Popover class="px-2 py-1">
-					{#snippet trigger(props)}
-						<button {...props} type="button" class="mb-1 text-start popover-trigger">
-							<h1 class="text-page-title">{player.name}</h1>
-						</button>
-					{/snippet}
-					<p class="text-body">{player.previous_usernames.join(", ")}</p>
-				</Popover>
-			{:else}
-				<h1 class="pb-1 text-page-title">{player.name}</h1>
-			{/if}
+			<!-- Name on the left, the view count on the right; stacked on phones so the name keeps room. -->
+			<div
+				class="flex min-w-0 flex-1 items-center justify-between gap-2 pb-1 max-sm:flex-col max-sm:items-start max-sm:gap-0"
+			>
+				<div class="flex max-w-full min-w-0 items-center gap-2">
+					<h1 class="truncate text-page-title">{player.name}</h1>
+					{#if player.previous_usernames && player.previous_usernames.length > 0}
+						<!-- Old osu! names, so people who knew the player by one can tell it's them. -->
+						<Popover class="flex flex-col gap-1 px-3 py-2">
+							{#snippet trigger(props)}
+								<button
+									{...props}
+									type="button"
+									aria-label="Old names"
+									title="Old names"
+									class="flex size-8 shrink-0 press items-center justify-center rounded-md text-text-muted hover:bg-layer-2 hover:text-text"
+								>
+									<Icon name="history" class="size-4" />
+								</button>
+							{/snippet}
+							<p class="text-label text-text-muted">Also known as</p>
+							<ul class="flex flex-col gap-1 text-body">
+								{#each player.previous_usernames as name (name)}
+									<li>{name}</li>
+								{/each}
+							</ul>
+						</Popover>
+					{/if}
+				</div>
+				{#if views}
+					<p class="flex shrink-0 items-center gap-1 text-caption text-text-muted tabular-nums">
+						<Icon name="eye" class="size-4" />{views}
+					</p>
+				{/if}
+			</div>
 		</div>
 	</header>
 
 	<div class="mt-4 flex w-full max-w-6xl flex-wrap items-start gap-7 px-2 max-sm:px-4">
-		<ProfileSidebar {player} editable={ownerEditing} onReadMore={() => openTab("about")} />
+		{#if hasSidebar}
+			<ProfileSidebar {player} editable={ownerEditing} onReadMore={() => openTab("about")} />
+		{/if}
 		<ProfileTabs {player} {isOwner} {canEdit} bind:editing />
 	</div>
 </main>
