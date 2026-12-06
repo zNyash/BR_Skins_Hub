@@ -126,10 +126,10 @@
 		<line x1={px(0)} y1={py(0)} x2={px(value[0])} y2={py(value[1])} class="stroke-text-muted" />
 		<line x1={px(1)} y1={py(1)} x2={px(value[2])} y2={py(value[3])} class="stroke-text-muted" />
 		<path d={path} fill="none" stroke-width="2.5" style:stroke="var(--accent-color)" />
-		{#each samples as x (x)}
+		{#each samples as x, i (i)}
 			<circle data-sample cx={px(x)} cy={py(curveY(x))} r="2.5" class="fill-text" />
 		{/each}
-		{#each HANDLES as handle, i (handle.name)}
+		{#each HANDLES as handle, hi (handle.name)}
 			<circle
 				role="slider"
 				tabindex="0"
@@ -144,7 +144,7 @@
 				stroke-width="2.5"
 				class={cn(
 					"cursor-grab stroke-accent-color outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color active:cursor-grabbing",
-					i === 0 ? "fill-layer-2" : "fill-accent-color"
+					hi === 0 ? "fill-layer-2" : "fill-accent-color"
 				)}
 				onkeydown={(e) => onkeydown(e, handle.x)}
 				{onpointerdown}
@@ -160,7 +160,13 @@
 				aria-label={field}
 				class="h-9 w-20 bg-layer-2 px-2 text-caption"
 				value={value[i]}
-				oninput={(e) => set(i, e.currentTarget.valueAsNumber)}
+				oninput={(e) => {
+					const n = e.currentTarget.valueAsNumber;
+					set(i, n);
+					// An out-of-range number leaves value unchanged, so show the clamped one.
+					if (!Number.isNaN(n) && (i % 2 === 0 ? n < 0 || n > 1 : n < yRange[0] || n > yRange[1]))
+						e.currentTarget.value = String(value[i]);
+				}}
 			/>
 		{/each}
 	</div>
