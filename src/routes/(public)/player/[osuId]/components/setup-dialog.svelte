@@ -24,7 +24,7 @@
 	import { humanize, otdSettingsHint, parseOtdSettings, type OtdProfile } from "../otd";
 	import { saveSetup } from "../save-setup";
 	import { errorMessage } from "../save-profile";
-	import { CARD_INFO } from "./setup-panel.svelte";
+	import { CARD_INFO } from "$lib/setup/setup";
 	import {
 		draftFromCard,
 		FIELDS,

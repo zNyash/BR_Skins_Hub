@@ -23,6 +23,8 @@ const player = {
 	tab_order: ["skins", "about", "setup"],
 	skins: []
 } as unknown as PlayerWithSkins;
+// A second tab for visitors, so the tab bar shows.
+const withAbout = { ...player, description: "About me" } as PlayerWithSkins;
 
 beforeEach(() => {
 	fakePage.url.searchParams.set("tab", "skins");
@@ -82,7 +84,7 @@ describe("ProfileTabs", () => {
 	});
 
 	it("gives visitors no drag handles", async () => {
-		render(ProfileTabs, { player, isOwner: false, canEdit: false });
+		render(ProfileTabs, { player: withAbout, isOwner: false, canEdit: false });
 
 		const skins = page.getByRole("tab", { name: /Skins/ });
 		await expect.element(skins).toBeVisible();
@@ -124,8 +126,15 @@ describe("ProfileTabs", () => {
 		}
 	});
 
-	it("gives visitors no toggle", async () => {
+	it("hides the tab bar when visitors only have the Skins tab", async () => {
 		render(ProfileTabs, { player, isOwner: false, canEdit: false });
+
+		await expect.element(page.getByPlaceholder("Search skins")).toBeVisible();
+		await expect.element(page.getByRole("tablist")).not.toBeInTheDocument();
+	});
+
+	it("gives visitors no toggle", async () => {
+		render(ProfileTabs, { player: withAbout, isOwner: false, canEdit: false });
 
 		await expect.element(page.getByRole("tab", { name: /Skins/ })).toBeVisible();
 		await expect.element(page.getByRole("button", { name: /Edit/ })).not.toBeInTheDocument();

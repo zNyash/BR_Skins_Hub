@@ -164,8 +164,8 @@
 	@media (prefers-reduced-motion: no-preference) {
 		[popover]:popover-open {
 			transition:
-				opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
-				translate 150ms cubic-bezier(0.16, 1, 0.3, 1);
+				opacity 150ms var(--ease-out),
+				translate 150ms var(--ease-out);
 		}
 
 		@starting-style {

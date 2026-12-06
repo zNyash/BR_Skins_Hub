@@ -2,6 +2,8 @@
 	import { playerPath } from "$lib/paths";
 	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { CARD_IDS, CARD_INFO, presentCards } from "$lib/setup/setup";
+	import Icon from "$comp/icon.svelte";
 	import PageHeading from "$comp/page-heading.svelte";
 	import Avatar from "$comp/avatar.svelte";
 	import ListRow from "$comp/list-row.svelte";
@@ -34,6 +36,27 @@
 							<span class="shrink-0 text-caption text-text-muted">{caption}</span>
 						{/if}
 					</p>
+					{#snippet trailing()}
+						{@const filled = presentCards(player.setup)}
+						{@const cards = CARD_IDS.filter((id) => filled.has(id))}
+						<div class="flex flex-col items-end gap-1">
+							<span>{player.skin_count} {player.skin_count === 1 ? "skin" : "skins"}</span>
+							{#if cards.length > 0}
+								<!-- Which setup cards the player filled, in the Setup tab's order. -->
+								<span
+									class="flex items-center gap-1"
+									aria-label="Setup: {cards.map((id) => CARD_INFO[id].title).join(', ')}"
+									role="img"
+								>
+									{#each cards as id (id)}
+										<span title={CARD_INFO[id].title}>
+											<Icon name={CARD_INFO[id].icon} class="size-3.5" />
+										</span>
+									{/each}
+								</span>
+							{/if}
+						</div>
+					{/snippet}
 				</ListRow>
 			{/each}
 		</div>

@@ -4,7 +4,11 @@
 	import { cn } from "$lib/utils";
 	import Icon from "$comp/icon.svelte";
 
-	let { type, value }: { type: LinkType; value: string } = $props();
+	let {
+		type,
+		value,
+		class: className
+	}: { type: LinkType; value: string; class?: string } = $props();
 
 	// Discord copies the username instead of linking. Only its icon reports the result (a check, or
 	// an alert next to the toast), so the username stays put and the chip never changes width.
@@ -43,7 +47,7 @@
 {#if type === "discord"}
 	<button
 		type="button"
-		class={cn(classes, "press")}
+		class={cn(classes, "press", className)}
 		title="{name} (copy username)"
 		aria-label="{name}, copy username"
 		onclick={copy}
@@ -65,7 +69,7 @@
 		href={target.href}
 		target="_blank"
 		rel="noopener noreferrer"
-		class={cn(classes, "press")}
+		class={cn(classes, "press", className)}
 		title={name}
 		aria-label={name}
 	>
@@ -73,7 +77,9 @@
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
-	<span class={classes} title={name}>{@render content(LINK_ICONS[type], target.label)}</span>
+	<span class={cn(classes, className)} title={name}
+		>{@render content(LINK_ICONS[type], target.label)}</span
+	>
 {/if}
 
 <style>

@@ -17,7 +17,7 @@
 	import { Badge, type BadgeVariant } from "$comp/ui/badge";
 	import FilterChips from "../../../../(public)/player/[osuId]/components/tablet-filter-chips.svelte";
 	import SetupCard from "../../../../(public)/player/[osuId]/components/setup-card.svelte";
-	import { CARD_INFO } from "../../../../(public)/player/[osuId]/components/setup-panel.svelte";
+	import { CARD_INFO } from "$lib/setup/setup";
 	import TabletDiagram from "../../../../(public)/player/[osuId]/components/tablet-diagram.svelte";
 
 	// 35rem: the width at which the profile's panel goes to two columns.

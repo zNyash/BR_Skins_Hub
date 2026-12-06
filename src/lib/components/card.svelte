@@ -2,17 +2,24 @@
 	import type { Snippet } from "svelte";
 	import { cn } from "$lib/utils";
 	import Icon from "$comp/icon.svelte";
+	import Popover from "$comp/popover.svelte";
 
 	let {
 		title,
+		caption,
 		icon,
+		image,
 		level = 3,
 		trailing,
 		class: className,
 		children
 	}: {
 		title?: string;
+		/** Small muted text after the title, e.g. the kind of thing the title names. */
+		caption?: string;
 		icon?: string;
+		/** A picture in place of the icon. */
+		image?: string;
 		level?: 2 | 3;
 		trailing?: Snippet;
 		class?: string;
@@ -29,7 +36,22 @@
 >
 	{#if title || trailing}
 		<div class="flex items-center gap-3">
-			{#if icon}
+			{#if image}
+				<!-- Hover (or tap) shows the photo at a size you can actually see. -->
+				<Popover class="p-2" motion="fade">
+					{#snippet trigger(props)}
+						<button
+							{...props}
+							type="button"
+							aria-label="Bigger photo of {title}"
+							class="shrink-0 rounded-md popover-trigger"
+						>
+							<img src={image} alt="" class="size-10 rounded-md bg-layer-2 object-contain" />
+						</button>
+					{/snippet}
+					<img src={image} alt="" class="size-64 rounded-md bg-layer-2 object-contain" />
+				</Popover>
+			{:else if icon}
 				<div
 					class="flex size-8 shrink-0 items-center justify-center rounded-md bg-layer-2 text-accent-color"
 				>
@@ -37,8 +59,15 @@
 				</div>
 			{/if}
 			{#if title}
-				<svelte:element this={`h${level}`} id={titleId} class="text-card-title text-accent-color">
+				<svelte:element
+					this={`h${level}`}
+					id={titleId}
+					class="min-w-0 text-card-title text-balance text-accent-color"
+				>
 					{title}
+					{#if caption}
+						<span class="ml-1 text-caption text-text-muted">{caption}</span>
+					{/if}
 				</svelte:element>
 			{/if}
 			{#if trailing}

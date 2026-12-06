@@ -7,6 +7,12 @@
 	const isNotFound = $derived(page.status === 404);
 	// SvelteKit's own message for unknown urls is just "Not Found"; ours (e.g. "Player not found") say more.
 	const detail = $derived(page.error?.message === "Not Found" ? null : page.error?.message);
+	// Back to the list the visitor came through: a missing skin goes back to the skins.
+	const back = $derived(
+		page.url.pathname === "/skins" || page.url.pathname.startsWith("/skins/")
+			? { href: "/skins", label: "Back to skins" }
+			: { href: "/", label: "Back to players" }
+	);
 </script>
 
 <PageHeading title={String(page.status)} />
@@ -33,8 +39,8 @@
 	{#if page.error?.errorId}
 		<p class="text-caption text-text-muted">Reference: {page.error.errorId}</p>
 	{/if}
-	<Button href="/" class="mt-4">
+	<Button href={back.href} class="mt-4">
 		<Icon name="arrow-left" />
-		Back to players
+		{back.label}
 	</Button>
 </main>
