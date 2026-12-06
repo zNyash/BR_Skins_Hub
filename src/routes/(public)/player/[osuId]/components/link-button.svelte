@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
-	import { LINK_ICONS, linkTarget, type LinkType } from "$lib/links";
+	import { LINK_ICONS, LINK_NAMES, linkTarget, type LinkType } from "$lib/links";
 	import { cn } from "$lib/utils";
 	import Icon from "$comp/icon.svelte";
 
 	let { type, value }: { type: LinkType; value: string } = $props();
 
-	// Discord copies the username instead of linking. "copied"/"failed" show briefly, then reset.
+	// Discord copies the username instead of linking. Only its icon reports the result (a check, or
+	// an alert next to the toast), so the username stays put and the chip never changes width.
 	let copyState = $state<"idle" | "copied" | "failed">("idle");
 	let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -15,6 +16,9 @@
 		"flex h-11 items-center gap-2 rounded-md bg-layer-1 px-3 text-body hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-accent-color min-[900px]:h-9";
 
 	const target = $derived(linkTarget(type, value));
+	// Several links can share a handle ("znyash" on Twitch, Kick…): the tooltip and the
+	// screen-reader name say which platform each one is.
+	const name = $derived(`${LINK_NAMES[type]}: ${target.label}`);
 
 	async function copy() {
 		clearTimeout(resetTimer);
@@ -27,7 +31,7 @@
 				description: "Your browser blocked clipboard access. Check its permissions for this site."
 			});
 		}
-		resetTimer = setTimeout(() => (copyState = "idle"), 2000);
+		resetTimer = setTimeout(() => (copyState = "idle"), 1500);
 	}
 </script>
 
@@ -39,22 +43,64 @@
 {#if type === "discord"}
 	<button
 		type="button"
-		class={cn(classes, "press", copyState === "failed" && "bg-error/15 hover:bg-error/20")}
-		title="Copy Discord username"
+		class={cn(classes, "press")}
+		title="{name} (copy username)"
+		aria-label="{name}, copy username"
 		onclick={copy}
 	>
-		{#if copyState === "failed"}
-			{@render content("circle-alert", "Couldn't copy", "text-error")}
-		{:else}
-			{@render content(LINK_ICONS.discord, copyState === "copied" ? "Copied" : target.label)}
-		{/if}
+		<!-- The three icons share one cell and crossfade, so swapping them never moves the label. -->
+		<span class="grid shrink-0 place-items-center" data-state={copyState}>
+			<Icon name={LINK_ICONS.discord} class="copy-icon idle size-4 text-accent-color" />
+			<Icon name="check" class="copy-icon copied size-4 text-success" />
+			<Icon name="circle-alert" class="copy-icon failed size-4 text-error" />
+		</span>
+		<span class="truncate">{target.label}</span>
 	</button>
+	<!-- The icon change is silent, so screen readers hear the result here. -->
+	<span class="sr-only" aria-live="polite">{copyState === "copied" ? "Copied" : ""}</span>
 {:else if target.href}
 	<!-- External profile link; resolve() is only for routes in this app. -->
-	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a href={target.href} target="_blank" rel="noopener noreferrer" class={cn(classes, "press")}>
+	<!-- eslint-disable svelte/no-navigation-without-resolve -->
+	<a
+		href={target.href}
+		target="_blank"
+		rel="noopener noreferrer"
+		class={cn(classes, "press")}
+		title={name}
+		aria-label={name}
+	>
 		{@render content(LINK_ICONS[type], target.label)}
 	</a>
+	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
-	<span class={classes}>{@render content(LINK_ICONS[type], target.label)}</span>
+	<span class={classes} title={name}>{@render content(LINK_ICONS[type], target.label)}</span>
 {/if}
+
+<style>
+	.grid > :global(.copy-icon) {
+		grid-area: 1 / 1;
+		opacity: 0;
+		scale: 0.5;
+		filter: blur(2px);
+		transition:
+			opacity 200ms var(--ease-out),
+			scale 200ms var(--ease-out),
+			filter 200ms var(--ease-out);
+	}
+	[data-state="idle"] > :global(.idle),
+	[data-state="copied"] > :global(.copied),
+	[data-state="failed"] > :global(.failed) {
+		opacity: 1;
+		scale: 1;
+		filter: none;
+	}
+
+	/* Reduced motion: the icons just fade. */
+	@media (prefers-reduced-motion: reduce) {
+		.grid > :global(.copy-icon) {
+			scale: 1;
+			filter: none;
+			transition: opacity 150ms ease;
+		}
+	}
+</style>

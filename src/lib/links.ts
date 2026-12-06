@@ -14,6 +14,17 @@ export const LINK_ICONS: Record<LinkType, string> = {
 	custom: "link"
 };
 
+/** What each link type is called in tooltips and screen-reader labels. */
+export const LINK_NAMES: Record<LinkType, string> = {
+	twitter: "X",
+	twitch: "Twitch",
+	kick: "Kick",
+	youtube: "YouTube",
+	github: "GitHub",
+	discord: "Discord",
+	custom: "Website"
+};
+
 const PLATFORMS: Record<
 	Platform,
 	{ hosts: string[]; url: (user: string) => string; label: (user: string) => string }
