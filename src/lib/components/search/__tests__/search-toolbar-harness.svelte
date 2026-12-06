@@ -27,21 +27,40 @@
 	const config: ListConfig<Item> = {
 		keys: ["name"],
 		fields: [
-			{ key: "updated", kind: "date", get: (i) => i.updated },
-			{ key: "downloads", kind: "number", get: (i) => i.downloads },
-			{ key: "tag", kind: "text", get: (i) => i.tags },
+			{
+				key: "updated",
+				kind: "date",
+				get: (i) => i.updated,
+				description: "When it last changed",
+				example: "updated:after(2026-10)"
+			},
+			{
+				key: "downloads",
+				kind: "number",
+				get: (i) => i.downloads,
+				description: "How many times it was downloaded",
+				example: "downloads:over(100)"
+			},
+			{
+				key: "tag",
+				kind: "text",
+				get: (i) => i.tags,
+				description: "Has this tag",
+				example: "tag:anime"
+			},
 			{
 				key: "is",
 				kind: "enum",
-				values: [{ value: "hidden", label: "Hidden", test: (i) => i.hidden }]
+				values: [{ value: "hidden", label: "Hidden", test: (i) => i.hidden }],
+				description: "Needs attention",
+				example: "is:hidden"
 			}
 		],
 		sorts: [
 			{ key: "name", label: "Name", dir: "asc", compare: (a, b) => a.name.localeCompare(b.name) }
 		],
 		defaultSort: "name",
-		href: noHref ? undefined : (i) => `/items/${i.name}`,
-		label: (i) => i.name
+		href: noHref ? undefined : (i) => `/items/${i.name}`
 	};
 
 	// svelte-ignore state_referenced_locally

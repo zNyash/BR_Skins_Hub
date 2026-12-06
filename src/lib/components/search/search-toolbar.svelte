@@ -8,7 +8,6 @@
 	import { tokenAt } from "$lib/search/parse";
 	import { suggest, type Suggestion } from "$lib/search/suggest";
 	import { modKey } from "$lib/components/search/platform";
-	import { cn } from "$lib/utils";
 	import type { ListQuery } from "$lib/hooks/list-query.svelte";
 	import Icon from "$comp/icon.svelte";
 	import Button from "$comp/ui/button/button.svelte";
@@ -28,6 +27,7 @@
 		total?: number;
 		countAction?: Snippet;
 		children?: Snippet;
+		/** Replaces opening `config.href(item)` for Ctrl/Cmd+Enter's first result. */
 		onPick?: (item: T) => void;
 	} = $props();
 
@@ -42,24 +42,25 @@
 
 	const text = $derived(list.query.value);
 
-	const suggestions = $derived(
-		open
-			? suggest(text, caret, list.config, list.items, list.ctx)
-			: { items: [] as T[], filters: [] as Suggestion[] }
+	const suggestions: Suggestion[] = $derived(
+		open ? suggest(text, caret, list.config, list.items) : []
 	);
-	const showPanel = $derived(
-		open && (suggestions.items.length > 0 || suggestions.filters.length > 0)
+	const cards = $derived(
+		suggestions.filter((s): s is Extract<Suggestion, { kind: "card" }> => s.kind === "card")
 	);
-	let highlighted = $derived.by(() => {
-		if (suggestions.items.length) return "item-0";
-		const first = suggestions.filters.find((s) => s.kind === "filter");
-		return first ? `filter-${first.insert}` : "";
-	});
-	const filterHeading = $derived(tokenAt(text, caret).key === "sort" ? "Sort by" : "Filters");
+	const showPanel = $derived(open && suggestions.length > 0);
+	// The first card is highlighted whenever the suggestions change, so Tab picks it.
+	let highlighted = $derived(cards[0] ? `card-${cards[0].insert}` : "");
+	const heading = $derived(tokenAt(text, caret).key === "sort" ? "Sort by" : "Filters");
+	const canOpen = $derived(Boolean(onPick || list.config.href));
 
 	/** The query split into plain gaps and tokens, drawn behind the (transparent) input text. */
 	const segments = $derived.by(() => {
-		const out: { text: string; status?: "text" | "filter" | "invalid"; key?: string }[] = [];
+		const out: {
+			text: string;
+			status?: "text" | "filter" | "invalid" | "pending";
+			key?: string;
+		}[] = [];
 		let at = 0;
 		for (const t of list.parsed.tokens) {
 			if (t.start > at) out.push({ text: text.slice(at, t.start) });
@@ -82,21 +83,18 @@
 		scrollLeft = input.scrollLeft;
 	}
 
-	async function pickFilter(insert: string) {
-		const next = replaceToken(text, caret, insert);
+	async function pickCard(insert: string, insertCaret?: number, final = false) {
+		const next = replaceToken(text, caret, insert, insertCaret);
+		// A finished filter gets a space after it, so the next word starts a new token.
+		if (final && !/\s/.test(next.text[next.caret] ?? "")) {
+			next.text = next.text.slice(0, next.caret) + " " + next.text.slice(next.caret);
+			next.caret++;
+		}
 		list.query.value = next.text;
 		await tick();
 		input?.focus();
 		input?.setSelectionRange(next.caret, next.caret);
 		sync();
-	}
-
-	function pickItem(item: T) {
-		open = false;
-		if (onPick) onPick(item);
-		// Config hrefs are built with resolve() already.
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		else if (list.config.href) goto(list.config.href(item));
 	}
 
 	function clear() {
@@ -113,11 +111,10 @@
 		if (!open) return false;
 		const at = tokenAt(text, caret);
 		if (!at.raw) return false;
-		const filters = suggestions.filters.filter((s) => s.kind === "filter");
-		const chosen = filters.find((s) => highlighted === `filter-${s.insert}`) || filters[0];
-		// A suggestion equal to what's typed is nothing to complete (e.g. `sort:name`, `tag:anime`).
+		const chosen = cards.find((s) => highlighted === `card-${s.insert}`) || cards[0];
+		// A card equal to what's typed is nothing to complete (e.g. `sort:name`, `tag:anime`).
 		if (chosen && chosen.insert.toLowerCase() !== at.raw.toLowerCase()) {
-			pickFilter(chosen.insert);
+			pickCard(chosen.insert, chosen.caret, chosen.final);
 			open = true;
 			return true;
 		}
@@ -131,11 +128,15 @@
 		return true;
 	}
 
-	function openItem() {
-		const items = suggest(text, caret, list.config, list.items, list.ctx).items;
-		const index = open && highlighted.startsWith("item-") ? Number(highlighted.slice(5)) : 0;
-		const item = items[index] ?? items[0];
-		if (item) pickItem(item);
+	// Ctrl/Cmd+Enter: the first result in the list, when the list links to pages.
+	function openFirst() {
+		const item = list.results[0];
+		if (!item || !canOpen) return;
+		open = false;
+		if (onPick) onPick(item);
+		// Config hrefs are built with resolve() already.
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		else if (list.config.href) goto(list.config.href(item));
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -145,7 +146,7 @@
 			// Keep the Command from picking the row: Enter only shows the (already live) results.
 			event.preventDefault();
 			event.stopPropagation();
-			if (event.ctrlKey || event.metaKey) openItem();
+			if (event.ctrlKey || event.metaKey) openFirst();
 			else open = false;
 		} else if (event.key === "Escape") {
 			// Escape only reaches a dialog around the field once the field is empty and closed.
@@ -158,6 +159,12 @@
 		} else if (event.key === "Home" || event.key === "End") {
 			// Keep Home/End for the caret; the Command would move the highlight instead.
 			event.stopPropagation();
+		} else if (event.code === "Space" && event.ctrlKey) {
+			// Ctrl+Space forces the suggestions open, as in code editors, without typing a space.
+			// `code`, not `key`: with an input method running, Chromium reports the key as "Process".
+			event.preventDefault();
+			sync();
+			open = true;
 		} else if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
 			open = true;
 		}
@@ -282,100 +289,59 @@
 					onmousedown={(event) => event.preventDefault()}
 				>
 					<Command.List class="max-h-none min-h-0">
-						{#if suggestions.items.length}
-							<CommandPrimitive.Group>
-								<CommandPrimitive.GroupHeading class="px-2 pt-2 pb-1 text-label text-text-muted">
-									{list.config.itemsHeading ?? "Items"}
-								</CommandPrimitive.GroupHeading>
-								<CommandPrimitive.GroupItems>
-									{#each suggestions.items as item, i (i)}
-										{@const image = list.config.image?.(item)}
-										{@const caption = list.caption(item)}
+						<CommandPrimitive.Group>
+							<CommandPrimitive.GroupHeading class="px-2 pt-2 pb-1 text-label text-text-muted">
+								{heading}
+							</CommandPrimitive.GroupHeading>
+							<CommandPrimitive.GroupItems>
+								{#each suggestions as s, i (i)}
+									{#if s.kind === "card"}
+										<!-- A card: the filter, what it does, and an example (under it on narrow screens). -->
 										<Command.Item
-											value="item-{i}"
-											class="min-h-9 px-2 py-1"
-											onSelect={() => pickItem(item)}
+											value="card-{s.insert}"
+											class="min-h-9 items-start px-2 py-2 sm:items-center"
+											onSelect={() => pickCard(s.insert, s.caret, s.final)}
 										>
-											{#if image}
-												<div
-													class={cn(
-														"shrink-0 overflow-hidden bg-layer-3",
-														image.shape === "avatar"
-															? "size-7 shape-squircle rounded-md"
-															: "h-7 w-11 rounded-sm"
-													)}
-												>
-													{#if image.src}
-														<img
-															src={image.src}
-															alt=""
-															loading="lazy"
-															class="size-full object-cover"
-														/>
-													{/if}
-												</div>
-											{/if}
-											<div class="flex min-w-0 flex-1 flex-col">
-												<span class="truncate text-body-strong">
-													{list.config.label?.(item) ?? String(item)}
-												</span>
-												{#if caption}
-													<span class="truncate text-caption text-text-muted">{caption}</span>
-												{/if}
-											</div>
+											<code class="shrink-0 font-mono text-body-strong text-accent-color">
+												{s.label}
+											</code>
 											<span
-												class="hidden shrink-0 rounded-sm bg-layer-3 px-1 text-caption text-text-muted pointer-fine:group-data-selected/command-item:inline"
+												class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-2"
 											>
-												{openKeys}
+												{#if s.description}
+													<span class="text-caption text-text-muted">{s.description}</span>
+												{/if}
+												{#if s.example}
+													<code
+														class="w-fit rounded-sm bg-layer-3 px-1 font-mono text-caption text-text sm:ml-auto"
+													>
+														{s.example}
+													</code>
+												{/if}
 											</span>
 										</Command.Item>
-									{/each}
-								</CommandPrimitive.GroupItems>
-							</CommandPrimitive.Group>
-						{/if}
-						{#if suggestions.filters.length}
-							<CommandPrimitive.Group>
-								<CommandPrimitive.GroupHeading class="px-2 pt-2 pb-1 text-label text-text-muted">
-									{filterHeading}
-								</CommandPrimitive.GroupHeading>
-								<CommandPrimitive.GroupItems>
-									{#each suggestions.filters as s, i (i)}
-										{#if s.kind === "filter"}
-											<Command.Item
-												value="filter-{s.insert}"
-												class="min-h-9 px-2 py-1"
-												onSelect={() => pickFilter(s.insert)}
-											>
-												<code class="shrink-0 font-mono text-body-strong text-accent-color">
-													{s.insert}
-												</code>
-												<span class="ml-auto truncate text-right text-caption text-text-muted">
-													{s.label}
-												</span>
-											</Command.Item>
-										{:else}
-											<div class="flex flex-col gap-2 p-2 text-caption text-text-muted">
-												<span>{s.label}</span>
-												<span class="flex flex-wrap gap-2">
-													{#each s.examples as example (example)}
-														<span class="rounded-sm bg-layer-3 px-2 font-mono text-text">
-															{example}
-														</span>
-													{/each}
-												</span>
-											</div>
-										{/if}
-									{/each}
-								</CommandPrimitive.GroupItems>
-							</CommandPrimitive.Group>
-						{/if}
+									{:else}
+										<div class="flex flex-col gap-2 p-2 text-caption text-text-muted">
+											<span>{s.label}</span>
+											<span class="flex flex-wrap gap-2">
+												{#each s.examples as example (example)}
+													<span class="rounded-sm bg-layer-3 px-2 font-mono text-text">
+														{example}
+													</span>
+												{/each}
+											</span>
+										</div>
+									{/if}
+								{/each}
+							</CommandPrimitive.GroupItems>
+						</CommandPrimitive.Group>
 					</Command.List>
 					<p
 						class="mt-1 hidden border-t border-layer-3 px-2 pt-2 pb-1 text-caption text-text-muted pointer-fine:block"
 					>
 						Tab complete · Enter search ·
-						{#if suggestions.items.length}{openKeys} open ·{/if}
-						Esc close
+						{#if canOpen}{openKeys} open first ·{/if}
+						-key:value or !key:value excludes · Esc close
 					</p>
 				</div>
 			{/if}
@@ -400,8 +366,8 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.suggestions:popover-open {
 			transition:
-				opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
-				translate 150ms cubic-bezier(0.16, 1, 0.3, 1);
+				opacity 150ms var(--ease-out),
+				translate 150ms var(--ease-out);
 		}
 
 		@starting-style {

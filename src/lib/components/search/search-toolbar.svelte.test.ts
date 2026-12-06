@@ -35,9 +35,41 @@ describe("SearchToolbar", () => {
 		render(Harness, { total: 3 });
 		const input = page.getByPlaceholder("Search items");
 		await input.click();
-		await userEvent.keyboard("downloads:>100");
+		await userEvent.keyboard("is:hidden");
 		await userEvent.keyboard("{Tab}");
-		await expect.element(input).toHaveValue("downloads:>100 ");
+		await expect.element(input).toHaveValue("is:hidden ");
+		await expect.element(input).toHaveFocus();
+		expect((input.element() as HTMLInputElement).selectionStart).toBe(10);
+	});
+
+	it("shows filter cards, not items, on an empty bar", async () => {
+		render(Harness, { total: 3 });
+		await page.getByPlaceholder("Search items").click();
+		const card = page.getByRole("option", { name: /downloads:/ });
+		await expect.element(card).toBeVisible();
+		await expect.element(card).toHaveTextContent(/How many times it was downloaded/);
+		await expect.element(card).toHaveTextContent(/downloads:over\(100\)/);
+		await userEvent.keyboard("Alpha");
+		await expect.element(page.getByRole("option", { name: /Alpha/ })).not.toBeInTheDocument();
+	});
+
+	it("picking a final value adds a space, ready for the next word", async () => {
+		render(Harness, { total: 3 });
+		const input = page.getByPlaceholder("Search items");
+		await input.click();
+		await userEvent.keyboard("is:");
+		await page.getByRole("option", { name: /hidden/ }).click();
+		await expect.element(input).toHaveValue("is:hidden ");
+		expect((input.element() as HTMLInputElement).selectionStart).toBe(10);
+	});
+
+	it("picking over(…) leaves the caret inside the parentheses", async () => {
+		render(Harness, { total: 3 });
+		const input = page.getByPlaceholder("Search items");
+		await input.click();
+		await userEvent.keyboard("downloads:");
+		await page.getByRole("option", { name: /over\(…\)/ }).click();
+		await expect.element(input).toHaveValue("downloads:over()");
 		await expect.element(input).toHaveFocus();
 		expect((input.element() as HTMLInputElement).selectionStart).toBe(15);
 	});
@@ -59,17 +91,17 @@ describe("SearchToolbar", () => {
 		const input = page.getByPlaceholder("Search items");
 		await input.click();
 		await userEvent.keyboard("tag:anime");
-		await expect.element(page.getByRole("option", { name: /tag:anime-style/ })).toBeVisible();
+		await expect.element(page.getByRole("option", { name: /anime-style/ })).toBeVisible();
 		await userEvent.keyboard("{Tab}");
 		await expect.element(input).toHaveValue("tag:anime ");
 		await expect.element(input).toHaveFocus();
 	});
 
-	it("shows the open key hint only when there are items to open", async () => {
+	it("shows the open key hint when the list links to pages", async () => {
 		render(Harness, { total: 3 });
 		await page.getByPlaceholder("Search items").click();
-		await userEvent.keyboard("Charlie");
-		await expect.element(page.getByText(/Enter open/)).toBeInTheDocument();
+		await expect.element(page.getByText(/Enter open first/)).toBeInTheDocument();
+		await expect.element(page.getByText(/-key:value or !key:value excludes/)).toBeInTheDocument();
 	});
 
 	it("leaves the open key hint out for a list without links", async () => {
@@ -114,44 +146,73 @@ describe("SearchToolbar", () => {
 		render(Harness, { total: 3, onPick });
 		const input = page.getByPlaceholder("Search items");
 		await input.click();
-		await userEvent.keyboard("Charlie");
+		await userEvent.keyboard("do");
 		await expect.element(page.getByRole("listbox")).toBeVisible();
 		await userEvent.keyboard("{Enter}");
 		await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
-		await expect.element(input).toHaveValue("Charlie");
+		await expect.element(input).toHaveValue("do");
 		expect(onPick).not.toHaveBeenCalled();
 	});
 
-	it("Ctrl+Enter opens the top item", async () => {
+	it("Ctrl+Enter opens the first result", async () => {
 		const onPick = vi.fn();
 		render(Harness, { total: 3, onPick });
 		await page.getByPlaceholder("Search items").click();
 		await userEvent.keyboard("Charlie");
-		await expect.element(page.getByRole("option", { name: /Charlie/ })).toBeVisible();
 		await userEvent.keyboard("{Control>}{Enter}{/Control}");
 		expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ name: "Charlie" }));
 	});
 
-	it("clicking an item opens it", async () => {
+	it("Ctrl+Enter with no results does nothing", async () => {
 		const onPick = vi.fn();
 		render(Harness, { total: 3, onPick });
 		await page.getByPlaceholder("Search items").click();
-		await userEvent.keyboard("Charlie");
-		await page.getByRole("option", { name: /Charlie/ }).click();
-		expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ name: "Charlie" }));
+		await userEvent.keyboard("zzzz");
+		await userEvent.keyboard("{Control>}{Enter}{/Control}");
+		expect(onPick).not.toHaveBeenCalled();
 	});
 
 	it("Escape closes the suggestions, a second Escape clears", async () => {
 		render(Harness, { total: 3 });
 		const input = page.getByPlaceholder("Search items");
 		await input.click();
-		await userEvent.keyboard("Charlie");
+		await userEvent.keyboard("do");
 		await expect.element(page.getByRole("listbox")).toBeVisible();
 		await userEvent.keyboard("{Escape}");
 		await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
-		await expect.element(input).toHaveValue("Charlie");
+		await expect.element(input).toHaveValue("do");
 		await userEvent.keyboard("{Escape}");
 		await expect.element(input).toHaveValue("");
+	});
+
+	it("Ctrl+Space opens the closed suggestions without typing a space", async () => {
+		render(Harness, { total: 3 });
+		const input = page.getByPlaceholder("Search items");
+		await input.click();
+		await userEvent.keyboard("do");
+		await userEvent.keyboard("{Escape}");
+		await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
+		await userEvent.keyboard("{Control>} {/Control}");
+		await expect.element(page.getByRole("listbox")).toBeVisible();
+		await expect.element(input).toHaveValue("do");
+	});
+
+	it("Ctrl+Space opens even when an input method reports the key as Process", async () => {
+		render(Harness, { total: 3 });
+		const input = page.getByPlaceholder("Search items");
+		await input.click();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
+		input.element().dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Process",
+				code: "Space",
+				ctrlKey: true,
+				bubbles: true,
+				cancelable: true
+			})
+		);
+		await expect.element(page.getByRole("listbox")).toBeVisible();
 	});
 
 	it("marks a known key with an unknown value as invalid", async () => {
@@ -169,7 +230,7 @@ describe("SearchToolbar", () => {
 		try {
 			const input = page.getByPlaceholder("Search items");
 			await input.click();
-			await userEvent.keyboard("Charlie");
+			await userEvent.keyboard("do");
 			await userEvent.keyboard("{Escape}"); // closes the dropdown
 			await userEvent.keyboard("{Escape}"); // clears the field
 			await expect.element(input).toHaveValue("");
