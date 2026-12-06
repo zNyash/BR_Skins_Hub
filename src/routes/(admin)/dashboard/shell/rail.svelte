@@ -69,12 +69,12 @@
 			>
 				<Icon name={item.icon} class="size-5 shrink-0" />
 				<span
-					class="flex-1 transition-opacity duration-base group-has-[:focus-visible]:transition-none {label}"
+					class="flex-1 transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
 					>{item.label}</span
 				>
 				{#if item.count !== null}
 					<span
-						class="text-caption tabular-nums transition-opacity duration-base group-has-[:focus-visible]:transition-none {label}"
+						class="text-caption tabular-nums transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
 						>{item.count}</span
 					>
 				{/if}
@@ -90,7 +90,7 @@
 			>
 				<Icon name={pinned ? "pin-off" : "pin"} class="size-5 shrink-0" />
 				<span
-					class="flex-1 text-left transition-opacity duration-base group-has-[:focus-visible]:transition-none {label}"
+					class="flex-1 text-left transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
 				>
 					{pinned ? "Unpin sidebar" : "Pin sidebar"}
 				</span>
@@ -98,7 +98,7 @@
 			<a href={resolve("/")} class={row}>
 				<Icon name="arrow-left" class="size-5 shrink-0" />
 				<span
-					class="flex-1 transition-opacity duration-base group-has-[:focus-visible]:transition-none {label}"
+					class="flex-1 transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
 					>Back to site</span
 				>
 			</a>

@@ -12,8 +12,10 @@
 	// Reduced motion: no shake, the red ring alone says it.
 	$effect(() => {
 		const count = unsaved.shakes;
-		if (count === seen || !bar) return;
+		if (count === seen) return;
+		// Counted even while the bar is hidden, so a stale shake never plays when it next shows.
 		seen = count;
+		if (!bar) return;
 		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 		bar.animate(
 			[
