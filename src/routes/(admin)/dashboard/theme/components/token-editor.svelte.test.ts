@@ -5,7 +5,7 @@ import { render } from "vitest-browser-svelte";
 import { parseColor } from "../color";
 import { DEFAULT_THEME } from "../default-theme";
 import type { Token } from "../model";
-import Harness from "./token-editor-harness.svelte";
+import Harness from "./__tests__/token-editor-harness.svelte";
 
 function setup() {
 	const state = { token: structuredClone(DEFAULT_THEME.accent) };

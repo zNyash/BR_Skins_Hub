@@ -2,7 +2,7 @@ import "../../../../layout.css";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import Harness from "./color-input-harness.svelte";
+import Harness from "./__tests__/color-input-harness.svelte";
 
 function setup(css = "#000000") {
 	const state = { css };
