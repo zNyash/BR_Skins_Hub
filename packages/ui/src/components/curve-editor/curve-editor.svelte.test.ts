@@ -30,7 +30,7 @@ describe("CurveEditor", () => {
 
 	it("updates from the number fields", async () => {
 		const state = setup();
-		await page.getByRole("spinbutton", { name: "x2" }).fill("0.5");
+		await page.getByRole("spinbutton", { name: "Test curve x2", exact: true }).fill("0.5");
 		await expect.poll(() => state.value[2]).toBe(0.5);
 	});
 
@@ -46,7 +46,7 @@ describe("CurveEditor", () => {
 
 	it("shows the clamped number when the input is out of range", async () => {
 		const state = setup(undefined, undefined, [0.4, 0.25, 1, 0.95]);
-		const input = page.getByRole("spinbutton", { name: "x2" });
+		const input = page.getByRole("spinbutton", { name: "Test curve x2", exact: true });
 		await input.fill("5");
 		await expect.element(input).toHaveValue(1);
 		expect(state.value[2]).toBe(1);

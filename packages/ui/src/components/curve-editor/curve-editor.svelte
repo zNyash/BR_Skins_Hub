@@ -157,7 +157,7 @@
 			<Input
 				type="number"
 				step="0.01"
-				aria-label={field}
+				aria-label="{label} {field}"
 				class="h-9 w-20 bg-layer-2 px-2 text-caption"
 				value={value[i]}
 				oninput={(e) => {
