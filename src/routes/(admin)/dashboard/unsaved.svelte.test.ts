@@ -34,6 +34,21 @@ describe("unsaved", () => {
 		expect(unsaved.shaking).toBe(false);
 	});
 
+	it("counts each blocked attempt, so the bar shakes again mid-shake", () => {
+		vi.useFakeTimers();
+		render(Harness, { save: async () => {} });
+		const before = unsaved.shakes;
+		unsaved.shake();
+		vi.advanceTimersByTime(300);
+		unsaved.shake();
+		expect(unsaved.shakes).toBe(before + 2);
+		expect(unsaved.shaking).toBe(true);
+		vi.advanceTimersByTime(599);
+		expect(unsaved.shaking).toBe(true);
+		vi.advanceTimersByTime(1);
+		expect(unsaved.shaking).toBe(false);
+	});
+
 	it("reset calls the editor's reset", () => {
 		const reset = vi.fn();
 		render(Harness, { save: async () => {}, reset });

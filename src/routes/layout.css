@@ -297,27 +297,6 @@
 	border-radius: inherit;
 }
 
-/* Unsaved-changes bar shake. Only `transform` is animated: the bar is centered with the separate
-   `translate` property (Tailwind v4), so shaking doesn't un-center it. */
-@keyframes unsaved-shake {
-	0%,
-	100% {
-		transform: none;
-	}
-	20%,
-	60% {
-		transform: translateX(-8px);
-	}
-	40%,
-	80% {
-		transform: translateX(8px);
-	}
-}
-
-.unsaved-shake {
-	animation: unsaved-shake 0.6s ease-in-out;
-}
-
 /* Download button: the arrow drops out of the bottom and comes back in from the top. */
 @keyframes download-drop {
 	0% {
