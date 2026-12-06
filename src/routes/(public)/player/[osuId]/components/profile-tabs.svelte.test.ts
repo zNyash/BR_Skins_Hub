@@ -147,6 +147,9 @@ describe("ProfileTabs", () => {
 			name: `Skin ${id}`,
 			preview_images: [],
 			download_count: 0,
+			main: false,
+			mods: [],
+			others: [],
 			hidden: false,
 			order
 		});
@@ -176,6 +179,9 @@ describe("ProfileTabs", () => {
 			name: `Skin ${id}`,
 			preview_images: [],
 			download_count: 0,
+			main: false,
+			mods: [],
+			others: [],
 			hidden: false,
 			order
 		});
@@ -205,6 +211,9 @@ describe("ProfileTabs", () => {
 					name: "A",
 					preview_images: [],
 					download_count: 0,
+					main: false,
+					mods: [],
+					others: [],
 					hidden: false,
 					order: 0
 				}

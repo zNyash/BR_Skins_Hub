@@ -16,7 +16,6 @@
 	import { Toggle } from "$comp/ui/toggle";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
-	import SkinCard from "$comp/skin/skin-card.svelte";
 	import Button from "$comp/ui/button/button.svelte";
 	import { rememberEditMode } from "../edit-mode";
 	import {
@@ -29,6 +28,7 @@
 		type TabId
 	} from "../profile-tabs";
 	import AboutPanel from "./about-panel.svelte";
+	import ProfileSkinCard from "./profile-skin-card.svelte";
 	import { openTab } from "../open-tab";
 	import { canDragSkins } from "../skin-drag";
 	import { saveProfile } from "../save-profile";
@@ -246,7 +246,7 @@
 						animate:flip={{ duration: 150 }}
 						class={cn("relative", SORTABLE_GHOST_CLASS)}
 					>
-						<SkinCard {skin} hidden={skin.hidden} />
+						<ProfileSkinCard {skin} {player} editable={editorEditing} />
 						{#if dragEnabled}
 							<!-- The card is mostly links, which never start a drag, so it gets a handle. -->
 							<button
@@ -254,7 +254,7 @@
 								data-sortable-handle
 								aria-label="Drag {skin.name} to reorder"
 								title="Drag to reorder"
-								class="absolute top-2 left-2 z-10 flex size-8 cursor-grab touch-none items-center justify-center rounded-md bg-overlay text-text"
+								class="absolute top-2 right-12 z-20 flex size-8 cursor-grab touch-none items-center justify-center rounded-md bg-layer-2 text-text shadow-float"
 							>
 								<Icon name="grip-vertical" />
 							</button>
