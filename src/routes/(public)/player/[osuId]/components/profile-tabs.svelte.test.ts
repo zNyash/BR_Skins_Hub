@@ -190,7 +190,15 @@ describe("ProfileTabs", () => {
 		const withSkins = {
 			...player,
 			skins: [
-				{ _id: "a", _creationTime: 0, name: "A", preview_images: [], hidden: false, order: 0 }
+				{
+					_id: "a",
+					_creationTime: 0,
+					name: "A",
+					preview_images: [],
+					download_count: 0,
+					hidden: false,
+					order: 0
+				}
 			]
 		} as unknown as PlayerWithSkins;
 		render(ProfileTabs, { player: withSkins, isOwner: false, canEdit: false });
