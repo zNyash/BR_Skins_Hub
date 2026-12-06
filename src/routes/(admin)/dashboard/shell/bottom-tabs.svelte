@@ -7,7 +7,8 @@
 		{ href: resolve("/dashboard"), label: "Home", icon: "house", exact: true },
 		{ href: resolve("/dashboard/players"), label: "Players", icon: "users" },
 		{ href: resolve("/dashboard/skins"), label: "Skins", icon: "palette" },
-		{ href: resolve("/dashboard/devices"), label: "Devices", icon: "cpu" }
+		{ href: resolve("/dashboard/devices"), label: "Devices", icon: "cpu" },
+		{ href: resolve("/dashboard/theme"), label: "Theme", icon: "swatch-book" }
 	];
 
 	const isActive = (tab: { href: string; exact?: boolean }) =>
@@ -16,7 +17,7 @@
 
 <nav
 	aria-label="Dashboard"
-	class="grid shrink-0 grid-cols-4 bg-layer-1 pb-[env(safe-area-inset-bottom)]"
+	class="grid shrink-0 grid-cols-5 bg-layer-1 pb-[env(safe-area-inset-bottom)]"
 >
 	{#each tabs as tab (tab.href)}
 		<a

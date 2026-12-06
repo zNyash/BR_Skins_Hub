@@ -1,0 +1,191 @@
+<script lang="ts">
+	import { parseHue } from "@brskins/ui/hue";
+	import { cn } from "@brskins/ui/utils";
+	import { Icon } from "@brskins/ui/icon";
+	import { Badge } from "@brskins/ui/primitives/badge";
+	import { Button } from "@brskins/ui/primitives/button";
+	import { Input } from "@brskins/ui/primitives/input";
+	import * as Popover from "@brskins/ui/primitives/popover";
+	import * as Tabs from "@brskins/ui/primitives/tabs";
+	import { contrastReport } from "../contrast";
+	import { declarationsToStyle, themeDeclarations } from "../emit";
+	import { LAYER_NAMES, type Theme } from "../model";
+	import ContrastList from "./contrast-list.svelte";
+	import HueStrip from "./hue-strip.svelte";
+
+	let { theme, hue = $bindable(250) }: { theme: Theme; hue?: number } = $props();
+
+	const TRACK = `linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360]
+		.map((h) => `oklch(72% 0.14 ${h})`)
+		.join(", ")})`;
+
+	let wrapperEl = $state<HTMLElement>();
+	// Only used while the preview sits above the controls (narrow page): it can fold away.
+	let open = $state(true);
+	let tab = $state("about");
+
+	// Every theme variable is declared on the wrapper, aliases included: `--card: var(--layer-1)`
+	// resolves where it's declared, so leaving it to :root would show the site's layer-1.
+	const style = $derived(`${declarationsToStyle(themeDeclarations(theme))}; --hue: ${hue}`);
+	const contrast = $derived(contrastReport(theme, hue));
+
+	function fromNumber(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const next = parseHue(input.value);
+		input.value = String(next ?? hue);
+		if (next !== null) hue = next;
+	}
+</script>
+
+<section
+	bind:this={wrapperEl}
+	aria-label="Preview"
+	class="flex flex-col gap-3 rounded-xl bg-background p-3 text-body text-foreground shadow-[0_0_0_1px_var(--layer-3)] @min-[1000px]:gap-4 @min-[1000px]:p-4"
+	{style}
+>
+	<div class="flex flex-wrap items-center gap-3">
+		<!-- Narrow: the title is the fold toggle. Wide: plain title. -->
+		<button
+			type="button"
+			class="-m-3 flex min-h-11 flex-1 items-center gap-2 rounded-xl p-3 text-left text-body-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color @min-[1000px]:hidden"
+			aria-expanded={open}
+			onclick={() => (open = !open)}
+		>
+			<span class="flex-1">Preview</span>
+			<span class="flex items-center gap-2 text-caption text-text-muted">
+				<span class="size-3 rounded-full" style:background="oklch(72% 0.14 {hue})"></span>
+				hue {hue}°
+			</span>
+			<Icon
+				name="chevron-down"
+				class={cn(
+					"size-4 text-text-muted transition-transform duration-fast",
+					open && "rotate-180"
+				)}
+			/>
+		</button>
+		<span class="hidden items-center gap-3 @min-[1000px]:flex">
+			<span class="font-semibold">Preview</span>
+			<span class="text-caption text-text-muted">draft theme</span>
+		</span>
+		<span class="hidden flex-1 @min-[1000px]:block"></span>
+		<label
+			class={cn(
+				"flex w-full items-center gap-3 text-caption text-text-muted @min-[1000px]:w-auto",
+				!open && "@max-[999px]:hidden"
+			)}
+		>
+			<span class="hidden @min-[1000px]:inline">Page hue</span>
+			<input
+				type="range"
+				min="0"
+				max="360"
+				step="1"
+				aria-label="Preview hue"
+				bind:value={hue}
+				class="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-accent-color @min-[1000px]:w-48 @min-[1000px]:flex-none"
+				style:background={TRACK}
+			/>
+			<Input
+				type="number"
+				min="0"
+				max="360"
+				aria-label="Preview hue value"
+				class="h-11 w-20 bg-layer-2 @min-[1000px]:h-8 @min-[1000px]:w-16"
+				value={hue}
+				onchange={fromNumber}
+			/>
+		</label>
+	</div>
+
+	<div class={cn("flex flex-col gap-3 @min-[1000px]:gap-4", !open && "@max-[999px]:hidden")}>
+		<!-- Layer staircase -->
+		<div class="grid grid-cols-7 overflow-hidden rounded-md @min-[1000px]:rounded-lg">
+			{#each LAYER_NAMES as name, i (name)}
+				<div
+					class={cn(
+						"h-10 text-caption @min-[1000px]:h-auto @min-[1000px]:px-2 @min-[1000px]:pt-8 @min-[1000px]:pb-2",
+						i >= 5 ? "text-text" : "text-text-muted"
+					)}
+					style:background="var(--{name})"
+				>
+					<span class="sr-only @min-[1000px]:not-sr-only">{name}</span>
+				</div>
+			{/each}
+		</div>
+
+		<div class="grid gap-4 @min-[1000px]:grid-cols-2">
+			<div
+				data-testid="sample-card"
+				class="flex flex-col gap-2 rounded-lg bg-card p-3 @min-[1000px]:gap-3 @min-[1000px]:p-4"
+			>
+				<span class="text-card-title text-accent-color">whitecat</span>
+				<span class="hidden @min-[1000px]:inline">Plays on a Wacom CTL-472, area 72 × 45 mm.</span>
+				<span class="text-caption text-text-muted">Joined 3 months ago</span>
+				<label class="hidden flex-col gap-1 text-label @min-[1000px]:flex">
+					Display name
+					<Input value="whitecat" class="bg-layer-2" />
+				</label>
+				<div class="flex flex-wrap gap-2">
+					<Button>Save</Button>
+					<Button variant="secondary">Cancel</Button>
+					<Button variant="ghost" class="hidden @min-[1000px]:inline-flex">Ghost</Button>
+					<Button variant="destructive" class="hidden @min-[1000px]:inline-flex">Delete</Button>
+					<Button variant="link" class="hidden @min-[1000px]:inline-flex">Link</Button>
+				</div>
+			</div>
+
+			<div class="hidden flex-col gap-3 @min-[1000px]:flex">
+				<Tabs.Root bind:value={tab}>
+					<Tabs.List variant="line" aria-label="Sample tabs">
+						<Tabs.Trigger value="about">About</Tabs.Trigger>
+						<Tabs.Trigger value="setup">Setup</Tabs.Trigger>
+						<Tabs.Trigger value="settings">Settings</Tabs.Trigger>
+					</Tabs.List>
+				</Tabs.Root>
+				<div class="flex flex-col gap-1">
+					<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
+						<span class="size-8 rounded-md bg-layer-4"></span>
+						<span class="flex-1 text-body-strong">Modular Skin</span>
+						<span class="text-caption text-text-muted">hover</span>
+					</div>
+					<div class="flex items-center gap-3 rounded-md p-2">
+						<span class="size-8 rounded-md bg-layer-3"></span>
+						<span class="flex-1 text-body-strong">Rafis Blue</span>
+						<span class="text-caption text-text-muted">12 players</span>
+					</div>
+				</div>
+				<Popover.Root>
+					<Popover.Trigger>
+						{#snippet child({ props })}
+							<Button {...props} variant="secondary" class="self-start">Open popover</Button>
+						{/snippet}
+					</Popover.Trigger>
+					<!-- Portaled into the wrapper, so it still reads the draft variables. -->
+					<Popover.Content portalProps={{ to: wrapperEl }}>
+						<span class="font-semibold">Popover</span>
+						<span class="text-caption text-text-muted">
+							Rendered inside the preview, so it picks up the draft variables.
+						</span>
+					</Popover.Content>
+				</Popover.Root>
+			</div>
+		</div>
+
+		<div class="hidden flex-wrap items-center gap-3 @min-[1000px]:flex">
+			<!-- A static stand-in for a toast, with the Toaster's own colors (sonner primitive). -->
+			<div class="flex items-center gap-2 rounded-md bg-layer-2 p-4 text-text shadow-float">
+				<Icon name="circle-check" class="size-4 text-success" />
+				Profile saved
+			</div>
+			<Badge variant="success" class="rounded-xs">success</Badge>
+			<Badge variant="warning" class="rounded-xs">warning</Badge>
+			<Badge class="rounded-xs bg-error text-on-error">error</Badge>
+			<Badge variant="soft" class="bg-layer-3 text-text">chip</Badge>
+		</div>
+
+		<HueStrip {theme} />
+
+		<ContrastList rows={contrast} />
+	</div>
+</section>
