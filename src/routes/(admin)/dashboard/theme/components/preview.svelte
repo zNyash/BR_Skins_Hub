@@ -37,11 +37,11 @@
 	}
 </script>
 
+<!-- The card, toolbar and contrast list keep the site's colors, so a draft that hides its own
+     text can't hide the warnings about it. Only the inner scope reads the draft. -->
 <section
-	bind:this={wrapperEl}
 	aria-label="Preview"
 	class="@container flex flex-col gap-3 rounded-xl bg-background p-3 text-body text-foreground shadow-[0_0_0_1px_var(--layer-3)] min-[900px]:gap-4 min-[900px]:p-4"
-	{style}
 >
 	<div class="flex flex-wrap items-center gap-3">
 		<!-- Phones: the title is the fold toggle. Desktop: plain title. -->
@@ -99,92 +99,99 @@
 	</div>
 
 	<div class={cn("flex flex-col gap-3 min-[900px]:gap-4", !open && "max-[899px]:hidden")}>
-		<!-- Layer staircase -->
-		<div class="grid grid-cols-7 overflow-hidden rounded-md @min-[480px]:rounded-lg">
-			{#each LAYER_NAMES as name, i (name)}
+		<div
+			bind:this={wrapperEl}
+			data-testid="preview-scope"
+			class="flex flex-col gap-3 bg-background text-foreground min-[900px]:gap-4"
+			{style}
+		>
+			<!-- Layer staircase -->
+			<div class="grid grid-cols-7 overflow-hidden rounded-md @min-[480px]:rounded-lg">
+				{#each LAYER_NAMES as name, i (name)}
+					<div
+						class={cn(
+							"h-10 text-caption @min-[480px]:h-auto @min-[480px]:px-2 @min-[480px]:pt-8 @min-[480px]:pb-2",
+							i >= 5 ? "text-text" : "text-text-muted"
+						)}
+						style:background="var(--{name})"
+					>
+						<span class="sr-only @min-[480px]:not-sr-only">{name}</span>
+					</div>
+				{/each}
+			</div>
+
+			<div class="grid gap-4 @min-[600px]:grid-cols-2">
 				<div
-					class={cn(
-						"h-10 text-caption @min-[480px]:h-auto @min-[480px]:px-2 @min-[480px]:pt-8 @min-[480px]:pb-2",
-						i >= 5 ? "text-text" : "text-text-muted"
-					)}
-					style:background="var(--{name})"
+					data-testid="sample-card"
+					class="flex flex-col gap-2 rounded-lg bg-card p-3 min-[900px]:gap-3 min-[900px]:p-4"
 				>
-					<span class="sr-only @min-[480px]:not-sr-only">{name}</span>
-				</div>
-			{/each}
-		</div>
-
-		<div class="grid gap-4 @min-[600px]:grid-cols-2">
-			<div
-				data-testid="sample-card"
-				class="flex flex-col gap-2 rounded-lg bg-card p-3 min-[900px]:gap-3 min-[900px]:p-4"
-			>
-				<span class="text-card-title text-accent-color">whitecat</span>
-				<span class="hidden min-[900px]:inline">Plays on a Wacom CTL-472, area 72 × 45 mm.</span>
-				<span class="text-caption text-text-muted">Joined 3 months ago</span>
-				<label class="hidden flex-col gap-1 text-label min-[900px]:flex">
-					Display name
-					<Input value="whitecat" class="bg-layer-2" />
-				</label>
-				<div class="flex flex-wrap gap-2">
-					<Button>Save</Button>
-					<Button variant="secondary">Cancel</Button>
-					<Button variant="ghost" class="hidden min-[900px]:inline-flex">Ghost</Button>
-					<Button variant="destructive" class="hidden min-[900px]:inline-flex">Delete</Button>
-					<Button variant="link" class="hidden min-[900px]:inline-flex">Link</Button>
-				</div>
-			</div>
-
-			<div class="hidden flex-col gap-3 min-[900px]:flex">
-				<Tabs.Root bind:value={tab}>
-					<Tabs.List variant="line" aria-label="Sample tabs">
-						<Tabs.Trigger value="about">About</Tabs.Trigger>
-						<Tabs.Trigger value="setup">Setup</Tabs.Trigger>
-						<Tabs.Trigger value="settings">Settings</Tabs.Trigger>
-					</Tabs.List>
-				</Tabs.Root>
-				<div class="flex flex-col gap-1">
-					<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
-						<span class="size-8 rounded-md bg-layer-4"></span>
-						<span class="flex-1 text-body-strong">Modular Skin</span>
-						<span class="text-caption text-text-muted">hover</span>
-					</div>
-					<div class="flex items-center gap-3 rounded-md p-2">
-						<span class="size-8 rounded-md bg-layer-3"></span>
-						<span class="flex-1 text-body-strong">Rafis Blue</span>
-						<span class="text-caption text-text-muted">12 players</span>
+					<span class="text-card-title text-accent-color">whitecat</span>
+					<span class="hidden min-[900px]:inline">Plays on a Wacom CTL-472, area 72 × 45 mm.</span>
+					<span class="text-caption text-text-muted">Joined 3 months ago</span>
+					<label class="hidden flex-col gap-1 text-label min-[900px]:flex">
+						Display name
+						<Input value="whitecat" class="bg-layer-2" />
+					</label>
+					<div class="flex flex-wrap gap-2">
+						<Button>Save</Button>
+						<Button variant="secondary">Cancel</Button>
+						<Button variant="ghost" class="hidden min-[900px]:inline-flex">Ghost</Button>
+						<Button variant="destructive" class="hidden min-[900px]:inline-flex">Delete</Button>
+						<Button variant="link" class="hidden min-[900px]:inline-flex">Link</Button>
 					</div>
 				</div>
-				<Popover.Root>
-					<Popover.Trigger>
-						{#snippet child({ props })}
-							<Button {...props} variant="secondary" class="self-start">Open popover</Button>
-						{/snippet}
-					</Popover.Trigger>
-					<!-- Portaled into the wrapper, so it still reads the draft variables. -->
-					<Popover.Content portalProps={{ to: wrapperEl }}>
-						<span class="font-semibold">Popover</span>
-						<span class="text-caption text-text-muted">
-							Rendered inside the preview, so it picks up the draft variables.
-						</span>
-					</Popover.Content>
-				</Popover.Root>
-			</div>
-		</div>
 
-		<div class="hidden flex-wrap items-center gap-3 min-[900px]:flex">
-			<!-- A static stand-in for a toast, with the Toaster's own colors (sonner primitive). -->
-			<div class="flex items-center gap-2 rounded-md bg-layer-2 p-4 text-text shadow-float">
-				<Icon name="circle-check" class="size-4 text-success" />
-				Profile saved
+				<div class="hidden flex-col gap-3 min-[900px]:flex">
+					<Tabs.Root bind:value={tab}>
+						<Tabs.List variant="line" aria-label="Sample tabs">
+							<Tabs.Trigger value="about">About</Tabs.Trigger>
+							<Tabs.Trigger value="setup">Setup</Tabs.Trigger>
+							<Tabs.Trigger value="settings">Settings</Tabs.Trigger>
+						</Tabs.List>
+					</Tabs.Root>
+					<div class="flex flex-col gap-1">
+						<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
+							<span class="size-8 rounded-md bg-layer-4"></span>
+							<span class="flex-1 text-body-strong">Modular Skin</span>
+							<span class="text-caption text-text-muted">hover</span>
+						</div>
+						<div class="flex items-center gap-3 rounded-md p-2">
+							<span class="size-8 rounded-md bg-layer-3"></span>
+							<span class="flex-1 text-body-strong">Rafis Blue</span>
+							<span class="text-caption text-text-muted">12 players</span>
+						</div>
+					</div>
+					<Popover.Root>
+						<Popover.Trigger>
+							{#snippet child({ props })}
+								<Button {...props} variant="secondary" class="self-start">Open popover</Button>
+							{/snippet}
+						</Popover.Trigger>
+						<!-- Portaled into the wrapper, so it still reads the draft variables. -->
+						<Popover.Content portalProps={{ to: wrapperEl }}>
+							<span class="font-semibold">Popover</span>
+							<span class="text-caption text-text-muted">
+								Rendered inside the preview, so it picks up the draft variables.
+							</span>
+						</Popover.Content>
+					</Popover.Root>
+				</div>
 			</div>
-			<Badge variant="success" class="rounded-xs">success</Badge>
-			<Badge variant="warning" class="rounded-xs">warning</Badge>
-			<Badge class="rounded-xs bg-error text-on-error">error</Badge>
-			<Badge variant="soft" class="bg-layer-3 text-text">chip</Badge>
-		</div>
 
-		<HueStrip {theme} />
+			<div class="hidden flex-wrap items-center gap-3 min-[900px]:flex">
+				<!-- A static stand-in for a toast, with the Toaster's own colors (sonner primitive). -->
+				<div class="flex items-center gap-2 rounded-md bg-layer-2 p-4 text-text shadow-float">
+					<Icon name="circle-check" class="size-4 text-success" />
+					Profile saved
+				</div>
+				<Badge variant="success" class="rounded-xs">success</Badge>
+				<Badge variant="warning" class="rounded-xs">warning</Badge>
+				<Badge class="rounded-xs bg-error text-on-error">error</Badge>
+				<Badge variant="soft" class="bg-layer-3 text-text">chip</Badge>
+			</div>
+
+			<HueStrip {theme} />
+		</div>
 
 		<ContrastList rows={contrast} />
 	</div>

@@ -39,6 +39,21 @@ describe("Preview", () => {
 		await screen.getByRole("button", { name: "Open popover" }).click();
 		const content = screen.getByText("Rendered inside the preview");
 		await expect.element(content).toBeVisible();
-		expect(content.element().closest('section[aria-label="Preview"]')).not.toBeNull();
+		expect(content.element().closest('[data-testid="preview-scope"]')).not.toBeNull();
+	});
+
+	it("keeps the contrast list outside the draft scope", async () => {
+		const theme = structuredClone(DEFAULT_THEME);
+		theme.text = { kind: "manual", css: "#202020" };
+		theme.layers.overrides["layer-1"] = { kind: "manual", css: "#202020" };
+		const screen = render(Preview, { theme });
+
+		const list = screen.getByText("Contrast (APCA)");
+		await expect.element(list).toBeInTheDocument();
+		const scope = screen.getByTestId("preview-scope").element();
+		expect(scope.contains(list.element())).toBe(false);
+		expect(scope.contains(screen.getByRole("slider", { name: "Preview hue" }).element())).toBe(
+			false
+		);
 	});
 });
