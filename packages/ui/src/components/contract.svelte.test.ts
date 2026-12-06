@@ -6,6 +6,7 @@ import Harness from "./contract-harness.svelte";
 // and exposes it as a bindable `ref`.
 const OWN_CLASS: Record<string, string | null> = {
 	card: "bg-layer-1",
+	"curve-editor": "gap-3",
 	"fade-text": "min-w-0",
 	icon: "shrink-0",
 	"list-row": "rounded-lg",
