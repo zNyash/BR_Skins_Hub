@@ -26,6 +26,7 @@
 	const total = $derived(skin.preview_images.length);
 	let scroller = $state<HTMLElement>();
 	let thumbs = $state<HTMLElement[]>([]);
+	let closeButton = $state<HTMLElement | null>(null);
 	// The first scroll after opening jumps straight to the image; later ones glide.
 	let placed = false;
 	// Set when a swipe (not a key, arrow or thumbnail) changed `index`: the strip is already there.
@@ -95,6 +96,11 @@
 		<DialogPrimitive.Content
 			class="fixed inset-0 z-50 flex flex-col text-text outline-none data-closed:animate-out data-closed:fade-out-0"
 			onkeydown={onKeydown}
+			onOpenAutoFocus={(event) => {
+				// The first focusable is the Download link: a held Enter would download the skin.
+				event.preventDefault();
+				closeButton?.focus();
+			}}
 			onCloseAutoFocus={(event) => {
 				if (!opener) return;
 				event.preventDefault();
@@ -120,7 +126,13 @@
 					{@render download?.()}
 					<DialogPrimitive.Close>
 						{#snippet child({ props })}
-							<Button {...props} variant="ghost" size="icon" aria-label="Close">
+							<Button
+								{...props}
+								bind:ref={closeButton}
+								variant="ghost"
+								size="icon"
+								aria-label="Close"
+							>
 								<Icon name="x" class="size-5" />
 							</Button>
 						{/snippet}

@@ -16,8 +16,9 @@
 
 	const clipboard = useCopyLink();
 
-	let viewerOpen = $state(false);
-	let viewerIndex = $state(0);
+	// Closed again when another skin's page reuses this component (back/forward).
+	let viewerOpen = $derived.by(() => (data.skin._id, false));
+	let viewerIndex = $derived.by(() => (data.skin._id, 0));
 	let viewerOpener = $state<HTMLElement | null>(null);
 
 	// Counted here as well as on the server, so the click shows up without a reload.

@@ -1,4 +1,5 @@
 import "../../../routes/layout.css";
+import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
@@ -42,6 +43,15 @@ describe("ImageViewer", () => {
 		strip.scrollLeft = strip.clientWidth * 0.6;
 		await new Promise((r) => setTimeout(r, 250));
 		expect(scrollTo).not.toHaveBeenCalled();
+	});
+
+	it("opens with focus on Close, not on the download link", async () => {
+		const download = createRawSnippet(() => ({ render: () => `<a href="#dl">Download .osk</a>` }));
+		render(ImageViewer, { open: true, index: 0, skin: skin(2), download });
+		await expect.element(page.getByRole("link", { name: "Download .osk" })).toBeVisible();
+		const close = page.getByRole("button", { name: "Close" });
+		await expect.element(close).toBeVisible();
+		await vi.waitFor(() => expect(document.activeElement).toBe(close.element()));
 	});
 
 	it("gives focus back to the image that opened it", async () => {
