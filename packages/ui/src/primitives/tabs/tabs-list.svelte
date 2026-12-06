@@ -114,7 +114,7 @@
 			data-slot="tabs-indicator"
 			aria-hidden="true"
 			class="pointer-events-none absolute top-0 left-0 h-0.5 w-px origin-left bg-accent-color [view-transition-name:tabs-indicator] {glide
-				? 'transition-[translate,scale] duration-200 ease-out motion-reduce:transition-none'
+				? 'transition-[translate,scale] duration-slow ease-out motion-reduce:transition-none'
 				: ''}"
 			style:translate="{bar.x}px {bar.y}px"
 			style:scale="{bar.width} 1"

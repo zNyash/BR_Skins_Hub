@@ -237,16 +237,23 @@
 /* During a tab switch's crossfade the underline is its own layer, so one bar slides instead of
    an old and a new one fading over each other. */
 ::view-transition-group(tabs-indicator) {
-	animation-duration: 200ms;
+	animation-duration: var(--duration-slow);
 	animation-timing-function: var(--ease-out);
 }
 
 @utility duration-fast {
-	transition-duration: 100ms;
+	transition-duration: var(--duration-fast);
+	--tw-duration: var(--duration-fast);
 }
 
 @utility duration-base {
-	transition-duration: 150ms;
+	transition-duration: var(--duration-base);
+	--tw-duration: var(--duration-base);
+}
+
+@utility duration-slow {
+	transition-duration: var(--duration-slow);
+	--tw-duration: var(--duration-slow);
 }
 
 /* Press feedback for small controls (buttons, chips, toggles): shrinks to 97% while held. Carries
@@ -255,7 +262,7 @@
 @utility press {
 	transition-property:
 		color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, scale;
-	transition-duration: 100ms;
+	transition-duration: var(--duration-fast);
 	transition-timing-function: var(--ease-out);
 	/* Reduced motion: colours only, no shrink. */
 	@media (prefers-reduced-motion: no-preference) {

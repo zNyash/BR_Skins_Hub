@@ -18,7 +18,7 @@
 </script>
 
 <nav
-	class="flex h-11 w-full items-center justify-center transition-[max-width,background-color,box-shadow,border-radius] duration-200 ease-out [view-transition-name:navbar] motion-reduce:transition-none {isFloating
+	class="flex h-11 w-full items-center justify-center transition-[max-width,background-color,box-shadow,border-radius] duration-slow ease-out [view-transition-name:navbar] motion-reduce:transition-none {isFloating
 		? 'max-w-5xl rounded-b-md bg-surface/75 shadow-[0_1px_8px_var(--crust)] backdrop-blur-md'
 		: 'max-w-[100vw] bg-surface'}"
 >
