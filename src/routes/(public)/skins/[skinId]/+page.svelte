@@ -7,6 +7,7 @@
 	import Avatar from "$comp/avatar.svelte";
 	import Icon from "$comp/icon.svelte";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
+	import ImageViewer from "$comp/skin/image-viewer.svelte";
 	import PageHeading from "$comp/page-heading.svelte";
 	import ListRow from "$comp/list-row.svelte";
 	import Button from "$comp/ui/button/button.svelte";
@@ -14,6 +15,10 @@
 	let { data } = $props();
 
 	const clipboard = useCopyLink();
+
+	let viewerOpen = $state(false);
+	let viewerIndex = $state(0);
+	let viewerOpener = $state<HTMLElement | null>(null);
 
 	// Counted here as well as on the server, so the click shows up without a reload.
 	// Both reset when another skin's page reuses this component.
@@ -32,6 +37,21 @@
 	}
 </script>
 
+<!-- One download button, on the page and in the image viewer, so both count the same way. -->
+{#snippet downloadButton(className = "")}
+	<Button
+		href={data.skin.download_url}
+		onclick={handleDownload}
+		target={data.downloadInPlace ? undefined : "_blank"}
+		class={className}
+	>
+		{#key drops}
+			<Icon name="download" class="size-4 {drops > 0 ? 'download-drop' : ''}" />
+		{/key}
+		Download .osk
+	</Button>
+{/snippet}
+
 <PageHeading
 	title="{data.skin.name} · skin info"
 	description="{data.skin.name} osu skin"
@@ -41,7 +61,16 @@
 	<div class="section lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
 		<!-- Preview -->
 		<div class="overflow-hidden rounded-lg">
-			<ImageCarousel skin={data.skin} linked={false} eager />
+			<ImageCarousel
+				skin={data.skin}
+				linked={false}
+				eager
+				onopen={(i, slide) => {
+					viewerIndex = i;
+					viewerOpener = slide;
+					viewerOpen = true;
+				}}
+			/>
 		</div>
 
 		<!-- Info panel: beside the preview on wide screens, under it on narrow ones. -->
@@ -66,17 +95,7 @@
 			</dl>
 
 			<div class="flex gap-2">
-				<Button
-					href={data.skin.download_url}
-					onclick={handleDownload}
-					target={data.downloadInPlace ? undefined : "_blank"}
-					class="flex-1"
-				>
-					{#key drops}
-						<Icon name="download" class="size-4 {drops > 0 ? 'download-drop' : ''}" />
-					{/key}
-					Download .osk
-				</Button>
+				{@render downloadButton("flex-1")}
 				<Button
 					variant="secondary"
 					size="icon"
@@ -113,3 +132,11 @@
 		</aside>
 	</div>
 </main>
+
+<ImageViewer
+	bind:open={viewerOpen}
+	bind:index={viewerIndex}
+	skin={data.skin}
+	download={downloadButton}
+	opener={viewerOpener}
+/>
