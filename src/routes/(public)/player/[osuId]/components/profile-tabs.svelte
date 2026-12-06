@@ -57,7 +57,7 @@
 
 	let editingCard = $state<CardId | null>(null);
 
-	// Skins the player hid only show up (dimmed, in their place) after "Show hidden skins".
+	// Skins the player hid only show up (dimmed, in their place) after "Show all skins".
 	// Filtering before the list query keeps search from finding them while they're hidden.
 	let showHidden = $state(false);
 	// A local copy of the player's order (hidden skins too), so a drag shows right away; it resets
@@ -151,58 +151,61 @@
 	<!-- The URL is the only source of truth: a click asks openTab to change ?tab=, and the bar
 	     follows `active`, so a cancelled navigation (unsaved changes) leaves it where it was.
 	     The search goes along, as typed, even if it hasn't reached the address bar yet. -->
-	<Tabs.Root
-		bind:value={() => active, (tab) => openTab(tab as TabId, q.value)}
-		activationMode="manual"
-	>
-		<Tabs.List
-			variant="line"
-			aria-label="Profile sections"
-			class="w-full justify-start border-b border-layer-2"
+	<!-- One tab and nothing to edit: a bar with a single tab says nothing, so it goes. -->
+	{#if visible.length > 1 || canEdit}
+		<Tabs.Root
+			bind:value={() => active, (tab) => openTab(tab as TabId, q.value)}
+			activationMode="manual"
 		>
-			<div
-				class="flex flex-wrap gap-4"
-				use:sortable={{ onMove: moveTab, onDrop: saveOrder, disabled: !ownerEditing }}
+			<Tabs.List
+				variant="line"
+				aria-label="Profile sections"
+				class="w-full justify-start border-b border-layer-2"
 			>
-				{#each visible as tab (tab)}
-					<div data-sortable-item animate:flip={{ duration: 150 }} class={SORTABLE_GHOST_CLASS}>
-						<Tabs.Trigger
-							value={tab}
-							data-sortable-handle={ownerEditing || undefined}
-							title={ownerEditing ? "Drag to reorder" : undefined}
-							class={cn(ownerEditing && "cursor-grab touch-manipulation")}
-						>
-							{LABELS[tab]}
-							{#if tab === "skins"}
-								<span class="text-body text-text-muted">{player.skins.length - hiddenCount}</span>
-							{/if}
-						</Tabs.Trigger>
-					</div>
-				{/each}
-			</div>
-			{#if canEdit}
-				<div class="ml-auto flex items-center gap-2">
-					<!-- A toggle, not a tab: it never changes the open tab, only shows the edit controls. -->
-					<Toggle
-						pressed={editing}
-						onPressedChange={setEditing}
-						title="Show the edit controls on this page"
-						class="h-11 gap-2 px-3 text-body-strong text-text-muted hover:bg-layer-1 hover:text-text aria-pressed:bg-accent-color/15 aria-pressed:text-accent-color min-[900px]:h-8"
-					>
-						<Icon name="pencil" />
-						{editing ? "Editing" : "Edit"}
-						{#if editing}<span class="size-2 rounded-full bg-accent-color"></span>{/if}
-					</Toggle>
-					{#if isOwner}
-						<Tabs.Trigger value="settings" title="Only you can see this tab" class="flex-none">
-							<Icon name="settings" />
-							Settings
-						</Tabs.Trigger>
-					{/if}
+				<div
+					class="flex flex-wrap gap-4"
+					use:sortable={{ onMove: moveTab, onDrop: saveOrder, disabled: !ownerEditing }}
+				>
+					{#each visible as tab (tab)}
+						<div data-sortable-item animate:flip={{ duration: 150 }} class={SORTABLE_GHOST_CLASS}>
+							<Tabs.Trigger
+								value={tab}
+								data-sortable-handle={ownerEditing || undefined}
+								title={ownerEditing ? "Drag to reorder" : undefined}
+								class={cn(ownerEditing && "cursor-grab touch-manipulation")}
+							>
+								{LABELS[tab]}
+								{#if tab === "skins"}
+									<span class="text-body text-text-muted">{player.skins.length - hiddenCount}</span>
+								{/if}
+							</Tabs.Trigger>
+						</div>
+					{/each}
 				</div>
-			{/if}
-		</Tabs.List>
-	</Tabs.Root>
+				{#if canEdit}
+					<div class="ml-auto flex items-center gap-2">
+						<!-- A toggle, not a tab: it never changes the open tab, only shows the edit controls. -->
+						<Toggle
+							pressed={editing}
+							onPressedChange={setEditing}
+							title="Show the edit controls on this page"
+							class="h-11 gap-2 px-3 text-body-strong text-text-muted hover:bg-layer-1 hover:text-text aria-pressed:bg-accent-color/15 aria-pressed:text-accent-color min-[900px]:h-8"
+						>
+							<Icon name="pencil" />
+							{editing ? "Editing" : "Edit"}
+							{#if editing}<span class="size-2 rounded-full bg-accent-color"></span>{/if}
+						</Toggle>
+						{#if isOwner}
+							<Tabs.Trigger value="settings" title="Only you can see this tab" class="flex-none">
+								<Icon name="settings" />
+								Settings
+							</Tabs.Trigger>
+						{/if}
+					</div>
+				{/if}
+			</Tabs.List>
+		</Tabs.Root>
+	{/if}
 
 	{#if active === "skins"}
 		<div role="tabpanel" class="flex flex-col gap-4">
@@ -220,12 +223,12 @@
 					{#if hiddenCount > 0}
 						<button
 							type="button"
-							class="flex w-fit items-center gap-1 text-caption text-text-muted transition-colors duration-fast hover:text-text"
+							class="w-fit text-caption text-text-muted transition-colors duration-fast hover:text-text"
 							aria-pressed={showHidden}
 							onclick={() => (showHidden = !showHidden)}
 						>
-							<Icon name={showHidden ? "eye-off" : "eye"} class="size-3" />
-							{showHidden ? "Hide hidden skins" : `Show hidden skins (${hiddenCount})`}
+							<!-- No eye icon: hiding only tidies the list, it isn't private. -->
+							{showHidden ? "Show fewer skins" : `Show all skins (${hiddenCount} more)`}
 						</button>
 					{/if}
 				{/snippet}

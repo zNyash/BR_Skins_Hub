@@ -371,6 +371,19 @@
 	}
 }
 
+/* Line tabs: each tab draws its own underline until the list's shared, sliding one is placed
+   (tabs-list.svelte), so the server-rendered page has an underline before the script runs. */
+[data-slot="tabs-list"][data-indicator] [data-slot="tabs-trigger"]::after {
+	opacity: 0;
+}
+
+/* During a tab switch's crossfade the underline is its own layer, so one bar slides instead of
+   an old and a new one fading over each other. */
+::view-transition-group(tabs-indicator) {
+	animation-duration: 200ms;
+	animation-timing-function: var(--ease-out);
+}
+
 @utility duration-fast {
 	transition-duration: 100ms;
 }
