@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import { cn } from "@brskins/ui/utils";
+	import type { HTMLAnchorAttributes } from "svelte/elements";
+	import { cn, type WithElementRef } from "@brskins/ui/utils";
 
 	let {
 		href,
@@ -9,21 +10,24 @@
 		leading,
 		children,
 		trailing,
-		class: className
-	}: {
+		class: className,
+		ref = $bindable(null),
+		...rest
+	}: WithElementRef<HTMLAnchorAttributes> & {
 		href: string;
 		current?: boolean;
 		backgroundImage?: string;
 		leading: Snippet;
 		children: Snippet;
 		trailing?: Snippet;
-		class?: string;
 	} = $props();
 </script>
 
 <!-- Callers pass an href they already built with resolve(). -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 <a
+	bind:this={ref}
+	{...rest}
 	{href}
 	aria-current={current ? "true" : undefined}
 	class={cn(

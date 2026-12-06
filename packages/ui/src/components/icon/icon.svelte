@@ -1,15 +1,19 @@
 <script lang="ts">
 	import icons from "virtual:icons";
+	import type { SVGAttributes } from "svelte/elements";
 	import { cn } from "@brskins/ui/utils";
 
 	let {
 		name,
 		set = "lucide",
-		class: className = ""
-	}: {
+		class: className = "",
+		ref = $bindable(null),
+		...rest
+	}: Omit<SVGAttributes<SVGSVGElement>, "name"> & {
 		name: string;
 		set?: string;
-		class?: string;
+		/** The <svg>, or the empty placeholder <span> while the icon isn't bundled. */
+		ref?: Element | null;
 	} = $props();
 
 	const icon = $derived(name.includes(":") ? name : `${set}:${name}`);
@@ -25,6 +29,8 @@
 
 {#if data}
 	<svg
+		bind:this={ref}
+		{...rest}
 		xmlns="http://www.w3.org/2000/svg"
 		viewBox="0 0 {data.width} {data.height}"
 		width="1em"
@@ -36,5 +42,10 @@
 		{@html data.body}
 	</svg>
 {:else}
-	<span aria-hidden="true" class={cn("inline-block size-5 shrink-0", className)}></span>
+	<span
+		bind:this={ref}
+		{...rest as Record<string, unknown>}
+		aria-hidden="true"
+		class={cn("inline-block size-5 shrink-0", className)}
+	></span>
 {/if}

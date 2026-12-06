@@ -3,7 +3,7 @@
 	import { createAttachmentKey } from "svelte/attachments";
 	import type { HTMLAttributes } from "svelte/elements";
 	import { placePopover } from "./place";
-	import { cn } from "@brskins/ui/utils";
+	import { cn, type WithElementRef } from "@brskins/ui/utils";
 
 	const HIDE_DELAY = 120;
 
@@ -16,13 +16,14 @@
 		pin = true,
 		class: className = "",
 		motion = "rise",
-		onopen
-	}: {
+		onopen,
+		ref = $bindable(null),
+		...rest
+	}: WithElementRef<Omit<HTMLAttributes<HTMLDivElement>, "children">> & {
 		trigger: Snippet<[props: HTMLAttributes<HTMLElement>]>;
 		children: Snippet;
 		hover?: boolean;
 		pin?: boolean;
-		class?: string;
 		motion?: "rise" | "fade";
 		onopen?: () => void;
 	} = $props();
@@ -137,7 +138,11 @@
 {@render trigger(triggerProps)}
 
 <div
-	bind:this={popoverEl}
+	{...rest}
+	bind:this={ref}
+	{@attach (node) => {
+		popoverEl = node;
+	}}
 	{id}
 	popover="manual"
 	data-motion={motion}

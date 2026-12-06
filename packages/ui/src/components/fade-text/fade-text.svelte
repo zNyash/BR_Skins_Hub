@@ -1,14 +1,20 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import type { Attachment } from "svelte/attachments";
-	import { cn } from "@brskins/ui/utils";
+	import type { HTMLAttributes } from "svelte/elements";
+	import { cn, type WithElementRef } from "@brskins/ui/utils";
 	import { Popover } from "../popover";
 
 	let {
 		text,
 		class: className = "",
-		children
-	}: { text: string; class?: string; children?: Snippet } = $props();
+		children,
+		ref = $bindable(null),
+		...rest
+	}: WithElementRef<HTMLAttributes<HTMLSpanElement>> & {
+		text: string;
+		children?: Snippet;
+	} = $props();
 
 	let overflowing = $state(false);
 
@@ -30,6 +36,8 @@
 		     one carries the padding that gives descenders room, and clips and fades the text. `class` goes on both: layout (flex-1)
 		     matters outside, the text style and `trim` matter on the text itself. -->
 		<span
+			bind:this={ref}
+			{...rest}
 			{...props}
 			{...overflowing ? { role: "button", tabindex: 0 } : {}}
 			onkeydown={(event) => {

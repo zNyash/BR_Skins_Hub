@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import { cn } from "@brskins/ui/utils";
+	import type { HTMLAttributes } from "svelte/elements";
+	import { cn, type WithElementRef } from "@brskins/ui/utils";
 	import { Icon } from "../icon";
 	import { Popover } from "../popover";
 
@@ -12,8 +13,10 @@
 		level = 3,
 		trailing,
 		class: className,
-		children
-	}: {
+		children,
+		ref = $bindable(null),
+		...rest
+	}: WithElementRef<Omit<HTMLAttributes<HTMLElement>, "title">> & {
 		title?: string;
 		/** Small muted text after the title, e.g. the kind of thing the title names. */
 		caption?: string;
@@ -22,7 +25,6 @@
 		image?: string;
 		level?: 2 | 3;
 		trailing?: Snippet;
-		class?: string;
 		children: Snippet;
 	} = $props();
 
@@ -31,6 +33,8 @@
 
 <svelte:element
 	this={title ? "section" : "div"}
+	bind:this={ref}
+	{...rest}
 	aria-labelledby={title ? titleId : undefined}
 	class={cn("flex flex-col gap-3 rounded-lg bg-layer-1 p-4", className)}
 >

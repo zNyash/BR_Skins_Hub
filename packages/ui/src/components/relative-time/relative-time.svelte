@@ -1,8 +1,13 @@
 <script lang="ts">
 	import type { HTMLAttributes } from "svelte/elements";
 	import { timeAgo } from "@brskins/ui/dates";
+	import type { WithElementRef } from "@brskins/ui/utils";
 
-	let { timestamp, ...rest }: { timestamp: number } & HTMLAttributes<HTMLElement> = $props();
+	let {
+		timestamp,
+		ref = $bindable(null),
+		...rest
+	}: WithElementRef<HTMLAttributes<HTMLElement>> & { timestamp: number } = $props();
 
 	let now = $state(Date.now());
 
@@ -12,4 +17,6 @@
 	});
 </script>
 
-<time {...rest} datetime={new Date(timestamp).toISOString()}>{timeAgo(timestamp, now)}</time>
+<time bind:this={ref} {...rest} datetime={new Date(timestamp).toISOString()}
+	>{timeAgo(timestamp, now)}</time
+>
