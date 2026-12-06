@@ -16,7 +16,7 @@
 			type="button"
 			aria-label={removeLabel}
 			onclick={onremove}
-			class="flex size-11 items-center justify-center rounded-md transition-colors duration-fast hover:bg-layer-3 focus-visible:outline-2 focus-visible:outline-accent-color min-[900px]:size-5"
+			class="flex size-11 press items-center justify-center rounded-md hover:bg-layer-3 focus-visible:outline-2 focus-visible:outline-accent-color min-[900px]:size-5"
 		>
 			<Icon name="x" class="size-4" />
 		</button>

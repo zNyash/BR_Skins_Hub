@@ -10,8 +10,9 @@
 	let copyState = $state<"idle" | "copied" | "failed">("idle");
 	let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
+	// The non-clickable span gets no press shrink.
 	const classes =
-		"flex h-11 items-center gap-2 rounded-md bg-layer-1 px-3 text-body transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-accent-color min-[900px]:h-9";
+		"flex h-11 items-center gap-2 rounded-md bg-layer-1 px-3 text-body hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-accent-color min-[900px]:h-9";
 
 	const target = $derived(linkTarget(type, value));
 
@@ -38,7 +39,7 @@
 {#if type === "discord"}
 	<button
 		type="button"
-		class={cn(classes, copyState === "failed" && "bg-error/15 hover:bg-error/20")}
+		class={cn(classes, "press", copyState === "failed" && "bg-error/15 hover:bg-error/20")}
 		title="Copy Discord username"
 		onclick={copy}
 	>
@@ -51,7 +52,7 @@
 {:else if target.href}
 	<!-- External profile link; resolve() is only for routes in this app. -->
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a href={target.href} target="_blank" rel="noopener noreferrer" class={classes}>
+	<a href={target.href} target="_blank" rel="noopener noreferrer" class={cn(classes, "press")}>
 		{@render content(LINK_ICONS[type], target.label)}
 	</a>
 {:else}
