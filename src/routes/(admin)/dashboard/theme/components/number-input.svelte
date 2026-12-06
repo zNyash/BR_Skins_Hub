@@ -38,7 +38,7 @@
 	// On commit (blur, Enter, spinner) the field is clamped or wrapped and shows what was kept.
 	function onchange(event: Event & { currentTarget: HTMLInputElement }) {
 		const n = event.currentTarget.valueAsNumber;
-		if (Number.isFinite(n)) value = Number(fit(n).toFixed(4));
+		if (Number.isFinite(n)) value = Number(fit(n).toFixed(5));
 		event.currentTarget.value = String(value);
 	}
 </script>
