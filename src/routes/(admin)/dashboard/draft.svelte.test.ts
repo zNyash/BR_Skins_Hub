@@ -99,7 +99,11 @@ describe("createDraft", () => {
 		const { draft, send, load } = setup({ reload });
 		draft.draft.name = " tidied ";
 		await draft.save();
-		expect(send).toHaveBeenCalledWith(expect.objectContaining({ name: " tidied " }), { name: "a" });
+		expect(send).toHaveBeenCalledWith(
+			expect.objectContaining({ name: " tidied " }),
+			{ name: "a" },
+			expect.any(Function)
+		);
 		expect(toast.success).toHaveBeenCalledWith("Saved");
 		expect(draft.draft.name).toBe("tidied");
 		expect(draft.isDirty()).toBe(false);
@@ -109,5 +113,31 @@ describe("createDraft", () => {
 		const { stop, release } = setup();
 		stop();
 		expect(release).toHaveBeenCalledTimes(1);
+	});
+
+	it("exposes what send reports, and clears it when send ends", async () => {
+		let seen: unknown;
+		const { draft } = setup({
+			send: async (_draft, _base, report) => {
+				report({ label: "Uploading image", percent: 40 });
+				seen = draft.status();
+			}
+		});
+		draft.draft.name = "b";
+		await draft.save();
+		expect(seen).toEqual({ label: "Uploading image", percent: 40 });
+		expect(draft.status()).toBeNull();
+	});
+
+	it("clears the status when send fails", async () => {
+		const { draft } = setup({
+			send: async (_draft, _base, report) => {
+				report({ label: "Uploading image", percent: 10 });
+				throw new Error("Image upload failed");
+			}
+		});
+		draft.draft.name = "b";
+		await draft.save();
+		expect(draft.status()).toBeNull();
 	});
 });

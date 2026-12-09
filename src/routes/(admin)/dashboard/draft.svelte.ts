@@ -1,12 +1,17 @@
 import { tick, untrack } from "svelte";
 import { toast } from "svelte-sonner";
+import type { OskStatus } from "$lib/osk/drive-upload";
+
+/** What a save is doing right now, for the unsaved bar. */
+export type SaveStatus = OskStatus;
+export type Report = (status: SaveStatus | null) => void;
 
 export type DraftOptions<T> = {
 	loaded: () => T;
 	isChanged: (draft: T, base: T) => boolean;
 	problem?: (draft: T) => string | null;
 	/** Uploads what's pending and sends the change. Gets the live draft, so it can swap in uploaded urls. */
-	send: (draft: T, base: T) => Promise<void>;
+	send: (draft: T, base: T, report: Report) => Promise<void>;
 	reload: () => Promise<unknown>;
 	savedMessage: string;
 	release?: (draft: T) => void;
@@ -20,6 +25,7 @@ export function createDraft<T>(options: DraftOptions<T>) {
 	let draft = $state(structuredClone(untrack(() => loaded)));
 
 	const dirty = $derived(options.isChanged(draft, base));
+	let status = $state<SaveStatus | null>(null);
 
 	// When the data reloads (e.g. after an osu! sync), an untouched draft follows it; one with edits
 	// is kept, and only compared against the fresh data from now on.
@@ -51,10 +57,12 @@ export function createDraft<T>(options: DraftOptions<T>) {
 			return;
 		}
 		try {
-			await options.send(draft, base);
+			await options.send(draft, base, (next) => (status = next));
 		} catch (e) {
 			toast.error((e as Error).message);
 			return;
+		} finally {
+			status = null;
 		}
 		toast.success(options.savedMessage);
 		try {
@@ -78,6 +86,7 @@ export function createDraft<T>(options: DraftOptions<T>) {
 			draft = value;
 		},
 		isDirty: () => dirty,
+		status: () => status,
 		reset,
 		save
 	};
