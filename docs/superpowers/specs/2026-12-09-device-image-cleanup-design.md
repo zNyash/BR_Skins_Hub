@@ -89,7 +89,7 @@ an all-white image throws; pad clamps at the edges; the edge ring gets partial a
 - While processing: the preview shows "Removing background…" (dimmed, spinner). Picking another
   file meanwhile wins (the stale result is dropped).
 - The pending-file preview sits on a **checkerboard** so transparency and halos are visible.
-- An **"Adjust"** disclosure holds three sliders: tolerance 0–60 (default 12), margin 0–100px
+- An **"Adjust"** disclosure holds three sliders: tolerance 0–200 (default 12; high values remove a light shadow touching a dark device), margin 0–100px
   (default 25) and edge cleanup 0–6px (default 3), plus a **"Remove shadow"** switch (on;
   `keepLargest`). Changing them reprocesses the original (sliders after a 150ms debounce). They
   reset to the defaults for each new file.

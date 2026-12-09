@@ -247,11 +247,14 @@
 							type="single"
 							bind:value={tol}
 							min={0}
-							max={60}
+							max={200}
 							step={1}
 							disabled={!removeBg || unsaved.saving}
 							onValueChange={scheduleClean}
 						/>
+						<span class="text-caption text-text-muted">
+							Raise it to remove a light shadow touching the device. Too high eats light parts.
+						</span>
 					</div>
 					<div class="flex flex-col gap-2">
 						<div class="flex justify-between text-caption">
