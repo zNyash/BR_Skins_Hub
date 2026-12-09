@@ -12,7 +12,7 @@ import {
 	type DeviceDraft
 } from "./device-fields";
 
-export function createDeviceDraft(device: () => Device) {
+export function createDeviceDraft(device: () => Device, isImageBusy: () => boolean) {
 	// Set by the save in progress; UploadThing takes its progress callback once, up front.
 	let onProgress: ((percent: number) => void) | null = null;
 	const { startUpload } = createUploadThing("imageUploader", {
@@ -46,7 +46,7 @@ export function createDeviceDraft(device: () => Device) {
 	return createDraft<DeviceDraft>({
 		loaded: () => snapshotFromDevice(device()),
 		isChanged: draftChanged,
-		problem: draftError,
+		problem: (draft) => draftError(draft, isImageBusy()),
 		send: async (draft, _base, report) => {
 			const image_url = await uploadPendingImage(draft, report);
 			report({ label: "Saving", percent: null });

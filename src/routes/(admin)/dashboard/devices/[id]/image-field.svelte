@@ -6,10 +6,14 @@
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import { toast } from "svelte-sonner";
 	import type { ImageItem } from "../../skin-images";
+	import { unsaved } from "../../unsaved.svelte";
 	import { cleanImageFile, DEFAULT_PAD, DEFAULT_TOL } from "./remove-background";
 
-	let { image = $bindable(), deviceName }: { image: ImageItem | null; deviceName: string } =
-		$props();
+	let {
+		image = $bindable(),
+		processing = $bindable(false),
+		deviceName
+	}: { image: ImageItem | null; processing?: boolean; deviceName: string } = $props();
 
 	type Picked = { file: File; preview: string };
 
@@ -22,7 +26,6 @@
 	let removeBg = $state(true);
 	let tol = $state(DEFAULT_TOL);
 	let pad = $state(DEFAULT_PAD);
-	let processing = $state(false);
 	// Only the latest cleanup may land: a newer file or setting makes older results stale.
 	let run = 0;
 	let debounce: ReturnType<typeof setTimeout> | undefined;
@@ -45,6 +48,7 @@
 	}
 
 	function setFile(files: FileList | null | undefined) {
+		if (unsaved.saving) return;
 		const file = [...(files ?? [])].find((f) => f.type.startsWith("image/"));
 		if (!file) return;
 		forget();
@@ -169,13 +173,19 @@
 				<Button
 					variant="ghost"
 					class="text-error hover:text-error min-[900px]:h-8"
+					disabled={unsaved.saving}
 					onclick={remove}
 				>
 					<Icon name="trash" class="size-4" />
 					Remove
 				</Button>
 			{/if}
-			<Button variant="secondary" class="min-[900px]:h-8" onclick={() => fileInput?.click()}>
+			<Button
+				variant="secondary"
+				class="min-[900px]:h-8"
+				disabled={unsaved.saving}
+				onclick={() => fileInput?.click()}
+			>
 				<Icon name="image-up" class="size-4" />
 				{image ? "Replace" : "Add image"}
 			</Button>
@@ -195,7 +205,12 @@
 	{#if original}
 		<div class="flex flex-col gap-3">
 			<label class="flex items-center gap-3">
-				<Switch bind:checked={removeBg} onCheckedChange={setRemoveBg} size="sm" />
+				<Switch
+					bind:checked={removeBg}
+					onCheckedChange={setRemoveBg}
+					disabled={unsaved.saving}
+					size="sm"
+				/>
 				<span class="flex flex-col">
 					<span class="text-body">Remove white background</span>
 					<span class="text-caption text-text-muted">
@@ -223,7 +238,7 @@
 							min={0}
 							max={60}
 							step={1}
-							disabled={!removeBg}
+							disabled={!removeBg || unsaved.saving}
 							onValueChange={scheduleClean}
 						/>
 					</div>
@@ -238,7 +253,7 @@
 							min={0}
 							max={100}
 							step={1}
-							disabled={!removeBg}
+							disabled={!removeBg || unsaved.saving}
 							onValueChange={scheduleClean}
 						/>
 					</div>

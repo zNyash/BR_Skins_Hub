@@ -19,7 +19,11 @@
 
 	const ctx = getDevicesList();
 
-	const editor = createDeviceDraft(() => device);
+	let imageBusy = $state(false);
+	const editor = createDeviceDraft(
+		() => device,
+		() => imageBusy
+	);
 
 	registerEditor(editor);
 
@@ -96,7 +100,7 @@
 		{/if}
 
 		<div class="full">
-			<ImageField bind:image={draft.image} deviceName={draft.name} />
+			<ImageField bind:image={draft.image} bind:processing={imageBusy} deviceName={draft.name} />
 		</div>
 
 		{#if imported}
