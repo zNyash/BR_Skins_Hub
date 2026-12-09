@@ -45,9 +45,6 @@
 			{@const status = unsaved.status}
 			<div class="flex min-w-0 flex-1 flex-col gap-2">
 				<div class="flex items-center gap-2 text-body">
-					{#if status?.percent == null}
-						<Icon name="loader-circle" class="size-4 shrink-0 animate-spin" />
-					{/if}
 					<span class="truncate">{status?.label ?? "Saving"}…</span>
 					{#if status?.percent != null}
 						<span class="ml-auto text-text-muted tabular-nums">{status.percent}%</span>
@@ -61,6 +58,13 @@
 			<p class="flex-1 text-body">Careful — you have unsaved changes!</p>
 		{/if}
 		<Button variant="ghost" disabled={unsaved.saving} onclick={() => unsaved.reset()}>Reset</Button>
-		<Button disabled={unsaved.saving} onclick={() => unsaved.save()}>Save changes</Button>
+		<Button disabled={unsaved.saving} onclick={() => unsaved.save()}>
+			{#if unsaved.saving}
+				<Icon name="loader-circle" class="animate-spin" />
+				Saving
+			{:else}
+				Save changes
+			{/if}
+		</Button>
 	</div>
 {/if}
