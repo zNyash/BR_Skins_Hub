@@ -66,6 +66,19 @@ describe("removeWhiteBackground", () => {
 		expect(result.crop).toEqual({ x: 40, y: 40, width: 20, height: 20 });
 	});
 
+	it("never makes a transparent pixel more opaque than it was", () => {
+		// transparent black around a red square, one half-transparent shadow pixel beside it
+		const shaded = image(100, 100, (x, y) => {
+			if (inside(x, y, 40, 59, 40, 59)) return [255, 0, 0, 255];
+			if (x === 60 && y === 50) return [0, 0, 0, 40];
+			return [0, 0, 0, 0];
+		});
+		const result = removeWhiteBackground(shaded, { pad: 0 });
+		expect(alpha(result, 39, 50)).toBe(0);
+		expect(alpha(result, 38, 50)).toBe(0);
+		expect(alpha(result, 60, 50)).toBe(40);
+	});
+
 	it("clamps the margin at the image edges", () => {
 		const corner = image(100, 100, (x, y) => (inside(x, y, 0, 9, 0, 9) ? BLACK : WHITE));
 		const { crop } = removeWhiteBackground(corner, { pad: 25 });

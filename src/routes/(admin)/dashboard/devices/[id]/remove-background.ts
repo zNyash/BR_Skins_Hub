@@ -66,8 +66,8 @@ export function removeWhiteBackground(
 	let yMax = -1;
 	for (let i = 0; i < n; i++) {
 		const a = i * 4 + 3;
+		// Never more opaque than the input, so transparent PNGs keep their soft edges and shadows.
 		if (!background[i]) {
-			data[a] = 255;
 			const x = i % w;
 			const y = (i / w) | 0;
 			if (x < xMin) xMin = x;
@@ -75,7 +75,7 @@ export function removeWhiteBackground(
 			if (y < yMin) yMin = y;
 			if (y > yMax) yMax = y;
 		} else if (near[i]) {
-			data[a] = Math.min(255, Math.floor((darkness[i] * 255) / smooth));
+			data[a] = Math.min(data[a], Math.floor((darkness[i] * 255) / smooth));
 		} else {
 			data[a] = 0;
 		}
