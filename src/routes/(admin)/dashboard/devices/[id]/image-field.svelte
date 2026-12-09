@@ -2,26 +2,139 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Badge } from "@brskins/ui/primitives/badge";
 	import { Button } from "@brskins/ui/primitives/button";
+	import { Slider } from "@brskins/ui/primitives/slider";
+	import { Switch } from "@brskins/ui/primitives/switch";
+	import { toast } from "svelte-sonner";
 	import type { ImageItem } from "../../skin-images";
+	import { unsaved } from "../../unsaved.svelte";
+	import {
+		cleanImageFile,
+		DEFAULT_EDGE,
+		DEFAULT_PAD,
+		DEFAULT_TOL,
+		type CleanOptions
+	} from "./remove-background";
 
-	let { image = $bindable(), deviceName }: { image: ImageItem | null; deviceName: string } =
-		$props();
+	let {
+		image = $bindable(),
+		processing = $bindable(false),
+		deviceName
+	}: { image: ImageItem | null; processing?: boolean; deviceName: string } = $props();
+
+	type Picked = { file: File; preview: string };
 
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let isFileDragOver = $state(false);
 
+	// The picked file and its cleaned version; the draft holds whichever the switch says.
+	let original = $state.raw<Picked | null>(null);
+	let cleaned = $state.raw<(Picked & { settings: string }) | null>(null);
+	let removeBg = $state(true);
+	let tol = $state(DEFAULT_TOL);
+	let pad = $state(DEFAULT_PAD);
+	let edge = $state(DEFAULT_EDGE);
+	let keepLargest = $state(true);
+	const settings = (): CleanOptions => ({ tol, pad, edge, keepLargest });
+	// Only the latest cleanup may land: a newer file or setting makes older results stale.
+	let run = 0;
+	let debounce: ReturnType<typeof setTimeout> | undefined;
+
+	const asItem = ({ file, preview }: Picked): ImageItem => ({
+		id: preview,
+		kind: "file",
+		file,
+		preview
+	});
+
+	function forget() {
+		run++;
+		clearTimeout(debounce);
+		processing = false;
+		if (original) URL.revokeObjectURL(original.preview);
+		if (cleaned) URL.revokeObjectURL(cleaned.preview);
+		original = null;
+		cleaned = null;
+	}
+
 	function setFile(files: FileList | null | undefined) {
+		if (unsaved.saving) return;
 		const file = [...(files ?? [])].find((f) => f.type.startsWith("image/"));
 		if (!file) return;
+		forget();
 		if (image?.kind === "file") URL.revokeObjectURL(image.preview);
-		const preview = URL.createObjectURL(file);
-		image = { id: preview, kind: "file", file, preview };
+		original = { file, preview: URL.createObjectURL(file) };
+		removeBg = true;
+		tol = DEFAULT_TOL;
+		pad = DEFAULT_PAD;
+		edge = DEFAULT_EDGE;
+		keepLargest = true;
+		image = asItem(original);
+		clean();
 	}
 
 	function remove() {
 		if (image?.kind === "file") URL.revokeObjectURL(image.preview);
+		forget();
 		image = null;
 	}
+
+	async function clean() {
+		clearTimeout(debounce);
+		if (!original) return;
+		const mine = ++run;
+		const source = original;
+		const options = settings();
+		processing = true;
+		try {
+			const file = await cleanImageFile(source.file, options);
+			if (mine !== run) return;
+			if (cleaned) URL.revokeObjectURL(cleaned.preview);
+			cleaned = { file, preview: URL.createObjectURL(file), settings: JSON.stringify(options) };
+			image = asItem(cleaned);
+		} catch (e) {
+			if (mine !== run) return;
+			toast.error(`${(e as Error).message}. Kept the original.`);
+			removeBg = false;
+			image = asItem(source);
+		} finally {
+			if (mine === run) processing = false;
+		}
+	}
+
+	function setRemoveBg(on: boolean) {
+		if (!original) return;
+		if (!on) {
+			run++;
+			clearTimeout(debounce);
+			processing = false;
+			image = asItem(original);
+		} else if (cleaned?.settings === JSON.stringify(settings())) {
+			image = asItem(cleaned);
+		} else {
+			clean();
+		}
+	}
+
+	function scheduleClean() {
+		clearTimeout(debounce);
+		debounce = setTimeout(clean, 150);
+	}
+
+	// Reset, Remove or a finished upload replaced the image: the picked files are no longer ours.
+	$effect(() => {
+		if (!original) return;
+		const id = image?.id;
+		if (id !== original.preview && id !== cleaned?.preview) forget();
+	});
+
+	// On unmount, free what the draft doesn't hold (the draft frees its own).
+	$effect(() => () => {
+		clearTimeout(debounce);
+		run++;
+		for (const picked of [original, cleaned]) {
+			if (picked && picked.preview !== image?.id) URL.revokeObjectURL(picked.preview);
+		}
+	});
 
 	// Dropping a file anywhere on the page sets it while this editor is open.
 	const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
@@ -71,13 +184,19 @@
 				<Button
 					variant="ghost"
 					class="text-error hover:text-error min-[900px]:h-8"
+					disabled={unsaved.saving}
 					onclick={remove}
 				>
 					<Icon name="trash" class="size-4" />
 					Remove
 				</Button>
 			{/if}
-			<Button variant="secondary" class="min-[900px]:h-8" onclick={() => fileInput?.click()}>
+			<Button
+				variant="secondary"
+				class="min-[900px]:h-8"
+				disabled={unsaved.saving}
+				onclick={() => fileInput?.click()}
+			>
 				<Icon name="image-up" class="size-4" />
 				{image ? "Replace" : "Add image"}
 			</Button>
@@ -94,18 +213,120 @@
 		/>
 	</div>
 
+	{#if original}
+		<div class="flex flex-col gap-3">
+			<label class="flex items-center gap-3">
+				<Switch
+					bind:checked={removeBg}
+					onCheckedChange={setRemoveBg}
+					disabled={unsaved.saving}
+					size="sm"
+				/>
+				<span class="flex flex-col">
+					<span class="text-body">Remove white background</span>
+					<span class="text-caption text-text-muted">
+						Works on white or near-white product photos. White parts touching the background get
+						removed too, so check the preview.
+					</span>
+				</span>
+			</label>
+			<details class="group flex flex-col gap-3">
+				<summary
+					class="flex w-fit cursor-pointer list-none items-center gap-1 text-caption text-text-muted hover:text-text"
+				>
+					<Icon name="chevron-right" class="size-4 transition-transform group-open:rotate-90" />
+					Adjust
+				</summary>
+				<div class="flex max-w-80 flex-col gap-4 pt-3">
+					<div class="flex flex-col gap-2">
+						<div class="flex justify-between text-caption">
+							<span>Tolerance</span>
+							<span class="text-text-muted tabular-nums">{tol}</span>
+						</div>
+						<Slider
+							type="single"
+							bind:value={tol}
+							min={0}
+							max={60}
+							step={1}
+							disabled={!removeBg || unsaved.saving}
+							onValueChange={scheduleClean}
+						/>
+					</div>
+					<div class="flex flex-col gap-2">
+						<div class="flex justify-between text-caption">
+							<span>Margin</span>
+							<span class="text-text-muted tabular-nums">{pad}px</span>
+						</div>
+						<Slider
+							type="single"
+							bind:value={pad}
+							min={0}
+							max={100}
+							step={1}
+							disabled={!removeBg || unsaved.saving}
+							onValueChange={scheduleClean}
+						/>
+					</div>
+					<div class="flex flex-col gap-2">
+						<div class="flex justify-between text-caption">
+							<span>Edge cleanup</span>
+							<span class="text-text-muted tabular-nums">{edge}px</span>
+						</div>
+						<Slider
+							type="single"
+							bind:value={edge}
+							min={0}
+							max={6}
+							step={1}
+							disabled={!removeBg || unsaved.saving}
+							onValueChange={scheduleClean}
+						/>
+					</div>
+					<label class="flex items-center gap-3">
+						<Switch
+							bind:checked={keepLargest}
+							onCheckedChange={() => clean()}
+							disabled={!removeBg || unsaved.saving}
+							size="sm"
+						/>
+						<span class="flex flex-col">
+							<span class="text-caption">Remove shadow</span>
+							<span class="text-caption text-text-muted">
+								Keeps only the biggest piece. Turn off if a separate part goes missing.
+							</span>
+						</span>
+					</label>
+				</div>
+			</details>
+		</div>
+	{/if}
+
 	{#if image}
 		<div
-			class="relative aspect-video max-w-80 overflow-hidden rounded-md bg-layer-2 {image.kind ===
-			'file'
+			class="relative aspect-video max-w-80 overflow-hidden rounded-md {image.kind === 'file'
 				? 'outline-2 outline-offset-2 outline-accent-color outline-dashed'
-				: ''}"
+				: 'bg-layer-2'}"
+			style={image.kind === "file"
+				? "background: repeating-conic-gradient(var(--color-layer-3) 0 25%, var(--color-layer-2) 0 50%) 0 0 / 16px 16px"
+				: undefined}
 		>
 			<img
 				src={image.kind === "url" ? image.url : image.preview}
 				alt={deviceName}
-				class="size-full object-contain"
+				class="size-full object-contain transition-opacity duration-fast {processing
+					? 'opacity-40'
+					: ''}"
 			/>
+			{#if processing}
+				<div
+					class="absolute inset-0 flex items-center justify-center gap-2 text-caption"
+					aria-live="polite"
+				>
+					<Icon name="loader-circle" class="size-4 animate-spin" />
+					Removing background…
+				</div>
+			{/if}
 			{#if image.kind === "file"}
 				<Badge variant="image" class="absolute bottom-2 left-2">not uploaded</Badge>
 			{/if}

@@ -1,7 +1,7 @@
 import { invalidate } from "$app/navigation";
 import { request } from "$lib/api";
 import type { Device } from "$lib/types";
-import { createDraft } from "../../draft.svelte";
+import { createDraft, type Report } from "../../draft.svelte";
 import { revokePreviews } from "../../skin-images";
 import { createUploadThing } from "../../uploadthing";
 import {
@@ -12,16 +12,29 @@ import {
 	type DeviceDraft
 } from "./device-fields";
 
-export function createDeviceDraft(device: () => Device) {
+export function createDeviceDraft(device: () => Device, isImageBusy: () => boolean) {
+	// Set by the save in progress; UploadThing takes its progress callback once, up front.
+	let onProgress: ((percent: number) => void) | null = null;
 	const { startUpload } = createUploadThing("imageUploader", {
-		onUploadError: (error) => console.error("[uploadthing]", error)
+		onUploadError: (error) => console.error("[uploadthing]", error),
+		onUploadProgress: (percent) => onProgress?.(percent)
 	});
 
-	async function uploadPendingImage(draft: DeviceDraft): Promise<string | undefined> {
+	async function uploadPendingImage(
+		draft: DeviceDraft,
+		report: Report
+	): Promise<string | undefined> {
 		const image = draft.image;
 		if (!image) return undefined;
 		if (image.kind === "url") return image.url;
-		const uploaded = await startUpload([image.file]);
+		report({ label: "Uploading image", percent: 0 });
+		onProgress = (percent) => report({ label: "Uploading image", percent });
+		let uploaded;
+		try {
+			uploaded = await startUpload([image.file]);
+		} finally {
+			onProgress = null;
+		}
 		const url = uploaded?.[0]?.ufsUrl;
 		if (!url) throw new Error("Image upload failed");
 		// From here on it's an ordinary uploaded image, so saving again doesn't upload it twice.
@@ -33,9 +46,10 @@ export function createDeviceDraft(device: () => Device) {
 	return createDraft<DeviceDraft>({
 		loaded: () => snapshotFromDevice(device()),
 		isChanged: draftChanged,
-		problem: draftError,
-		send: async (draft) => {
-			const image_url = await uploadPendingImage(draft);
+		problem: (draft) => draftError(draft, isImageBusy()),
+		send: async (draft, _base, report) => {
+			const image_url = await uploadPendingImage(draft, report);
+			report({ label: "Saving", percent: null });
 			await request(`/api/devices/${device()._id}`, {
 				method: "PATCH",
 				body: deviceBody($state.snapshot(draft) as DeviceDraft, image_url)

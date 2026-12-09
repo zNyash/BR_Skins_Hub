@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
+	import { Progress } from "@brskins/ui/primitives/progress";
 	import { untrack } from "svelte";
 	import { unsaved } from "../unsaved.svelte";
 
@@ -39,8 +41,30 @@
 		class:ring-2={unsaved.shaking}
 		class:ring-error={unsaved.shaking}
 	>
-		<p class="flex-1 text-body">Careful — you have unsaved changes!</p>
+		{#if unsaved.saving}
+			{@const status = unsaved.status}
+			<div class="flex min-w-0 flex-1 flex-col gap-2">
+				<div class="flex items-center gap-2 text-body">
+					<span class="truncate">{status?.label ?? "Saving"}…</span>
+					{#if status?.percent != null}
+						<span class="ml-auto text-text-muted tabular-nums">{status.percent}%</span>
+					{/if}
+				</div>
+				{#if status?.percent != null}
+					<Progress value={status.percent} />
+				{/if}
+			</div>
+		{:else}
+			<p class="flex-1 text-body">Careful — you have unsaved changes!</p>
+		{/if}
 		<Button variant="ghost" disabled={unsaved.saving} onclick={() => unsaved.reset()}>Reset</Button>
-		<Button disabled={unsaved.saving} onclick={() => unsaved.save()}>Save changes</Button>
+		<Button disabled={unsaved.saving} onclick={() => unsaved.save()}>
+			{#if unsaved.saving}
+				<Icon name="loader-circle" class="animate-spin" />
+				Saving
+			{:else}
+				Save changes
+			{/if}
+		</Button>
 	</div>
 {/if}

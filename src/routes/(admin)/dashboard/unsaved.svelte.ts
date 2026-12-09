@@ -1,7 +1,13 @@
 import { beforeNavigate } from "$app/navigation";
 import { shouldBlock } from "./derive";
+import type { SaveStatus } from "./draft.svelte";
 
-type Editor = { isDirty: () => boolean; reset: () => void; save: () => Promise<void> };
+type Editor = {
+	isDirty: () => boolean;
+	reset: () => void;
+	save: () => Promise<void>;
+	status?: () => SaveStatus | null;
+};
 
 const SHAKE_MS = 600;
 
@@ -18,6 +24,9 @@ export const unsaved = {
 	},
 	get saving() {
 		return saving;
+	},
+	get status() {
+		return editor?.status?.() ?? null;
 	},
 	get shaking() {
 		return shaking;

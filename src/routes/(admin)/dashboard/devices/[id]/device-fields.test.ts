@@ -62,6 +62,11 @@ describe("draftError", () => {
 	it("ignores sizes on other types", () => {
 		expect(draftError({ ...draft, type: "mouse", full_w: "abc" })).toBeNull();
 	});
+
+	it("blocks saving while the image is still being cleaned", () => {
+		expect(draftError(draft, true)).toBe("Wait for the background removal to finish.");
+		expect(draftError(draft, false)).toBeNull();
+	});
 });
 
 describe("deviceBody", () => {

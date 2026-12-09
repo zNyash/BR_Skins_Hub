@@ -62,4 +62,27 @@ describe("unsaved", () => {
 		unmount();
 		expect(unsaved.dirty).toBe(false);
 	});
+
+	it("shows the reported label and percent while saving", async () => {
+		let finish!: () => void;
+		render(Harness, {
+			save: () => new Promise<void>((resolve) => (finish = resolve)),
+			status: { label: "Uploading image", percent: 63 }
+		});
+		const saving = unsaved.save();
+		await expect.element(page.getByText("Uploading image…")).toBeVisible();
+		await expect.element(page.getByText("63%")).toBeVisible();
+		finish();
+		await saving;
+	});
+
+	it("says Saving… when nothing is reported, then goes back", async () => {
+		let finish!: () => void;
+		render(Harness, { save: () => new Promise<void>((resolve) => (finish = resolve)) });
+		const saving = unsaved.save();
+		await expect.element(page.getByText("Saving…")).toBeVisible();
+		finish();
+		await saving;
+		await expect.element(page.getByText("Careful — you have unsaved changes!")).toBeVisible();
+	});
 });
