@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { removeWhiteBackground, type Pixels } from "./remove-background";
+import { describe, expect, it, vi } from "vitest";
+import {
+	encodeWithinLimit,
+	removeWhiteBackground,
+	withExtension,
+	type Encode,
+	type Pixels
+} from "./remove-background";
 
 type Rgba = [number, number, number, number];
 
@@ -83,5 +89,40 @@ describe("removeWhiteBackground", () => {
 		const before = square.data.slice();
 		removeWhiteBackground(square);
 		expect(square.data).toEqual(before);
+	});
+});
+
+const blob = (bytes: number) => new Blob([new Uint8Array(bytes)]);
+
+describe("encodeWithinLimit", () => {
+	it("keeps the PNG when it fits", async () => {
+		const encode = vi.fn<Encode>(async () => blob(10));
+		await encodeWithinLimit(encode, 100);
+		expect(encode).toHaveBeenCalledTimes(1);
+		expect(encode).toHaveBeenCalledWith("image/png", undefined);
+	});
+
+	it("steps WebP quality down until it fits", async () => {
+		const sizes: Record<string, number> = { png: 500, "0.9": 300, "0.8": 150, "0.7": 90 };
+		const encode = vi.fn<Encode>(async (type, quality) =>
+			blob(sizes[type === "image/png" ? "png" : String(quality)])
+		);
+		const out = await encodeWithinLimit(encode, 100);
+		expect(out.size).toBe(90);
+		expect(encode.mock.calls.map((call) => call[1])).toEqual([undefined, 0.9, 0.8, 0.7]);
+	});
+
+	it("throws when even quality 0.5 is too big", async () => {
+		await expect(encodeWithinLimit(async () => blob(500), 100)).rejects.toThrow(
+			"The cleaned image is over 8MB even compressed"
+		);
+	});
+});
+
+describe("withExtension", () => {
+	it("swaps or adds the extension", () => {
+		expect(withExtension("mouse.jpg", "png")).toBe("mouse.png");
+		expect(withExtension("my.mouse.JPEG", "webp")).toBe("my.mouse.webp");
+		expect(withExtension("mouse", "png")).toBe("mouse.png");
 	});
 });

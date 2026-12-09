@@ -1,4 +1,4 @@
-export type Pixels = { data: Uint8ClampedArray; width: number; height: number };
+export type Pixels = { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number };
 export type CleanOptions = { tol?: number; pad?: number; smooth?: number };
 export type Crop = { x: number; y: number; width: number; height: number };
 
@@ -14,7 +14,7 @@ export const DEFAULT_SMOOTH = 40;
 export function removeWhiteBackground(
 	{ data: input, width: w, height: h }: Pixels,
 	{ tol = DEFAULT_TOL, pad = DEFAULT_PAD, smooth = DEFAULT_SMOOTH }: CleanOptions = {}
-): { data: Uint8ClampedArray; crop: Crop } {
+): { data: Uint8ClampedArray<ArrayBuffer>; crop: Crop } {
 	const data = input.slice();
 	const n = w * h;
 
@@ -104,4 +104,49 @@ function dilate(mask: Uint8Array, w: number, h: number) {
 			out[i] = 1;
 	}
 	return out;
+}
+
+export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+export type Encode = (type: "image/png" | "image/webp", quality?: number) => Promise<Blob>;
+
+const WEBP_QUALITIES = [0.9, 0.8, 0.7, 0.6, 0.5];
+
+/** PNG when it fits the upload limit, else lossy WebP (keeps alpha, unlike JPEG) at the first quality that fits. */
+export async function encodeWithinLimit(encode: Encode, maxBytes = MAX_IMAGE_BYTES) {
+	const png = await encode("image/png", undefined);
+	if (png.size <= maxBytes) return png;
+	for (const quality of WEBP_QUALITIES) {
+		const webp = await encode("image/webp", quality);
+		if (webp.size <= maxBytes) return webp;
+	}
+	throw new Error("The cleaned image is over 8MB even compressed");
+}
+
+export function withExtension(name: string, ext: string) {
+	return `${name.replace(/\.[^.]*$/, "")}.${ext}`;
+}
+
+/** Runs the cleanup on a picked file, in the browser: the cropped result as a PNG (or WebP if too big). */
+export async function cleanImageFile(file: File, options?: CleanOptions): Promise<File> {
+	let bitmap: ImageBitmap;
+	try {
+		bitmap = await createImageBitmap(file);
+	} catch {
+		throw new Error("Couldn't read that image");
+	}
+	const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+	const context = canvas.getContext("2d")!;
+	context.drawImage(bitmap, 0, 0);
+	bitmap.close();
+	const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+
+	const { data, crop } = removeWhiteBackground(pixels, options);
+	const out = new OffscreenCanvas(crop.width, crop.height);
+	out
+		.getContext("2d")!
+		.putImageData(new ImageData(data, pixels.width, pixels.height), -crop.x, -crop.y);
+
+	const blob = await encodeWithinLimit((type, quality) => out.convertToBlob({ type, quality }));
+	const ext = blob.type === "image/webp" ? "webp" : "png";
+	return new File([blob], withExtension(file.name, ext), { type: blob.type });
 }
