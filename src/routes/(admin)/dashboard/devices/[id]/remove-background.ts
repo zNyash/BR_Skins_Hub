@@ -1,19 +1,25 @@
 export type Pixels = { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number };
-export type CleanOptions = { tol?: number; pad?: number; smooth?: number };
+export type CleanOptions = { tol?: number; pad?: number; edge?: number; keepLargest?: boolean };
 export type Crop = { x: number; y: number; width: number; height: number };
 
 export const DEFAULT_TOL = 12;
 export const DEFAULT_PAD = 25;
-export const DEFAULT_SMOOTH = 40;
+export const DEFAULT_EDGE = 3;
 
 /**
  * Makes the white background transparent and finds the crop around the object.
  * Only light pixels connected to the image border count as background, so white details
- * inside the object stay opaque.
+ * inside the object stay opaque. Edge pixels are part object, part white: they get the
+ * object's share as alpha and lose the white, so no light fringe shows on dark pages.
  */
 export function removeWhiteBackground(
 	{ data: input, width: w, height: h }: Pixels,
-	{ tol = DEFAULT_TOL, pad = DEFAULT_PAD, smooth = DEFAULT_SMOOTH }: CleanOptions = {}
+	{
+		tol = DEFAULT_TOL,
+		pad = DEFAULT_PAD,
+		edge = DEFAULT_EDGE,
+		keepLargest = true
+	}: CleanOptions = {}
 ): { data: Uint8ClampedArray<ArrayBuffer>; crop: Crop } {
 	const data = input.slice();
 	const n = w * h;
@@ -55,29 +61,67 @@ export function removeWhiteBackground(
 		if (i < n - w) visit(i + w);
 	}
 
-	// Background within 2px of the object gets alpha from its darkness, so the edge doesn't stair-step.
 	const object = new Uint8Array(n);
 	for (let i = 0; i < n; i++) object[i] = background[i] ? 0 : 1;
+	// A shadow under the product is usually its own island, apart from the object.
+	if (keepLargest) keepLargestPart(object, w, h);
 	const near = dilate(dilate(object, w, h), w, h);
+	const depth = depthInside(object, w, h, edge + 1);
+
+	// The darkness of the nearest object pixel past the edge band: what this pixel would be
+	// without the white mixed in.
+	const reference = (i: number) => {
+		const x = i % w;
+		const y = (i / w) | 0;
+		const r = edge + 2;
+		let best = Infinity;
+		// No solid pixel nearby (a speck, a thin part): assume the object is black.
+		let ref = 255;
+		for (let dy = -r; dy <= r; dy++) {
+			const ny = y + dy;
+			if (ny < 0 || ny >= h) continue;
+			for (let dx = -r; dx <= r; dx++) {
+				const nx = x + dx;
+				if (nx < 0 || nx >= w) continue;
+				const j = ny * w + nx;
+				const d = dx * dx + dy * dy;
+				if (object[j] && depth[j] > edge && d < best) {
+					best = d;
+					ref = darkness[j];
+				}
+			}
+		}
+		return ref;
+	};
+
+	// observed = f·object + (1 − f)·white, so f = darkness / reference and object = 255 − (255 − observed) / f.
+	const unmix = (i: number) => {
+		const p = i * 4;
+		const ref = reference(i);
+		const f = ref === 0 ? 1 : Math.min(1, darkness[i] / ref);
+		data[p + 3] = Math.min(data[p + 3], Math.round(f * 255));
+		if (f === 0) return;
+		for (let c = 0; c < 3; c++) data[p + c] = 255 - Math.round((255 - data[p + c]) / f);
+	};
 
 	let xMin = w;
 	let yMin = h;
 	let xMax = -1;
 	let yMax = -1;
 	for (let i = 0; i < n; i++) {
-		const a = i * 4 + 3;
 		// Never more opaque than the input, so transparent PNGs keep their soft edges and shadows.
-		if (!background[i]) {
+		if (object[i]) {
 			const x = i % w;
 			const y = (i / w) | 0;
 			if (x < xMin) xMin = x;
 			if (x > xMax) xMax = x;
 			if (y < yMin) yMin = y;
 			if (y > yMax) yMax = y;
-		} else if (near[i]) {
-			data[a] = Math.min(data[a], Math.floor((darkness[i] * 255) / smooth));
+			if (depth[i] <= edge) unmix(i);
+		} else if (near[i] && darkness[i] > 0) {
+			unmix(i);
 		} else {
-			data[a] = 0;
+			data[i * 4 + 3] = 0;
 		}
 	}
 	if (xMax < 0) throw new Error("The image looks all white");
@@ -149,4 +193,69 @@ export async function cleanImageFile(file: File, options?: CleanOptions): Promis
 	const blob = await encodeWithinLimit((type, quality) => out.convertToBlob({ type, quality }));
 	const ext = blob.type === "image/webp" ? "webp" : "png";
 	return new File([blob], withExtension(file.name, ext), { type: blob.type });
+}
+
+/** Clears every object pixel outside the biggest 8-connected island. */
+function keepLargestPart(mask: Uint8Array, w: number, h: number) {
+	const label = new Int32Array(mask.length).fill(-1);
+	const queue = new Int32Array(mask.length);
+	let largest = -1;
+	let largestSize = 0;
+	let count = 0;
+	for (let start = 0; start < mask.length; start++) {
+		if (!mask[start] || label[start] >= 0) continue;
+		const id = count++;
+		let head = 0;
+		let tail = 0;
+		queue[tail++] = start;
+		label[start] = id;
+		while (head < tail) {
+			const i = queue[head++];
+			const x = i % w;
+			const y = (i / w) | 0;
+			for (let dy = -1; dy <= 1; dy++) {
+				const ny = y + dy;
+				if (ny < 0 || ny >= h) continue;
+				for (let dx = -1; dx <= 1; dx++) {
+					const nx = x + dx;
+					if (nx < 0 || nx >= w) continue;
+					const j = ny * w + nx;
+					if (mask[j] && label[j] < 0) {
+						label[j] = id;
+						queue[tail++] = j;
+					}
+				}
+			}
+		}
+		if (tail > largestSize) {
+			largestSize = tail;
+			largest = id;
+		}
+	}
+	for (let i = 0; i < mask.length; i++) if (mask[i] && label[i] !== largest) mask[i] = 0;
+}
+
+/** Steps (4-neighbourhood) from each object pixel to the nearest non-object pixel, capped at `cap`. */
+function depthInside(mask: Uint8Array, w: number, h: number, cap: number) {
+	const n = mask.length;
+	const depth = new Uint8Array(n);
+	const queue = new Int32Array(n);
+	let head = 0;
+	let tail = 0;
+	for (let i = 0; i < n; i++) {
+		if (mask[i]) depth[i] = cap;
+		else queue[tail++] = i;
+	}
+	while (head < tail) {
+		const i = queue[head++];
+		const next = depth[i] + 1;
+		if (next >= cap) continue;
+		const x = i % w;
+		for (const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) {
+			if (j < 0 || j >= n || !mask[j] || depth[j] <= next) continue;
+			depth[j] = next;
+			queue[tail++] = j;
+		}
+	}
+	return depth;
 }

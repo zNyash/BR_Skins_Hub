@@ -31,6 +31,10 @@ const square = image(100, 100, (x, y) => {
 
 const alpha = (result: { data: Uint8ClampedArray }, x: number, y: number, width = 100) =>
 	result.data[(y * width + x) * 4 + 3];
+const rgb = (result: { data: Uint8ClampedArray }, x: number, y: number, width = 100) => {
+	const p = (y * width + x) * 4;
+	return [...result.data.slice(p, p + 3)];
+};
 
 describe("removeWhiteBackground", () => {
 	it("crops a dark square on white to its box plus the margin", () => {
@@ -53,8 +57,74 @@ describe("removeWhiteBackground", () => {
 		expect(alpha(removeWhiteBackground(ring), 50, 50)).toBe(255);
 	});
 
-	it("gives the near-white edge ring partial alpha from its darkness", () => {
-		expect(alpha(removeWhiteBackground(square), 39, 40)).toBe(Math.floor((5 * 255) / 40));
+	it("takes the white out of the faint ring just outside the object", () => {
+		// (250,250,250) beside black: 5/255 of it is object, and that part is black
+		const result = removeWhiteBackground(square);
+		expect(alpha(result, 39, 40)).toBe(5);
+		expect(rgb(result, 39, 40)).toEqual([0, 0, 0]);
+	});
+
+	it("takes the white out of the object's own edge pixels", () => {
+		// the square's left column is grey (128): half black, half white background
+		const soft = image(100, 100, (x, y) => {
+			if (x === 40 && inside(x, y, 40, 59, 30, 49)) return [128, 128, 128, 255];
+			return inside(x, y, 40, 59, 30, 49) ? BLACK : WHITE;
+		});
+		const result = removeWhiteBackground(soft);
+		expect(alpha(result, 40, 40)).toBe(127);
+		expect(rgb(result, 40, 40)).toEqual([0, 0, 0]);
+	});
+
+	it("leaves edge pixels alone with edge 0", () => {
+		const soft = image(100, 100, (x, y) => {
+			if (x === 40 && inside(x, y, 40, 59, 30, 49)) return [128, 128, 128, 255];
+			return inside(x, y, 40, 59, 30, 49) ? BLACK : WHITE;
+		});
+		const result = removeWhiteBackground(soft, { edge: 0 });
+		expect(alpha(result, 40, 40)).toBe(255);
+		expect(rgb(result, 40, 40)).toEqual([128, 128, 128]);
+	});
+
+	it("treats a thin part far from the object's body as black mixed with white", () => {
+		// a 1px grey line sticking out of the square: no solid pixel near its tip
+		const whisker = image(100, 100, (x, y) => {
+			if (inside(x, y, 40, 59, 30, 49)) return BLACK;
+			if (y === 40 && inside(x, y, 60, 75, 40, 40)) return [128, 128, 128, 255];
+			return WHITE;
+		});
+		expect(alpha(removeWhiteBackground(whisker), 72, 40)).toBe(127);
+	});
+
+	it("keeps colours of a saturated object's edge", () => {
+		const red = image(100, 100, (x, y) =>
+			inside(x, y, 40, 59, 30, 49) ? [255, 0, 0, 255] : WHITE
+		);
+		const result = removeWhiteBackground(red);
+		expect(alpha(result, 40, 40)).toBe(255);
+		expect(rgb(result, 40, 40)).toEqual([255, 0, 0]);
+	});
+
+	it("drops a separate shadow, keeping only the biggest object", () => {
+		// grey shadow below the square with white between them
+		const shadowed = image(100, 100, (x, y) => {
+			if (inside(x, y, 40, 59, 30, 49)) return BLACK;
+			if (inside(x, y, 42, 57, 60, 64)) return [180, 180, 180, 255];
+			return WHITE;
+		});
+		const result = removeWhiteBackground(shadowed, { pad: 0 });
+		expect(alpha(result, 50, 62)).toBe(0);
+		expect(result.crop).toEqual({ x: 40, y: 30, width: 20, height: 20 });
+	});
+
+	it("keeps separate parts when asked to", () => {
+		const shadowed = image(100, 100, (x, y) => {
+			if (inside(x, y, 40, 59, 30, 49)) return BLACK;
+			if (inside(x, y, 42, 57, 60, 64)) return [180, 180, 180, 255];
+			return WHITE;
+		});
+		const result = removeWhiteBackground(shadowed, { pad: 0, keepLargest: false });
+		expect(alpha(result, 50, 62)).toBeGreaterThan(0);
+		expect(result.crop.height).toBe(35);
 	});
 
 	it("treats transparent pixels as background whatever their colour", () => {

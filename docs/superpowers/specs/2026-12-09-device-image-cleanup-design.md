@@ -54,15 +54,23 @@ A Worker (like the `.osk` optimizer) isn't worth it for a step that takes a frac
 
 `src/routes/(admin)/dashboard/devices/[id]/remove-background.ts`:
 
-- `removeWhiteBackground(pixels: {data, width, height}, {tol = 12, pad = 25, smooth = 40})`, pure,
+- `removeWhiteBackground(pixels: {data, width, height}, {tol = 12, pad = 25, edge = 3, keepLargest = true})`, pure,
   no canvas. Returns the crop rectangle and the RGBA data with the new alpha, or throws when no
   pixel is foreground ("the image looks all white").
   1. `darkness = 255 − min(R, G, B)`; a pixel is light if `darkness <= tol` or its alpha is 0.
   2. Background = light pixels 4-connected to the image border (BFS seeded from all four edges).
      Light areas inside the object stay opaque.
-  3. Alpha: foreground 255; background within 2px (Manhattan; object mask dilated twice, 4-neighbourhood)
-     of the object gets `min(255, floor(darkness * 255 / smooth))`; other background 0.
-  4. Bounding box of foreground, grown by `pad` and clamped to the image.
+  3. With `keepLargest`, only the biggest 8-connected island of foreground is kept; the rest
+     (a separate shadow under the product) becomes background.
+  4. Edge cleanup (added after testing on real photos, where tolerance alone left a white fringe):
+     edge pixels are a mix of object and white, `observed = f·object + (1 − f)·white`. For
+     foreground pixels within `edge` px of the background, and background within 2px of the
+     object, `f = darkness / reference`, where `reference` is the darkness of the nearest
+     foreground pixel deeper than the band (255, i.e. black, when there is none within `edge + 2`
+     px). Alpha becomes `f·255` and each channel `255 − (255 − c) / f`, which removes the white.
+     Other background gets alpha 0, other foreground keeps its colour. Alpha never exceeds the
+     input's, so transparent PNGs keep their soft edges.
+  5. Bounding box of the kept foreground, grown by `pad` and clamped to the image.
 - `cleanImageFile(file: File, options): Promise<File>`, the browser wrapper:
   `createImageBitmap` → `OffscreenCanvas` → `getImageData` → the pure function → crop → `convertToBlob({type: "image/png"})`
   → `File` named like the original with its extension swapped for `.png`.
@@ -81,9 +89,10 @@ an all-white image throws; pad clamps at the edges; the edge ring gets partial a
 - While processing: the preview shows "Removing background…" (dimmed, spinner). Picking another
   file meanwhile wins (the stale result is dropped).
 - The pending-file preview sits on a **checkerboard** so transparency and halos are visible.
-- An **"Adjust"** disclosure holds two sliders: tolerance 0–60 (default 12) and margin 0–100px
-  (default 25). Changing them reprocesses the original after a 150ms debounce. They reset to the
-  defaults for each new file. (`smooth` stays at 40, not exposed.)
+- An **"Adjust"** disclosure holds three sliders: tolerance 0–60 (default 12), margin 0–100px
+  (default 25) and edge cleanup 0–6px (default 3), plus a **"Remove shadow"** switch (on;
+  `keepLargest`). Changing them reprocesses the original (sliders after a 150ms debounce). They
+  reset to the defaults for each new file.
 - A cleaned PNG over 8MB is re-encoded as **lossy WebP** (keeps alpha), stepping quality down
   (0.9, 0.8, … 0.5) until it fits; the file is then named `.webp`. Only if it still doesn't fit
   does it count as a failure.
@@ -97,10 +106,10 @@ an all-white image throws; pad clamps at the edges; the edge ring gets partial a
 - `DraftOptions.send(draft, base, report)`: `report(status: SaveStatus | null)` where
   `SaveStatus = {label: string; percent: number | null}` (same shape as `OskStatus`; one type reused).
 - `createDraft` exposes the current status; `unsaved` reads it from the registered editor.
-- `unsaved-bar.svelte`: while saving, the text becomes the status label (with `…`) and, when `percent`
-  is known, the number and a `Progress` bar; when it isn't, a spinner. With no status reported it
-  reads "Saving…" with a spinner. So there is always a moving indicator while saving. The buttons
-  stay disabled as today.
+- `unsaved-bar.svelte`: while saving, the text becomes the status label (with `…`, "Saving…" when
+  nothing is reported) and, when `percent` is known, the number and a `Progress` bar. The spinner
+  sits on the Save button, which reads "Saving" (like the create and delete dialogs), so every
+  editor shows it in the same place. The buttons stay disabled as today.
 - Reports:
   - Devices: "Uploading image" with UploadThing's `onUploadProgress` percent → "Saving".
   - Skins: every `.osk` status forwarded as is (the dropzone keeps showing it too) → "Uploading

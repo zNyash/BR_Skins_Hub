@@ -7,7 +7,13 @@
 	import { toast } from "svelte-sonner";
 	import type { ImageItem } from "../../skin-images";
 	import { unsaved } from "../../unsaved.svelte";
-	import { cleanImageFile, DEFAULT_PAD, DEFAULT_TOL } from "./remove-background";
+	import {
+		cleanImageFile,
+		DEFAULT_EDGE,
+		DEFAULT_PAD,
+		DEFAULT_TOL,
+		type CleanOptions
+	} from "./remove-background";
 
 	let {
 		image = $bindable(),
@@ -22,10 +28,13 @@
 
 	// The picked file and its cleaned version; the draft holds whichever the switch says.
 	let original = $state.raw<Picked | null>(null);
-	let cleaned = $state.raw<(Picked & { tol: number; pad: number }) | null>(null);
+	let cleaned = $state.raw<(Picked & { settings: string }) | null>(null);
 	let removeBg = $state(true);
 	let tol = $state(DEFAULT_TOL);
 	let pad = $state(DEFAULT_PAD);
+	let edge = $state(DEFAULT_EDGE);
+	let keepLargest = $state(true);
+	const settings = (): CleanOptions => ({ tol, pad, edge, keepLargest });
 	// Only the latest cleanup may land: a newer file or setting makes older results stale.
 	let run = 0;
 	let debounce: ReturnType<typeof setTimeout> | undefined;
@@ -57,6 +66,8 @@
 		removeBg = true;
 		tol = DEFAULT_TOL;
 		pad = DEFAULT_PAD;
+		edge = DEFAULT_EDGE;
+		keepLargest = true;
 		image = asItem(original);
 		clean();
 	}
@@ -72,13 +83,13 @@
 		if (!original) return;
 		const mine = ++run;
 		const source = original;
-		const settings = { tol, pad };
+		const options = settings();
 		processing = true;
 		try {
-			const file = await cleanImageFile(source.file, settings);
+			const file = await cleanImageFile(source.file, options);
 			if (mine !== run) return;
 			if (cleaned) URL.revokeObjectURL(cleaned.preview);
-			cleaned = { file, preview: URL.createObjectURL(file), ...settings };
+			cleaned = { file, preview: URL.createObjectURL(file), settings: JSON.stringify(options) };
 			image = asItem(cleaned);
 		} catch (e) {
 			if (mine !== run) return;
@@ -97,7 +108,7 @@
 			clearTimeout(debounce);
 			processing = false;
 			image = asItem(original);
-		} else if (cleaned && cleaned.tol === tol && cleaned.pad === pad) {
+		} else if (cleaned?.settings === JSON.stringify(settings())) {
 			image = asItem(cleaned);
 		} else {
 			clean();
@@ -257,6 +268,35 @@
 							onValueChange={scheduleClean}
 						/>
 					</div>
+					<div class="flex flex-col gap-2">
+						<div class="flex justify-between text-caption">
+							<span>Edge cleanup</span>
+							<span class="text-text-muted tabular-nums">{edge}px</span>
+						</div>
+						<Slider
+							type="single"
+							bind:value={edge}
+							min={0}
+							max={6}
+							step={1}
+							disabled={!removeBg || unsaved.saving}
+							onValueChange={scheduleClean}
+						/>
+					</div>
+					<label class="flex items-center gap-3">
+						<Switch
+							bind:checked={keepLargest}
+							onCheckedChange={() => clean()}
+							disabled={!removeBg || unsaved.saving}
+							size="sm"
+						/>
+						<span class="flex flex-col">
+							<span class="text-caption">Remove shadow</span>
+							<span class="text-caption text-text-muted">
+								Keeps only the biggest piece. Turn off if a separate part goes missing.
+							</span>
+						</span>
+					</label>
 				</div>
 			</details>
 		</div>
