@@ -170,6 +170,7 @@ export async function ungroup(ctx: MutationCtx, { id }: ObjectType<typeof idArgs
 			...(m.parent_id ? {} : stageChange(m.stage, Date.now()))
 		});
 	}
+	for (const s of plan.stripNeeds) await ctx.db.patch(asId(s.id), { needs: s.needs.map(asId) });
 	await ctx.db.delete(asId(plan.remove));
 }
 

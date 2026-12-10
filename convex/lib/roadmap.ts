@@ -100,6 +100,8 @@ export function groupPlan(cards: readonly Card[], dragged: string, target: strin
 export type UngroupPlan = {
 	moves: { id: string; parent_id: string | null; stage: Stage; rank: number }[];
 	remove: string;
+	/** Needs links that pointed at the removed feature, without it. */
+	stripNeeds: { id: string; needs: string[] }[];
 };
 
 /** Lifts a feature's children to where the feature is, right after it, and removes it. */
@@ -122,7 +124,10 @@ export function ungroupPlan(cards: readonly Card[], featureId: string): UngroupP
 			stage,
 			rank: feature.rank + step * (i + 1)
 		})),
-		remove: featureId
+		remove: featureId,
+		stripNeeds: cards
+			.filter((c) => c.needs?.includes(featureId))
+			.map((c) => ({ id: c._id, needs: c.needs!.filter((n) => n !== featureId) }))
 	};
 }
 

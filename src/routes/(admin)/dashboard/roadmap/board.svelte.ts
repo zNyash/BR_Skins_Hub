@@ -54,7 +54,16 @@ export class RoadmapBoard {
 		this.cards = cards;
 	}
 
+	/** Saves still on their way; a reload that lands meanwhile would undo them on screen. */
+	private pending = 0;
+	private staleWhilePending = false;
+
+	/** Takes the stored board, unless a save is in flight: then it reloads once they settle. */
 	reset(cards: Card[]) {
+		if (this.pending) {
+			this.staleWhilePending = true;
+			return;
+		}
 		this.cards = cards;
 	}
 
@@ -139,7 +148,10 @@ export class RoadmapBoard {
 						...(m.parent_id ? {} : stageChange(m.stage, Date.now()))
 					});
 				}
-				this.cards = this.cards.filter((c) => c._id !== plan.remove);
+				const stripped = Object.fromEntries(plan.stripNeeds.map((s) => [s.id, s.needs]));
+				this.cards = this.cards
+					.filter((c) => c._id !== plan.remove)
+					.map((c) => (c._id in stripped ? { ...c, needs: stripped[c._id] } : c));
 				return;
 			}
 			case "remove": {
@@ -156,12 +168,24 @@ export class RoadmapBoard {
 	/** Applies the change at once, then saves it; a failure shows why and reloads the stored board. */
 	async save(op: Op) {
 		this.apply(op);
+		this.pending++;
+		// Created cards need their real ids, and a failure needs the stored board back.
+		let reload = op.kind === "create" || op.kind === "group";
 		try {
 			await send(op);
-			// Real ids for created cards, and whatever the server settled differently.
-			if (op.kind === "create" || op.kind === "group") await invalidate("app:roadmap");
 		} catch (e) {
 			toast.error((e as Error).message);
+			reload = true;
+		} finally {
+			this.pending--;
+		}
+		if (this.pending) {
+			// The last save to settle reloads for everyone.
+			this.staleWhilePending ||= reload;
+			return;
+		}
+		if (reload || this.staleWhilePending) {
+			this.staleWhilePending = false;
 			await invalidate("app:roadmap");
 		}
 	}

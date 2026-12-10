@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onDestroy, onMount, untrack } from "svelte";
 	import { formatDay } from "@brskins/ui/dates";
 	import { Icon } from "@brskins/ui/icon";
 	import * as Drawer from "@brskins/ui/primitives/drawer";
@@ -63,44 +63,81 @@
 		topLevel.filter((c) => c._id !== card?._id && !card?.needs?.includes(c._id))
 	);
 
-	// Text fields keep what's being typed; they save when the field loses focus.
+	// --- Text fields ---
+	// They keep what's being typed and save when they lose focus, or when the drawer moves to
+	// another card or closes (a removed field never fires blur). A change made elsewhere (the CLI,
+	// another device) replaces every field that isn't being edited, so a blur can't write it back.
+	type TextField = keyof typeof text;
 	let text = $state({ title: "", summary: "", notes: "", spec: "", plan: "", pr: "" });
-	let loadedFor = "";
-	$effect(() => {
-		if (!card || card._id === loadedFor) return;
-		loadedFor = card._id;
-		text = {
-			title: card.title,
-			summary: card.summary ?? "",
-			notes: card.notes ?? "",
-			spec: card.spec ?? "",
-			plan: card.plan ?? "",
-			pr: card.pr ? String(card.pr) : ""
-		};
+	let focused = $state<TextField | null>(null);
+	let loadedFor: string | null = null;
+
+	const stored = (c: Card): typeof text => ({
+		title: c.title,
+		summary: c.summary ?? "",
+		notes: c.notes ?? "",
+		spec: c.spec ?? "",
+		plan: c.plan ?? "",
+		pr: c.pr ? String(c.pr) : ""
 	});
+
+	/** What the fields hold that the stored card doesn't. */
+	function edits(c: Card): CardPatch {
+		const patch: CardPatch = {};
+		const title = text.title.trim();
+		if (title && title !== c.title) patch.title = title;
+		for (const key of ["summary", "notes", "spec", "plan"] as const) {
+			const value = text[key].trim();
+			if (value !== (c[key] ?? "")) patch[key] = value || null;
+		}
+		const pr = Number(text.pr.replace(/\D/g, "")) || null;
+		if (pr !== (c.pr ?? null)) patch.pr = pr;
+		return patch;
+	}
+
+	function flush(id: string) {
+		const c = board.cards.find((x) => x._id === id);
+		if (!c) return;
+		const patch = edits(c);
+		if (Object.keys(patch).length) board.save({ kind: "update", id, patch });
+	}
+
+	$effect.pre(() => {
+		const next = card;
+		untrack(() => {
+			if (loadedFor && loadedFor !== next?._id) flush(loadedFor);
+			if (!next) {
+				loadedFor = null;
+				return;
+			}
+			const fresh = stored(next);
+			if (next._id !== loadedFor) {
+				loadedFor = next._id;
+				text = fresh;
+				return;
+			}
+			for (const key of Object.keys(fresh) as TextField[]) {
+				if (key !== focused) text[key] = fresh[key];
+			}
+		});
+	});
+
+	onDestroy(() => loadedFor && flush(loadedFor));
 
 	function save(patch: CardPatch) {
 		if (card) board.save({ kind: "update", id: card._id, patch });
 	}
 
-	function commit(field: "title" | "summary" | "notes" | "spec" | "plan") {
-		if (!card) return;
-		const value = text[field].trim();
-		if (value === (card[field] ?? "")) return;
-		if (field === "title") {
-			if (value) save({ title: value });
-			else text.title = card.title;
-			return;
+	/** Focus and blur handlers for a text field: blur saves what changed. */
+	const field = (key: TextField) => ({
+		onfocus: () => (focused = key),
+		onblur: () => {
+			focused = null;
+			if (!card) return;
+			if (key === "title" && !text.title.trim()) text.title = card.title;
+			flush(card._id);
 		}
-		save({ [field]: value || null });
-	}
-
-	function commitPr() {
-		if (!card) return;
-		const pr = Number(text.pr.replace(/\D/g, "")) || null;
-		if (pr !== (card.pr ?? null)) save({ pr });
-		text.pr = pr ? String(pr) : "";
-	}
+	});
 
 	function setStage(stage: Stage) {
 		if (!card || card.parent_id || stage === card.stage) return;
@@ -166,7 +203,7 @@
 			rows="1"
 			aria-label="Title"
 			class="-mx-2 field-sizing-content resize-none rounded-md bg-transparent px-2 py-1 text-section-title outline-none hover:bg-layer-2 focus:bg-layer-2"
-			onblur={() => commit("title")}
+			{...field("title")}
 			onkeydown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())}
 		></textarea>
 
@@ -177,22 +214,22 @@
 				rows={2}
 				placeholder="One or two lines, shown on the card"
 				class="field-sizing-content min-h-16"
-				onblur={() => commit("summary")}
+				{...field("summary")}
 			/>
 		</label>
 
 		<div class="grid grid-cols-[1fr_1fr_96px] gap-2">
 			<label class="flex min-w-0 flex-col gap-1">
 				<span class={label}>Spec</span>
-				<Input bind:value={text.spec} placeholder="docs/…" onblur={() => commit("spec")} />
+				<Input bind:value={text.spec} placeholder="docs/…" {...field("spec")} />
 			</label>
 			<label class="flex min-w-0 flex-col gap-1">
 				<span class={label}>Plan</span>
-				<Input bind:value={text.plan} placeholder="docs/…" onblur={() => commit("plan")} />
+				<Input bind:value={text.plan} placeholder="docs/…" {...field("plan")} />
 			</label>
 			<label class="flex min-w-0 flex-col gap-1">
 				<span class={label}>PR</span>
-				<Input bind:value={text.pr} placeholder="#" inputmode="numeric" onblur={commitPr} />
+				<Input bind:value={text.pr} placeholder="#" inputmode="numeric" {...field("pr")} />
 			</label>
 		</div>
 
@@ -256,7 +293,7 @@
 				bind:value={text.notes}
 				placeholder="Files, decisions, what done looks like"
 				class="field-sizing-content min-h-32"
-				onblur={() => commit("notes")}
+				{...field("notes")}
 			/>
 		</label>
 	</div>

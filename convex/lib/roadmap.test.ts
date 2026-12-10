@@ -117,6 +117,11 @@ describe("ungroupPlan", () => {
 		expect(ungroupPlan(cards, "G").moves[0].stage).toBe("shipped");
 	});
 
+	it("strips Needs links to the removed feature", () => {
+		const cards = [...board(), make("W", { needs: ["G", "F"] })];
+		expect(ungroupPlan(cards, "G").stripNeeds).toEqual([{ id: "W", needs: ["F"] }]);
+	});
+
 	it("a part's children move up into its feature", () => {
 		const plan = ungroupPlan(board(), "P2");
 		expect(plan.moves.map((m) => [m.id, m.parent_id])).toEqual([
