@@ -69,7 +69,7 @@ describe("sortable grouped mode", () => {
 		render(Harness, { onTransfer });
 		const b1 = center("b1");
 		await dragTo("a1", b1.x, b1.y);
-		await wait(250);
+		await wait(400);
 		pointer("pointerup", window, b1.x, b1.y);
 		await wait(300);
 

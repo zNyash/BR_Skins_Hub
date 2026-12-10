@@ -87,7 +87,7 @@ const SCROLL_MAX_PX = 12;
 const SWITCH_EDGE_PX = 24;
 const SWITCH_HOLD_MS = 500;
 /** Dropping onto an item is the second choice: the pointer has to rest on it this long first. */
-const NEST_DELAY_MS = 150;
+const NEST_DELAY_MS = 300;
 
 /** Mounted grouped lists, so a drag can measure every list it may land in. */
 const groups = new Map<string, Map<HTMLElement, () => SortableOptions>>();
