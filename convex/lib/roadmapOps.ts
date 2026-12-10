@@ -1,10 +1,10 @@
 // The roadmap's writes, shared by the page's admin mutations (convex/roadmap.ts) and the CLI's
 // internal ones (convex/roadmapCli.ts). Every one touches only `roadmapCards`.
 
-import { v, type ObjectType } from "convex/values";
+import { v, type ObjectType, type Validator } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
-import { roadmapFields, roadmapSize, roadmapStage } from "../validators";
+import { roadmapSize, roadmapStage } from "../validators";
 import { fail } from "./functions";
 import {
 	buildBoard,
@@ -30,9 +30,23 @@ export const createArgs = {
 	/** Put it first in its column or parent instead of last. */
 	first: v.optional(v.boolean())
 };
+// null clears a field: JSON drops undefined, so it can't say "remove this".
+const clearable = <T extends Validator<unknown, "required">>(x: T) =>
+	v.optional(v.union(x, v.null()));
 export const updateArgs = {
 	id: cardId,
-	patch: v.object({ ...roadmapFields, title: v.optional(v.string()) })
+	patch: v.object({
+		title: v.optional(v.string()),
+		summary: clearable(v.string()),
+		notes: clearable(v.string()),
+		size: clearable(roadmapSize),
+		spec: clearable(v.string()),
+		plan: clearable(v.string()),
+		pr: clearable(v.number()),
+		needs: v.optional(v.array(cardId)),
+		done: v.optional(v.boolean()),
+		show_inside: v.optional(v.boolean())
+	})
 };
 export const moveArgs = {
 	id: cardId,
@@ -93,8 +107,11 @@ export async function update(ctx: MutationCtx, { id, patch }: ObjectType<typeof 
 		if (patch.needs.includes(id)) fail(400, "A card can't need itself");
 		for (const need of patch.needs) await getCard(ctx, need);
 	}
+	const fields = Object.fromEntries(
+		Object.entries(patch).map(([key, value]) => [key, value ?? undefined])
+	) as Partial<Doc<"roadmapCards">>;
 	const doneAt = patch.done === undefined ? {} : { done_at: patch.done ? Date.now() : undefined };
-	await ctx.db.patch(id, { ...patch, ...doneAt });
+	await ctx.db.patch(id, { ...fields, ...doneAt });
 }
 
 export async function move(
