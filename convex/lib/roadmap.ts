@@ -177,3 +177,131 @@ export function buildBoard(cards: readonly Card[]): Record<Stage, TreeCard[]> {
 		STAGES.map((stage) => [stage, top.filter((c) => c.stage === stage).map(tree)])
 	) as Record<Stage, TreeCard[]>;
 }
+
+/* ---------------------------------- */
+/* Moving the old artifact backlog in */
+/* ---------------------------------- */
+
+/** A feature or an item as the old claude.ai artifact stored it. Only the fields used here. */
+export type ArtifactFeature = {
+	title: string;
+	summary?: string;
+	stage?: string;
+	rank?: number;
+	size?: string;
+	spec?: string;
+	plan?: string;
+	pr?: string | number;
+	shippedAt?: string | null;
+	createdAt?: string;
+};
+export type ArtifactItem = {
+	title: string;
+	notes?: string;
+	why?: string;
+	feature?: string | null;
+	status?: string;
+	rank?: number;
+	doneAt?: string | null;
+	createdAt?: string;
+};
+
+/** A card to insert; `parent` names another row's `key`. */
+export type ImportRow = {
+	key: string;
+	parent?: string;
+	card: Omit<Card, "_id" | "parent_id">;
+};
+
+const day = (date: string | null | undefined) => {
+	const ms = date ? Date.parse(date) : NaN;
+	return Number.isNaN(ms) ? undefined : ms;
+};
+const text = (value: string | undefined) => value?.trim() || undefined;
+const isSize = (value: string | undefined): value is Size => SIZES.includes(value as Size);
+
+/**
+ * The artifact's features and items as roadmap cards. Stages: now → Building, next → the top of
+ * Backlog, later → Backlog after those, idea → Ideas, shipped → Shipped. Feature items become its
+ * cards; loose open items become ideas; loose done items become Shipped cards. Priority and the
+ * old time/token estimates are dropped; `why` fills empty notes.
+ */
+export function mapArtifact(
+	features: Record<string, ArtifactFeature>,
+	items: Record<string, ArtifactItem>
+): ImportRow[] {
+	const STAGE_OF: Record<string, Stage> = {
+		now: "building",
+		next: "backlog",
+		later: "backlog",
+		idea: "ideas",
+		shipped: "shipped"
+	};
+	const ORDER = ["now", "next", "later", "idea", "shipped"];
+	const byRank = <T extends { rank?: number }>([, a]: [string, T], [, b]: [string, T]) =>
+		(a.rank ?? 0) - (b.rank ?? 0);
+
+	const rows: ImportRow[] = [];
+	const nextRank: Partial<Record<Stage, number>> = {};
+	const place = (stage: Stage) => (nextRank[stage] = (nextRank[stage] ?? -1) + 1);
+
+	const sortedFeatures = Object.entries(features).sort(
+		(a, b) => ORDER.indexOf(a[1].stage ?? "") - ORDER.indexOf(b[1].stage ?? "") || byRank(a, b)
+	);
+	for (const [key, f] of sortedFeatures) {
+		const stage = STAGE_OF[f.stage ?? ""] ?? "ideas";
+		const pr = Number(String(f.pr ?? "").replace(/\D/g, ""));
+		rows.push({
+			key,
+			card: {
+				title: f.title,
+				stage,
+				rank: place(stage),
+				summary: text(f.summary),
+				size: isSize(f.size) ? f.size : undefined,
+				spec: text(f.spec),
+				plan: text(f.plan),
+				pr: pr > 0 ? pr : undefined,
+				created_at: day(f.createdAt),
+				shipped_at: stage === "shipped" ? day(f.shippedAt) : undefined
+			}
+		});
+	}
+
+	const sortedItems = Object.entries(items).sort(byRank);
+	for (const [key, item] of sortedItems) {
+		const done = item.status === "done";
+		const notes = text(item.notes) ?? text(item.why);
+		const base = { title: item.title, notes, created_at: day(item.createdAt) };
+		if (item.feature && features[item.feature]) {
+			const parent = item.feature;
+			const siblings = rows.filter((r) => r.parent === parent).length;
+			rows.push({
+				key,
+				parent,
+				card: {
+					...base,
+					stage: "ideas",
+					rank: siblings,
+					done,
+					done_at: done ? day(item.doneAt) : undefined
+				}
+			});
+		} else if (done) {
+			rows.push({
+				key,
+				card: { ...base, stage: "shipped", rank: place("shipped"), shipped_at: day(item.doneAt) }
+			});
+		} else {
+			rows.push({ key, card: { ...base, stage: "ideas", rank: place("ideas") } });
+		}
+	}
+
+	// Leave undefined fields out, so they read as missing rather than set.
+	return rows.map((r) => ({
+		...r,
+		card: Object.fromEntries(
+			Object.entries(r.card).filter(([, v]) => v !== undefined)
+		) as ImportRow["card"]
+	}));
+}

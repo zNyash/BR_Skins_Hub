@@ -39,6 +39,7 @@
 		{ href: resolve("/dashboard/players"), label: "Players", icon: "users", count: playerCount },
 		{ href: resolve("/dashboard/skins"), label: "Skins", icon: "palette", count: skinCount },
 		{ href: resolve("/dashboard/devices"), label: "Devices", icon: "cpu", count: deviceCount },
+		{ href: resolve("/dashboard/roadmap"), label: "Roadmap", icon: "kanban", count: null },
 		{ href: resolve("/dashboard/theme"), label: "Theme", icon: "swatch-book", count: null }
 	]);
 

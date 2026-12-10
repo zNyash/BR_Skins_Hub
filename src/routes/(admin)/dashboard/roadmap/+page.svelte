@@ -1,0 +1,105 @@
+<script lang="ts">
+	import { invalidate } from "$app/navigation";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import { Input } from "@brskins/ui/primitives/input";
+	import BoardColumn from "./components/board-column.svelte";
+	import ShippedStrip from "./components/shipped-strip.svelte";
+	import { RoadmapBoard } from "./board.svelte";
+	import type { Stage } from "$convex/lib/roadmap";
+
+	const COLUMNS: { stage: Exclude<Stage, "shipped">; label: string }[] = [
+		{ stage: "ideas", label: "Ideas" },
+		{ stage: "backlog", label: "Backlog" },
+		{ stage: "planning", label: "Planning" },
+		{ stage: "building", label: "Building" }
+	];
+
+	let { data } = $props();
+
+	// svelte-ignore state_referenced_locally
+	const board = new RoadmapBoard(data.cards);
+	let query = $state("");
+	let openId = $state<string | null>(null);
+	let shippedOpen = $state(false);
+	let drafting = $state(false);
+	let draft = $state("");
+
+	function openCard(id: string) {
+		openId = id;
+	}
+
+	function addIdea() {
+		const title = draft.trim();
+		draft = "";
+		if (!title) return;
+		board.save({ kind: "create", tempId: crypto.randomUUID(), title, stage: "ideas", first: true });
+	}
+
+	function onDraftKeydown(event: KeyboardEvent) {
+		if (event.key === "Enter") {
+			event.preventDefault();
+			addIdea();
+		} else if (event.key === "Escape") {
+			drafting = false;
+			draft = "";
+		}
+	}
+
+	// A fresh load (a save that came back, another device, the CLI) replaces the local board.
+	$effect(() => board.reset(data.cards));
+</script>
+
+<svelte:window onfocus={() => invalidate("app:roadmap")} />
+
+<div class="flex h-full flex-col gap-4 p-4">
+	<header class="flex flex-wrap items-center gap-3">
+		<h1 class="text-page-title">Roadmap</h1>
+		<div class="relative ml-auto w-full max-w-64 min-[900px]:w-64">
+			<Icon
+				name="search"
+				class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
+			/>
+			<Input bind:value={query} placeholder="Search cards" aria-label="Search cards" class="pl-9" />
+		</div>
+		<Button onclick={() => (drafting = true)}>
+			<Icon name="plus" class="size-4" />
+			Idea
+		</Button>
+	</header>
+
+	<div class="flex min-h-0 flex-1 gap-3 overflow-x-auto">
+		{#each COLUMNS as column (column.stage)}
+			<div class="flex min-h-0 min-w-64 flex-1">
+				<BoardColumn
+					label={column.label}
+					cards={board.columns[column.stage]}
+					all={board.cards}
+					{query}
+					{openId}
+					sunk={column.stage === "ideas"}
+					onOpen={openCard}
+				>
+					{#snippet top()}
+						{#if column.stage === "ideas" && drafting}
+							<!-- svelte-ignore a11y_autofocus -->
+							<input
+								bind:value={draft}
+								autofocus
+								placeholder="New idea, Enter to add"
+								aria-label="New idea"
+								class="rounded-md bg-layer-2 px-3 py-2 text-body outline-2 -outline-offset-2 outline-accent-color placeholder:text-text-muted"
+								onkeydown={onDraftKeydown}
+								onblur={() => {
+									addIdea();
+									drafting = false;
+								}}
+							/>
+						{/if}
+					{/snippet}
+				</BoardColumn>
+			</div>
+		{/each}
+		<ShippedStrip cards={board.columns.shipped} bind:expanded={shippedOpen} onOpen={openCard} />
+	</div>
+</div>
