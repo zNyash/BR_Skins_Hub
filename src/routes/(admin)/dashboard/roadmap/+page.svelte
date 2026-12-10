@@ -104,12 +104,26 @@
 		drag.edge = layout.isDesktop ? null : (dir) => showPage(stagePage + dir);
 	});
 
+	// Ctrl+Z / Ctrl+Y (Cmd on macOS, and Shift+Z for redo) put moves back, except while typing.
+	function onUndoKeys(event: KeyboardEvent) {
+		if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+		const target = event.target;
+		const typing = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
+		if (target instanceof Element && target.closest(typing)) return;
+		const key = event.key.toLowerCase();
+		const redo = key === "y" || (key === "z" && event.shiftKey);
+		if (key !== "z" && !redo) return;
+		event.preventDefault();
+		if (redo) board.redo();
+		else board.undo();
+	}
+
 	// A fresh load (a save that came back, another device, the CLI) replaces the local board.
 	$effect(() => board.reset(data.cards));
 	$effect(() => seedLucide(data.icons));
 </script>
 
-<svelte:window onfocus={() => invalidate("app:roadmap")} />
+<svelte:window onfocus={() => invalidate("app:roadmap")} onkeydown={onUndoKeys} />
 
 <div class="flex h-full flex-col gap-4 p-4">
 	<header class="flex flex-wrap items-center gap-3">
@@ -167,26 +181,15 @@
 		)}
 	>
 		{#each COLUMNS as column (column.stage)}
-			<!-- On desktop an empty column folds to a strip, and opens while a card is dragged. -->
-			{@const collapsed =
-				layout.isDesktop &&
-				!drag.active &&
-				board.columns[column.stage].length === 0 &&
-				!(column.stage === "ideas" && drafting)}
 			<div
 				class={cn(
 					"flex min-h-0",
-					!layout.isDesktop
-						? "w-full shrink-0 snap-start"
-						: collapsed
-							? "shrink-0"
-							: "min-w-64 flex-1"
+					layout.isDesktop ? "min-w-64 flex-1" : "w-full shrink-0 snap-start"
 				)}
 			>
 				<BoardColumn
 					label={column.label}
 					icon={column.icon}
-					{collapsed}
 					list={column.stage}
 					{board}
 					{drag}

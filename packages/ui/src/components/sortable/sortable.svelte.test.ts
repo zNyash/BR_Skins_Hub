@@ -64,7 +64,20 @@ describe("sortable grouped mode", () => {
 		});
 	});
 
-	it("drop onto an item reports onto", async () => {
+	it("drop onto an item reports onto once the pointer has rested on it", async () => {
+		const onTransfer = vi.fn();
+		render(Harness, { onTransfer });
+		const b1 = center("b1");
+		await dragTo("a1", b1.x, b1.y);
+		await wait(250);
+		pointer("pointerup", window, b1.x, b1.y);
+		await wait(300);
+
+		expect(onTransfer).toHaveBeenCalledOnce();
+		expect(onTransfer.mock.calls[0][0].to).toMatchObject({ kind: "onto", item: "b1" });
+	});
+
+	it("passing over an item without resting on it stays a move between items", async () => {
 		const onTransfer = vi.fn();
 		render(Harness, { onTransfer });
 		const b1 = center("b1");
@@ -72,8 +85,7 @@ describe("sortable grouped mode", () => {
 		pointer("pointerup", window, b1.x, b1.y);
 		await wait(300);
 
-		expect(onTransfer).toHaveBeenCalledOnce();
-		expect(onTransfer.mock.calls[0][0].to).toMatchObject({ kind: "onto", item: "b1" });
+		expect(onTransfer.mock.calls[0][0].to).toMatchObject({ kind: "between", list: "B" });
 	});
 
 	it("Escape returns the card and reports nothing", async () => {

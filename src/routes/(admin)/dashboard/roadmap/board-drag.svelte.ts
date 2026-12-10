@@ -1,8 +1,7 @@
-import { flushSync } from "svelte";
 import type { DragTarget, SortableOptions } from "@brskins/ui/sortable";
 import { groupPlan, type Card } from "$convex/lib/roadmap";
 import { dropOp, rankAt } from "./drag";
-import type { RoadmapBoard } from "./board.svelte";
+import type { Position, RoadmapBoard } from "./board.svelte";
 
 export const PLACEHOLDER = "__placeholder";
 
@@ -17,10 +16,10 @@ export class BoardDrag {
 	naming = $state<{ dragged: string; target: string } | null>(null);
 	/** The card whose ⋯ menu is open; a touch hold released without moving opens it. */
 	menuFor = $state<string | null>(null);
-	/** A card is being dragged: empty columns open up so they can take it. */
-	active = $state(false);
 	/** The dragged card's height, so the landing slot is the size of what lands there. */
 	draggedHeight = $state(48);
+	/** Where the dragged card was when the drag started, for undo. */
+	private start: Position | null = null;
 	/** Shows the next column when a dragged card is held at the screen's edge (phone). */
 	edge: ((direction: -1 | 1) => void) | null = null;
 
@@ -52,30 +51,30 @@ export class BoardDrag {
 			onDrop: (_from, to) => {
 				const card = items()[to];
 				if (!card) return;
-				board.save({
-					kind: "move",
-					id: card._id,
-					parent_id: card.parent_id ?? null,
-					stage: card.stage,
-					rank: card.rank
-				});
+				board.save(
+					{
+						kind: "move",
+						id: card._id,
+						parent_id: card.parent_id ?? null,
+						stage: card.stage,
+						rank: card.rank
+					},
+					this.start
+				);
 			},
 			onOver: (target) => (this.over = target),
 			onPress: (item) => (this.menuFor = item),
 			onEdge: (direction) => this.edge?.(direction),
 			onStart: (item) => {
-				// Synchronously, so the opened columns are in the DOM when the lists are measured.
-				flushSync(() => (this.active = true));
-				// After the columns opened: the card may have narrowed and grown taller.
+				this.start = board.position(item);
 				const el = document.querySelector(`[data-sortable-item="${CSS.escape(item)}"]`);
 				this.draggedHeight = el?.getBoundingClientRect().height || 48;
 			},
-			onEnd: () => (this.active = false),
 			onTransfer: ({ item, to }) => {
 				const result = dropOp(board.cards, item, to);
 				if (!result) return;
 				if (result.kind === "name") this.naming = result;
-				else board.save(result);
+				else board.save(result, this.start);
 			},
 			...extra
 		};

@@ -80,4 +80,53 @@ describe("RoadmapBoard", () => {
 		expect(invalidate).toHaveBeenCalledWith("app:roadmap");
 		vi.unstubAllGlobals();
 	});
+
+	describe("undo and redo", () => {
+		const ok = () => Promise.resolve(new Response(null, { status: 204 }));
+		const order = (board: RoadmapBoard) => board.columns.backlog.map((c) => c._id);
+
+		it("undo puts a moved card back, redo moves it again", async () => {
+			vi.stubGlobal("fetch", ok);
+			const board = new RoadmapBoard([make("a", { rank: 1 }), make("b", { rank: 2 })]);
+			await board.save({ kind: "move", id: "b", parent_id: null, stage: "backlog", rank: 0 });
+			expect(order(board)).toEqual(["b", "a"]);
+
+			await board.undo();
+			expect(order(board)).toEqual(["a", "b"]);
+			await board.redo();
+			expect(order(board)).toEqual(["b", "a"]);
+			vi.unstubAllGlobals();
+		});
+
+		it("undoes a drag from where it started, not from its live reorder", async () => {
+			vi.stubGlobal("fetch", ok);
+			const board = new RoadmapBoard([make("a", { rank: 1 }), make("b", { rank: 2 })]);
+			const start = board.position("b")!;
+			board.apply({ kind: "move", id: "b", parent_id: null, stage: "backlog", rank: 0 });
+			await board.save(
+				{ kind: "move", id: "b", parent_id: null, stage: "backlog", rank: 0 },
+				start
+			);
+
+			await board.undo();
+			expect(board.cards.find((c) => c._id === "b")?.rank).toBe(2);
+			vi.unstubAllGlobals();
+		});
+
+		it("keeps the last 10 moves, and a new move clears what was undone", async () => {
+			vi.stubGlobal("fetch", ok);
+			const board = new RoadmapBoard([make("a", { rank: 0 })]);
+			for (let i = 1; i <= 12; i++) {
+				await board.save({ kind: "move", id: "a", parent_id: null, stage: "backlog", rank: i });
+			}
+			let undone = 0;
+			while (await board.undo()) undone++;
+			expect(undone).toBe(10);
+			expect(board.cards[0].rank).toBe(2);
+
+			await board.save({ kind: "move", id: "a", parent_id: null, stage: "backlog", rank: 99 });
+			expect(await board.redo()).toBe(false);
+			vi.unstubAllGlobals();
+		});
+	});
 });

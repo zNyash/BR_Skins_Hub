@@ -42,6 +42,12 @@ export type Op =
 	| { kind: "ungroup"; id: string }
 	| { kind: "remove"; id: string };
 
+/** Where a card sits: what undo puts back. */
+export type Position = { parent_id: string | null; stage: Stage; rank: number };
+
+/** How many moves undo remembers. */
+const HISTORY = 10;
+
 /**
  * The board's cards, changed locally first and saved after (instant save). Local changes run the
  * same rules as Convex (`$convex/lib/roadmap`), so what shows is what the server will store; a
@@ -53,6 +59,33 @@ export class RoadmapBoard {
 
 	constructor(cards: Card[]) {
 		this.cards = cards;
+	}
+
+	// Moves only, for this page's lifetime: enough to put back something moved by mistake.
+	private undoStack: { id: string; before: Position; after: Position }[] = [];
+	private redoStack: { id: string; before: Position; after: Position }[] = [];
+
+	position(id: string): Position | null {
+		const c = this.cards.find((x) => x._id === id);
+		return c ? { parent_id: c.parent_id ?? null, stage: c.stage, rank: c.rank } : null;
+	}
+
+	/** Puts the last move back. False when there's nothing to undo. */
+	async undo(): Promise<boolean> {
+		const entry = this.undoStack.pop();
+		if (!entry) return false;
+		this.redoStack.push(entry);
+		await this.commit({ kind: "move", id: entry.id, ...entry.before });
+		return true;
+	}
+
+	/** Moves again what undo put back. False when there's nothing to redo. */
+	async redo(): Promise<boolean> {
+		const entry = this.redoStack.pop();
+		if (!entry) return false;
+		this.undoStack.push(entry);
+		await this.commit({ kind: "move", id: entry.id, ...entry.after });
+		return true;
 	}
 
 	/** Saves still on their way; a reload that lands meanwhile would undo them on screen. */
@@ -166,8 +199,27 @@ export class RoadmapBoard {
 		}
 	}
 
-	/** Applies the change at once, then saves it; a failure shows why and reloads the stored board. */
-	async save(op: Op) {
+	/**
+	 * Applies the change at once, then saves it; a failure shows why and reloads the stored board.
+	 * Moves (and joining a feature) go into undo; `before` is where a drag started, since a live
+	 * reorder has already moved the card by the time it's saved.
+	 */
+	async save(op: Op, before?: Position | null) {
+		const id = op.kind === "move" ? op.id : op.kind === "group" ? op.dragged : null;
+		const from = id ? (before ?? this.position(id)) : null;
+		const joins =
+			op.kind === "group" && groupPlan(this.cards, op.dragged, op.target)?.kind === "append";
+		const saving = this.commit(op);
+		const to = id ? this.position(id) : null;
+		if (id && from && to && (op.kind === "move" || joins) && !samePosition(from, to)) {
+			this.undoStack.push({ id, before: from, after: to });
+			if (this.undoStack.length > HISTORY) this.undoStack.shift();
+			this.redoStack = [];
+		}
+		await saving;
+	}
+
+	private async commit(op: Op) {
 		this.apply(op);
 		this.pending++;
 		// Created cards need their real ids, and a failure needs the stored board back.
@@ -218,3 +270,6 @@ function send(op: Op): Promise<unknown> {
 			return request(`/api/roadmap/${op.id}`, { method: "DELETE" });
 	}
 }
+
+const samePosition = (a: Position, b: Position) =>
+	a.parent_id === b.parent_id && a.stage === b.stage && a.rank === b.rank;
