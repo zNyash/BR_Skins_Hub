@@ -1,7 +1,15 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { modValidator } from "./lib/playerSkins";
-import { deviceFields, deviceType, playerLink, playerSetup, profileTab } from "./validators";
+import {
+	deviceFields,
+	deviceType,
+	playerLink,
+	playerSetup,
+	profileTab,
+	roadmapFields,
+	roadmapStage
+} from "./validators";
 
 export default defineSchema({
 	/* ------- */
@@ -95,5 +103,22 @@ export default defineSchema({
 		player_id: v.optional(v.id("players")),
 		/** "Use my color across the site" turned off. Missing = on (the default). */
 		site_hue_off: v.optional(v.boolean())
-	}).index("by_osu_id", ["osu_id"])
+	}).index("by_osu_id", ["osu_id"]),
+
+	/* ------- */
+	/* Roadmap */
+	/* ------- */
+	roadmapCards: defineTable({
+		...roadmapFields,
+		/** Only meaningful on top-level cards; children follow their top-level card. */
+		stage: roadmapStage,
+		parent_id: v.optional(v.id("roadmapCards")),
+		/** Order among siblings: lower first, fractional so a move is one write. */
+		rank: v.number(),
+		done_at: v.optional(v.number()),
+		created_at: v.number(),
+		shipped_at: v.optional(v.number())
+	})
+		.index("by_parent", ["parent_id", "rank"])
+		.index("by_stage", ["stage", "rank"])
 });

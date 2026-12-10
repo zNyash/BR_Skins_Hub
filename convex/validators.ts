@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { SIZES, STAGES } from "./lib/roadmap";
 
 export type DeviceType = (typeof DEVICE_TYPES)[number];
 
@@ -165,4 +166,25 @@ export const setupPatchFields = {
 	monitor: v.optional(v.union(monitorCard, v.null())),
 	in_game: v.optional(v.union(inGameCard, v.null())),
 	pc: v.optional(v.union(pcCard, v.null()))
+};
+
+/* ------- */
+/* Roadmap */
+/* ------- */
+
+export const roadmapStage = v.union(...STAGES.map((s) => v.literal(s)));
+export const roadmapSize = v.union(...SIZES.map((s) => v.literal(s)));
+
+/** Every editable field of a roadmap card; the table adds parent, rank and dates. */
+export const roadmapFields = {
+	title: v.string(),
+	summary: v.optional(v.string()),
+	notes: v.optional(v.string()),
+	size: v.optional(roadmapSize),
+	spec: v.optional(v.string()),
+	plan: v.optional(v.string()),
+	pr: v.optional(v.number()),
+	needs: v.optional(v.array(v.id("roadmapCards"))),
+	done: v.optional(v.boolean()),
+	show_inside: v.optional(v.boolean())
 };
