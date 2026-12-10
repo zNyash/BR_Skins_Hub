@@ -16,6 +16,8 @@ export class BoardDrag {
 	naming = $state<{ dragged: string; target: string } | null>(null);
 	/** The card whose ⋯ menu is open; a touch hold released without moving opens it. */
 	menuFor = $state<string | null>(null);
+	/** Shows the next column when a dragged card is held at the screen's edge (phone). */
+	edge: ((direction: -1 | 1) => void) | null = null;
 
 	constructor(private board: RoadmapBoard) {}
 
@@ -55,6 +57,7 @@ export class BoardDrag {
 			},
 			onOver: (target) => (this.over = target),
 			onPress: (item) => (this.menuFor = item),
+			onEdge: (direction) => this.edge?.(direction),
 			onTransfer: ({ item, to }) => {
 				const result = dropOp(board.cards, item, to);
 				if (!result) return;

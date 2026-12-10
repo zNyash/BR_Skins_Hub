@@ -4,12 +4,14 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
+	import { cn } from "@brskins/ui/utils";
 	import BoardColumn from "./components/board-column.svelte";
 	import CardDrawer from "./components/card-drawer.svelte";
 	import GroupNameDialog from "./components/group-name-dialog.svelte";
 	import ShippedStrip from "./components/shipped-strip.svelte";
 	import { BoardDrag } from "./board-drag.svelte";
 	import { RoadmapBoard } from "./board.svelte";
+	import { getDashboardLayout } from "../context";
 	import type { Stage } from "$convex/lib/roadmap";
 
 	const COLUMNS: { stage: Exclude<Stage, "shipped">; label: string }[] = [
@@ -20,6 +22,8 @@
 	];
 
 	let { data } = $props();
+
+	const layout = getDashboardLayout();
 
 	// svelte-ignore state_referenced_locally
 	const board = new RoadmapBoard(data.cards);
@@ -70,6 +74,32 @@
 		}
 	}
 
+	// --- Phone: one column per screen, scroll-snapped; the pills follow the scroll ---
+	const PAGES = [...COLUMNS.map((c) => c.stage), "shipped"] as const;
+	let boardEl = $state<HTMLElement>();
+	let stagePage = $state(0);
+
+	function onBoardScroll() {
+		if (layout.isDesktop || !boardEl) return;
+		const step = boardEl.scrollWidth / PAGES.length;
+		stagePage = Math.round(boardEl.scrollLeft / step);
+	}
+
+	function showPage(index: number) {
+		const target = boardEl?.children[Math.max(0, Math.min(PAGES.length - 1, index))];
+		const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+		target?.scrollIntoView({
+			behavior: smooth ? "smooth" : "auto",
+			inline: "start",
+			block: "nearest"
+		});
+	}
+
+	// Holding a dragged card at the screen's edge shows the next column.
+	$effect(() => {
+		drag.edge = layout.isDesktop ? null : (dir) => showPage(stagePage + dir);
+	});
+
 	// A fresh load (a save that came back, another device, the CLI) replaces the local board.
 	$effect(() => board.reset(data.cards));
 </script>
@@ -79,22 +109,65 @@
 <div class="flex h-full flex-col gap-4 p-4">
 	<header class="flex flex-wrap items-center gap-3">
 		<h1 class="text-page-title">Roadmap</h1>
-		<div class="relative ml-auto w-full max-w-64 min-[900px]:w-64">
+		<div
+			class="relative order-last w-full min-[900px]:order-none min-[900px]:ml-auto min-[900px]:w-64"
+		>
 			<Icon
 				name="search"
 				class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
 			/>
-			<Input bind:value={query} placeholder="Search cards" aria-label="Search cards" class="pl-9" />
+			<!-- 16px on touch, or iOS zooms into the field. -->
+			<Input
+				bind:value={query}
+				placeholder="Search cards"
+				aria-label="Search cards"
+				class="pl-9 [@media(pointer:coarse)]:text-base"
+			/>
 		</div>
-		<Button onclick={() => (drafting = true)}>
+		<Button class="ml-auto min-[900px]:ml-0" onclick={() => (drafting = true)}>
 			<Icon name="plus" class="size-4" />
 			Idea
 		</Button>
 	</header>
 
-	<div class="flex min-h-0 flex-1 gap-3 overflow-x-auto">
+	{#if !layout.isDesktop}
+		<nav aria-label="Stages" class="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+			{#each PAGES as stage, i (stage)}
+				{@const count = board.columns[stage].length}
+				<button
+					type="button"
+					aria-current={stagePage === i ? "true" : undefined}
+					class={cn(
+						"flex shrink-0 touch-manipulation items-center gap-2 rounded-full px-3 py-1 text-label select-none",
+						stagePage === i
+							? "bg-layer-3 text-text"
+							: "bg-layer-1 text-text-muted active:bg-layer-2"
+					)}
+					onclick={() => showPage(i)}
+				>
+					{stage === "shipped" ? "Shipped" : COLUMNS[i].label}
+					<span class="tabular-nums opacity-70">{count}</span>
+				</button>
+			{/each}
+		</nav>
+	{/if}
+
+	<div
+		bind:this={boardEl}
+		onscroll={onBoardScroll}
+		class={cn(
+			"flex min-h-0 flex-1 gap-3 overflow-x-auto",
+			!layout.isDesktop &&
+				"-mx-4 snap-x snap-mandatory scroll-px-4 overscroll-x-contain px-4 [scrollbar-width:none]"
+		)}
+	>
 		{#each COLUMNS as column (column.stage)}
-			<div class="flex min-h-0 min-w-64 flex-1">
+			<div
+				class={cn(
+					"flex min-h-0",
+					layout.isDesktop ? "min-w-64 flex-1" : "w-full shrink-0 snap-start"
+				)}
+			>
 				<BoardColumn
 					label={column.label}
 					list={column.stage}
@@ -115,7 +188,7 @@
 								autofocus
 								placeholder="New idea, Enter to add"
 								aria-label="New idea"
-								class="rounded-md bg-layer-2 px-3 py-2 text-body outline-2 -outline-offset-2 outline-accent-color placeholder:text-text-muted"
+								class="rounded-md bg-layer-2 px-3 py-2 text-body outline-2 -outline-offset-2 outline-accent-color placeholder:text-text-muted [@media(pointer:coarse)]:text-base"
 								onkeydown={onDraftKeydown}
 								onblur={() => {
 									addIdea();
@@ -127,7 +200,13 @@
 				</BoardColumn>
 			</div>
 		{/each}
-		<ShippedStrip cards={board.columns.shipped} bind:expanded={shippedOpen} onOpen={openCard} />
+		{#if layout.isDesktop}
+			<ShippedStrip cards={board.columns.shipped} bind:expanded={shippedOpen} onOpen={openCard} />
+		{:else}
+			<div class="flex min-h-0 w-full shrink-0 snap-start">
+				<ShippedStrip cards={board.columns.shipped} expanded fill onOpen={openCard} />
+			</div>
+		{/if}
 	</div>
 </div>
 

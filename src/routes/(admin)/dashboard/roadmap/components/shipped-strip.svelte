@@ -6,8 +6,15 @@
 	let {
 		cards,
 		expanded = $bindable(false),
+		fill = false,
 		onOpen
-	}: { cards: TreeCard[]; expanded?: boolean; onOpen: (id: string) => void } = $props();
+	}: {
+		cards: TreeCard[];
+		expanded?: boolean;
+		/** Takes the whole width and can't fold (the phone's Shipped page). */
+		fill?: boolean;
+		onOpen: (id: string) => void;
+	} = $props();
 
 	const newest = $derived([...cards].sort((a, b) => (b.shipped_at ?? 0) - (a.shipped_at ?? 0)));
 </script>
@@ -15,13 +22,14 @@
 {#if expanded}
 	<section
 		aria-label="Shipped"
-		class="flex min-h-0 w-72 shrink-0 flex-col gap-2 rounded-lg bg-crust p-2"
+		class="flex min-h-0 shrink-0 flex-col gap-2 rounded-lg bg-crust p-2 {fill ? 'w-full' : 'w-72'}"
 	>
 		<header class="flex items-center gap-2 px-2 pt-1">
 			<h2 class="text-label tracking-wide text-success uppercase">Shipped</h2>
 			<span class="text-caption text-text-muted tabular-nums">{cards.length}</span>
 			<button
 				type="button"
+				hidden={fill}
 				class="ml-auto rounded-sm p-1 text-text-muted hover:bg-layer-2 hover:text-text"
 				aria-label="Fold Shipped"
 				onclick={() => (expanded = false)}
