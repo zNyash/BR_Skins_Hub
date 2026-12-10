@@ -11,6 +11,7 @@
 	import ShippedStrip from "./components/shipped-strip.svelte";
 	import { BoardDrag } from "./board-drag.svelte";
 	import { RoadmapBoard } from "./board.svelte";
+	import { openCardId } from "./open-card";
 	import { getDashboardLayout } from "../context";
 	import type { Stage } from "$convex/lib/roadmap";
 
@@ -35,7 +36,7 @@
 
 	// The open card lives in ?card=, set with shallow routing: a link opens it directly, Back
 	// closes it (the phone's back gesture too) and the board never remounts.
-	const openId = $derived(page.url.searchParams.get("card"));
+	const openId = $derived(openCardId(page.state, page.url));
 
 	function cardUrl(id: string | null) {
 		const url = new URL(page.url);
@@ -47,13 +48,13 @@
 	// Only this page's query string changes; there's no route to resolve().
 	/* eslint-disable svelte/no-navigation-without-resolve */
 	function openCard(id: string) {
-		if (openId) replaceState(cardUrl(id), page.state);
-		else pushState(cardUrl(id), { cardOpened: true });
+		if (openId) replaceState(cardUrl(id), { ...page.state, card: id });
+		else pushState(cardUrl(id), { card: id, cardOpened: true });
 	}
 
 	function closeCard() {
 		if (page.state.cardOpened) history.back();
-		else replaceState(cardUrl(null), {});
+		else replaceState(cardUrl(null), { card: null });
 	}
 	/* eslint-enable svelte/no-navigation-without-resolve */
 
