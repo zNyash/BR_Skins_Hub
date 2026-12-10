@@ -149,6 +149,46 @@ function scrollParent(el: HTMLElement | null): HTMLElement | null {
 	return null;
 }
 
+/** Elements between `el` and the page that clip or scroll their content, `el` included. */
+function clippers(el: HTMLElement): HTMLElement[] {
+	const out: HTMLElement[] = [];
+	for (let n: HTMLElement | null = el; n && n !== document.body; n = n.parentElement) {
+		const { overflowX, overflowY } = getComputedStyle(n);
+		if (overflowX !== "visible" || overflowY !== "visible") out.push(n);
+	}
+	return out;
+}
+
+const scrollOf = (els: readonly HTMLElement[]) =>
+	els.reduce((sum, n) => ({ x: sum.x + n.scrollLeft, y: sum.y + n.scrollTop }), { x: 0, y: 0 });
+
+const shift = (r: Rect, dx: number, dy: number): Rect => ({
+	...r,
+	left: r.left - dx,
+	top: r.top - dy
+});
+
+function intersect(rects: readonly Rect[]): Rect | undefined {
+	if (!rects.length) return undefined;
+	const left = Math.max(...rects.map((r) => r.left));
+	const top = Math.max(...rects.map((r) => r.top));
+	const right = Math.min(...rects.map((r) => r.left + r.width));
+	const bottom = Math.min(...rects.map((r) => r.top + r.height));
+	return { left, top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+}
+
+/**
+ * A list as measured at drag start, plus what's needed to follow its scrolling afterwards
+ * without measuring again: re-measuring mid-drag would read rows mid-`animate:flip` and make the
+ * target flicker. `outer` scrolls the list itself; `inner` (outer + the list) scrolls its rows.
+ */
+type Measured = ListGeometry & {
+	outer: HTMLElement[];
+	inner: HTMLElement[];
+	outer0: { x: number; y: number };
+	inner0: { x: number; y: number };
+};
+
 export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOptions) => {
 	let options = initialOptions;
 	const getOptions = () => options;
@@ -179,7 +219,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 
 	// Grouped mode
 	let draggedId = "";
-	let geometry: ListGeometry[] = [];
+	let measured: Measured[] = [];
 	let lists = new Map<string, HTMLElement>();
 	let target: DragTarget | null = null;
 	let overEl: HTMLElement | null = null;
@@ -260,9 +300,13 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		const transfer = grouped() && target && !inOrigin(target) ? target : null;
 		const list = options.list ?? "";
 		const id = draggedId;
-		drop(transfer);
-		if (transfer) options.onTransfer?.({ item: id, from: { list, index: from }, to: transfer });
-		else if (from !== to) options.onDrop?.(from, to);
+		const onTransfer = options.onTransfer;
+		// A transfer commits once the copy has landed: committing now would show the real card
+		// in its new list under the still-gliding copy.
+		drop(transfer, false, () => {
+			if (transfer) onTransfer?.({ item: id, from: { list, index: from }, to: transfer });
+		});
+		if (!transfer && from !== to) options.onDrop?.(from, to);
 	}
 
 	function onPointerCancel(event: PointerEvent) {
@@ -277,6 +321,10 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		cancel();
 	}
 
+	function onScroll() {
+		if (dragging) followPointer(lastX, lastY);
+	}
+
 	function onTouchMove(event: TouchEvent) {
 		if (dragging) event.preventDefault();
 	}
@@ -286,19 +334,44 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		slots = itemsOf(node).map(pageRect);
 		if (!grouped()) return;
 		lists = new Map();
-		geometry = [];
+		measured = [];
 		for (const [el, opts] of groups.get(options.group!) ?? []) {
+			// A list inside the dragged card would let it land inside itself.
+			if (pressed?.contains(el)) continue;
 			const id = opts().list!;
 			lists.set(id, el);
-			geometry.push({
+			const inner = clippers(el);
+			const outer = inner[0] === el ? inner.slice(1) : inner;
+			measured.push({
 				id,
 				rect: pageRect(el),
+				clip: intersect(inner.map(pageRect)),
 				items: itemsOf(el).map((item) => ({
 					id: item.getAttribute(ITEM_ATTR) ?? "",
 					rect: pageRect(item)
-				}))
+				})),
+				outer,
+				inner,
+				outer0: scrollOf(outer),
+				inner0: scrollOf(inner)
 			});
 		}
+	}
+
+	/** The start-of-drag geometry, moved by however far each list or its column has scrolled since. */
+	function geometry(): ListGeometry[] {
+		return measured.map((m) => {
+			const o = scrollOf(m.outer);
+			const i = scrollOf(m.inner);
+			const [ox, oy] = [o.x - m.outer0.x, o.y - m.outer0.y];
+			const [ix, iy] = [i.x - m.inner0.x, i.y - m.inner0.y];
+			return {
+				id: m.id,
+				rect: shift(m.rect, ox, oy),
+				clip: m.clip && shift(m.clip, ox, oy),
+				items: m.items.map((item) => ({ id: item.id, rect: shift(item.rect, ix, iy) }))
+			};
+		});
 	}
 
 	function startDrag(x: number, y: number) {
@@ -358,7 +431,11 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		document.body.style.cursor = "grabbing";
 		dragging = true;
 		moved = false;
-		if (grouped()) frameId = requestAnimationFrame(tick);
+		if (grouped()) {
+			frameId = requestAnimationFrame(tick);
+			// Any column scrolling (wheel, auto-scroll, a column switch) moves rows under a still finger.
+			window.addEventListener("scroll", onScroll, true);
+		}
 	}
 
 	const inOrigin = (t: DragTarget) => t.kind === "between" && t.list === options.list;
@@ -373,7 +450,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 			return;
 		}
 
-		const next = findTarget(geometry, x + scrollX, y + scrollY, draggedId, options.canNest);
+		const next = findTarget(geometry(), x + scrollX, y + scrollY, draggedId, options.canNest);
 		if (next && inOrigin(next)) {
 			// Home list: reorder live, the same as without a group.
 			if (next.index !== current) moveTo(next.index);
@@ -416,16 +493,14 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 			const r = scroller.getBoundingClientRect();
 			const up = lastY - r.top;
 			const down = r.bottom - lastY;
-			const step =
-				up < SCROLL_EDGE_PX
-					? -SCROLL_MAX_PX * (1 - up / SCROLL_EDGE_PX)
-					: down < SCROLL_EDGE_PX
-						? SCROLL_MAX_PX * (1 - down / SCROLL_EDGE_PX)
-						: 0;
-			if (step && lastY > r.top - SCROLL_EDGE_PX && lastY < r.bottom + SCROLL_EDGE_PX) {
+			const speed = (gap: number) => SCROLL_MAX_PX * Math.min(1, 1 - gap / SCROLL_EDGE_PX);
+			const step = up < SCROLL_EDGE_PX ? -speed(up) : down < SCROLL_EDGE_PX ? speed(down) : 0;
+			const inside = lastX >= r.left && lastX < r.right;
+			if (step && inside && lastY > r.top - SCROLL_EDGE_PX && lastY < r.bottom + SCROLL_EDGE_PX) {
+				const before = scroller.scrollTop;
 				scroller.scrollTop += Math.round(step);
-				measure();
-				followPointer(lastX, lastY);
+				// A card carried through a column is a drag, not a press.
+				if (scroller.scrollTop !== before) moved = true;
 			}
 		}
 
@@ -435,11 +510,8 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 			edgeSince = now;
 		} else if (dir && now - edgeSince > SWITCH_HOLD_MS) {
 			edgeSince = now;
+			moved = true;
 			options.onEdge?.(dir);
-			requestAnimationFrame(() => {
-				measure();
-				followPointer(lastX, lastY);
-			});
 		}
 		frameId = requestAnimationFrame(tick);
 	}
@@ -448,7 +520,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 	 * Glides the copy into its landing place, then removes it. Onto another item it shrinks into
 	 * that item's middle; with reduced motion, or nowhere to land, it fades where it is.
 	 */
-	function drop(transfer: DragTarget | null, cancelled = false) {
+	function drop(transfer: DragTarget | null, cancelled = false, landed?: () => void) {
 		const shell = copy;
 		const inner = card;
 		const item = pressed;
@@ -480,13 +552,20 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 				if (onto) shell.style.opacity = "0";
 			}
 		}
+		const onOver = grouped() ? options.onOver : undefined;
+		const id = draggedId;
 		setTimeout(() => {
 			shell?.remove();
 			// Unless it was grabbed again meanwhile: that drag owns the mark now.
 			if (item !== pressed) item?.removeAttribute(DRAGGING_ATTR);
+			// The placeholder holds the landing spot until the real card takes it.
+			if (transfer) {
+				landed?.();
+				onOver?.(null, id);
+			}
 		}, ms);
 
-		if (grouped()) options.onOver?.(null, draggedId);
+		if (!transfer) onOver?.(null, id);
 		copy = card = null; // `reset` must not remove it before the glide ends
 		reset();
 	}
@@ -519,7 +598,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		dragging = false;
 		moved = false;
 		slots = [];
-		geometry = [];
+		measured = [];
 		target = null;
 		edgeDir = 0;
 		document.body.style.userSelect = "";
@@ -530,6 +609,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		window.removeEventListener("pointercancel", onPointerCancel);
 		window.removeEventListener("keydown", onKeyDown, true);
 		window.removeEventListener("touchmove", onTouchMove);
+		window.removeEventListener("scroll", onScroll, true);
 	}
 
 	// A long press on touch would open the context menu (e.g. "save image") instead of dragging.

@@ -1,7 +1,15 @@
 import type { Rect } from "./sortable";
 
-/** A list's box and its items' boxes, in page coordinates, measured when the drag starts. */
-export type ListGeometry = { id: string; rect: Rect; items: { id: string; rect: Rect }[] };
+/**
+ * A list's box and its items' boxes, in page coordinates. `clip` is the part of the list its
+ * scrolling column shows; outside it the list takes no drops.
+ */
+export type ListGeometry = {
+	id: string;
+	rect: Rect;
+	clip?: Rect;
+	items: { id: string; rect: Rect }[];
+};
 
 export type DragTarget =
 	| { kind: "between"; list: string; index: number }
@@ -22,7 +30,10 @@ export function findTarget(
 	dragged: string,
 	canNest?: (dragged: string, target: string) => boolean
 ): DragTarget | null {
-	const list = lists.find((l) => contains(l.rect, x, y));
+	// Nested lists both contain the point: the innermost (smallest) one is where it lands.
+	const list = lists
+		.filter((l) => contains(l.rect, x, y) && (!l.clip || contains(l.clip, x, y)))
+		.sort((a, b) => a.rect.width * a.rect.height - b.rect.width * b.rect.height)[0];
 	if (!list) return null;
 
 	const others = list.items.filter((item) => item.id !== dragged);

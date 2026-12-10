@@ -68,6 +68,29 @@ describe("findTarget", () => {
 	});
 });
 
+describe("findTarget with nested and scrolled lists", () => {
+	it("prefers the innermost list when lists nest", () => {
+		const outer: ListGeometry = { id: "outer", rect: rect(0, 400), items: [] };
+		const inner: ListGeometry = { id: "inner", rect: rect(100, 100, 20, 160), items: [] };
+		expect(findTarget([outer, inner], 50, 150, "x")).toEqual({
+			kind: "between",
+			list: "inner",
+			index: 0
+		});
+	});
+
+	it("skips the part of a list scrolled out of its column", () => {
+		// The list is 400px tall, but its column only shows y 100–200.
+		const scrolled: ListGeometry = { ...column, clip: rect(100, 100) };
+		expect(findTarget([scrolled], 100, 30, "x")).toBeNull();
+		expect(findTarget([scrolled], 100, 160, "x")).toEqual({
+			kind: "between",
+			list: "A",
+			index: 2
+		});
+	});
+});
+
 describe("edgeDirection", () => {
 	it("is -1 near the left edge, 1 near the right edge, 0 in between", () => {
 		expect(edgeDirection(10, 400, 24)).toBe(-1);
