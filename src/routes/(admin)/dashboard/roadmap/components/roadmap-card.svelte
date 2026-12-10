@@ -4,14 +4,17 @@
 	import { SORTABLE_GHOST_CLASS, SORTABLE_OVER_CLASS, sortable } from "@brskins/ui/sortable";
 	import { cn } from "@brskins/ui/utils";
 	import type { TreeCard } from "$convex/lib/roadmap";
+	import CardMenu from "./card-menu.svelte";
 	import { PLACEHOLDER, type BoardDrag } from "../board-drag.svelte";
 	import { insideList } from "../drag";
+	import type { RoadmapBoard } from "../board.svelte";
 
 	const REPO_PULL = "https://github.com/zNyash/BR_Skins_Hub/pull/";
 	const chip = "rounded-sm bg-layer-3 px-2 text-caption leading-5 text-text-muted tabular-nums";
 
 	let {
 		card,
+		board,
 		drag,
 		ready,
 		progress,
@@ -21,6 +24,7 @@
 		onOpen
 	}: {
 		card: TreeCard;
+		board: RoadmapBoard;
 		drag: BoardDrag;
 		ready: boolean;
 		progress: { done: number; total: number; parts: number };
@@ -41,6 +45,11 @@
 	);
 
 	function onKeydown(event: KeyboardEvent) {
+		if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+			event.preventDefault();
+			drag.menuFor = card._id;
+			return;
+		}
 		if (event.key !== "Enter" && event.key !== " ") return;
 		event.preventDefault();
 		onOpen(card._id);
@@ -53,8 +62,12 @@
 	aria-label="Open {card.title}"
 	onclick={() => onOpen(card._id)}
 	onkeydown={onKeydown}
+	oncontextmenu={(e) => {
+		e.preventDefault();
+		drag.menuFor = card._id;
+	}}
 	class={cn(
-		"flex cursor-pointer touch-manipulation flex-col gap-2 rounded-md bg-layer-2 text-left select-none",
+		"group/card relative flex cursor-pointer touch-manipulation flex-col gap-2 rounded-md bg-layer-2 text-left select-none",
 		"hover:bg-layer-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color",
 		feature ? "p-3" : "px-3 py-2",
 		!ready && "opacity-55",
@@ -62,7 +75,14 @@
 		open && "outline-2 -outline-offset-2 outline-accent-color"
 	)}
 >
-	<p class={cn("line-clamp-3 break-words", feature ? "text-body-strong" : "text-body")}>
+	<!-- Shown on hover with a mouse; always there on touch, where there's no hover. -->
+	<CardMenu
+		{board}
+		{drag}
+		{card}
+		class="absolute top-1 right-1 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:opacity-100"
+	/>
+	<p class={cn("line-clamp-3 pr-6 break-words", feature ? "text-body-strong" : "text-body")}>
 		{#if card.done}
 			<Icon name="check" class="mr-1 inline size-4 align-[-3px] text-success" aria-label="Done" />
 		{/if}

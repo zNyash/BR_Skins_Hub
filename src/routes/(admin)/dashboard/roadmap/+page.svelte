@@ -98,6 +98,7 @@
 				<BoardColumn
 					label={column.label}
 					list={column.stage}
+					{board}
 					{drag}
 					cards={board.columns[column.stage]}
 					all={board.cards}

@@ -6,11 +6,13 @@
 	import { isReady, progress, type Card, type TreeCard } from "$convex/lib/roadmap";
 	import RoadmapCard from "./roadmap-card.svelte";
 	import { PLACEHOLDER, type BoardDrag } from "../board-drag.svelte";
+	import type { RoadmapBoard } from "../board.svelte";
 	import { matches } from "../search";
 
 	let {
 		label,
 		list,
+		board,
 		drag,
 		cards,
 		all,
@@ -23,6 +25,7 @@
 		label: string;
 		/** Its sortable list id: the stage. */
 		list: string;
+		board: RoadmapBoard;
 		drag: BoardDrag;
 		cards: TreeCard[];
 		/** Every card, for readiness, progress and Needs titles. */
@@ -63,6 +66,7 @@
 					{#if row !== PLACEHOLDER}
 						<RoadmapCard
 							card={row}
+							{board}
 							{drag}
 							ready={isReady(all, row._id)}
 							progress={progress(all, row._id)}

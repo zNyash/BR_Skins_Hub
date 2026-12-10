@@ -14,6 +14,8 @@ export class BoardDrag {
 	over = $state<DragTarget | null>(null);
 	/** A drop onto a loose card waiting for the new feature's name. */
 	naming = $state<{ dragged: string; target: string } | null>(null);
+	/** The card whose ⋯ menu is open; a touch hold released without moving opens it. */
+	menuFor = $state<string | null>(null);
 
 	constructor(private board: RoadmapBoard) {}
 
@@ -52,6 +54,7 @@ export class BoardDrag {
 				});
 			},
 			onOver: (target) => (this.over = target),
+			onPress: (item) => (this.menuFor = item),
 			onTransfer: ({ item, to }) => {
 				const result = dropOp(board.cards, item, to);
 				if (!result) return;
