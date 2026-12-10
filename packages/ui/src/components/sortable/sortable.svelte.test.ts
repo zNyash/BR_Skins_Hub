@@ -107,6 +107,25 @@ describe("sortable grouped mode", () => {
 		expect(onPress).not.toHaveBeenCalled();
 	});
 
+	it("grabbing a card again while its drop still settles keeps the new drag's ghost", async () => {
+		render(Harness, {});
+		const b1 = center("b1");
+		await dragTo("a1", b1.x, b1.y + 40);
+		pointer("pointerup", window, b1.x, b1.y + 40);
+		// Straight away, before the first drop's settle timer runs.
+		const a2 = center("a2");
+		await dragTo("a1", a2.x, a2.y);
+		await wait(300);
+
+		const shell = [...document.body.children].find(
+			(el) => el instanceof HTMLElement && el.style.position === "fixed"
+		);
+		expect(center("a1").el.hasAttribute("data-dragging")).toBe(true);
+		expect(shell?.firstElementChild?.hasAttribute("data-dragging")).toBe(false);
+		window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		pointer("pointerup", window, a2.x, a2.y);
+	});
+
 	it("same-list reorder still uses onMove", async () => {
 		const onMove = vi.fn();
 		render(Harness, { grouped: false, onMove });

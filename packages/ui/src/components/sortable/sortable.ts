@@ -40,7 +40,8 @@ export type SortableOptions = {
 	onEdge?: (direction: -1 | 1) => void;
 };
 
-export const SORTABLE_GHOST_CLASS = "data-dragging:opacity-40 data-dragging:grayscale";
+export const SORTABLE_GHOST_CLASS =
+	"transition-[opacity,filter] duration-fast data-dragging:opacity-40 data-dragging:grayscale";
 
 const ITEM_ATTR = "data-sortable-item";
 const DRAGGING_ATTR = "data-dragging";
@@ -52,9 +53,28 @@ const HANDLE = "[data-sortable-handle]";
 const MOUSE_THRESHOLD_PX = 4;
 const TOUCH_HOLD_MS = 200;
 const TOUCH_SLOP_PX = 8;
-const DROP_MS = 150;
-const LIFT_TRANSFORM = "rotate(-2deg) scale(1.03)";
+// --- Motion ---
+// Tracking has no transition: the copy is the pointer. Lift pivots around where it was grabbed;
+// a touch lift scales a little more so the card shows past the finger.
+const LIFT_MS = 150;
+const LIFT_EASE = "cubic-bezier(0.165, 0.84, 0.44, 1)";
+const LIFT_TRANSFORM = "rotate(-1.5deg) scale(1.03)";
+const LIFT_TRANSFORM_TOUCH = "rotate(-1.5deg) scale(1.06)";
 const LIFT_SHADOW = "0 12px 28px rgb(0 0 0 / 0.45)";
+const NESTING_TRANSFORM = "rotate(0deg) scale(0.9)";
+const NESTING_OPACITY = "0.8";
+// The drag applied force, so the landing overshoots a hair before settling. Cancel has no force
+// behind it: a quick, plain return.
+const SETTLE_MS = 200;
+const SETTLE_EASE = "cubic-bezier(0.34, 1.2, 0.64, 1)";
+const CANCEL_MS = 150;
+const CANCEL_EASE = LIFT_EASE;
+// Reduced motion: tracking stays (the user makes that motion); everything else is a short fade.
+const FADE_MS = 100;
+
+/** The highlight on an item while a dragged card would drop onto it. */
+export const SORTABLE_OVER_CLASS =
+	"transition-[outline-color,scale] duration-fast data-sortable-over:outline-2 data-sortable-over:-outline-offset-2 data-sortable-over:outline-accent-color motion-safe:data-sortable-over:scale-[1.02]";
 const SCROLL_EDGE_PX = 48;
 const SCROLL_MAX_PX = 12;
 const SWITCH_EDGE_PX = 24;
@@ -146,7 +166,10 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 	/** Moved past the slop since the drag started; a touch drag that never did is a press. */
 	let moved = false;
 
+	/** The shell that tracks the pointer; `card` inside it carries the lift. */
 	let copy: HTMLElement | null = null;
+	let card: HTMLElement | null = null;
+	let reduced = false;
 	let offsetX = 0;
 	let offsetY = 0;
 	/** Slot positions in page coordinates, so scrolling during a drag doesn't shift them. */
@@ -292,26 +315,41 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		offsetX = x - rect.left;
 		offsetY = y - rect.top;
 
-		// The floating copy, cloned before the item is marked so it keeps full color.
-		copy = pressed.cloneNode(true) as HTMLElement;
-		copy.removeAttribute(ITEM_ATTR);
+		reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		// The shell moves with a transform written each pointermove and never transitions while
+		// tracking. The card inside is cloned before the item is marked, so it keeps full color.
+		copy = document.createElement("div");
 		Object.assign(copy.style, {
 			position: "fixed",
-			left: `${rect.left}px`,
-			top: `${rect.top}px`,
+			left: "0",
+			top: "0",
 			width: `${rect.width}px`,
 			height: `${rect.height}px`,
-			margin: "0",
 			zIndex: "9999",
 			pointerEvents: "none",
-			cursor: "grabbing",
-			transition: `transform ${DROP_MS}ms ease-out, box-shadow ${DROP_MS}ms ease-out`
+			transform: `translate3d(${rect.left}px, ${rect.top}px, 0)`
 		});
+		card = pressed.cloneNode(true) as HTMLElement;
+		card.removeAttribute(ITEM_ATTR);
+		// A card grabbed again while its last drop still settles is still marked.
+		card.removeAttribute(DRAGGING_ATTR);
+		Object.assign(card.style, {
+			width: "100%",
+			height: "100%",
+			margin: "0",
+			cursor: "grabbing",
+			transformOrigin: `${offsetX}px ${offsetY}px`,
+			transition: ["transform", "box-shadow", "opacity"]
+				.map((p) => `${p} ${LIFT_MS}ms ${LIFT_EASE}`)
+				.join(", ")
+		});
+		copy.appendChild(card);
 		document.body.appendChild(copy);
 		// Next frame, so the transition animates it "popping out".
-		const lifted = copy;
+		const lifted = card;
+		const touch = pointerType === "touch";
 		requestAnimationFrame(() => {
-			lifted.style.transform = LIFT_TRANSFORM;
+			if (!reduced) lifted.style.transform = touch ? LIFT_TRANSFORM_TOUCH : LIFT_TRANSFORM;
 			lifted.style.boxShadow = LIFT_SHADOW;
 		});
 
@@ -327,8 +365,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 
 	function followPointer(x: number, y: number) {
 		if (!copy) return;
-		copy.style.left = `${x - offsetX}px`;
-		copy.style.top = `${y - offsetY}px`;
+		copy.style.transform = `translate3d(${x - offsetX}px, ${y - offsetY}px, 0)`;
 
 		if (!grouped()) {
 			const slot = slotAtPoint(slots, x + scrollX, y + scrollY);
@@ -362,6 +399,12 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 				null)
 			: null;
 		overEl?.setAttribute(OVER_ATTR, "");
+		// Over a nest target the copy shrinks and lets the target show through: "it goes inside".
+		if (card && dragging) {
+			const lift = pointerType === "touch" ? LIFT_TRANSFORM_TOUCH : LIFT_TRANSFORM;
+			card.style.opacity = overEl ? NESTING_OPACITY : "";
+			if (!reduced) card.style.transform = overEl ? NESTING_TRANSFORM : lift;
+		}
 	}
 
 	/** Per frame while a grouped drag runs: scrolls a column near its edge, switches columns at the screen edge. */
@@ -401,9 +444,13 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		frameId = requestAnimationFrame(tick);
 	}
 
-	/** Glides the copy into its landing place, then removes it. */
-	function drop(transfer: DragTarget | null) {
-		const floating = copy;
+	/**
+	 * Glides the copy into its landing place, then removes it. Onto another item it shrinks into
+	 * that item's middle; with reduced motion, or nowhere to land, it fades where it is.
+	 */
+	function drop(transfer: DragTarget | null, cancelled = false) {
+		const shell = copy;
+		const inner = card;
 		const item = pressed;
 		let land: Rect | undefined = slots[current];
 		if (transfer) {
@@ -415,33 +462,39 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 			land = spot ? pageRect(spot) : undefined;
 		}
 
-		if (floating && land) {
-			floating.style.transition = ["left", "top", "transform", "box-shadow", "opacity"]
-				.map((p) => `${p} ${DROP_MS}ms ease-out`)
-				.join(", ");
-			floating.style.left = `${land.left - scrollX}px`;
-			floating.style.top = `${land.top - scrollY}px`;
-			floating.style.transform = "none";
-			floating.style.boxShadow = "none";
-			if (transfer?.kind === "onto") floating.style.opacity = "0";
-		} else if (floating) {
-			floating.style.transition = `opacity ${DROP_MS}ms ease-out`;
-			floating.style.opacity = "0";
+		const ms = reduced || !land ? FADE_MS : cancelled ? CANCEL_MS : SETTLE_MS;
+		if (shell && inner) {
+			if (reduced || !land) {
+				shell.style.transition = `opacity ${ms}ms ease-out`;
+				shell.style.opacity = "0";
+			} else {
+				const ease = cancelled ? CANCEL_EASE : SETTLE_EASE;
+				const onto = transfer?.kind === "onto";
+				const x = land.left - scrollX + (onto ? land.width / 2 - shell.offsetWidth / 2 : 0);
+				const y = land.top - scrollY + (onto ? land.height / 2 - shell.offsetHeight / 2 : 0);
+				shell.style.transition = `transform ${ms}ms ${ease}, opacity ${ms}ms ease-out`;
+				shell.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+				inner.style.transition = `transform ${ms}ms ${ease}, box-shadow ${ms}ms ease-out`;
+				inner.style.transform = onto ? "scale(0.6)" : "none";
+				inner.style.boxShadow = "none";
+				if (onto) shell.style.opacity = "0";
+			}
 		}
 		setTimeout(() => {
-			floating?.remove();
-			item?.removeAttribute(DRAGGING_ATTR);
-		}, DROP_MS);
+			shell?.remove();
+			// Unless it was grabbed again meanwhile: that drag owns the mark now.
+			if (item !== pressed) item?.removeAttribute(DRAGGING_ATTR);
+		}, ms);
 
 		if (grouped()) options.onOver?.(null, draggedId);
-		copy = null; // `reset` must not remove it before the glide ends
+		copy = card = null; // `reset` must not remove it before the glide ends
 		reset();
 	}
 
 	function cancel() {
 		if (!dragging) return reset();
 		if (current !== origin) moveTo(origin);
-		drop(null);
+		drop(null, true);
 	}
 
 	/** The click that follows a drag's pointerup would otherwise land on whatever is under the pointer. */
@@ -461,7 +514,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		if (pressed && !dragging) pressed.removeAttribute(DRAGGING_ATTR);
 		setOver(null);
 		pressed = null;
-		copy = null;
+		copy = card = null;
 		pointerId = -1;
 		dragging = false;
 		moved = false;
