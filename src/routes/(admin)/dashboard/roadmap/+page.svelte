@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { invalidate } from "$app/navigation";
+	import { invalidate, pushState, replaceState } from "$app/navigation";
+	import { page } from "$app/state";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
 	import BoardColumn from "./components/board-column.svelte";
+	import CardDrawer from "./components/card-drawer.svelte";
 	import ShippedStrip from "./components/shipped-strip.svelte";
 	import { RoadmapBoard } from "./board.svelte";
 	import type { Stage } from "$convex/lib/roadmap";
@@ -20,14 +22,33 @@
 	// svelte-ignore state_referenced_locally
 	const board = new RoadmapBoard(data.cards);
 	let query = $state("");
-	let openId = $state<string | null>(null);
 	let shippedOpen = $state(false);
 	let drafting = $state(false);
 	let draft = $state("");
 
-	function openCard(id: string) {
-		openId = id;
+	// The open card lives in ?card=, set with shallow routing: a link opens it directly, Back
+	// closes it (the phone's back gesture too) and the board never remounts.
+	const openId = $derived(page.url.searchParams.get("card"));
+
+	function cardUrl(id: string | null) {
+		const url = new URL(page.url);
+		if (id) url.searchParams.set("card", id);
+		else url.searchParams.delete("card");
+		return url;
 	}
+
+	// Only this page's query string changes; there's no route to resolve().
+	/* eslint-disable svelte/no-navigation-without-resolve */
+	function openCard(id: string) {
+		if (openId) replaceState(cardUrl(id), page.state);
+		else pushState(cardUrl(id), { cardOpened: true });
+	}
+
+	function closeCard() {
+		if (page.state.cardOpened) history.back();
+		else replaceState(cardUrl(null), {});
+	}
+	/* eslint-enable svelte/no-navigation-without-resolve */
 
 	function addIdea() {
 		const title = draft.trim();
@@ -103,3 +124,5 @@
 		<ShippedStrip cards={board.columns.shipped} bind:expanded={shippedOpen} onOpen={openCard} />
 	</div>
 </div>
+
+<CardDrawer {board} id={openId} onClose={closeCard} onOpen={openCard} />
