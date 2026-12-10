@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { flip } from "svelte/animate";
 	import type { Id } from "$convex/_generated/dataModel";
-	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "$lib/actions/sortable";
+	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "@brskins/ui/sortable";
 	import { cn } from "@brskins/ui/utils";
 	import type { SkinWithPlayers } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";

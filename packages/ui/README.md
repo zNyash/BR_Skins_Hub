@@ -7,7 +7,7 @@ BR Skins Hub's UI library: a Bun workspace package, consumed as source (no build
 | Import                          | What                                                                                                                      | Lives in                 |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | `@brskins/ui/primitives/<name>` | shadcn-svelte primitives (button, dialog, select…)                                                                        | `src/primitives/<name>/` |
-| `@brskins/ui/<name>`            | Generic components built on the primitives (card, popover, icon, confirm-dialog…)                                         | `src/components/<name>/` |
+| `@brskins/ui/<name>`            | Generic components built on the primitives (card, popover, icon, confirm-dialog, sortable…)                               | `src/components/<name>/` |
 | `@brskins/ui/theme.css`         | Design tokens (`--hue`, layers, accent, radii, type scale, motion) and shared utilities                                   | `src/theme.css`          |
 | (imported by `theme.css`)       | Generated palette, alias, radius and motion variables; paste the output of `/dashboard/theme` over it, don't edit by hand | `src/tokens.css`         |
 | `@brskins/ui/utils`             | `cn`, `tv`, `WithElementRef` and friends                                                                                  | `src/lib/utils.ts`       |
@@ -31,3 +31,9 @@ From this folder: `bunx shadcn-svelte@latest add <name>`. `components.json` and 
 Make `src/components/<name>/` with `<name>.svelte`, an `index.ts` (`export { default as <Name> } from "./<name>.svelte";`) and its tests. Import primitives through `@brskins/ui/primitives/...` and sibling components through `../<name>`. Never import from the app (`$lib`, `$comp`, `$app`, `$convex`).
 
 The contract, checked by `src/components/contract.svelte.test.ts`: a component with a single root element accepts `class` (merged with `cn`), forwards other props to the root, and exposes it as a bindable `ref`.
+
+## Sortable lists
+
+`use:sortable` on the list; each row is one element with `data-sortable-item` (its id in grouped mode), `animate:flip={{ duration: 150 }}` and `SORTABLE_GHOST_CLASS`. Rows that take drops onto them also get `SORTABLE_OVER_CLASS`.
+
+Grouped mode (`group` + `list`) shows a slot in the list a card is heading to. Svelte only lets `animate:` sit on the direct child of a keyed `{#each}`, so the slot is an entry of the rendered list, not an element beside it: splice a placeholder key in at `onOver`'s index and render that row with `data-sortable-placeholder` instead of `data-sortable-item`. Commit in `onTransfer`, matching the item by id. An empty list needs a min-height, or nothing can land in it.

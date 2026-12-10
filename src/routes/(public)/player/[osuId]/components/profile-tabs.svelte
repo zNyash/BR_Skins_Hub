@@ -6,7 +6,7 @@
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
-	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "$lib/actions/sortable";
+	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "@brskins/ui/sortable";
 	import { request } from "$lib/api";
 	import { cn } from "@brskins/ui/utils";
 	import { hasSetup, type CardId } from "$lib/setup/setup";

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { moveVisible } from "$lib/actions/sortable";
+	import { moveVisible } from "@brskins/ui/sortable";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Card } from "@brskins/ui/card";
