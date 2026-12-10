@@ -6,7 +6,9 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import BoardColumn from "./components/board-column.svelte";
 	import CardDrawer from "./components/card-drawer.svelte";
+	import GroupNameDialog from "./components/group-name-dialog.svelte";
 	import ShippedStrip from "./components/shipped-strip.svelte";
+	import { BoardDrag } from "./board-drag.svelte";
 	import { RoadmapBoard } from "./board.svelte";
 	import type { Stage } from "$convex/lib/roadmap";
 
@@ -21,6 +23,7 @@
 
 	// svelte-ignore state_referenced_locally
 	const board = new RoadmapBoard(data.cards);
+	const drag = new BoardDrag(board);
 	let query = $state("");
 	let shippedOpen = $state(false);
 	let drafting = $state(false);
@@ -94,6 +97,8 @@
 			<div class="flex min-h-0 min-w-64 flex-1">
 				<BoardColumn
 					label={column.label}
+					list={column.stage}
+					{drag}
 					cards={board.columns[column.stage]}
 					all={board.cards}
 					{query}
@@ -125,4 +130,5 @@
 	</div>
 </div>
 
-<CardDrawer {board} id={openId} onClose={closeCard} onOpen={openCard} />
+<CardDrawer {board} {drag} id={openId} onClose={closeCard} onOpen={openCard} />
+<GroupNameDialog {board} {drag} />

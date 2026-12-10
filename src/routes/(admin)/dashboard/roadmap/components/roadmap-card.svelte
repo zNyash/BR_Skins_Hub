@@ -1,14 +1,18 @@
 <script lang="ts">
 	import { Icon } from "@brskins/ui/icon";
-	import { SORTABLE_GHOST_CLASS, SORTABLE_OVER_CLASS } from "@brskins/ui/sortable";
+	import { flip } from "svelte/animate";
+	import { SORTABLE_GHOST_CLASS, SORTABLE_OVER_CLASS, sortable } from "@brskins/ui/sortable";
 	import { cn } from "@brskins/ui/utils";
 	import type { TreeCard } from "$convex/lib/roadmap";
+	import { PLACEHOLDER, type BoardDrag } from "../board-drag.svelte";
+	import { insideList } from "../drag";
 
 	const REPO_PULL = "https://github.com/zNyash/BR_Skins_Hub/pull/";
 	const chip = "rounded-sm bg-layer-3 px-2 text-caption leading-5 text-text-muted tabular-nums";
 
 	let {
 		card,
+		drag,
 		ready,
 		progress,
 		needs,
@@ -17,6 +21,7 @@
 		onOpen
 	}: {
 		card: TreeCard;
+		drag: BoardDrag;
 		ready: boolean;
 		progress: { done: number; total: number; parts: number };
 		/** Titles of the cards this one waits on. */
@@ -43,7 +48,6 @@
 </script>
 
 <div
-	data-sortable-item={card._id}
 	role="button"
 	tabindex="0"
 	aria-label="Open {card.title}"
@@ -55,9 +59,7 @@
 		feature ? "p-3" : "px-3 py-2",
 		!ready && "opacity-55",
 		faded && "opacity-30",
-		open && "outline-2 -outline-offset-2 outline-accent-color",
-		SORTABLE_GHOST_CLASS,
-		SORTABLE_OVER_CLASS
+		open && "outline-2 -outline-offset-2 outline-accent-color"
 	)}
 >
 	<p class={cn("line-clamp-3 break-words", feature ? "text-body-strong" : "text-body")}>
@@ -106,10 +108,24 @@
 	{/if}
 
 	{#if feature && card.show_inside}
-		<ul class="flex flex-col gap-1">
-			{#each card.children as child (child._id)}
-				<li class="flex items-center gap-2 rounded-sm bg-layer-1 px-2 py-1 text-caption">
-					{#if child.children.length}
+		{@const list = insideList(card._id)}
+		<ul class="flex min-h-6 flex-col gap-1" use:sortable={drag.options(list, () => card.children)}>
+			{#each drag.rows(list, card.children) as child (child === PLACEHOLDER ? PLACEHOLDER : child._id)}
+				<li
+					animate:flip={{ duration: 150 }}
+					data-sortable-item={child === PLACEHOLDER ? undefined : child._id}
+					data-sortable-placeholder={child === PLACEHOLDER || undefined}
+					class={child === PLACEHOLDER
+						? "h-6 rounded-sm border border-dashed border-layer-5"
+						: cn(
+								"flex items-center gap-2 rounded-sm bg-layer-1 px-2 py-1 text-caption",
+								SORTABLE_GHOST_CLASS,
+								SORTABLE_OVER_CLASS
+							)}
+				>
+					{#if child === PLACEHOLDER}
+						<!-- the slot a dragged card would land in -->
+					{:else if child.children.length}
 						<span class="min-w-0 flex-1 truncate text-text">{child.title}</span>
 						<span class="text-text-muted tabular-nums">
 							{child.children.filter((c) => c.done).length}/{child.children.length}

@@ -19,6 +19,7 @@
 	} from "$convex/lib/roadmap";
 	import { getDashboardLayout } from "../../context";
 	import InsideList from "./inside-list.svelte";
+	import type { BoardDrag } from "../board-drag.svelte";
 	import type { CardPatch, RoadmapBoard } from "../board.svelte";
 
 	const STAGE_LABEL: Record<Stage, string> = {
@@ -32,11 +33,13 @@
 
 	let {
 		board,
+		drag,
 		id,
 		onClose,
 		onOpen
 	}: {
 		board: RoadmapBoard;
+		drag: BoardDrag;
 		id: string | null;
 		onClose: () => void;
 		onOpen: (id: string) => void;
@@ -244,7 +247,7 @@
 						· {counts.done}/{counts.total} done</span
 					>{/if}
 			</span>
-			<InsideList {board} parent={c} items={children} {onOpen} />
+			<InsideList {board} {drag} parent={c} items={children} {onOpen} />
 		</div>
 
 		<label class="flex flex-col gap-1">
