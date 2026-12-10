@@ -8,6 +8,7 @@
 		{ href: resolve("/dashboard/players"), label: "Players", icon: "users" },
 		{ href: resolve("/dashboard/skins"), label: "Skins", icon: "palette" },
 		{ href: resolve("/dashboard/devices"), label: "Devices", icon: "cpu" },
+		{ href: resolve("/dashboard/roadmap"), label: "Roadmap", icon: "kanban" },
 		{ href: resolve("/dashboard/theme"), label: "Theme", icon: "swatch-book" }
 	];
 
@@ -17,7 +18,7 @@
 
 <nav
 	aria-label="Dashboard"
-	class="grid shrink-0 grid-cols-5 bg-layer-1 pb-[env(safe-area-inset-bottom)]"
+	class="grid shrink-0 grid-cols-6 bg-layer-1 pb-[env(safe-area-inset-bottom)]"
 >
 	{#each tabs as tab (tab.href)}
 		<a

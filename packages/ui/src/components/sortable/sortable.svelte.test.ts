@@ -64,7 +64,20 @@ describe("sortable grouped mode", () => {
 		});
 	});
 
-	it("drop onto an item reports onto", async () => {
+	it("drop onto an item reports onto once the pointer has rested on it", async () => {
+		const onTransfer = vi.fn();
+		render(Harness, { onTransfer });
+		const b1 = center("b1");
+		await dragTo("a1", b1.x, b1.y);
+		await wait(400);
+		pointer("pointerup", window, b1.x, b1.y);
+		await wait(300);
+
+		expect(onTransfer).toHaveBeenCalledOnce();
+		expect(onTransfer.mock.calls[0][0].to).toMatchObject({ kind: "onto", item: "b1" });
+	});
+
+	it("passing over an item without resting on it stays a move between items", async () => {
 		const onTransfer = vi.fn();
 		render(Harness, { onTransfer });
 		const b1 = center("b1");
@@ -72,8 +85,7 @@ describe("sortable grouped mode", () => {
 		pointer("pointerup", window, b1.x, b1.y);
 		await wait(300);
 
-		expect(onTransfer).toHaveBeenCalledOnce();
-		expect(onTransfer.mock.calls[0][0].to).toMatchObject({ kind: "onto", item: "b1" });
+		expect(onTransfer.mock.calls[0][0].to).toMatchObject({ kind: "between", list: "B" });
 	});
 
 	it("Escape returns the card and reports nothing", async () => {
@@ -192,6 +204,23 @@ describe("sortable grouped mode", () => {
 		pointer("pointerup", window, a4.x, a4.y, "touch");
 
 		expect(onPress).not.toHaveBeenCalled();
+	});
+
+	it("a list revealed in onStart takes drops, and onEnd runs once the drop has landed", async () => {
+		const onTransfer = vi.fn();
+		render(Harness, { reveal: true, onTransfer });
+		const a1 = center("a1");
+		// B is zero-wide until the drag starts; it then sits right of A.
+		await dragTo("a1", a1.x + 240, a1.y + 60);
+		const board = document.querySelector<HTMLElement>('[data-testid="list-B"]')!;
+		expect(board.getBoundingClientRect().width).toBe(200);
+		pointer("pointerup", window, a1.x + 240, a1.y + 60);
+		await wait(300);
+
+		expect(onTransfer).toHaveBeenCalledWith(
+			expect.objectContaining({ to: expect.objectContaining({ list: "B" }) })
+		);
+		expect(board.getBoundingClientRect().width).toBe(0);
 	});
 
 	it("same-list reorder still uses onMove", async () => {

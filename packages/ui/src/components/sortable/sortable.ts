@@ -38,6 +38,13 @@ export type SortableOptions = {
 	onPress?: (item: string, element: HTMLElement) => void;
 	/** The pointer was held at the viewport's left or right edge (e.g. to show the next column). */
 	onEdge?: (direction: -1 | 1) => void;
+	/**
+	 * A drag is starting, before the lists are measured: lists revealed here (call `flushSync`
+	 * so the DOM is updated) take drops. Lists that change size later aren't re-measured.
+	 */
+	onStart?: (item: string) => void;
+	/** The drag is over and the card has landed (or gone home). */
+	onEnd?: () => void;
 };
 
 export const SORTABLE_GHOST_CLASS =
@@ -79,6 +86,8 @@ const SCROLL_EDGE_PX = 48;
 const SCROLL_MAX_PX = 12;
 const SWITCH_EDGE_PX = 24;
 const SWITCH_HOLD_MS = 500;
+/** Dropping onto an item is the second choice: the pointer has to rest on it this long first. */
+const NEST_DELAY_MS = 300;
 
 /** Mounted grouped lists, so a drag can measure every list it may land in. */
 const groups = new Map<string, Map<HTMLElement, () => SortableOptions>>();
@@ -225,6 +234,10 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 	let overEl: HTMLElement | null = null;
 	let frameId = 0;
 	let edgeSince = 0;
+	/** The item the pointer is resting on, and since when, for the nest delay. */
+	let restingOn = "";
+	let restingSince = 0;
+	let restTimer: ReturnType<typeof setTimeout> | undefined;
 	let edgeDir: -1 | 0 | 1 = 0;
 
 	const grouped = () => !!options.group && !!options.list;
@@ -382,6 +395,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		origin = current = list.indexOf(pressed);
 		if (origin === -1) return reset();
 		draggedId = pressed.getAttribute(ITEM_ATTR) ?? "";
+		options.onStart?.(draggedId);
 		measure();
 
 		const rect = pressed.getBoundingClientRect();
@@ -450,7 +464,24 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 			return;
 		}
 
-		const next = findTarget(geometry(), x + scrollX, y + scrollY, draggedId, options.canNest);
+		const lists = geometry();
+		let next = findTarget(lists, x + scrollX, y + scrollY, draggedId, options.canNest);
+		// Moving past items is the main thing a drag does: only a pause on one nests into it.
+		if (next?.kind === "onto") {
+			if (next.item !== restingOn) {
+				restingOn = next.item;
+				restingSince = performance.now();
+				// Re-checks once the delay has passed, even if the pointer doesn't move again.
+				clearTimeout(restTimer);
+				restTimer = setTimeout(() => dragging && followPointer(lastX, lastY), NEST_DELAY_MS + 16);
+			}
+			if (performance.now() - restingSince < NEST_DELAY_MS) {
+				next = findTarget(lists, x + scrollX, y + scrollY, draggedId);
+			}
+		} else {
+			restingOn = "";
+			clearTimeout(restTimer);
+		}
 		if (next && inOrigin(next)) {
 			// Home list: reorder live, the same as without a group.
 			if (next.index !== current) moveTo(next.index);
@@ -553,6 +584,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 			}
 		}
 		const onOver = grouped() ? options.onOver : undefined;
+		const onEnd = options.onEnd;
 		const id = draggedId;
 		setTimeout(() => {
 			shell?.remove();
@@ -563,6 +595,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 				landed?.();
 				onOver?.(null, id);
 			}
+			onEnd?.();
 		}, ms);
 
 		if (!transfer) onOver?.(null, id);
@@ -600,6 +633,8 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		slots = [];
 		measured = [];
 		target = null;
+		restingOn = "";
+		clearTimeout(restTimer);
 		edgeDir = 0;
 		document.body.style.userSelect = "";
 		document.body.style.cursor = "";
