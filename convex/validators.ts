@@ -186,5 +186,6 @@ export const roadmapFields = {
 	pr: v.optional(v.number()),
 	needs: v.optional(v.array(v.id("roadmapCards"))),
 	done: v.optional(v.boolean()),
-	show_inside: v.optional(v.boolean())
+	show_inside: v.optional(v.boolean()),
+	icon: v.optional(v.string())
 };

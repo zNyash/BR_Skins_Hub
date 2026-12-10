@@ -194,6 +194,23 @@ describe("sortable grouped mode", () => {
 		expect(onPress).not.toHaveBeenCalled();
 	});
 
+	it("a list revealed in onStart takes drops, and onEnd runs once the drop has landed", async () => {
+		const onTransfer = vi.fn();
+		render(Harness, { reveal: true, onTransfer });
+		const a1 = center("a1");
+		// B is zero-wide until the drag starts; it then sits right of A.
+		await dragTo("a1", a1.x + 240, a1.y + 60);
+		const board = document.querySelector<HTMLElement>('[data-testid="list-B"]')!;
+		expect(board.getBoundingClientRect().width).toBe(200);
+		pointer("pointerup", window, a1.x + 240, a1.y + 60);
+		await wait(300);
+
+		expect(onTransfer).toHaveBeenCalledWith(
+			expect.objectContaining({ to: expect.objectContaining({ list: "B" }) })
+		);
+		expect(board.getBoundingClientRect().width).toBe(0);
+	});
+
 	it("same-list reorder still uses onMove", async () => {
 		const onMove = vi.fn();
 		render(Harness, { grouped: false, onMove });

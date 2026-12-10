@@ -1,3 +1,4 @@
+import { flushSync } from "svelte";
 import type { DragTarget, SortableOptions } from "@brskins/ui/sortable";
 import { groupPlan, type Card } from "$convex/lib/roadmap";
 import { dropOp, rankAt } from "./drag";
@@ -16,6 +17,10 @@ export class BoardDrag {
 	naming = $state<{ dragged: string; target: string } | null>(null);
 	/** The card whose ⋯ menu is open; a touch hold released without moving opens it. */
 	menuFor = $state<string | null>(null);
+	/** A card is being dragged: empty columns open up so they can take it. */
+	active = $state(false);
+	/** The dragged card's height, so the landing slot is the size of what lands there. */
+	draggedHeight = $state(48);
 	/** Shows the next column when a dragged card is held at the screen's edge (phone). */
 	edge: ((direction: -1 | 1) => void) | null = null;
 
@@ -58,6 +63,14 @@ export class BoardDrag {
 			onOver: (target) => (this.over = target),
 			onPress: (item) => (this.menuFor = item),
 			onEdge: (direction) => this.edge?.(direction),
+			onStart: (item) => {
+				// Synchronously, so the opened columns are in the DOM when the lists are measured.
+				flushSync(() => (this.active = true));
+				// After the columns opened: the card may have narrowed and grown taller.
+				const el = document.querySelector(`[data-sortable-item="${CSS.escape(item)}"]`);
+				this.draggedHeight = el?.getBoundingClientRect().height || 48;
+			},
+			onEnd: () => (this.active = false),
 			onTransfer: ({ item, to }) => {
 				const result = dropOp(board.cards, item, to);
 				if (!result) return;

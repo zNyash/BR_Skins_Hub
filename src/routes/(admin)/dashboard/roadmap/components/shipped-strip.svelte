@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { formatDay } from "@brskins/ui/dates";
 	import { Icon } from "@brskins/ui/icon";
+	import { LucideIcon } from "@brskins/ui/lucide-icon";
 	import type { TreeCard } from "$convex/lib/roadmap";
 
 	let {
@@ -45,7 +46,11 @@
 						class="flex w-full items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-layer-2"
 						onclick={() => onOpen(card._id)}
 					>
-						<Icon name="check" class="mt-0.5 size-4 shrink-0 text-success" />
+						{#if card.icon}
+							<LucideIcon name={card.icon} class="mt-0.5 size-4 shrink-0 text-success" />
+						{:else}
+							<Icon name="check" class="mt-0.5 size-4 shrink-0 text-success" />
+						{/if}
 						<span class="min-w-0 flex-1">
 							<span class="line-clamp-2 text-body break-words">{card.title}</span>
 							{#if card.shipped_at}

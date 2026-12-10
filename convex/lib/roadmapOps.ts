@@ -11,6 +11,7 @@ import {
 	canPlace,
 	deletionPlan,
 	groupPlan,
+	isIconName,
 	isReady,
 	progress,
 	stageChange,
@@ -45,7 +46,8 @@ export const updateArgs = {
 		pr: clearable(v.number()),
 		needs: v.optional(v.array(cardId)),
 		done: v.optional(v.boolean()),
-		show_inside: v.optional(v.boolean())
+		show_inside: v.optional(v.boolean()),
+		icon: clearable(v.string())
 	})
 };
 export const moveArgs = {
@@ -103,6 +105,7 @@ export async function create(
 export async function update(ctx: MutationCtx, { id, patch }: ObjectType<typeof updateArgs>) {
 	await getCard(ctx, id);
 	if (patch.title !== undefined && !patch.title.trim()) fail(400, "Title is required");
+	if (patch.icon && !isIconName(patch.icon)) fail(400, "Icon must be a Lucide icon name");
 	if (patch.needs) {
 		if (patch.needs.includes(id)) fail(400, "A card can't need itself");
 		for (const need of patch.needs) await getCard(ctx, need);

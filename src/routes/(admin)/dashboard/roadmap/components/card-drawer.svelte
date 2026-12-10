@@ -18,6 +18,7 @@
 		type Stage
 	} from "$convex/lib/roadmap";
 	import { getDashboardLayout } from "../../context";
+	import IconPicker from "./icon-picker.svelte";
 	import InsideList from "./inside-list.svelte";
 	import type { BoardDrag } from "../board-drag.svelte";
 	import type { CardPatch, RoadmapBoard } from "../board.svelte";
@@ -198,14 +199,17 @@
 			</span>
 		</div>
 
-		<textarea
-			bind:value={text.title}
-			rows="1"
-			aria-label="Title"
-			class="-mx-2 field-sizing-content resize-none rounded-md bg-transparent px-2 py-1 text-section-title outline-none hover:bg-layer-2 focus:bg-layer-2"
-			{...field("title")}
-			onkeydown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())}
-		></textarea>
+		<div class="flex items-start gap-2">
+			<IconPicker icon={c.icon} onPick={(icon) => save({ icon })} />
+			<textarea
+				bind:value={text.title}
+				rows="1"
+				aria-label="Title"
+				class="field-sizing-content resize-none rounded-md bg-transparent px-2 py-1 text-section-title outline-none hover:bg-layer-2 focus:bg-layer-2"
+				{...field("title")}
+				onkeydown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())}
+			></textarea>
+		</div>
 
 		<label class="flex flex-col gap-1">
 			<span class={label}>Summary</span>

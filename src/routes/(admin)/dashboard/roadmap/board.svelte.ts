@@ -23,6 +23,7 @@ export type CardPatch = {
 	needs?: string[];
 	done?: boolean;
 	show_inside?: boolean;
+	icon?: string | null;
 };
 
 /** One change to the board. `tempId` names a card the server hasn't created yet. */

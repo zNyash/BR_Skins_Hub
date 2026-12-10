@@ -38,6 +38,13 @@ export type SortableOptions = {
 	onPress?: (item: string, element: HTMLElement) => void;
 	/** The pointer was held at the viewport's left or right edge (e.g. to show the next column). */
 	onEdge?: (direction: -1 | 1) => void;
+	/**
+	 * A drag is starting, before the lists are measured: lists revealed here (call `flushSync`
+	 * so the DOM is updated) take drops. Lists that change size later aren't re-measured.
+	 */
+	onStart?: (item: string) => void;
+	/** The drag is over and the card has landed (or gone home). */
+	onEnd?: () => void;
 };
 
 export const SORTABLE_GHOST_CLASS =
@@ -382,6 +389,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		origin = current = list.indexOf(pressed);
 		if (origin === -1) return reset();
 		draggedId = pressed.getAttribute(ITEM_ATTR) ?? "";
+		options.onStart?.(draggedId);
 		measure();
 
 		const rect = pressed.getBoundingClientRect();
@@ -553,6 +561,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 			}
 		}
 		const onOver = grouped() ? options.onOver : undefined;
+		const onEnd = options.onEnd;
 		const id = draggedId;
 		setTimeout(() => {
 			shell?.remove();
@@ -563,6 +572,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 				landed?.();
 				onOver?.(null, id);
 			}
+			onEnd?.();
 		}, ms);
 
 		if (!transfer) onOver?.(null, id);

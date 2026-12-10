@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { SIZES, STAGES } from "$convex/lib/roadmap";
+import { SIZES, STAGES, isIconName } from "$convex/lib/roadmap";
 import { convexId, trimmedString } from "$lib/server/schemas";
 import type { Id } from "$convex/_generated/dataModel";
 
@@ -31,7 +31,8 @@ export const UpdateBody = v.object({
 	pr: v.nullish(v.pipe(v.number(), v.integer("must be a whole number"), v.minValue(1))),
 	needs: v.optional(v.array(cardId)),
 	done: v.optional(v.boolean()),
-	show_inside: v.optional(v.boolean())
+	show_inside: v.optional(v.boolean()),
+	icon: v.nullish(v.pipe(v.string(), v.check(isIconName, "must be a Lucide icon name")))
 });
 
 export const MoveBody = v.object({

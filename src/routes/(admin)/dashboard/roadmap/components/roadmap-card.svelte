@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Icon } from "@brskins/ui/icon";
+	import { LucideIcon } from "@brskins/ui/lucide-icon";
 	import { flip } from "svelte/animate";
 	import { SORTABLE_GHOST_CLASS, SORTABLE_OVER_CLASS, sortable } from "@brskins/ui/sortable";
 	import { cn } from "@brskins/ui/utils";
@@ -83,6 +84,9 @@
 		class="absolute top-1 right-1 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:opacity-100"
 	/>
 	<p class={cn("line-clamp-3 pr-6 break-words", feature ? "text-body-strong" : "text-body")}>
+		{#if card.icon}
+			<LucideIcon name={card.icon} class="mr-1 inline size-4 align-[-3px] text-text-muted" />
+		{/if}
 		{#if card.done}
 			<Icon name="check" class="mr-1 inline size-4 align-[-3px] text-success" aria-label="Done" />
 		{/if}

@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { flushSync } from "svelte";
 	import { sortable, type SortableOptions } from "../sortable";
 
 	let {
 		grouped = true,
 		nested = false,
 		scrollable = false,
+		reveal = false,
 		onMove = () => {},
 		onOver,
 		onTransfer,
@@ -15,6 +17,8 @@
 		nested?: boolean;
 		/** List A gets eight items and scrolls inside a 200px column. */
 		scrollable?: boolean;
+		/** List B is collapsed to nothing until a drag starts (onStart), and again after (onEnd). */
+		reveal?: boolean;
 		onMove?: SortableOptions["onMove"];
 		onOver?: SortableOptions["onOver"];
 		onTransfer?: SortableOptions["onTransfer"];
@@ -26,17 +30,32 @@
 		A: scrollable ? ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"] : ["a1", "a2", "a3"],
 		B: ["b1"]
 	};
+	let dragging = $state(false);
 	// Only B's item takes drops onto it.
 	const canNest = (_dragged: string, target: string) => target === "b1";
 	const opts = (list: string): SortableOptions =>
-		grouped ? { group: "g", list, canNest, onMove, onOver, onTransfer, onPress } : { onMove };
+		grouped
+			? {
+					group: "g",
+					list,
+					canNest,
+					onMove,
+					onOver,
+					onTransfer,
+					onPress,
+					onStart: () => flushSync(() => (dragging = true)),
+					onEnd: () => (dragging = false)
+				}
+			: { onMove };
 </script>
 
-<div style="display:flex;gap:40px;padding:20px">
+<div style="display:flex;gap:40px;padding:20px" data-testid="board">
 	{#each Object.entries(lists) as [id, items] (id)}
 		<div
 			data-testid="list-{id}"
-			style="width:200px;display:flex;flex-direction:column;gap:4px;{scrollable && id === 'A'
+			style="width:{reveal && id === 'B' && !dragging
+				? '0;overflow:hidden'
+				: '200px'};flex:none;display:flex;flex-direction:column;gap:4px;{scrollable && id === 'A'
 				? 'max-height:200px;overflow-y:auto'
 				: 'min-height:200px'}"
 			use:sortable={opts(id)}

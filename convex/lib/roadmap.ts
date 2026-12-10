@@ -24,6 +24,8 @@ export type Card = {
 	done?: boolean;
 	done_at?: number;
 	show_inside?: boolean;
+	/** A Lucide icon name shown before the title. */
+	icon?: string;
 	created_at?: number;
 	shipped_at?: number;
 };
@@ -309,4 +311,9 @@ export function mapArtifact(
 			Object.entries(r.card).filter(([, v]) => v !== undefined)
 		) as ImportRow["card"]
 	}));
+}
+
+/** A Lucide icon name, like "git-pull-request": lowercase words joined by dashes. */
+export function isIconName(name: string): boolean {
+	return /^[a-z0-9]+(-[a-z0-9]+)*$/.test(name);
 }

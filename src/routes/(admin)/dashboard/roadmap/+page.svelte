@@ -3,6 +3,7 @@
 	import { page } from "$app/state";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
+	import { seedLucide } from "@brskins/ui/lucide-icon";
 	import { Input } from "@brskins/ui/primitives/input";
 	import { cn } from "@brskins/ui/utils";
 	import BoardColumn from "./components/board-column.svelte";
@@ -15,11 +16,11 @@
 	import { getDashboardLayout } from "../context";
 	import type { Stage } from "$convex/lib/roadmap";
 
-	const COLUMNS: { stage: Exclude<Stage, "shipped">; label: string }[] = [
-		{ stage: "ideas", label: "Ideas" },
-		{ stage: "backlog", label: "Backlog" },
-		{ stage: "planning", label: "Planning" },
-		{ stage: "building", label: "Building" }
+	const COLUMNS: { stage: Exclude<Stage, "shipped">; label: string; icon: string }[] = [
+		{ stage: "ideas", label: "Ideas", icon: "lightbulb" },
+		{ stage: "backlog", label: "Backlog", icon: "inbox" },
+		{ stage: "planning", label: "Planning", icon: "pencil-ruler" },
+		{ stage: "building", label: "Building", icon: "hammer" }
 	];
 
 	let { data } = $props();
@@ -28,6 +29,8 @@
 
 	// svelte-ignore state_referenced_locally
 	const board = new RoadmapBoard(data.cards);
+	// svelte-ignore state_referenced_locally
+	seedLucide(data.icons);
 	const drag = new BoardDrag(board);
 	let query = $state("");
 	let shippedOpen = $state(false);
@@ -103,6 +106,7 @@
 
 	// A fresh load (a save that came back, another device, the CLI) replaces the local board.
 	$effect(() => board.reset(data.cards));
+	$effect(() => seedLucide(data.icons));
 </script>
 
 <svelte:window onfocus={() => invalidate("app:roadmap")} />
@@ -163,14 +167,26 @@
 		)}
 	>
 		{#each COLUMNS as column (column.stage)}
+			<!-- On desktop an empty column folds to a strip, and opens while a card is dragged. -->
+			{@const collapsed =
+				layout.isDesktop &&
+				!drag.active &&
+				board.columns[column.stage].length === 0 &&
+				!(column.stage === "ideas" && drafting)}
 			<div
 				class={cn(
 					"flex min-h-0",
-					layout.isDesktop ? "min-w-64 flex-1" : "w-full shrink-0 snap-start"
+					!layout.isDesktop
+						? "w-full shrink-0 snap-start"
+						: collapsed
+							? "shrink-0"
+							: "min-w-64 flex-1"
 				)}
 			>
 				<BoardColumn
 					label={column.label}
+					icon={column.icon}
+					{collapsed}
 					list={column.stage}
 					{board}
 					{drag}
