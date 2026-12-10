@@ -40,7 +40,7 @@
 	const feature = $derived(card.children.length > 0);
 	const count = $derived(
 		progress.parts
-			? `${progress.parts} parts · ${progress.done}/${progress.total}`
+			? `${progress.parts} ${progress.parts === 1 ? "part" : "parts"} · ${progress.done}/${progress.total}`
 			: `${progress.done}/${progress.total}`
 	);
 
