@@ -7,7 +7,7 @@ BR Skins Hub's UI library: a Bun workspace package, consumed as source (no build
 | Import                          | What                                                                                                                      | Lives in                 |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | `@brskins/ui/primitives/<name>` | shadcn-svelte primitives (button, dialog, select…)                                                                        | `src/primitives/<name>/` |
-| `@brskins/ui/<name>`            | Generic components built on the primitives (card, popover, icon, confirm-dialog…)                                         | `src/components/<name>/` |
+| `@brskins/ui/<name>`            | Generic components built on the primitives (card, popover, icon, confirm-dialog, sortable…)                               | `src/components/<name>/` |
 | `@brskins/ui/theme.css`         | Design tokens (`--hue`, layers, accent, radii, type scale, motion) and shared utilities                                   | `src/theme.css`          |
 | (imported by `theme.css`)       | Generated palette, alias, radius and motion variables; paste the output of `/dashboard/theme` over it, don't edit by hand | `src/tokens.css`         |
 | `@brskins/ui/utils`             | `cn`, `tv`, `WithElementRef` and friends                                                                                  | `src/lib/utils.ts`       |

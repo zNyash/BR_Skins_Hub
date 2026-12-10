@@ -1,4 +1,4 @@
-import { moveVisible } from "$lib/actions/sortable";
+import { moveVisible } from "@brskins/ui/sortable";
 import { describe, expect, it } from "vitest";
 import { hasDescription, pickTab, resolveTabs, visibleTabs, withSettings } from "./profile-tabs";
 
