@@ -14,7 +14,7 @@
 	import { DASHBOARD_PLAYER_LIST, PLAYER_FILTERS, skinCountByPlayer } from "../derive";
 	import PlayerCreatorDialog from "../dialogs/player-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
-	import { unsaved } from "../unsaved.svelte";
+	import { useGuard } from "$lib/unsaved/context.svelte";
 	import PlayerRow from "./player-row.svelte";
 
 	let { data, children } = $props();
@@ -46,10 +46,11 @@
 		}));
 	});
 
+	const guard = useGuard();
+
 	// Opening the creator would navigate away from unsaved changes: point at the bar instead.
 	function openCreator() {
-		if (unsaved.dirty || unsaved.saving) unsaved.shake();
-		else creatorOpen = true;
+		if (guard.allow()) creatorOpen = true;
 	}
 	const playerHref = (id: string) => q.hrefWith(resolve(`/dashboard/players/${id}`));
 

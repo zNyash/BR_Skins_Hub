@@ -2,8 +2,14 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Progress } from "@brskins/ui/primitives/progress";
+	import { cn } from "@brskins/ui/utils";
 	import { untrack } from "svelte";
-	import { unsaved } from "../unsaved.svelte";
+	import { useGuard } from "$lib/unsaved/context.svelte";
+
+	// The caller places it: `absolute` inside the dashboard's pane, `fixed` on a page.
+	let { class: className }: { class?: string } = $props();
+
+	const unsaved = useGuard();
 
 	let bar = $state<HTMLElement | null>(null);
 	// Shakes from before this bar appeared don't count, or it would shake on showing up.
@@ -37,7 +43,10 @@
 	<div
 		bind:this={bar}
 		role="status"
-		class="absolute bottom-6 left-1/2 z-40 flex w-[min(640px,calc(100%-48px))] -translate-x-1/2 animate-in items-center gap-3 rounded-lg bg-layer-2 p-3 shadow-float slide-in-from-bottom-4"
+		class={cn(
+			"bottom-6 left-1/2 z-40 flex w-[min(640px,calc(100%-48px))] -translate-x-1/2 animate-in items-center gap-3 rounded-lg bg-layer-2 p-3 shadow-float slide-in-from-bottom-4",
+			className
+		)}
 		class:ring-2={unsaved.shaking}
 		class:ring-error={unsaved.shaking}
 	>

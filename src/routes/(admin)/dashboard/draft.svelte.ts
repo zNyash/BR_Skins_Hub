@@ -1,9 +1,8 @@
 import { tick, untrack } from "svelte";
 import { toast } from "svelte-sonner";
-import type { OskStatus } from "$lib/osk/drive-upload";
+import type { SaveStatus } from "$lib/unsaved/guard.svelte";
 
-/** What a save is doing right now, for the unsaved bar. */
-export type SaveStatus = OskStatus;
+export type { SaveStatus };
 export type Report = (status: SaveStatus | null) => void;
 
 export type DraftOptions<T> = {

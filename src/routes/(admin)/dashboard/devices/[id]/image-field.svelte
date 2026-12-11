@@ -6,7 +6,7 @@
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import { toast } from "svelte-sonner";
 	import type { ImageItem } from "../../skin-images";
-	import { unsaved } from "../../unsaved.svelte";
+	import { useGuard } from "$lib/unsaved/context.svelte";
 	import {
 		cleanImageFile,
 		DEFAULT_EDGE,
@@ -20,6 +20,8 @@
 		processing = $bindable(false),
 		deviceName
 	}: { image: ImageItem | null; processing?: boolean; deviceName: string } = $props();
+
+	const guard = useGuard();
 
 	type Picked = { file: File; preview: string };
 
@@ -57,7 +59,7 @@
 	}
 
 	function setFile(files: FileList | null | undefined) {
-		if (unsaved.saving) return;
+		if (guard.saving) return;
 		const file = [...(files ?? [])].find((f) => f.type.startsWith("image/"));
 		if (!file) return;
 		forget();
@@ -184,7 +186,7 @@
 				<Button
 					variant="ghost"
 					class="text-error hover:text-error min-[900px]:h-8"
-					disabled={unsaved.saving}
+					disabled={guard.saving}
 					onclick={remove}
 				>
 					<Icon name="trash" class="size-4" />
@@ -194,7 +196,7 @@
 			<Button
 				variant="secondary"
 				class="min-[900px]:h-8"
-				disabled={unsaved.saving}
+				disabled={guard.saving}
 				onclick={() => fileInput?.click()}
 			>
 				<Icon name="image-up" class="size-4" />
@@ -219,7 +221,7 @@
 				<Switch
 					bind:checked={removeBg}
 					onCheckedChange={setRemoveBg}
-					disabled={unsaved.saving}
+					disabled={guard.saving}
 					size="sm"
 				/>
 				<span class="flex flex-col">
@@ -249,7 +251,7 @@
 							min={0}
 							max={200}
 							step={1}
-							disabled={!removeBg || unsaved.saving}
+							disabled={!removeBg || guard.saving}
 							onValueChange={scheduleClean}
 						/>
 						<span class="text-caption text-text-muted">
@@ -267,7 +269,7 @@
 							min={0}
 							max={100}
 							step={1}
-							disabled={!removeBg || unsaved.saving}
+							disabled={!removeBg || guard.saving}
 							onValueChange={scheduleClean}
 						/>
 					</div>
@@ -282,7 +284,7 @@
 							min={0}
 							max={6}
 							step={1}
-							disabled={!removeBg || unsaved.saving}
+							disabled={!removeBg || guard.saving}
 							onValueChange={scheduleClean}
 						/>
 					</div>
@@ -290,7 +292,7 @@
 						<Switch
 							bind:checked={keepLargest}
 							onCheckedChange={() => clean()}
-							disabled={!removeBg || unsaved.saving}
+							disabled={!removeBg || guard.saving}
 							size="sm"
 						/>
 						<span class="flex flex-col">

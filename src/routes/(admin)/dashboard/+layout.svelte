@@ -10,9 +10,13 @@
 	} from "./dashboard-layout";
 	import BottomTabs from "./shell/bottom-tabs.svelte";
 	import Rail from "./shell/rail.svelte";
-	import UnsavedBar from "./components/unsaved-bar.svelte";
+	import UnsavedBar from "$comp/unsaved-bar.svelte";
+	import { provideGuard } from "$lib/unsaved/context.svelte";
 
 	let { data, children } = $props();
+
+	// Editor tabs share one draft, so switching them keeps the edits.
+	provideGuard({ tabSwitchKeepsDrafts: true });
 
 	// svelte-ignore state_referenced_locally
 	let layout = $state<DashboardLayout>({ ...data.layout });
@@ -87,7 +91,7 @@
 	<div class="flex min-w-0 flex-1 flex-col">
 		<div class="relative min-h-0 flex-1">
 			{@render children()}
-			<UnsavedBar />
+			<UnsavedBar class="absolute" />
 		</div>
 		{#if !desktop.current}
 			<BottomTabs />

@@ -16,7 +16,7 @@
 	import { DEVICE_FILTERS, syncSummary } from "../derive";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
-	import { unsaved } from "../unsaved.svelte";
+	import { useGuard } from "$lib/unsaved/context.svelte";
 	import DeviceRow from "./device-row.svelte";
 
 	let { data, children } = $props();
@@ -46,10 +46,11 @@
 		}))
 	);
 
+	const guard = useGuard();
+
 	// Opening the creator would navigate away from unsaved changes: point at the bar instead.
 	function openCreator() {
-		if (unsaved.dirty || unsaved.saving) unsaved.shake();
-		else creatorOpen = true;
+		if (guard.allow()) creatorOpen = true;
 	}
 
 	async function syncNow() {

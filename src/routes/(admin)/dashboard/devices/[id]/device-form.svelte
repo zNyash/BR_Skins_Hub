@@ -10,7 +10,7 @@
 	import { formatArea } from "../../derive";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
-	import { registerEditor } from "../../unsaved.svelte";
+	import { registerEditor } from "$lib/unsaved/context.svelte";
 	import TypeSelect from "../type-select.svelte";
 	import { createDeviceDraft } from "./device-draft.svelte";
 	import ImageField from "./image-field.svelte";
