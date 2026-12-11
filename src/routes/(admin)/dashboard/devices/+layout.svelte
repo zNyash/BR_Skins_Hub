@@ -67,8 +67,6 @@
 	}
 	const deviceHref = (id: string) => q.hrefWith(resolve(`/dashboard/devices/${id}`));
 
-	// The editor reads it for its tab links (page.url lags behind typing).
-
 	setDevicesList({
 		get results() {
 			return listQuery.results;

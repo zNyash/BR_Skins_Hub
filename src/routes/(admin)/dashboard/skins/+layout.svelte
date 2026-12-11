@@ -49,8 +49,6 @@
 	}
 	const skinHref = (id: string) => q.hrefWith(resolve(`/dashboard/skins/${id}`));
 
-	// The editor reads it for its tab links (page.url lags behind typing).
-
 	setSkinsList({
 		get results() {
 			return listQuery.results;
