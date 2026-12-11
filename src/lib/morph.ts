@@ -15,8 +15,8 @@ export function morphPlayer(from: URL | undefined, to: URL | undefined): number 
 	return match ? Number(match[1]) : null;
 }
 
-// Marks the player's scope and returns a function that unmarks it. Null when the player isn't on
-// screen (scrolled away or filtered out): then nothing morphs and the page just fades.
+// Null when the player isn't on screen (scrolled away or filtered out): then nothing morphs and the
+// page just fades.
 function mark(osuId: number): (() => void) | null {
 	const scope = document.querySelector<HTMLElement>(`[data-morph-player="${osuId}"]`);
 	if (!scope) return null;
@@ -28,8 +28,8 @@ function mark(osuId: number): (() => void) | null {
 	return () => delete scope.dataset.morphing;
 }
 
-export type Morph = {
-	// Once the new page has rendered: moves the mark from the old page to the new one.
+type Morph = {
+	// Once the new page has rendered.
 	markNew(): void;
 	// When the transition ends or is skipped: marks left behind would morph the next navigation.
 	clear(): void;
