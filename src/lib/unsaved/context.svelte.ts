@@ -1,4 +1,4 @@
-import { getContext, setContext } from "svelte";
+import { getContext, setContext, untrack } from "svelte";
 import { beforeNavigate, goto } from "$app/navigation";
 import { askConfirm } from "@brskins/ui/confirm-dialog";
 import {
@@ -48,12 +48,14 @@ export function useGuard(): UnsavedGuard {
 	return guard;
 }
 
+// Adding reads the guard's editor list, so it's untracked: the effect would otherwise rerun on its
+// own write, forever.
 export function registerEditor(editor: Editor) {
 	const guard = useGuard();
-	$effect(() => guard.add(editor));
+	$effect(() => untrack(() => guard.add(editor)));
 }
 
 export function registerAsking(editor: AskingEditor) {
 	const guard = useGuard();
-	$effect(() => guard.addAsking(editor));
+	$effect(() => untrack(() => guard.addAsking(editor)));
 }

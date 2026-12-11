@@ -151,6 +151,28 @@ describe("ProfileTabs", () => {
 			.toHaveAttribute("aria-pressed", "false");
 	});
 
+	it("moving a tab waits for the bar instead of saving", async () => {
+		const fetch = vi.spyOn(globalThis, "fetch");
+		fakePage.url.searchParams.set("tab", "settings");
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("button", { name: "Move About down" }).click();
+		expect(guard.dirty).toBe(true);
+		expect(fetch).not.toHaveBeenCalled();
+		fetch.mockRestore();
+	});
+
+	it("keeps a moved tab through a reload of the player", async () => {
+		fakePage.url.searchParams.set("tab", "settings");
+		const view = show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("button", { name: "Move About down" }).click();
+		await view.rerender({ player: { ...player, tab_order: [...(player.tab_order ?? [])] } });
+		expect(guard.dirty).toBe(true);
+		guard.reset();
+		expect(guard.dirty).toBe(false);
+	});
+
 	it("gives admins the toggle but not the Settings tab", async () => {
 		show({ player, isOwner: false, canEdit: true });
 
