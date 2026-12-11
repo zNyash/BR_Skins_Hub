@@ -1,50 +1,63 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { nameMorphParts } from "./morph";
+import { startMorph } from "./morph";
 
-const scope = (osuId: number, parts: string[], style = "") =>
-	`<div data-morph-player="${osuId}" style="${style}">${parts
-		.map((part) => `<span data-morph="${part}">${part}</span>`)
-		.join("")}</div>`;
+const url = (path: string) => new URL(path, "http://x");
+const toProfile = [url("/"), url("/player/1")] as const;
 
-const names = (osuId: number) =>
-	[...document.querySelectorAll(`[data-morph-player="${osuId}"] [data-morph]`)].map(
-		(el) => (el as HTMLElement).style.viewTransitionName
+const scope = (osuId: number, style = "") =>
+	`<div data-morph-player="${osuId}" style="${style}"><span data-morph="name">name</span></div>`;
+
+const marked = () =>
+	[...document.querySelectorAll<HTMLElement>("[data-morphing]")].map(
+		(el) => el.dataset.morphPlayer
 	);
 
 afterEach(() => {
 	document.body.innerHTML = "";
 });
 
-describe("nameMorphParts", () => {
-	it("names every part inside the player's scope", () => {
-		document.body.innerHTML =
-			scope(1, ["avatar", "name", "cover"]) + scope(2, ["avatar", "name", "cover"]);
-		expect(nameMorphParts(document, 1)).not.toBeNull();
-		expect(names(1)).toEqual(["player-avatar", "player-name", "player-cover"]);
-		expect(names(2)).toEqual(["", "", ""]);
+describe("startMorph", () => {
+	it("marks only the player's scope on the old page", () => {
+		document.body.innerHTML = scope(1) + scope(2);
+		expect(startMorph(...toProfile)).not.toBeNull();
+		expect(marked()).toEqual(["1"]);
 	});
 
-	it("skips a missing part", () => {
-		document.body.innerHTML = scope(1, ["avatar", "name"]);
-		expect(nameMorphParts(document, 1)).not.toBeNull();
-		expect(names(1)).toEqual(["player-avatar", "player-name"]);
+	it("moves the mark to the new page, then clears it", () => {
+		document.body.innerHTML = scope(1);
+		const old = document.querySelector("[data-morph-player]")!;
+		const morph = startMorph(...toProfile)!;
+		document.body.innerHTML = scope(1);
+		morph.markNew();
+		expect(old.hasAttribute("data-morphing")).toBe(false);
+		expect(marked()).toEqual(["1"]);
+		morph.clear();
+		expect(marked()).toEqual([]);
 	});
 
-	it("returns null when the scope is off screen", () => {
-		document.body.innerHTML = scope(1, ["avatar", "name"], "position:absolute; top:5000px");
-		expect(nameMorphParts(document, 1)).toBeNull();
-		expect(names(1)).toEqual(["", ""]);
+	it("leaves the new page unmarked when its side is off screen", () => {
+		document.body.innerHTML = scope(1);
+		const morph = startMorph(...toProfile)!;
+		document.body.innerHTML = scope(1, "position:absolute; top:5000px");
+		morph.markNew();
+		expect(marked()).toEqual([]);
+	});
+
+	it("returns null when the old side is off screen", () => {
+		document.body.innerHTML = scope(1, "position:absolute; top:5000px");
+		expect(startMorph(...toProfile)).toBeNull();
+		expect(marked()).toEqual([]);
 	});
 
 	it("returns null when the player isn't on the page", () => {
-		document.body.innerHTML = scope(2, ["avatar"]);
-		expect(nameMorphParts(document, 1)).toBeNull();
-		expect(names(2)).toEqual([""]);
+		document.body.innerHTML = scope(2);
+		expect(startMorph(...toProfile)).toBeNull();
+		expect(marked()).toEqual([]);
 	});
 
-	it("the returned function clears every name", () => {
-		document.body.innerHTML = scope(1, ["avatar", "name", "cover"]);
-		nameMorphParts(document, 1)?.();
-		expect(names(1)).toEqual(["", "", ""]);
+	it("returns null when the navigation doesn't morph", () => {
+		document.body.innerHTML = scope(1);
+		expect(startMorph(url("/skins"), url("/player/1"))).toBeNull();
+		expect(marked()).toEqual([]);
 	});
 });

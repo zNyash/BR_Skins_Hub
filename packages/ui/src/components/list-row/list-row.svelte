@@ -18,7 +18,6 @@
 		href: string;
 		current?: boolean;
 		backgroundImage?: string;
-		/** Extra attributes for the background image. */
 		backgroundProps?: HTMLImgAttributes;
 		leading: Snippet;
 		children: Snippet;
