@@ -186,6 +186,28 @@ describe("ProfileTabs", () => {
 		fetch.mockRestore();
 	});
 
+	it("a moved tab doesn't follow the owner to another player's page", async () => {
+		fakePage.url.searchParams.set("tab", "settings");
+		const view = show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("button", { name: "Move About down" }).click();
+		await view.rerender({
+			player: { ...player, _id: "p2" } as unknown as PlayerWithSkins,
+			isOwner: false,
+			canEdit: false
+		});
+		expect(guard.dirty).toBe(false);
+	});
+
+	it("a player with no saved color can pick red", async () => {
+		fakePage.url.searchParams.set("tab", "settings");
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("radio", { name: "Hue 0", exact: true }).click();
+		expect(guard.dirty).toBe(true);
+		guard.reset();
+	});
+
 	it("gives admins the toggle but not the Settings tab", async () => {
 		show({ player, isOwner: false, canEdit: true });
 

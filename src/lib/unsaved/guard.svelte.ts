@@ -1,3 +1,4 @@
+import { tick } from "svelte";
 import { toast } from "svelte-sonner";
 import type { OskStatus } from "$lib/osk/drive-upload";
 
@@ -144,6 +145,10 @@ export function createUnsavedGuard(options: GuardOptions) {
 					toast.error(message(e));
 					return;
 				}
+				// The server tidies some values (trims, drops blank links), so the saved editors take
+				// what it stored instead of keeping what was typed.
+				await tick();
+				pending.filter((_, i) => results[i].status === "fulfilled").forEach((e) => e.reset());
 				if (failed.length === 0 && options.savedMessage) toast.success(options.savedMessage);
 			} finally {
 				saving = false;

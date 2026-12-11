@@ -51,7 +51,9 @@
 
 	// A moved order waits for the unsaved bar. It's kept apart from the player data, so a reload
 	// (a Preferences switch saves at once) doesn't throw it away.
-	let pendingTabs = $state<ProfileTab[] | null>(null);
+	// It belongs to the player it was made on: the page is reused when moving to another profile.
+	let pendingTabsOf = $state<{ player: string; tabs: ProfileTab[] } | null>(null);
+	const pendingTabs = $derived(pendingTabsOf?.player === player._id ? pendingTabsOf.tabs : null);
 	const order = $derived(pendingTabs ?? resolveTabs(player.tab_order));
 
 	let editingCard = $state<CardId | null>(null);
@@ -60,7 +62,10 @@
 	// Filtering before the list query keeps search from finding them while they're hidden.
 	let showHidden = $state(false);
 	// Same for the skins (hidden ones too): fresh skin data, laid out in the pending order.
-	let pendingSkinIds = $state<string[] | null>(null);
+	let pendingSkinsOf = $state<{ player: string; ids: string[] } | null>(null);
+	const pendingSkinIds = $derived(
+		pendingSkinsOf?.player === player._id ? pendingSkinsOf.ids : null
+	);
 	const skinOrder = $derived.by(() => {
 		if (!pendingSkinIds) return player.skins;
 		const ids = pendingSkinIds;
@@ -114,29 +119,30 @@
 
 	// The bar shows only the visible tabs, but the stored order has all of them.
 	function moveTab(from: number, to: number) {
-		pendingTabs = moveVisible(order, visible, from, to);
+		pendingTabsOf = { player: player._id, tabs: moveVisible(order, visible, from, to) };
 	}
 
 	function reorder(next: ProfileTab[]) {
-		pendingTabs = next;
+		pendingTabsOf = { player: player._id, tabs: next };
 	}
 
 	registerEditor({
 		isDirty: () =>
 			pendingTabs !== null && pendingTabs.join() !== resolveTabs(player.tab_order).join(),
-		reset: () => (pendingTabs = null),
+		reset: () => (pendingTabsOf = null),
 		save: () => sendProfile({ tab_order: order })
 	});
 
 	function moveSkin(from: number, to: number) {
 		// Hidden skins keep their slots while the shown ones move around them.
-		pendingSkinIds = moveVisible(skinOrder, skins.results, from, to).map((s) => s._id);
+		const ids = moveVisible(skinOrder, skins.results, from, to).map((s) => s._id);
+		pendingSkinsOf = { player: player._id, ids };
 	}
 
 	registerEditor({
 		isDirty: () =>
 			pendingSkinIds !== null && pendingSkinIds.join() !== player.skins.map((s) => s._id).join(),
-		reset: () => (pendingSkinIds = null),
+		reset: () => (pendingSkinsOf = null),
 		save: () =>
 			request("/api/me/skins", { method: "PATCH", body: { skin_ids: skinOrder.map((s) => s._id) } })
 	});

@@ -204,6 +204,19 @@ describe("save and reset", () => {
 		expect(toast.success).toHaveBeenCalledWith("Profile saved");
 	});
 
+	it("after the reload, editors that saved take what the server stored", async () => {
+		const order: string[] = [];
+		const reload = vi.fn(async () => void order.push("reload"));
+		const g = guard({ reload });
+		const saved = editor({ reset: vi.fn(() => void order.push("reset")) });
+		const failed = editor({ save: async () => Promise.reject(new Error("nope")) });
+		g.add(saved);
+		g.add(failed);
+		await g.save();
+		expect(order).toEqual(["reload", "reset"]);
+		expect(failed.reset).not.toHaveBeenCalled();
+	});
+
 	it("reset resets every dirty bar editor", () => {
 		const g = guard();
 		const dirty = editor();

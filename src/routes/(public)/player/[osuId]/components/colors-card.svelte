@@ -8,8 +8,9 @@
 
 	let { player }: { player: PlayerWithSkins } = $props();
 
-	const saved = $derived(player.hue ?? 0);
-	const shown = $derived(huePreview.value ?? saved);
+	// No saved color is not hue 0 (the site default shows), so picking red still counts as a change.
+	const saved = $derived(player.hue ?? null);
+	const shown = $derived(huePreview.value ?? saved ?? 0);
 
 	// The picked color recolors the site at once (the root layout shows huePreview); it's only sent
 	// from the unsaved bar.
