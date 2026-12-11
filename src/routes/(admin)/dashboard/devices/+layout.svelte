@@ -5,7 +5,7 @@
 	import { page } from "$app/state";
 	import { request } from "$lib/api";
 	import { DEVICE_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
-	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { useUrlQuery } from "$lib/page-url.svelte";
 	import { chipValue, setChip } from "$lib/search/edit";
 	import FilterChips from "$comp/search/filter-chips.svelte";
 	import { Icon } from "@brskins/ui/icon";

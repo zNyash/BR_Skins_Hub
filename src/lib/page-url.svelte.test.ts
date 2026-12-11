@@ -10,7 +10,8 @@ const nav = vi.hoisted(() => ({
 vi.mock("$app/navigation", () => ({
 	beforeNavigate: (fn: (nav: { type: string }) => void) => void nav.before.push(fn),
 	afterNavigate: (fn: () => void) => void nav.after.push(fn),
-	replaceState: (url: URL | string) => window.history.replaceState({}, "", url)
+	replaceState: (url: URL | string) => window.history.replaceState({}, "", url),
+	goto: vi.fn()
 }));
 vi.mock("$app/state", () => ({
 	page: {
@@ -22,11 +23,12 @@ vi.mock("$app/state", () => ({
 	}
 }));
 
-import Harness from "./__tests__/url-query-harness.svelte";
+import Harness from "./__tests__/page-url-harness.svelte";
+import { onlyTabChanged, sameTab, tabHref } from "./page-url.svelte";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-describe("useUrlQuery", () => {
+describe("page-url", () => {
 	beforeEach(() => {
 		nav.before.length = 0;
 		nav.after.length = 0;
@@ -106,5 +108,33 @@ describe("useUrlQuery", () => {
 		await wait(450);
 		expect(window.location.search).toBe("?a=1&q=x+y");
 		expect(window.location.hash).toBe("#top");
+	});
+
+	it("tabHref sets the tab and keeps other params and the hash", () => {
+		window.history.replaceState({}, "", "/player/1?tab=skins&a=1#top");
+		expect(tabHref("setup")).toBe("/player/1?tab=setup&a=1#top");
+	});
+
+	it("tabHref writes a search that is still waiting first", async () => {
+		window.history.replaceState({}, "", "/player/1?tab=skins");
+		render(Harness);
+		await userEvent.fill(page.getByRole("textbox"), "abc");
+		expect(tabHref("about")).toBe("/player/1?tab=about&q=abc");
+		expect(window.location.search).toBe("?tab=skins&q=abc");
+	});
+
+	it("sameTab counts a missing ?tab= as the tab the bar resolves it to", () => {
+		const screen = render(Harness, { defaultTab: "skins" });
+		const bare = new URL("http://x/p");
+		expect(sameTab(bare, new URL("http://x/p?tab=skins"))).toBe(true);
+		expect(sameTab(bare, new URL("http://x/p?tab=about"))).toBe(false);
+		screen.unmount();
+		expect(sameTab(bare, new URL("http://x/p?tab=skins"))).toBe(false);
+	});
+
+	it("onlyTabChanged ignores ?tab= and ?q= but not the path or other params", () => {
+		expect(onlyTabChanged(new URL("http://x/p?tab=a&q=1"), new URL("http://x/p?tab=b"))).toBe(true);
+		expect(onlyTabChanged(new URL("http://x/p?x=1"), new URL("http://x/p?x=2"))).toBe(false);
+		expect(onlyTabChanged(new URL("http://x/p"), new URL("http://x/q"))).toBe(false);
 	});
 });

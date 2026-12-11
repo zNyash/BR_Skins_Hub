@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { playerPath } from "$lib/paths";
 	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
-	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { useUrlQuery } from "$lib/page-url.svelte";
 	import { CARD_IDS, CARD_INFO, presentCards } from "$lib/setup/setup";
 	import { Icon } from "@brskins/ui/icon";
 	import PageHeading from "$comp/page-heading.svelte";
