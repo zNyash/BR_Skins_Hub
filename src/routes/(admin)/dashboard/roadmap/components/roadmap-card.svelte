@@ -33,7 +33,6 @@
 		needs: string[];
 		/** Doesn't match the search. */
 		faded?: boolean;
-		/** Its drawer is open. */
 		open?: boolean;
 		onOpen: (id: string) => void;
 	} = $props();

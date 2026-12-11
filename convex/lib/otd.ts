@@ -52,11 +52,3 @@ export function configFromBlob(blob: unknown): ReturnType<typeof parseOtdConfig>
 		return null;
 	}
 }
-
-/**
- * Whether a synced file becomes a new row or updates the row that already has its path. Looked up
- * inside the mutation, so two overlapping syncs never create the same tablet twice.
- */
-export function planOtdWrite(existing: { _id: string } | null): "insert" | "patch" {
-	return existing ? "patch" : "insert";
-}

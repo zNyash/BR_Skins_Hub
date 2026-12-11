@@ -60,7 +60,6 @@
 />
 <main class="main">
 	<div class="section lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-		<!-- Preview -->
 		<div class="overflow-hidden rounded-lg">
 			<ImageCarousel
 				skin={data.skin}

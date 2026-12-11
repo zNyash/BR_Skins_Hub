@@ -5,8 +5,7 @@ import {
 	changedEntries,
 	configFromBlob,
 	otdEntries,
-	parseOtdConfig,
-	planOtdWrite
+	parseOtdConfig
 } from "./otd";
 
 describe("otdEntries", () => {
@@ -102,12 +101,5 @@ describe("configFromBlob", () => {
 	it("returns null for an unexpected blob shape", () => {
 		expect(configFromBlob({ encoding: "utf-8", content: "{}" })).toBeNull();
 		expect(configFromBlob(null)).toBeNull();
-	});
-});
-
-describe("planOtdWrite", () => {
-	it("inserts only when no row has the path yet", () => {
-		expect(planOtdWrite(null)).toBe("insert");
-		expect(planOtdWrite({ _id: "d1" })).toBe("patch");
 	});
 });

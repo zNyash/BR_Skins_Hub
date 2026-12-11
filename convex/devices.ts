@@ -16,8 +16,7 @@ import {
 	changedEntries,
 	otdEntries,
 	blobUrl,
-	configFromBlob,
-	planOtdWrite
+	configFromBlob
 } from "./lib/otd";
 import { deviceFields, deviceType } from "./validators";
 import type { Id } from "./_generated/dataModel";
@@ -127,16 +126,17 @@ export const applyOtdBatch = internalMutation({
 		let added = 0;
 		let updated = 0;
 		for (const row of rows) {
+			// Looked up inside the mutation, so two overlapping syncs never create the same tablet twice.
 			const existing = await ctx.db
 				.query("devices")
 				.withIndex("by_otd_path", (q) => q.eq("otd_path", row.otd_path))
 				.first();
-			if (planOtdWrite(existing) === "insert") {
+			if (existing) {
+				await ctx.db.patch(existing._id, row);
+				updated++;
+			} else {
 				await ctx.db.insert("devices", { ...row, type: "tablet" });
 				added++;
-			} else {
-				await ctx.db.patch(existing!._id, row);
-				updated++;
 			}
 		}
 		if (added + updated > 0) await ctx.scheduler.runAfter(0, internal.setupLinks.relinkAll, {});
