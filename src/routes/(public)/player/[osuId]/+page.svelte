@@ -10,8 +10,18 @@
 	import { viewsLabel } from "./skin-card-meta";
 	import ProfileSidebar from "./components/profile-sidebar.svelte";
 	import ProfileTabs from "./components/profile-tabs.svelte";
+	import { invalidate } from "$app/navigation";
+	import UnsavedBar from "$comp/unsaved-bar.svelte";
+	import { provideGuard } from "$lib/unsaved/context.svelte";
 
 	let { data } = $props();
+
+	// Switching tabs unmounts the tab's editors, so with unsaved edits it's blocked like a link.
+	provideGuard({
+		tabSwitchKeepsDrafts: false,
+		reload: () => invalidate(`app:player:${data.player.osu_id}`),
+		savedMessage: "Profile saved"
+	});
 
 	// svelte-ignore state_referenced_locally
 	let editing = $state(data.edit_mode === true);
@@ -136,3 +146,4 @@
 		<ProfileTabs {player} {isOwner} {canEdit} bind:editing />
 	</div>
 </main>
+<UnsavedBar class="fixed" />

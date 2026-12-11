@@ -35,7 +35,7 @@
 	import SettingsTab from "./settings-tab.svelte";
 	import SetupDialog from "./setup-dialog.svelte";
 	import SetupPanel from "./setup-panel.svelte";
-	import { discardUnsaved } from "../unsaved-guard.svelte";
+	import { useGuard } from "$lib/unsaved/context.svelte";
 
 	const LABELS: Record<ProfileTab, string> = { skins: "Skins", about: "About", setup: "Setup" };
 
@@ -99,8 +99,10 @@
 	const customOrder = $derived(canDragSkins(skins.parsed));
 	const dragEnabled = $derived(ownerEditing && customOrder);
 
-	async function setEditing(on: boolean) {
-		if (!on && !(await discardUnsaved())) return;
+	const guard = useGuard();
+
+	function setEditing(on: boolean) {
+		if (!on && !guard.allow()) return;
 		editing = on;
 		rememberEditMode(on);
 	}
@@ -186,8 +188,7 @@
 					<div class="ml-auto flex items-center gap-2">
 						<!-- A toggle, not a tab: it never changes the open tab, only shows the edit controls. -->
 						<Toggle
-							pressed={editing}
-							onPressedChange={setEditing}
+							bind:pressed={() => editing, setEditing}
 							title="Show the edit controls on this page"
 							class="h-11 gap-2 px-3 text-body-strong text-text-muted hover:bg-layer-1 hover:text-text aria-pressed:bg-accent-color/15 aria-pressed:text-accent-color min-[900px]:h-8"
 						>

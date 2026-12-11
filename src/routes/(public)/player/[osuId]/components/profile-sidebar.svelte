@@ -1,15 +1,14 @@
 <script lang="ts">
-	import { toast } from "svelte-sonner";
+	import { untrack } from "svelte";
 	import { LINK_ICONS, normalizeLink } from "$lib/links";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { Card } from "@brskins/ui/card";
 	import { Icon } from "@brskins/ui/icon";
-	import { Button } from "@brskins/ui/primitives/button";
 	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import { hasDescription } from "../profile-tabs";
 	import LinkButton from "./link-button.svelte";
-	import { errorMessage, saveProfile } from "../save-profile";
-	import { guardUnsaved } from "../unsaved-guard.svelte";
+	import { registerEditor } from "$lib/unsaved/context.svelte";
+	import { sendProfile } from "../save-profile";
 
 	const BIO_MAX = 200;
 
@@ -23,41 +22,29 @@
 		onReadMore: () => void;
 	} = $props();
 
-	let editing = $state(false);
-	let draft = $state("");
-	let saving = $state(false);
+	const saved = $derived(player.bio ?? "");
+	// svelte-ignore state_referenced_locally
+	let draft = $state(saved);
 
-	guardUnsaved(
-		() => editing && draft !== (player.bio ?? ""),
-		() => (editing = false)
-	);
+	// A reload that brings a new saved bio (after a save) replaces the draft; other reloads don't.
+	$effect(() => {
+		const next = saved;
+		untrack(() => (draft = next));
+	});
+
+	registerEditor({
+		isDirty: () => editable && draft !== saved,
+		reset: () => (draft = saved),
+		save: async () => {
+			if (draft.trim().length > BIO_MAX) throw new Error("Your bio is too long");
+			await sendProfile({ bio: draft });
+		}
+	});
 
 	// Stored links can be URLs in any form, even on the wrong platform: shown as what they are.
 	const links = $derived((player.links ?? []).map(normalizeLink));
 	let linksOpen = $state(false);
 	const length = $derived(draft.trim().length);
-
-	function startEditing() {
-		draft = player.bio ?? "";
-		editing = true;
-	}
-
-	async function save() {
-		saving = true;
-		try {
-			await saveProfile(player.osu_id, { bio: draft });
-			editing = false;
-		} catch (err) {
-			toast.error(errorMessage(err, "Couldn't save your bio"));
-		} finally {
-			saving = false;
-		}
-	}
-
-	// Switching the Edit toggle off closes the editor (after asking, if it had unsaved text).
-	$effect(() => {
-		if (!editable) editing = false;
-	});
 </script>
 
 <aside
@@ -66,41 +53,16 @@
 >
 	{#if player.bio || hasDescription(player.description) || editable}
 		<Card title="Bio" level={2}>
-			{#snippet trailing()}
-				{#if editable && !editing && player.bio}
-					<Button variant="ghost" size="icon-sm" aria-label="Edit bio" onclick={startEditing}>
-						<Icon name="pencil" />
-					</Button>
-				{/if}
-			{/snippet}
-
-			{#if editable && editing}
+			{#if editable}
 				<Textarea aria-label="Bio" rows={4} class="bg-layer-2" bind:value={draft} />
-				<div class="flex items-center gap-2">
-					<span class="text-caption {length > BIO_MAX ? 'text-error' : 'text-text-muted'}">
-						{length}/{BIO_MAX}
-					</span>
-					<Button variant="secondary" size="sm" class="ml-auto" onclick={() => (editing = false)}>
-						Cancel
-					</Button>
-					<Button size="sm" disabled={saving || length > BIO_MAX} onclick={save}>
-						{#if saving}<Icon name="loader-circle" class="animate-spin" />{/if}
-						Save
-					</Button>
-				</div>
+				<span class="text-caption {length > BIO_MAX ? 'text-error' : 'text-text-muted'}">
+					{length}/{BIO_MAX}
+				</span>
 			{:else if player.bio}
 				<p class="text-body whitespace-pre-line">{player.bio}</p>
-			{:else if editable}
-				<button
-					type="button"
-					class="w-fit text-body text-text-muted hover:text-text"
-					onclick={startEditing}
-				>
-					Add a short bio
-				</button>
 			{/if}
 
-			{#if !(editable && editing) && hasDescription(player.description)}
+			{#if !editable && hasDescription(player.description)}
 				<button
 					type="button"
 					class="w-fit text-body-strong text-accent-color hover:underline"
