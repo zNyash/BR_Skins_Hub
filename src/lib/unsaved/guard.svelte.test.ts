@@ -3,6 +3,12 @@ import { createUnsavedGuard, type Editor, type GuardOptions } from "./guard.svel
 
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock("svelte-sonner", () => ({ toast }));
+// Stands in for a tab bar that shows its Skins tab when the URL has no ?tab=.
+vi.mock("$lib/page-url.svelte", async (original) => ({
+	...(await original<typeof import("$lib/page-url.svelte")>()),
+	sameTab: (a: URL, b: URL) =>
+		(a.searchParams.get("tab") ?? "skins") === (b.searchParams.get("tab") ?? "skins")
+}));
 
 const url = (path: string) => new URL(path, "http://x");
 const nav = (from: string | null, to: string | null, type = "link") => ({
@@ -81,6 +87,15 @@ describe("navigation", () => {
 		drops.handle(blocked);
 		expect(blocked.cancel).toHaveBeenCalled();
 		expect(drops.shakes).toBe(1);
+	});
+
+	it("a link to the tab already shown is allowed on a page that blocks tab switches", () => {
+		const g = guard({ tabSwitchKeepsDrafts: false });
+		g.add(editor());
+		const n = nav("/player/1", "/player/1?tab=skins");
+		g.handle(n);
+		expect(n.cancel).not.toHaveBeenCalled();
+		expect(g.shakes).toBe(0);
 	});
 
 	it("allows a change of only ?q= on every page", () => {

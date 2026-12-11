@@ -25,9 +25,6 @@ export type DevicesContext = ListContext<Device>;
 
 export const [getDashboardLayout, setDashboardLayout] = createContext<LayoutContext>();
 
-/** The list layouts' search, so editor tab links keep what was just typed (page.url lags). */
-export const [getDashboardQuery, setDashboardQuery] = createContext<{ value: string }>();
-
 export const [getPlayersList, setPlayersList] = createContext<PlayersContext>();
 export const [getSkinsList, setSkinsList] = createContext<SkinsContext>();
 export const [getDevicesList, setDevicesList] = createContext<DevicesContext>();

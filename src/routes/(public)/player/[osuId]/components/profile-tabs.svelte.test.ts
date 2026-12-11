@@ -10,7 +10,10 @@ import ProfileTabs from "./profile-tabs.svelte";
 const { openTab } = vi.hoisted(() => ({ openTab: vi.fn() }));
 
 vi.mock("$app/state", async () => ({ page: (await import("../fake-page.svelte")).fakePage }));
-vi.mock("../open-tab", () => ({ openTab }));
+vi.mock("$lib/page-url.svelte", async (original) => ({
+	...(await original<typeof import("$lib/page-url.svelte")>()),
+	openTab
+}));
 // The router isn't running: the search's debounced ?q= write has nowhere to go.
 vi.mock("$app/navigation", async (original) => ({
 	...(await original<typeof import("$app/navigation")>()),
@@ -69,21 +72,10 @@ describe("ProfileTabs", () => {
 		expect(settings.closest("[data-sortable-item]")).toBeNull();
 
 		await about.click();
-		expect(openTab).toHaveBeenCalledWith("about", "");
+		expect(openTab).toHaveBeenCalledWith("about");
 		expect(fakePage.url.searchParams.get("tab")).toBe("about");
 		await expect.element(about).toHaveAttribute("aria-selected", "true");
 		await expect.element(skins).toHaveAttribute("aria-selected", "false");
-	});
-
-	it("keeps the search just typed when switching tabs", async () => {
-		// Only the call matters here; this stub player has no setup to draw.
-		navigation.cancelled = true;
-		show({ player, isOwner: true, canEdit: true, editing: true });
-
-		// No pause after typing: the debounced ?q= write hasn't happened yet.
-		await page.getByPlaceholder("Search skins").fill("whitecat");
-		await page.getByRole("tab", { name: "Setup" }).click();
-		expect(openTab).toHaveBeenCalledWith("setup", "whitecat");
 	});
 
 	it("stays on the current tab when the navigation is cancelled", async () => {
@@ -94,7 +86,7 @@ describe("ProfileTabs", () => {
 		const about = page.getByRole("tab", { name: "About" });
 		await about.click();
 
-		expect(openTab).toHaveBeenCalledWith("about", "");
+		expect(openTab).toHaveBeenCalledWith("about");
 		await expect.element(skins).toHaveAttribute("aria-selected", "true");
 		await expect.element(about).toHaveAttribute("aria-selected", "false");
 	});

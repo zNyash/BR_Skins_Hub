@@ -12,7 +12,7 @@
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { setDashboardQuery, setDevicesList } from "../context";
+	import { setDevicesList } from "../context";
 	import { DEVICE_FILTERS, syncSummary } from "../derive";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
@@ -68,7 +68,6 @@
 	const deviceHref = (id: string) => q.hrefWith(resolve(`/dashboard/devices/${id}`));
 
 	// The editor reads it for its tab links (page.url lags behind typing).
-	setDashboardQuery(q);
 
 	setDevicesList({
 		get results() {

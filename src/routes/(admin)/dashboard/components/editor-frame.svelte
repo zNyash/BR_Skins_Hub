@@ -1,13 +1,11 @@
 <script lang="ts">
-	import { goto } from "$app/navigation";
-	import { page } from "$app/state";
 	import type { Snippet } from "svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Tabs from "@brskins/ui/primitives/tabs";
-	import { getDashboardQuery } from "../context";
-	import { editorTabHref, type EditorTab } from "../derive";
+	import { openTab, useTabs } from "$lib/page-url.svelte";
+	import { parseTab, type EditorTab } from "../derive";
 
 	let {
 		title,
@@ -37,22 +35,10 @@
 		children: Snippet;
 	} = $props();
 
-	// The list layout's search, so tab links keep what was just typed.
-	const query = getDashboardQuery();
-
 	// Remembers which cover failed, so a different item's cover still shows.
 	let failedCover = $state<string | null>(null);
 
-	function tabHref(id: EditorTab): string {
-		return editorTabHref(page.url, id, query.value);
-	}
-
-	// The bar always shows ?tab=: a click only navigates, so a blocked navigation doesn't move it.
-	function openTab(id: string) {
-		// Only the query string of this page changes; there's no route to resolve().
-		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		goto(tabHref(id as EditorTab), { replaceState: true, noScroll: true, keepFocus: true });
-	}
+	useTabs((url) => parseTab(url.searchParams.get("tab")));
 
 	function select(event: MouseEvent, onSelect: () => void) {
 		(event.currentTarget as HTMLElement).closest<HTMLElement>("[popover]")?.hidePopover();
@@ -104,6 +90,7 @@
 	</header>
 
 	{#if tabs}
+		<!-- The bar always shows ?tab=: a click only navigates, so a blocked navigation doesn't move it. -->
 		<Tabs.Root bind:value={() => tab ?? "", openTab} activationMode="manual" class="shrink-0 px-4">
 			<Tabs.List aria-label="Editor tabs" class="no-scrollbar w-full overflow-x-auto">
 				{#each tabs as t (t.id)}

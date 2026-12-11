@@ -5,7 +5,7 @@
 	import { Popover } from "@brskins/ui/popover";
 	import PageHeading from "$comp/page-heading.svelte";
 	import { claimView } from "./views";
-	import { openTab } from "./open-tab";
+	import { openTab } from "$lib/page-url.svelte";
 	import { hasDescription } from "./profile-tabs";
 	import { viewsLabel } from "./skin-card-meta";
 	import ProfileSidebar from "./components/profile-sidebar.svelte";
