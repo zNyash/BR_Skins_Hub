@@ -13,7 +13,6 @@ import {
 	isStale,
 	parseTab,
 	recentlyEdited,
-	editorTabHref,
 	setupFilled,
 	skinCountByPlayer,
 	timeAgo
@@ -184,20 +183,6 @@ describe("timeAgo", () => {
 		expect(timeAgo(NOW - 2 * DAY, NOW)).toBe("2 d ago");
 		expect(timeAgo(NOW - 125 * DAY, NOW)).toBe("4 mo ago");
 		expect(timeAgo(NOW - 400 * DAY, NOW)).toBe("1 y ago");
-	});
-});
-
-describe("editorTabHref", () => {
-	const url = new URL("http://x/dashboard/players/1?tab=links&q=old&x=1");
-
-	it("sets the tab and replaces a stale q with the current one", () => {
-		expect(editorTabHref(url, "setup", "is:no-skins")).toBe(
-			"/dashboard/players/1?tab=setup&q=is%3Ano-skins&x=1"
-		);
-	});
-
-	it("drops q when the search is empty", () => {
-		expect(editorTabHref(url, "skins", "")).toBe("/dashboard/players/1?tab=skins&x=1");
 	});
 });
 

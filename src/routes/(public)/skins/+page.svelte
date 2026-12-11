@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PUBLIC_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
-	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { useUrlQuery } from "$lib/page-url.svelte";
 	import PageHeading from "$comp/page-heading.svelte";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";

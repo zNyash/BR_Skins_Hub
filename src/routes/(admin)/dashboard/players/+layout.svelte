@@ -3,14 +3,14 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
-	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { useUrlQuery } from "$lib/page-url.svelte";
 	import { chipValue, setChip } from "$lib/search/edit";
 	import FilterChips from "$comp/search/filter-chips.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { setDashboardQuery, setPlayersList } from "../context";
+	import { setPlayersList } from "../context";
 	import { DASHBOARD_PLAYER_LIST, PLAYER_FILTERS, skinCountByPlayer } from "../derive";
 	import PlayerCreatorDialog from "../dialogs/player-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
@@ -53,9 +53,6 @@
 		if (guard.allow()) creatorOpen = true;
 	}
 	const playerHref = (id: string) => q.hrefWith(resolve(`/dashboard/players/${id}`));
-
-	// The editor reads it for its tab links (page.url lags behind typing).
-	setDashboardQuery(q);
 
 	setPlayersList({
 		get results() {

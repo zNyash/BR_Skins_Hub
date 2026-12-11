@@ -3,7 +3,7 @@
 	import { page } from "$app/state";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
-	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
+	import { openTab, useTabs, useUrlQuery } from "$lib/page-url.svelte";
 	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "@brskins/ui/sortable";
 	import { request } from "$lib/api";
 	import { cn } from "@brskins/ui/utils";
@@ -22,12 +22,10 @@
 		resolveTabs,
 		visibleTabs,
 		withSettings,
-		type ProfileTab,
-		type TabId
+		type ProfileTab
 	} from "../profile-tabs";
 	import AboutPanel from "./about-panel.svelte";
 	import ProfileSkinCard from "./profile-skin-card.svelte";
-	import { openTab } from "../open-tab";
 	import { canDragSkins } from "../skin-drag";
 	import { sendProfile } from "../save-profile";
 	import SettingsTab from "./settings-tab.svelte";
@@ -101,9 +99,9 @@
 		)
 	);
 
-	const active = $derived(
-		pickTab(page.url.searchParams.get("tab"), withSettings(visible, isOwner))
-	);
+	const tabOf = (url: URL) => pickTab(url.searchParams.get("tab"), withSettings(visible, isOwner));
+	const active = $derived(tabOf(page.url));
+	useTabs(tabOf);
 	const hiddenCount = $derived(player.skins.filter((s) => s.hidden).length);
 
 	const customOrder = $derived(canDragSkins(skins.parsed));
@@ -154,10 +152,7 @@
 	     The search goes along, as typed, even if it hasn't reached the address bar yet. -->
 	<!-- One tab and nothing to edit: a bar with a single tab says nothing, so it goes. -->
 	{#if visible.length > 1 || canEdit}
-		<Tabs.Root
-			bind:value={() => active, (tab) => openTab(tab as TabId, q.value)}
-			activationMode="manual"
-		>
+		<Tabs.Root bind:value={() => active, (tab) => openTab(tab)} activationMode="manual">
 			<Tabs.List
 				variant="line"
 				aria-label="Profile sections"

@@ -141,18 +141,6 @@ export function timeAgo(time: number, now: number): string {
 	return mo < 12 ? `${mo} mo ago` : `${Math.floor(d / 365)} y ago`;
 }
 
-/**
- * The link to another editor tab of the page at `url`, carrying the list's current search. `url`
- * can be stale on `?q=` (a shallow replaceState doesn't update `page.url`), so `query` replaces it.
- */
-export function editorTabHref(url: URL, tab: EditorTab, query: string): string {
-	const params = new URLSearchParams(url.search);
-	if (query) params.set("q", query);
-	else params.delete("q");
-	params.set("tab", tab);
-	return `${url.pathname}?${params}`;
-}
-
 export function formatArea(d: { full_w?: number; full_h?: number }): string | null {
 	return d.full_w && d.full_h ? `${d.full_w} × ${d.full_h} mm` : null;
 }

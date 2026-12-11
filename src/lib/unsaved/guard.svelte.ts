@@ -1,6 +1,7 @@
 import { tick } from "svelte";
 import { toast } from "svelte-sonner";
 import type { OskStatus } from "$lib/osk/drive-upload";
+import { onlyTabChanged, sameTab } from "$lib/page-url.svelte";
 
 export type SaveStatus = OskStatus;
 
@@ -28,22 +29,6 @@ export type GuardOptions = {
 export type UnsavedGuard = ReturnType<typeof createUnsavedGuard>;
 
 const SHAKE_MS = 600;
-
-const paramsWithout = (url: URL, ...names: string[]) =>
-	[...url.searchParams]
-		.filter(([name]) => !names.includes(name))
-		.map(([name, value]) => `${name}=${value}`)
-		.sort()
-		.join("&");
-
-// Same page and params, only `?tab=` (or `?q=`) differs. `?q=` is ignored because typing rewrites it
-// with a shallow replaceState, which leaves the router's idea of the current URL (`from`) behind.
-export function onlyTabChanged(from: URL, to: URL): boolean {
-	return (
-		from.pathname === to.pathname &&
-		paramsWithout(from, "tab", "q") === paramsWithout(to, "tab", "q")
-	);
-}
 
 const message = (reason: unknown) =>
 	reason instanceof Error ? reason.message : "Couldn't save your changes";
@@ -158,8 +143,8 @@ export function createUnsavedGuard(options: GuardOptions) {
 			if (bypass || (!dirty() && !saving && !askingDirty())) return;
 			if (nav.type === "leave") return nav.cancel(); // the browser shows its own warning
 			const tabSwitch = Boolean(nav.from && nav.to && onlyTabChanged(nav.from, nav.to));
-			const sameTab = nav.from?.searchParams.get("tab") === nav.to?.searchParams.get("tab");
-			if (tabSwitch && (options.tabSwitchKeepsDrafts || sameTab)) return;
+			const same = Boolean(nav.from && nav.to && sameTab(nav.from, nav.to));
+			if (tabSwitch && (options.tabSwitchKeepsDrafts || same)) return;
 			nav.cancel();
 			if (askingDirty() && nav.to) void askThenRedo(nav.to, tabSwitch);
 			else shake();
