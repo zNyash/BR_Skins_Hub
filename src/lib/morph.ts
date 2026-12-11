@@ -1,27 +1,56 @@
-// The pieces of a player that morph between their list row and their profile header (see
-// onNavigate in +layout.svelte). Both sides mark them with data-morph inside a
-// data-morph-player="<osuId>" scope; the transition names only exist during that navigation,
-// because a name must be unique on the page and would otherwise morph unrelated players.
-export const MORPH_PARTS = ["avatar", "name", "cover"] as const;
+// A player's list row and their profile header morph into each other (see onNavigate in
+// +layout.svelte). Both sides wrap the parts in a data-morph-player="<osuId>" scope and mark them
+// with data-morph="avatar" | "name" | "cover"; layout.css names the parts of the scope marked
+// data-morphing. The mark only exists during that navigation, because a transition name must be
+// unique on the page and would otherwise morph unrelated players.
 
-// Names the player's parts and returns a function that clears them. Null when the player isn't
-// on screen (scrolled away or filtered out): then nothing morphs and the page just fades.
-export function nameMorphParts(root: ParentNode, osuId: number): (() => void) | null {
-	const scope = root.querySelector(`[data-morph-player="${osuId}"]`);
+const PROFILE = /^\/player\/(\d+)$/;
+
+// The player to morph: only between the players list and a profile, both ways. Profile to profile
+// would blend two players, so it never morphs.
+export function morphPlayer(from: URL | undefined, to: URL | undefined): number | null {
+	if (!from || !to) return null;
+	const profile = from.pathname === "/" ? to.pathname : to.pathname === "/" ? from.pathname : null;
+	const match = profile?.match(PROFILE);
+	return match ? Number(match[1]) : null;
+}
+
+// Null when the player isn't on screen (scrolled away or filtered out): then nothing morphs and the
+// page just fades.
+function mark(osuId: number): (() => void) | null {
+	const scope = document.querySelector<HTMLElement>(`[data-morph-player="${osuId}"]`);
 	if (!scope) return null;
 	const box = scope.getBoundingClientRect();
 	if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) {
 		return null;
 	}
+	scope.dataset.morphing = "";
+	return () => delete scope.dataset.morphing;
+}
 
-	const named: HTMLElement[] = [];
-	for (const part of MORPH_PARTS) {
-		const el = scope.querySelector<HTMLElement>(`[data-morph="${part}"]`);
-		if (!el) continue;
-		el.style.viewTransitionName = `player-${part}`;
-		named.push(el);
-	}
-	return () => {
-		for (const el of named) el.style.viewTransitionName = "";
+type Morph = {
+	// Once the new page has rendered.
+	markNew(): void;
+	// When the transition ends or is skipped: marks left behind would morph the next navigation.
+	clear(): void;
+};
+
+// Marks the old page's side before its snapshot. Null when this navigation doesn't morph.
+export function startMorph(from: URL | undefined, to: URL | undefined): Morph | null {
+	const osuId = morphPlayer(from, to);
+	if (osuId === null) return null;
+	const clearOld = mark(osuId);
+	if (!clearOld) return null;
+	let clearNew: (() => void) | null = null;
+	return {
+		markNew() {
+			// The old snapshot is taken and the old page gone, so its mark has done its job.
+			clearOld();
+			clearNew = mark(osuId);
+		},
+		clear() {
+			clearOld();
+			clearNew?.();
+		}
 	};
 }

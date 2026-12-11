@@ -121,8 +121,21 @@
 ::view-transition-old(player-cover):only-child {
 	animation: vt-fade-out 100ms var(--ease-out) both;
 }
-:root[data-transition="morph"]::view-transition-new(root) {
-	animation-delay: 80ms;
+/* The names exist only on the morphing player's scope, and never for reduced motion, which keeps
+   the plain crossfade. The new page only has a marked scope when its side morphs too. */
+@media (prefers-reduced-motion: no-preference) {
+	[data-morphing] [data-morph="avatar"] {
+		view-transition-name: player-avatar;
+	}
+	[data-morphing] [data-morph="name"] {
+		view-transition-name: player-name;
+	}
+	[data-morphing] [data-morph="cover"] {
+		view-transition-name: player-cover;
+	}
+	:root:has([data-morphing])::view-transition-new(root) {
+		animation-delay: 80ms;
+	}
 }
 
 /* The navbar shows its live new state with no morph: after a page change it un-floats with its own

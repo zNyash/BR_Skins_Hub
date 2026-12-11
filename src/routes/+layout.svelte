@@ -3,8 +3,8 @@
 	import { page } from "$app/state";
 	import favicon from "$lib/assets/favicon.svg";
 	import { pickHue } from "$lib/hue";
-	import { morphPlayer, transitionKind } from "$lib/transition";
-	import { nameMorphParts } from "$lib/morph";
+	import { transitionKind } from "$lib/transition";
+	import { startMorph } from "$lib/morph";
 	import { huePreview } from "$lib/hue-preview.svelte";
 	import { ConfirmDialog } from "@brskins/ui/confirm-dialog";
 	import { Toaster } from "@brskins/ui/primitives/sonner";
@@ -28,37 +28,21 @@
 		if (!document.startViewTransition) return;
 		const from = navigation.from?.url;
 		const to = navigation.to?.url;
+		document.documentElement.dataset.transition = transitionKind(from, to);
 		// A player row and their profile header morph into each other, both ways ($lib/morph).
-		// Reduced motion keeps the plain crossfade.
-		const osuId = matchMedia("(prefers-reduced-motion: reduce)").matches
-			? null
-			: morphPlayer(from, to);
-		// The old page's parts are named before its snapshot, the new page's once it has rendered.
-		let clearOld = osuId === null ? null : nameMorphParts(document, osuId);
-		let clearNew: (() => void) | null = null;
-		document.documentElement.dataset.transition = clearOld ? "morph" : transitionKind(from, to);
+		const morph = startMorph(from, to);
 		return new Promise((resolve) => {
 			let started = false;
 			const transition = document.startViewTransition(async () => {
 				started = true;
 				resolve();
 				await navigation.complete;
-				if (clearOld) {
-					clearOld();
-					clearOld = null;
-					clearNew = nameMorphParts(document, osuId!);
-					// The row isn't on screen (scrolled away, filtered out): the plain page fade.
-					if (!clearNew) document.documentElement.dataset.transition = transitionKind(from, to);
-				}
+				morph?.markNew();
 			});
 			// If the fade gets skipped (hidden tab, a second click mid-fade) the page still changes;
 			// ignore the error the browser reports for the skipped fade.
 			transition.ready.catch(() => {});
-			// Names left behind would morph unrelated elements on the next navigation.
-			transition.finished.finally(() => {
-				clearOld?.();
-				clearNew?.();
-			});
+			transition.finished.finally(() => morph?.clear());
 			// The fade waits for the next frame, and a background tab draws none, so the page would
 			// never change. After 100ms it changes without the fade.
 			setTimeout(() => {
