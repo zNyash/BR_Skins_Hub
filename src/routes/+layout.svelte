@@ -47,6 +47,8 @@
 					clearOld();
 					clearOld = null;
 					clearNew = nameMorphParts(document, osuId!);
+					// The row isn't on screen (scrolled away, filtered out): the plain page fade.
+					if (!clearNew) document.documentElement.dataset.transition = transitionKind(from, to);
 				}
 			});
 			// If the fade gets skipped (hidden tab, a second click mid-fade) the page still changes;

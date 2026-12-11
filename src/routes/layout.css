@@ -115,6 +115,12 @@
 	width: auto;
 	height: 100%;
 }
+/* A part with no partner on the new page (its row is off screen) leaves with the old page. */
+::view-transition-old(player-avatar):only-child,
+::view-transition-old(player-name):only-child,
+::view-transition-old(player-cover):only-child {
+	animation: vt-fade-out 100ms var(--ease-out) both;
+}
 :root[data-transition="morph"]::view-transition-new(root) {
 	animation-delay: 80ms;
 }
