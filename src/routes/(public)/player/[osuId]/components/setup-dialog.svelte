@@ -3,6 +3,7 @@
 	import { toast } from "svelte-sonner";
 	import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
+	import { registerAsking, useGuard } from "$lib/unsaved/context.svelte";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
 	import { DEVICE_ICONS } from "$lib/setup/devices";
 	import {
@@ -134,18 +135,13 @@
 	const snapshot = () => JSON.stringify({ draft, rt, rawInput, splitRelease, mainInput });
 	const dirty = () => snapshot() !== initial;
 
+	// A modal covers the unsaved bar, so the guard asks with the discard dialog instead.
+	const guard = useGuard();
+	registerAsking({ isDirty: () => card !== null && dirty(), discard: () => onClose() });
+
 	async function requestClose() {
 		if (saving) return;
-		if (dirty()) {
-			const discard = await askConfirm({
-				title: "Discard your unsaved changes?",
-				description: "What you typed hasn't been saved yet.",
-				confirmLabel: "Discard",
-				cancelLabel: "Keep editing",
-				destructive: true
-			});
-			if (!discard) return;
-		}
+		if (dirty() && !(await guard.askDiscard())) return;
 		onClose();
 	}
 
