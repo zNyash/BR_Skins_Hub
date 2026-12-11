@@ -90,6 +90,35 @@
 	animation-duration: 150ms;
 }
 
+/* A player row turning into the profile header and back (see $lib/morph): the avatar, name and
+   cover glide between their two places while the rest of the profile rises in a beat later, so
+   the eye follows the header first. */
+::view-transition-group(player-avatar),
+::view-transition-group(player-name),
+::view-transition-group(player-cover) {
+	animation-duration: 300ms;
+	animation-timing-function: var(--ease-out);
+}
+/* The row's slim cover and the wide banner differ in shape: both keep their crop instead of
+   stretching. The row's 20% strength is in its snapshot, so it brightens as it crossfades. */
+::view-transition-old(player-cover),
+::view-transition-new(player-cover) {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	/* Snapshots don't clip by default, so the cropped-off part would show around the box. */
+	overflow: clip;
+}
+/* Text scales by its height and stays left-aligned, whatever the two widths are. */
+::view-transition-old(player-name),
+::view-transition-new(player-name) {
+	width: auto;
+	height: 100%;
+}
+:root[data-transition="morph"]::view-transition-new(root) {
+	animation-delay: 80ms;
+}
+
 /* The navbar shows its live new state with no morph: after a page change it un-floats with its own
    200ms transition (the new page starts at the top), and a morph between the compact and the wide
    snapshot on top of that showed the bar twice and made it pulse. */
