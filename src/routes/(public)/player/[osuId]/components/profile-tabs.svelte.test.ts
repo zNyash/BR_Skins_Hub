@@ -173,6 +173,19 @@ describe("ProfileTabs", () => {
 		expect(guard.dirty).toBe(false);
 	});
 
+	it("picking a color previews it and waits for the bar", async () => {
+		const fetch = vi.spyOn(globalThis, "fetch");
+		fakePage.url.searchParams.set("tab", "settings");
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("radio").nth(3).click();
+		expect(guard.dirty).toBe(true);
+		expect(fetch).not.toHaveBeenCalled();
+		guard.reset();
+		expect(guard.dirty).toBe(false);
+		fetch.mockRestore();
+	});
+
 	it("gives admins the toggle but not the Settings tab", async () => {
 		show({ player, isOwner: false, canEdit: true });
 
