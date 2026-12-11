@@ -25,13 +25,21 @@
 		{/if}
 		<div class="common-grid">
 			{#each players.results as player (player._id)}
-				<ListRow href={playerPath(player.osu_id)} backgroundImage={player.cover_url}>
+				<!-- data-morph: these turn into the profile header on click (see $lib/morph). -->
+				<ListRow
+					href={playerPath(player.osu_id)}
+					backgroundImage={player.cover_url}
+					backgroundProps={{ "data-morph": "cover" }}
+					data-morph-player={player.osu_id}
+				>
 					{#snippet leading()}
-						<Avatar size="sm" osuId={player.osu_id} />
+						<div data-morph="avatar" class="shrink-0">
+							<Avatar size="sm" osuId={player.osu_id} />
+						</div>
 					{/snippet}
 					{@const caption = players.caption(player)}
 					<p class="flex min-w-0 items-baseline gap-2">
-						<span class="truncate text-name text-text">{player.name}</span>
+						<span data-morph="name" class="truncate text-name text-text">{player.name}</span>
 						{#if caption}
 							<span class="shrink-0 text-caption text-text-muted">{caption}</span>
 						{/if}

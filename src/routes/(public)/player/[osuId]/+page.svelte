@@ -50,10 +50,15 @@
 	image={osuAvatar(player.osu_id)}
 />
 <main class="main">
-	<!-- Named so it stays put while the tabs below dissolve (see layout.css). -->
-	<header class="w-full max-w-6xl px-2 [view-transition-name:profile-header] max-sm:px-4">
+	<!-- Named so it stays put while the tabs below dissolve (see layout.css). The data-morph parts
+	     grow out of the player's row on the players list (see $lib/morph). -->
+	<header
+		data-morph-player={player.osu_id}
+		class="w-full max-w-6xl px-2 [view-transition-name:profile-header] max-sm:px-4"
+	>
 		<!-- osu! profile covers are 2400×640, so the banner keeps that shape and only scales. -->
 		<div
+			data-morph="cover"
 			class="relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
 		>
 			{#if showCover}
@@ -78,7 +83,12 @@
 		</div>
 
 		<div class="relative -mt-16 flex items-end gap-3 px-4 sm:gap-4 sm:px-10">
-			<a href={`https://osu.ppy.sh/users/${player.osu_id}`} target="_blank" class="shrink-0">
+			<a
+				href={`https://osu.ppy.sh/users/${player.osu_id}`}
+				target="_blank"
+				data-morph="avatar"
+				class="shrink-0"
+			>
 				<Avatar osuId={player.osu_id} size="lg" alt="{player.name} Profile Picture" />
 			</a>
 			<!-- Name on the left, the view count on the right; stacked on phones so the name keeps room. -->
@@ -86,7 +96,7 @@
 				class="flex min-w-0 flex-1 items-center justify-between gap-2 pb-1 max-sm:flex-col max-sm:items-start max-sm:gap-0"
 			>
 				<div class="flex max-w-full min-w-0 items-center gap-2">
-					<h1 class="truncate text-page-title">{player.name}</h1>
+					<h1 data-morph="name" class="truncate text-page-title">{player.name}</h1>
 					{#if player.previous_usernames && player.previous_usernames.length > 0}
 						<!-- Old osu! names, so people who knew the player by one can tell it's them. -->
 						<Popover class="flex flex-col gap-1 px-3 py-2">

@@ -1,12 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
-	import type { HTMLAnchorAttributes } from "svelte/elements";
+	import type { HTMLAnchorAttributes, HTMLImgAttributes } from "svelte/elements";
 	import { cn, type WithElementRef } from "@brskins/ui/utils";
 
 	let {
 		href,
 		current = false,
 		backgroundImage,
+		backgroundProps,
 		leading,
 		children,
 		trailing,
@@ -17,6 +18,8 @@
 		href: string;
 		current?: boolean;
 		backgroundImage?: string;
+		/** Extra attributes for the background image. */
+		backgroundProps?: HTMLImgAttributes;
 		leading: Snippet;
 		children: Snippet;
 		trailing?: Snippet;
@@ -38,6 +41,7 @@
 >
 	{#if backgroundImage}
 		<img
+			{...backgroundProps}
 			src={backgroundImage}
 			alt=""
 			class="pointer-events-none absolute inset-0 size-full object-cover opacity-20"
