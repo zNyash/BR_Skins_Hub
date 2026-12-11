@@ -14,7 +14,7 @@
 	import { DASHBOARD_SKIN_LIST, SKIN_FILTERS } from "../derive";
 	import SkinCreatorDialog from "../dialogs/skin-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
-	import { unsaved } from "../unsaved.svelte";
+	import { useGuard } from "$lib/unsaved/context.svelte";
 	import SkinRow from "./skin-row.svelte";
 
 	let { data, children } = $props();
@@ -41,10 +41,11 @@
 		}))
 	);
 
+	const guard = useGuard();
+
 	// Opening the creator would navigate away from unsaved changes: point at the bar instead.
 	function openCreator() {
-		if (unsaved.dirty || unsaved.saving) unsaved.shake();
-		else creatorOpen = true;
+		if (guard.allow()) creatorOpen = true;
 	}
 	const skinHref = (id: string) => q.hrefWith(resolve(`/dashboard/skins/${id}`));
 

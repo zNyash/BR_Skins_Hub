@@ -16,7 +16,7 @@
 	import OskDropzone from "../../components/osk-dropzone.svelte";
 	import TagInput from "../../dialogs/tag-input.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
-	import { registerEditor } from "../../unsaved.svelte";
+	import { registerEditor } from "$lib/unsaved/context.svelte";
 	import ImagesField from "./images-field.svelte";
 	import { createSkinDraft } from "./skin-draft.svelte";
 

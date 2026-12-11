@@ -77,9 +77,8 @@ describe("createDraft", () => {
 
 	it("does not send a draft with a problem", async () => {
 		const { draft, send } = setup({ problem: () => "Name is required" });
-		await draft.save();
+		await expect(draft.save()).rejects.toThrow("Name is required");
 		expect(send).not.toHaveBeenCalled();
-		expect(toast.error).toHaveBeenCalledWith("Name is required");
 	});
 
 	it("keeps the draft when sending fails", async () => {
@@ -88,8 +87,7 @@ describe("createDraft", () => {
 		});
 		const { draft, reload } = setup({ send });
 		draft.draft.name = "edited";
-		await draft.save();
-		expect(toast.error).toHaveBeenCalledWith("Server said no");
+		await expect(draft.save()).rejects.toThrow("Server said no");
 		expect(reload).not.toHaveBeenCalled();
 		expect(draft.draft.name).toBe("edited");
 	});
@@ -137,7 +135,7 @@ describe("createDraft", () => {
 			}
 		});
 		draft.draft.name = "b";
-		await draft.save();
+		await expect(draft.save()).rejects.toThrow("Image upload failed");
 		expect(draft.status()).toBeNull();
 	});
 });

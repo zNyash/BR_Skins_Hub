@@ -129,40 +129,6 @@ export function recentlyEdited(
 	return all.sort((a, b) => (time(a) < time(b) ? 1 : time(a) > time(b) ? -1 : 0)).slice(0, n);
 }
 
-/**
- * Same page and params, only `?tab=` (or `?q=`) differs: switching tabs shouldn't reset the editor.
- * `?q=` is ignored because typing rewrites it with a shallow replaceState, which leaves the router's
- * idea of the current URL (the `from` side) behind.
- */
-export function onlyTabChanged(from: URL, to: URL): boolean {
-	if (from.pathname !== to.pathname) return false;
-	const strip = (u: URL) => {
-		const p = new URLSearchParams(u.search);
-		p.delete("tab");
-		p.delete("q");
-		p.sort();
-		return p.toString();
-	};
-	return strip(from) === strip(to);
-}
-
-/**
- * What to do with a navigation while an editor is open: "block" cancels it and shakes the bar;
- * "leave" (close/reload/external) only cancels, which makes the browser show its own prompt.
- * Unsaved changes or a pending save block everything except a tab switch on the same page.
- */
-export function shouldBlock(nav: {
-	dirty: boolean;
-	saving: boolean;
-	type: string;
-	from: URL | null;
-	to: URL | null;
-}): "allow" | "block" | "leave" {
-	if (!nav.dirty && !nav.saving) return "allow";
-	if (nav.from && nav.to && onlyTabChanged(nav.from, nav.to)) return "allow";
-	return nav.type === "leave" ? "leave" : "block";
-}
-
 export function timeAgo(time: number, now: number): string {
 	const min = Math.floor((now - time) / 60000);
 	if (min < 1) return "just now";

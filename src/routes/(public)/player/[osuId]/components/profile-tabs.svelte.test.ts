@@ -3,6 +3,8 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import type { PlayerWithSkins } from "$lib/types";
 import { fakeOpenTab, fakePage, navigation } from "../fake-page.svelte";
+import { UNSAVED_GUARD } from "$lib/unsaved/context.svelte";
+import { createUnsavedGuard, type UnsavedGuard } from "$lib/unsaved/guard.svelte";
 import ProfileTabs from "./profile-tabs.svelte";
 
 const { openTab } = vi.hoisted(() => ({ openTab: vi.fn() }));
@@ -26,7 +28,21 @@ const player = {
 // A second tab for visitors, so the tab bar shows.
 const withAbout = { ...player, description: "About me" } as PlayerWithSkins;
 
+let guard: UnsavedGuard;
+
+function show(props: Record<string, unknown>) {
+	return render(ProfileTabs, {
+		props: props as never,
+		context: new Map([[UNSAVED_GUARD, guard]])
+	});
+}
+
 beforeEach(() => {
+	guard = createUnsavedGuard({
+		tabSwitchKeepsDrafts: false,
+		confirm: async () => true,
+		redo: async () => {}
+	});
 	fakePage.url.searchParams.set("tab", "skins");
 	navigation.cancelled = false;
 	openTab.mockReset();
@@ -35,7 +51,7 @@ beforeEach(() => {
 
 describe("ProfileTabs", () => {
 	it("tab triggers stay sortable and follow ?tab=", async () => {
-		render(ProfileTabs, { player, isOwner: true, canEdit: true, editing: true });
+		show({ player, isOwner: true, canEdit: true, editing: true });
 
 		const skins = page.getByRole("tab", { name: /Skins/ });
 		const about = page.getByRole("tab", { name: "About" });
@@ -62,7 +78,7 @@ describe("ProfileTabs", () => {
 	it("keeps the search just typed when switching tabs", async () => {
 		// Only the call matters here; this stub player has no setup to draw.
 		navigation.cancelled = true;
-		render(ProfileTabs, { player, isOwner: true, canEdit: true, editing: true });
+		show({ player, isOwner: true, canEdit: true, editing: true });
 
 		// No pause after typing: the debounced ?q= write hasn't happened yet.
 		await page.getByPlaceholder("Search skins").fill("whitecat");
@@ -72,7 +88,7 @@ describe("ProfileTabs", () => {
 
 	it("stays on the current tab when the navigation is cancelled", async () => {
 		navigation.cancelled = true; // e.g. "Keep editing" on the unsaved-changes prompt
-		render(ProfileTabs, { player, isOwner: true, canEdit: true, editing: true });
+		show({ player, isOwner: true, canEdit: true, editing: true });
 
 		const skins = page.getByRole("tab", { name: /Skins/ });
 		const about = page.getByRole("tab", { name: "About" });
@@ -84,7 +100,7 @@ describe("ProfileTabs", () => {
 	});
 
 	it("gives visitors no drag handles", async () => {
-		render(ProfileTabs, { player: withAbout, isOwner: false, canEdit: false });
+		show({ player: withAbout, isOwner: false, canEdit: false });
 
 		const skins = page.getByRole("tab", { name: /Skins/ });
 		await expect.element(skins).toBeVisible();
@@ -95,7 +111,7 @@ describe("ProfileTabs", () => {
 
 	it("shows the owner the visitor view until Edit is on, and remembers it", async () => {
 		document.cookie = "profile_editing=0; path=/";
-		render(ProfileTabs, { player, isOwner: true, canEdit: true });
+		show({ player, isOwner: true, canEdit: true });
 
 		const toggle = page.getByRole("button", { name: "Edit" });
 		await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
@@ -115,8 +131,85 @@ describe("ProfileTabs", () => {
 		expect(document.cookie).toContain("profile_editing=1");
 	});
 
+	it("turning Edit off with unsaved changes shakes the bar instead", async () => {
+		show({ player, isOwner: true, canEdit: true, editing: true });
+		guard.add({ isDirty: () => true, reset: () => {}, save: async () => {} });
+
+		await page.getByRole("button", { name: "Editing" }).click();
+		await expect
+			.element(page.getByRole("button", { name: "Editing" }))
+			.toHaveAttribute("aria-pressed", "true");
+		expect(guard.shakes).toBe(1);
+	});
+
+	it("turning Edit off with nothing changed turns it off", async () => {
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("button", { name: "Editing" }).click();
+		await expect
+			.element(page.getByRole("button", { name: "Edit" }))
+			.toHaveAttribute("aria-pressed", "false");
+	});
+
+	it("moving a tab waits for the bar instead of saving", async () => {
+		const fetch = vi.spyOn(globalThis, "fetch");
+		fakePage.url.searchParams.set("tab", "settings");
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("button", { name: "Move About down" }).click();
+		expect(guard.dirty).toBe(true);
+		expect(fetch).not.toHaveBeenCalled();
+		fetch.mockRestore();
+	});
+
+	it("keeps a moved tab through a reload of the player", async () => {
+		fakePage.url.searchParams.set("tab", "settings");
+		const view = show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("button", { name: "Move About down" }).click();
+		await view.rerender({ player: { ...player, tab_order: [...(player.tab_order ?? [])] } });
+		expect(guard.dirty).toBe(true);
+		guard.reset();
+		expect(guard.dirty).toBe(false);
+	});
+
+	it("picking a color previews it and waits for the bar", async () => {
+		const fetch = vi.spyOn(globalThis, "fetch");
+		fakePage.url.searchParams.set("tab", "settings");
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("radio").nth(3).click();
+		expect(guard.dirty).toBe(true);
+		expect(fetch).not.toHaveBeenCalled();
+		guard.reset();
+		expect(guard.dirty).toBe(false);
+		fetch.mockRestore();
+	});
+
+	it("a moved tab doesn't follow the owner to another player's page", async () => {
+		fakePage.url.searchParams.set("tab", "settings");
+		const view = show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("button", { name: "Move About down" }).click();
+		await view.rerender({
+			player: { ...player, _id: "p2" } as unknown as PlayerWithSkins,
+			isOwner: false,
+			canEdit: false
+		});
+		expect(guard.dirty).toBe(false);
+	});
+
+	it("a player with no saved color can pick red", async () => {
+		fakePage.url.searchParams.set("tab", "settings");
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await page.getByRole("radio", { name: "Hue 0", exact: true }).click();
+		expect(guard.dirty).toBe(true);
+		guard.reset();
+	});
+
 	it("gives admins the toggle but not the Settings tab", async () => {
-		render(ProfileTabs, { player, isOwner: false, canEdit: true });
+		show({ player, isOwner: false, canEdit: true });
 
 		await page.getByRole("button", { name: "Edit" }).click();
 		await expect.element(page.getByRole("tab", { name: "Setup" })).toBeVisible();
@@ -127,14 +220,14 @@ describe("ProfileTabs", () => {
 	});
 
 	it("hides the tab bar when visitors only have the Skins tab", async () => {
-		render(ProfileTabs, { player, isOwner: false, canEdit: false });
+		show({ player, isOwner: false, canEdit: false });
 
 		await expect.element(page.getByPlaceholder("Search skins")).toBeVisible();
 		await expect.element(page.getByRole("tablist")).not.toBeInTheDocument();
 	});
 
 	it("gives visitors no toggle", async () => {
-		render(ProfileTabs, { player: withAbout, isOwner: false, canEdit: false });
+		show({ player: withAbout, isOwner: false, canEdit: false });
 
 		await expect.element(page.getByRole("tab", { name: /Skins/ })).toBeVisible();
 		await expect.element(page.getByRole("button", { name: /Edit/ })).not.toBeInTheDocument();
@@ -158,7 +251,7 @@ describe("ProfileTabs", () => {
 			skins: [skin("a", 0), skin("b", 1)]
 		} as unknown as PlayerWithSkins;
 
-		render(ProfileTabs, { player: withSkins, isOwner: true, canEdit: true, editing: true });
+		show({ player: withSkins, isOwner: true, canEdit: true, editing: true });
 		await expect
 			.element(page.getByRole("button", { name: "Drag Skin a to reorder" }))
 			.toBeVisible();
@@ -193,7 +286,7 @@ describe("ProfileTabs", () => {
 		const before = location.pathname + location.search;
 		history.replaceState(null, "", "?tab=skins&q=sort:name");
 		try {
-			render(ProfileTabs, { player: withSkins, isOwner: true, canEdit: true, editing: true });
+			show({ player: withSkins, isOwner: true, canEdit: true, editing: true });
 			await expect.element(page.getByText(/to drag skins/)).toBeVisible();
 			expect(page.getByRole("button", { name: /to reorder/ }).elements()).toHaveLength(0);
 		} finally {
@@ -219,7 +312,7 @@ describe("ProfileTabs", () => {
 				}
 			]
 		} as unknown as PlayerWithSkins;
-		render(ProfileTabs, { player: withSkins, isOwner: false, canEdit: false });
+		show({ player: withSkins, isOwner: false, canEdit: false });
 
 		await expect.element(page.getByText("A", { exact: true })).toBeVisible();
 		await expect.element(page.getByRole("button", { name: /to reorder/ })).not.toBeInTheDocument();

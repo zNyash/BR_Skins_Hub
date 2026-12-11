@@ -1,9 +1,8 @@
 import { tick, untrack } from "svelte";
 import { toast } from "svelte-sonner";
-import type { OskStatus } from "$lib/osk/drive-upload";
+import type { SaveStatus } from "$lib/unsaved/guard.svelte";
 
-/** What a save is doing right now, for the unsaved bar. */
-export type SaveStatus = OskStatus;
+export type { SaveStatus };
 export type Report = (status: SaveStatus | null) => void;
 
 export type DraftOptions<T> = {
@@ -49,29 +48,18 @@ export function createDraft<T>(options: DraftOptions<T>) {
 		replaceDraft(base);
 	}
 
-	// Never rejects: the unsaved bar awaits it, so every failure is a toast and the draft is kept.
+	// Rejects on failure: the unsaved bar shows the message, and the draft is kept.
 	async function save() {
 		const problem = options.problem?.(draft);
-		if (problem) {
-			toast.error(problem);
-			return;
-		}
+		if (problem) throw new Error(problem);
 		try {
 			await options.send(draft, base, (next) => (status = next));
-		} catch (e) {
-			toast.error((e as Error).message);
-			return;
 		} finally {
 			status = null;
 		}
 		toast.success(options.savedMessage);
-		try {
-			await options.reload();
-		} catch (e) {
-			// Saved, but the data couldn't reload; the draft stays until it does.
-			toast.error((e as Error).message);
-			return;
-		}
+		// Saved, but if the data can't reload the draft stays until it does.
+		await options.reload();
 		await tick();
 		// The server tidies some values (trims, drops blanks), so take what it stored.
 		base = loaded;

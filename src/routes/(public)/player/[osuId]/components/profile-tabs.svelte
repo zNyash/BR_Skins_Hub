@@ -1,8 +1,6 @@
 <script lang="ts">
 	import { flip } from "svelte/animate";
-	import { toast } from "svelte-sonner";
 	import { page } from "$app/state";
-	import { invalidate } from "$app/navigation";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/hooks/url-query.svelte";
@@ -31,11 +29,11 @@
 	import ProfileSkinCard from "./profile-skin-card.svelte";
 	import { openTab } from "../open-tab";
 	import { canDragSkins } from "../skin-drag";
-	import { saveProfile } from "../save-profile";
+	import { sendProfile } from "../save-profile";
 	import SettingsTab from "./settings-tab.svelte";
 	import SetupDialog from "./setup-dialog.svelte";
 	import SetupPanel from "./setup-panel.svelte";
-	import { discardUnsaved } from "../unsaved-guard.svelte";
+	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 
 	const LABELS: Record<ProfileTab, string> = { skins: "Skins", about: "About", setup: "Setup" };
 
@@ -51,18 +49,30 @@
 		editing?: boolean;
 	} = $props();
 
-	// A local copy so dragging can reorder the bar right away; it resets to the saved order whenever
-	// that changes (after a save or a reload).
-	let order = $derived(resolveTabs(player.tab_order));
+	// A moved order waits for the unsaved bar. It's kept apart from the player data, so a reload
+	// (a Preferences switch saves at once) doesn't throw it away.
+	// It belongs to the player it was made on: the page is reused when moving to another profile.
+	let pendingTabsOf = $state<{ player: string; tabs: ProfileTab[] } | null>(null);
+	const pendingTabs = $derived(pendingTabsOf?.player === player._id ? pendingTabsOf.tabs : null);
+	const order = $derived(pendingTabs ?? resolveTabs(player.tab_order));
 
 	let editingCard = $state<CardId | null>(null);
 
 	// Skins the player hid only show up (dimmed, in their place) after "Show all skins".
 	// Filtering before the list query keeps search from finding them while they're hidden.
 	let showHidden = $state(false);
-	// A local copy of the player's order (hidden skins too), so a drag shows right away; it resets
-	// to the saved order whenever that changes.
-	let skinOrder = $derived(player.skins);
+	// Same for the skins (hidden ones too): fresh skin data, laid out in the pending order.
+	let pendingSkinsOf = $state<{ player: string; ids: string[] } | null>(null);
+	const pendingSkinIds = $derived(
+		pendingSkinsOf?.player === player._id ? pendingSkinsOf.ids : null
+	);
+	const skinOrder = $derived.by(() => {
+		if (!pendingSkinIds) return player.skins;
+		const ids = pendingSkinIds;
+		const placed = ids.flatMap((id) => player.skins.filter((s) => s._id === id));
+		const added = player.skins.filter((s) => !ids.includes(s._id));
+		return [...placed, ...added].map((s, order) => ({ ...s, order }));
+	});
 	// Only the Skins tab reads `?q=`; it stays in the URL when switching tabs.
 	const q = useUrlQuery();
 	const skins = useListQuery(
@@ -99,52 +109,43 @@
 	const customOrder = $derived(canDragSkins(skins.parsed));
 	const dragEnabled = $derived(ownerEditing && customOrder);
 
-	async function setEditing(on: boolean) {
-		if (!on && !(await discardUnsaved())) return;
+	const guard = useGuard();
+
+	function setEditing(on: boolean) {
+		if (!on && !guard.allow()) return;
 		editing = on;
 		rememberEditMode(on);
 	}
 
 	// The bar shows only the visible tabs, but the stored order has all of them.
 	function moveTab(from: number, to: number) {
-		order = moveVisible(order, visible, from, to);
+		pendingTabsOf = { player: player._id, tabs: moveVisible(order, visible, from, to) };
 	}
 
 	function reorder(next: ProfileTab[]) {
-		order = next;
-		saveOrder();
+		pendingTabsOf = { player: player._id, tabs: next };
 	}
 
-	async function saveOrder() {
-		try {
-			// Reloading keeps `player.tab_order` current, so a later failed save reverts to what's stored.
-			await saveProfile(player.osu_id, { tab_order: order });
-		} catch (err) {
-			order = resolveTabs(player.tab_order);
-			toast.error(err instanceof Error ? err.message : "Couldn't save the tab order");
-		}
-	}
+	registerEditor({
+		isDirty: () =>
+			pendingTabs !== null && pendingTabs.join() !== resolveTabs(player.tab_order).join(),
+		reset: () => (pendingTabsOf = null),
+		save: () => sendProfile({ tab_order: order })
+	});
 
 	function moveSkin(from: number, to: number) {
 		// Hidden skins keep their slots while the shown ones move around them.
-		skinOrder = moveVisible(skinOrder, skins.results, from, to).map((s, order) => ({
-			...s,
-			order
-		}));
+		const ids = moveVisible(skinOrder, skins.results, from, to).map((s) => s._id);
+		pendingSkinsOf = { player: player._id, ids };
 	}
 
-	async function saveSkinOrder() {
-		try {
-			await request("/api/me/skins", {
-				method: "PATCH",
-				body: { skin_ids: skinOrder.map((s) => s._id) }
-			});
-			await invalidate(`app:player:${player.osu_id}`);
-		} catch (err) {
-			skinOrder = player.skins;
-			toast.error(err instanceof Error ? err.message : "Couldn't save the skin order");
-		}
-	}
+	registerEditor({
+		isDirty: () =>
+			pendingSkinIds !== null && pendingSkinIds.join() !== player.skins.map((s) => s._id).join(),
+		reset: () => (pendingSkinsOf = null),
+		save: () =>
+			request("/api/me/skins", { method: "PATCH", body: { skin_ids: skinOrder.map((s) => s._id) } })
+	});
 </script>
 
 <section aria-label="Profile content" class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4">
@@ -164,7 +165,7 @@
 			>
 				<div
 					class="flex flex-wrap gap-4"
-					use:sortable={{ onMove: moveTab, onDrop: saveOrder, disabled: !ownerEditing }}
+					use:sortable={{ onMove: moveTab, disabled: !ownerEditing }}
 				>
 					{#each visible as tab (tab)}
 						<div data-sortable-item animate:flip={{ duration: 150 }} class={SORTABLE_GHOST_CLASS}>
@@ -186,8 +187,7 @@
 					<div class="ml-auto flex items-center gap-2">
 						<!-- A toggle, not a tab: it never changes the open tab, only shows the edit controls. -->
 						<Toggle
-							pressed={editing}
-							onPressedChange={setEditing}
+							bind:pressed={() => editing, setEditing}
 							title="Show the edit controls on this page"
 							class="h-11 gap-2 px-3 text-body-strong text-text-muted hover:bg-layer-1 hover:text-text aria-pressed:bg-accent-color/15 aria-pressed:text-accent-color min-[900px]:h-8"
 						>
@@ -236,10 +236,7 @@
 			{#if skins.results.length === 0 && q.value.trim()}
 				<SearchEmpty noun="skins" query={q.value} onclear={() => (q.value = "")} />
 			{/if}
-			<div
-				class="common-grid"
-				use:sortable={{ onMove: moveSkin, onDrop: saveSkinOrder, disabled: !dragEnabled }}
-			>
+			<div class="common-grid" use:sortable={{ onMove: moveSkin, disabled: !dragEnabled }}>
 				{#each shownSkins.shown as skin (skin._id)}
 					<div
 						data-sortable-item

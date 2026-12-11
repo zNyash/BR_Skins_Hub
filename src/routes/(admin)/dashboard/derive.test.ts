@@ -11,9 +11,7 @@ import {
 	syncSummary,
 	SKIN_FILTERS,
 	isStale,
-	onlyTabChanged,
 	parseTab,
-	shouldBlock,
 	recentlyEdited,
 	editorTabHref,
 	setupFilled,
@@ -175,57 +173,6 @@ describe("recentlyEdited", () => {
 		expect(result[0].kind).toBe("skin");
 		expect(result[2].kind).toBe("player");
 		expect(recentlyEdited([p1, p2], [s1, s2], 10).at(-1)!.doc._id).toBe("p2");
-	});
-});
-
-describe("onlyTabChanged", () => {
-	const url = (s: string) => new URL(s, "http://x");
-	const base = "/dashboard/players/1?tab=skins&filter=no-skins";
-
-	it("is true when only the tab differs", () => {
-		expect(onlyTabChanged(url(base), url("/dashboard/players/1?tab=links&filter=no-skins"))).toBe(
-			true
-		);
-	});
-
-	it("ignores a changed q (typing doesn't update the router's URL)", () => {
-		expect(
-			onlyTabChanged(url(base), url("/dashboard/players/1?tab=links&filter=no-skins&q=x"))
-		).toBe(true);
-	});
-
-	it("is false for another id or another filter", () => {
-		expect(onlyTabChanged(url(base), url("/dashboard/players/2?tab=skins&filter=no-skins"))).toBe(
-			false
-		);
-		expect(onlyTabChanged(url(base), url("/dashboard/players/1?tab=skins&filter=no-setup"))).toBe(
-			false
-		);
-	});
-});
-
-describe("shouldBlock", () => {
-	const url = (s: string) => new URL(s, "http://x");
-	const from = url("/dashboard/players/1?tab=profile");
-	const other = url("/dashboard/players/2");
-	const tab = url("/dashboard/players/1?tab=links");
-	const nav = { dirty: false, saving: false, type: "link", from, to: other };
-
-	it("allows anything while clean and idle", () => {
-		expect(shouldBlock(nav)).toBe("allow");
-	});
-
-	it("blocks going to another item while dirty or saving", () => {
-		expect(shouldBlock({ ...nav, dirty: true })).toBe("block");
-		expect(shouldBlock({ ...nav, saving: true })).toBe("block");
-	});
-
-	it("allows a tab-only change while dirty", () => {
-		expect(shouldBlock({ ...nav, dirty: true, to: tab })).toBe("allow");
-	});
-
-	it("leaves (cancel, no shake) on close/reload while dirty", () => {
-		expect(shouldBlock({ ...nav, dirty: true, type: "leave", to: null })).toBe("leave");
 	});
 });
 

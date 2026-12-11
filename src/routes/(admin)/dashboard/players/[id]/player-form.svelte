@@ -11,7 +11,7 @@
 	import { parseTab, setupFilled, type EditorTab } from "../../derive";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
-	import { registerEditor, unsaved } from "../../unsaved.svelte";
+	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import LinksTab from "./links-tab.svelte";
 	import { createPlayerDraft } from "./player-draft.svelte";
 	import ProfileTab from "./profile-tab.svelte";
@@ -32,6 +32,7 @@
 	);
 
 	registerEditor(editor);
+	const guard = useGuard();
 
 	let deleteOpen = $state(false);
 
@@ -51,10 +52,7 @@
 
 	async function sync() {
 		// The reload would leave edits compared against data they weren't made from.
-		if (unsaved.dirty) {
-			unsaved.shake();
-			return;
-		}
+		if (!guard.allow()) return;
 		try {
 			await request("/api/players/sync", { method: "POST", body: { osu_id: player.osu_id } });
 			toast.success("Synced from osu!");

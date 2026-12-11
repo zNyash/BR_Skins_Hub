@@ -1,7 +1,7 @@
 import { SvelteURL } from "svelte/reactivity";
 import type { TabId } from "./profile-tabs";
 
-export const fakePage = { url: new SvelteURL("http://localhost/player/1?tab=skins") };
+export const fakePage = { url: new SvelteURL("http://localhost/player/1?tab=skins"), data: {} };
 export const navigation = $state({ cancelled: false });
 
 export function fakeOpenTab(tab: TabId) {
