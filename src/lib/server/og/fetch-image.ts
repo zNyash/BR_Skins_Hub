@@ -1,3 +1,5 @@
+import { webpToPng } from "./webp";
+
 // Remote images (osu! avatars and banners, skin screenshots) are inlined before rendering, so a slow
 // or broken host only costs its fallback, never the whole image.
 
@@ -9,6 +11,10 @@ const SIGNATURES: [type: string, bytes: number[]][] = [
 	["image/gif", [0x47, 0x49, 0x46, 0x38]]
 ];
 
+const isWebp = (bytes: Uint8Array) =>
+	String.fromCharCode(...bytes.subarray(0, 4)) === "RIFF" &&
+	String.fromCharCode(...bytes.subarray(8, 12)) === "WEBP";
+
 function sniff(bytes: Uint8Array): string | null {
 	const match = SIGNATURES.find(([, sig]) => sig.every((b, i) => bytes[i] === b));
 	return match?.[0] ?? null;
@@ -18,8 +24,9 @@ export async function fetchImage(url: string, timeoutMs = 3000): Promise<string 
 	try {
 		const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
 		if (!res.ok) return null;
-		const bytes = new Uint8Array(await res.arrayBuffer());
-		// Drive download links answer with an HTML page; WebP and others can't be drawn. Both fall back.
+		let bytes: Uint8Array = new Uint8Array(await res.arrayBuffer());
+		if (isWebp(bytes)) bytes = await webpToPng(bytes);
+		// Drive download links answer with an HTML page, and some formats can't be drawn: both fall back.
 		const type = sniff(bytes);
 		return type && `data:${type};base64,${Buffer.from(bytes).toString("base64")}`;
 	} catch {
