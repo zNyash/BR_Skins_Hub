@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { osuAvatar } from "$lib/osu";
 	import Avatar from "$comp/avatar.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
-	import PageHeading from "$comp/page-heading.svelte";
+	import PageMeta from "$comp/page-meta.svelte";
+	import { page } from "$app/state";
+	import { playerMeta } from "$lib/meta";
 	import { claimView } from "./views";
 	import { openTab } from "$lib/page-url.svelte";
 	import { hasDescription } from "./profile-tabs";
@@ -54,11 +55,7 @@
 	});
 </script>
 
-<PageHeading
-	title="{player.name} · player info"
-	description="All skins {player.name} uses!"
-	image={osuAvatar(player.osu_id)}
-/>
+<PageMeta meta={playerMeta(player, page.url)} />
 <main class="main">
 	<!-- Named so it stays put while the tabs below dissolve (see layout.css). The data-morph parts
 	     grow out of the player's row on the players list (see $lib/morph). -->

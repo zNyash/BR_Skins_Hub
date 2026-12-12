@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { page } from "$app/state";
 	import { Icon } from "@brskins/ui/icon";
-	import PageHeading from "$comp/page-heading.svelte";
+	import PageMeta from "$comp/page-meta.svelte";
+	import { staticMeta } from "$lib/meta";
 	import { Button } from "@brskins/ui/primitives/button";
 
 	const isNotFound = $derived(page.status === 404);
@@ -15,7 +16,7 @@
 	);
 </script>
 
-<PageHeading title={String(page.status)} />
+<PageMeta meta={staticMeta(isNotFound ? "Not found" : "Error", detail ?? "", page.url)} />
 
 <header class="flex h-11 items-center justify-center bg-surface">
 	<Button variant="ghost" href="/">

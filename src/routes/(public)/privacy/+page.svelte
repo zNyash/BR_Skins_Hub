@@ -1,8 +1,15 @@
 <script lang="ts">
-	import PageHeading from "$comp/page-heading.svelte";
+	import PageMeta from "$comp/page-meta.svelte";
+	import { page } from "$app/state";
+	import { staticMeta } from "$lib/meta";
 </script>
 
-<PageHeading title="Privacy Policy" description="What BR Skins Hub stores and why." />
+<PageMeta
+	meta={{
+		...staticMeta("Privacy", "What BR Skins Hub stores and why.", page.url),
+		ogTitle: "Privacy Policy"
+	}}
+/>
 
 <main class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-8">
 	<header class="flex flex-col gap-2">
