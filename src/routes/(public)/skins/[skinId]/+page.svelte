@@ -8,7 +8,9 @@
 	import { Icon } from "@brskins/ui/icon";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
 	import ImageViewer from "$comp/skin/image-viewer.svelte";
-	import PageHeading from "$comp/page-heading.svelte";
+	import PageMeta from "$comp/page-meta.svelte";
+	import { skinMeta } from "$lib/meta";
+	import { page } from "$app/state";
 	import { ListRow } from "@brskins/ui/list-row";
 	import { Button } from "@brskins/ui/primitives/button";
 
@@ -53,11 +55,7 @@
 	</Button>
 {/snippet}
 
-<PageHeading
-	title="{data.skin.name} · skin info"
-	description="{data.skin.name} osu skin"
-	image={data.skin.preview_images[0]}
-/>
+<PageMeta meta={skinMeta(data.skin, page.url)} />
 <main class="main">
 	<div class="section lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
 		<div class="overflow-hidden rounded-lg">

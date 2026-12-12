@@ -3,6 +3,7 @@
 	import { page } from "$app/state";
 	import favicon from "$lib/assets/favicon.svg";
 	import { pickHue } from "$lib/hue";
+	import { themeColor } from "$lib/theme-color";
 	import { transitionKind } from "$lib/transition";
 	import { startMorph } from "$lib/morph";
 	import { huePreview } from "$lib/hue-preview.svelte";
@@ -56,6 +57,8 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<!-- Discord paints a link embed's stripe with this. -->
+	<meta name="theme-color" content={themeColor(hue)} />
 	{#if hue !== null}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		{@html `<style>html:root{--hue:${hue}}</style>`}

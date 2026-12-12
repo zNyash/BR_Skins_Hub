@@ -4,7 +4,9 @@
 	import { useUrlQuery } from "$lib/page-url.svelte";
 	import { CARD_IDS, CARD_INFO, presentCards } from "$lib/setup/setup";
 	import { Icon } from "@brskins/ui/icon";
-	import PageHeading from "$comp/page-heading.svelte";
+	import PageMeta from "$comp/page-meta.svelte";
+	import { page } from "$app/state";
+	import { PLAYERS_DESCRIPTION, staticMeta } from "$lib/meta";
 	import Avatar from "$comp/avatar.svelte";
 	import { ListRow } from "@brskins/ui/list-row";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
@@ -16,7 +18,7 @@
 	const players = useListQuery(() => data.players, PLAYER_LIST, q);
 </script>
 
-<PageHeading title="Players Listing" />
+<PageMeta meta={staticMeta("Players", PLAYERS_DESCRIPTION, page.url, "summary_large_image")} />
 <main class="main">
 	<section class="section">
 		<SearchToolbar list={players} placeholder="Search players" total={data.players.length} />

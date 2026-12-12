@@ -2,7 +2,9 @@
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PUBLIC_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
-	import PageHeading from "$comp/page-heading.svelte";
+	import PageMeta from "$comp/page-meta.svelte";
+	import { page } from "$app/state";
+	import { SKINS_DESCRIPTION, staticMeta } from "$lib/meta";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import SkinCard from "$comp/skin/skin-card.svelte";
@@ -19,7 +21,7 @@
 	);
 </script>
 
-<PageHeading title="Skins Listing" />
+<PageMeta meta={staticMeta("Skins", SKINS_DESCRIPTION, page.url, "summary_large_image")} />
 <main class="main">
 	<section class="section">
 		<SearchToolbar list={skins} placeholder="Search skins" total={data.skins.length} />
