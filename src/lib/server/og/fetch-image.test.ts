@@ -49,6 +49,13 @@ describe("fetchImage", () => {
 		expect(await fetchImage("https://x/a")).toBeNull();
 	});
 
+	it("skips files too big to draw without reading them", async () => {
+		respond(new Uint8Array(PNG), {
+			headers: { "content-type": "image/png", "content-length": String(20e6) }
+		});
+		expect(await fetchImage("https://x/huge.png")).toBeNull();
+	});
+
 	it("returns null for an error status", async () => {
 		respond(new Uint8Array(PNG), { status: 404, headers: { "content-type": "image/png" } });
 		expect(await fetchImage("https://x/a.png")).toBeNull();

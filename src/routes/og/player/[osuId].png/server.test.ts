@@ -45,13 +45,52 @@ describe("GET /og/player/[osuId].png", () => {
 		expect(renderPng).toHaveBeenCalledOnce();
 	});
 
+	it("caches a fallback briefly, so a slow host doesn't stick for a day", async () => {
+		query.mockResolvedValue(player);
+		fetchImage.mockImplementation(async (url: string) =>
+			url === "shot" ? null : "data:image/png;base64,AA"
+		);
+		expect((await get("1")).headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+	});
+
+	it("caches briefly when the avatar didn't load", async () => {
+		query.mockResolvedValue(player);
+		fetchImage.mockImplementation(async (url: string) =>
+			url.includes("ppy.sh") ? null : "data:image/png;base64,AA"
+		);
+		expect((await get("1")).headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+	});
+
+	it("gives all the backgrounds one shared time budget", async () => {
+		query.mockResolvedValue({
+			...player,
+			skins: [
+				{ ...player.skins[0], preview_images: ["shot"] },
+				{ name: "t", main: false, hidden: false, preview_images: ["two"] }
+			]
+		});
+		let now = 0;
+		vi.spyOn(Date, "now").mockImplementation(() => now);
+		fetchImage.mockImplementation(async (url: string) => {
+			if (url.includes("ppy.sh")) return "data:image/png;base64,AA";
+			now += 3000;
+			return null;
+		});
+		await get("1");
+		const timeouts = fetchImage.mock.calls
+			.filter(([url]) => !String(url).includes("ppy.sh"))
+			.map(([, t]) => t);
+		expect(timeouts).toEqual([4000, 1000]);
+		vi.restoreAllMocks();
+	});
+
 	it("moves to the next background when one fails", async () => {
 		query.mockResolvedValue(player);
 		fetchImage.mockImplementation(async (url: string) =>
 			url === "shot" ? null : "data:image/png;base64,AA"
 		);
 		await get("1");
-		expect(fetchImage).toHaveBeenCalledWith("shot");
-		expect(fetchImage).toHaveBeenCalledWith("cover");
+		expect(fetchImage).toHaveBeenCalledWith("shot", expect.any(Number));
+		expect(fetchImage).toHaveBeenCalledWith("cover", expect.any(Number));
 	});
 });

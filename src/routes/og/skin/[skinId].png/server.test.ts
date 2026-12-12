@@ -46,7 +46,8 @@ describe("GET /og/skin/[skinId].png", () => {
 	it("falls back to the site image when the screenshot won't load", async () => {
 		query.mockResolvedValue({ preview_images: ["a"] });
 		fetchImage.mockResolvedValue(null);
-		await get();
+		const res = await get();
 		expect(renderPng).toHaveBeenCalledWith(siteCard(ogPalette(null)));
+		expect(res.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
 	});
 });

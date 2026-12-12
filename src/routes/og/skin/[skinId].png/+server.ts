@@ -7,6 +7,8 @@ import { siteCard } from "$lib/server/og/site-card";
 import { ogPalette } from "$lib/theme-color";
 
 const ONE_DAY = 86400;
+// A screenshot that failed to load is retried in a few minutes rather than a day.
+const FIVE_MINUTES = 300;
 
 // The skin's first screenshot, served from here so any host (or a Drive download link) works in
 // embeds, and a missing or broken one becomes the site image instead of a blank card.
@@ -18,5 +20,6 @@ export async function GET({ params }) {
 	const card = shot
 		? h("img", { src: shot, style: { width: "100%", height: "100%", objectFit: "cover" } })
 		: siteCard(ogPalette(null));
-	return pngResponse(await renderPng(card), ONE_DAY);
+	const fellBack = skin.preview_images.length > 0 && !shot;
+	return pngResponse(await renderPng(card), fellBack ? FIVE_MINUTES : ONE_DAY);
 }

@@ -15,6 +15,10 @@ const isWebp = (bytes: Uint8Array) =>
 	String.fromCharCode(...bytes.subarray(0, 4)) === "RIFF" &&
 	String.fromCharCode(...bytes.subarray(8, 12)) === "WEBP";
 
+// Screenshots are a few MB at most; anything bigger isn't worth holding in memory (decoded, encoded
+// and base64'd copies) for a share image.
+const MAX_BYTES = 10e6;
+
 function sniff(bytes: Uint8Array): string | null {
 	const match = SIGNATURES.find(([, sig]) => sig.every((b, i) => bytes[i] === b));
 	return match?.[0] ?? null;
@@ -23,7 +27,7 @@ function sniff(bytes: Uint8Array): string | null {
 export async function fetchImage(url: string, timeoutMs = 3000): Promise<string | null> {
 	try {
 		const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
-		if (!res.ok) return null;
+		if (!res.ok || Number(res.headers.get("content-length")) > MAX_BYTES) return null;
 		let bytes: Uint8Array = new Uint8Array(await res.arrayBuffer());
 		if (isWebp(bytes)) bytes = await webpToPng(bytes);
 		// Drive download links answer with an HTML page, and some formats can't be drawn: both fall back.
