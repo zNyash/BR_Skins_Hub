@@ -1,6 +1,6 @@
 import { tick, untrack } from "svelte";
 import { toast } from "svelte-sonner";
-import type { SaveStatus } from "$lib/unsaved/guard.svelte";
+import type { SaveStatus } from "./guard.svelte";
 
 export type { SaveStatus };
 export type Report = (status: SaveStatus | null) => void;
@@ -11,8 +11,8 @@ export type DraftOptions<T> = {
 	problem?: (draft: T) => string | null;
 	/** Uploads what's pending and sends the change. Gets the live draft, so it can swap in uploaded urls. */
 	send: (draft: T, base: T, report: Report) => Promise<void>;
-	reload: () => Promise<unknown>;
-	savedMessage: string;
+	reload?: () => Promise<unknown>;
+	savedMessage?: string;
 	release?: (draft: T) => void;
 };
 
@@ -57,7 +57,9 @@ export function createDraft<T>(options: DraftOptions<T>) {
 		} finally {
 			status = null;
 		}
-		toast.success(options.savedMessage);
+		// Without its own reload, the page's guard reloads once for every editor, then resets this one.
+		if (!options.reload) return;
+		if (options.savedMessage) toast.success(options.savedMessage);
 		// Saved, but if the data can't reload the draft stays until it does.
 		await options.reload();
 		await tick();

@@ -1,7 +1,7 @@
 import { invalidate } from "$app/navigation";
 import { request } from "$lib/api";
 import type { Device } from "$lib/types";
-import { createDraft, type Report } from "../../draft.svelte";
+import { createDraft, type Report } from "$lib/unsaved/draft.svelte";
 import { revokePreviews } from "../../skin-images";
 import { createUploadThing } from "../../uploadthing";
 import {

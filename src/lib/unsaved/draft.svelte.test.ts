@@ -5,6 +5,7 @@ const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 vi.mock("svelte-sonner", () => ({ toast }));
 
 import { createDraft } from "./draft.svelte";
+import { createUnsavedGuard } from "./guard.svelte";
 
 type Item = { name: string };
 
@@ -137,5 +138,42 @@ describe("createDraft", () => {
 		draft.draft.name = "b";
 		await expect(draft.save()).rejects.toThrow("Image upload failed");
 		expect(draft.status()).toBeNull();
+	});
+
+	it("without reload, save only sends: no toast, the draft waits for the page", async () => {
+		const { draft, send } = setup({ reload: undefined, savedMessage: undefined });
+		draft.draft.name = "b";
+		await draft.save();
+		expect(send).toHaveBeenCalledTimes(1);
+		expect(toast.success).not.toHaveBeenCalled();
+		expect(draft.draft.name).toBe("b");
+	});
+
+	it("on a page's guard, takes what the server stored after the guard reloads", async () => {
+		// The guard's own reload brings the tidied value, then it resets the saved editor.
+		const h = setup({ reload: undefined, savedMessage: undefined });
+		const g = createUnsavedGuard({
+			tabSwitchKeepsDrafts: false,
+			confirm: async () => true,
+			redo: async () => {},
+			reload: async () => h.load({ name: "tidied" }),
+			savedMessage: "Profile saved"
+		});
+		g.add(h.draft);
+		h.draft.draft.name = " tidied ";
+		await g.save();
+		expect(h.draft.draft.name).toBe("tidied");
+		expect(h.draft.isDirty()).toBe(false);
+		expect(toast.success).toHaveBeenCalledTimes(1);
+	});
+
+	it("without reload, a failed send keeps the draft dirty", async () => {
+		const send = vi.fn(async () => {
+			throw new Error("Nope");
+		});
+		const { draft } = setup({ send, reload: undefined, savedMessage: undefined });
+		draft.draft.name = "b";
+		await expect(draft.save()).rejects.toThrow("Nope");
+		expect(draft.isDirty()).toBe(true);
 	});
 });

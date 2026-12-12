@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { untrack } from "svelte";
 	import { LINK_ICONS, normalizeLink } from "$lib/links";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { Card } from "@brskins/ui/card";
@@ -7,10 +6,10 @@
 	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import { hasDescription } from "../profile-tabs";
 	import LinkButton from "./link-button.svelte";
+	import { BIO_MAX } from "$lib/limits";
 	import { registerEditor } from "$lib/unsaved/context.svelte";
+	import { createDraft } from "$lib/unsaved/draft.svelte";
 	import { sendProfile } from "../save-profile";
-
-	const BIO_MAX = 200;
 
 	let {
 		player,
@@ -22,29 +21,23 @@
 		onReadMore: () => void;
 	} = $props();
 
-	const saved = $derived(player.bio ?? "");
-	// svelte-ignore state_referenced_locally
-	let draft = $state(saved);
-
-	// A reload that brings a new saved bio (after a save) replaces the draft; other reloads don't.
-	$effect(() => {
-		const next = saved;
-		untrack(() => (draft = next));
+	const bio = createDraft<string>({
+		loaded: () => player.bio ?? "",
+		isChanged: (draft, base) => draft !== base,
+		problem: (draft) => (draft.trim().length > BIO_MAX ? "Your bio is too long" : null),
+		send: (draft) => sendProfile({ bio: draft })
 	});
 
 	registerEditor({
-		isDirty: () => editable && draft !== saved,
-		reset: () => (draft = saved),
-		save: async () => {
-			if (draft.trim().length > BIO_MAX) throw new Error("Your bio is too long");
-			await sendProfile({ bio: draft });
-		}
+		isDirty: () => editable && bio.isDirty(),
+		reset: bio.reset,
+		save: bio.save
 	});
 
 	// Stored links can be URLs in any form, even on the wrong platform: shown as what they are.
 	const links = $derived((player.links ?? []).map(normalizeLink));
 	let linksOpen = $state(false);
-	const length = $derived(draft.trim().length);
+	const length = $derived(bio.draft.trim().length);
 </script>
 
 <aside
@@ -54,7 +47,7 @@
 	{#if player.bio || hasDescription(player.description) || editable}
 		<Card title="Bio" level={2}>
 			{#if editable}
-				<Textarea aria-label="Bio" rows={4} class="bg-layer-2" bind:value={draft} />
+				<Textarea aria-label="Bio" rows={4} class="bg-layer-2" bind:value={bio.draft} />
 				<span class="text-caption {length > BIO_MAX ? 'text-error' : 'text-text-muted'}">
 					{length}/{BIO_MAX}
 				</span>
