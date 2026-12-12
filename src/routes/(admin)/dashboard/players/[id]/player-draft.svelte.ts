@@ -3,7 +3,7 @@ import type { Doc } from "$convex/_generated/dataModel";
 import { request } from "$lib/api";
 import { hasBlankLink } from "$lib/links";
 import type { SkinWithPlayers } from "$lib/types";
-import { createDraft } from "../../draft.svelte";
+import { createDraft } from "$lib/unsaved/draft.svelte";
 import {
 	draftChanged,
 	playerPatch,

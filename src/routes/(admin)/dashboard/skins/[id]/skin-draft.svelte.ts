@@ -2,7 +2,7 @@ import { invalidate } from "$app/navigation";
 import { request } from "$lib/api";
 import { uploadOsk, type OskStatus } from "$lib/osk/drive-upload";
 import type { SkinWithPlayers } from "$lib/types";
-import { createDraft, type Report } from "../../draft.svelte";
+import { createDraft, type Report } from "$lib/unsaved/draft.svelte";
 import { resolveImageUrls, revokePreviews } from "../../skin-images";
 import { createUploadThing } from "../../uploadthing";
 import {
