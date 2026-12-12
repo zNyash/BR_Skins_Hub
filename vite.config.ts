@@ -6,6 +6,8 @@ import { bundledIcons } from "@brskins/ui/vite";
 
 export default defineConfig({
 	plugins: [tailwindcss(), bundledIcons(), sveltekit()],
+	// resvg-wasm is imported with ?inline by the share-image renderer (src/lib/server/og/render.ts).
+	assetsInclude: ["**/*.wasm"],
 	// The .osk optimizer worker loads its PNG codecs (wasm) with dynamic imports.
 	worker: { format: "es" },
 	// Pre-bundling breaks how @jsquash finds its .wasm files.
