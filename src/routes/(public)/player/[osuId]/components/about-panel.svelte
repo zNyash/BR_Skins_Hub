@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { untrack } from "svelte";
 	import { DESCRIPTION_MAX } from "$lib/limits";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor } from "$lib/unsaved/context.svelte";
+	import { createDraft } from "$lib/unsaved/draft.svelte";
 	import { Card } from "@brskins/ui/card";
 	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import { hasDescription } from "../profile-tabs";
@@ -14,23 +14,17 @@
 	}: { player: PlayerWithSkins; /** The owner with the Edit toggle on. */ editable: boolean } =
 		$props();
 
-	const saved = $derived(player.description ?? "");
-	// svelte-ignore state_referenced_locally
-	let draft = $state(saved);
-
-	// A reload that brings new saved text (after a save) replaces the draft; other reloads don't.
-	$effect(() => {
-		const next = saved;
-		untrack(() => (draft = next));
+	const description = createDraft<string>({
+		loaded: () => player.description ?? "",
+		isChanged: (draft, base) => draft !== base,
+		problem: (draft) => (draft.length > DESCRIPTION_MAX ? "Your description is too long" : null),
+		send: (draft) => sendProfile({ description: draft })
 	});
 
 	registerEditor({
-		isDirty: () => editable && draft !== saved,
-		reset: () => (draft = saved),
-		save: async () => {
-			if (draft.length > DESCRIPTION_MAX) throw new Error("Your description is too long");
-			await sendProfile({ description: draft });
-		}
+		isDirty: () => editable && description.isDirty(),
+		reset: description.reset,
+		save: description.save
 	});
 </script>
 
@@ -38,13 +32,18 @@
 	{#if editable}
 		<div class="flex flex-col gap-3">
 			<span
-				class="text-caption tabular-nums {draft.length > DESCRIPTION_MAX
+				class="text-caption tabular-nums {description.draft.length > DESCRIPTION_MAX
 					? 'text-error'
 					: 'text-text-muted'}"
 			>
-				{draft.length.toLocaleString("en-US")}/{DESCRIPTION_MAX.toLocaleString("en-US")}
+				{description.draft.length.toLocaleString("en-US")}/{DESCRIPTION_MAX.toLocaleString("en-US")}
 			</span>
-			<Textarea aria-label="Description" rows={14} class="font-mono" bind:value={draft} />
+			<Textarea
+				aria-label="Description"
+				rows={14}
+				class="font-mono"
+				bind:value={description.draft}
+			/>
 		</div>
 	{:else if hasDescription(player.description)}
 		<Card class="max-w-3xl">
