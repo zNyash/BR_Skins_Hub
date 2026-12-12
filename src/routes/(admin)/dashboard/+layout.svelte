@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { page } from "$app/state";
+	import { dashboardTitle } from "./dashboard-title";
 	import { MediaQuery } from "svelte/reactivity";
 	import { setDashboardLayout } from "./context";
 	import {
@@ -70,6 +72,11 @@
 		setEditor
 	});
 </script>
+
+<svelte:head>
+	<title>{dashboardTitle(page.url.pathname, data)}</title>
+	<meta name="robots" content="noindex" />
+</svelte:head>
 
 <svelte:window bind:innerWidth onkeydown={onKeydown} />
 
