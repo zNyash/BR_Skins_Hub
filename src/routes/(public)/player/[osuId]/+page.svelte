@@ -1,4 +1,5 @@
 <script lang="ts">
+	import StaffMenu from "$comp/staff-menu.svelte";
 	import { can } from "$convex/lib/roles";
 	import PlayerBadge from "$comp/player-badge.svelte";
 	import { sortedBadges } from "$lib/badges";
@@ -77,8 +78,11 @@
 		     cover morphs: a missing or broken one just fades in with the page. -->
 		<div
 			data-morph={showCover ? "cover" : undefined}
-			class="relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
+			class="group relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
 		>
+			{#if can(data.user?.role, "reports.file")}
+				<StaffMenu target={{ type: "player", id: player._id, name: player.name }} />
+			{/if}
 			{#if showCover}
 				<img
 					src={player.cover_url}

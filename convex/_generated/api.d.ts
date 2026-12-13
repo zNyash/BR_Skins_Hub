@@ -30,6 +30,7 @@ import type * as lib_setupLinks from "../lib/setupLinks.js";
 import type * as lib_usernames from "../lib/usernames.js";
 import type * as migrations from "../migrations.js";
 import type * as players from "../players.js";
+import type * as reports from "../reports.js";
 import type * as roadmap from "../roadmap.js";
 import type * as roadmapCli from "../roadmapCli.js";
 import type * as roles from "../roles.js";
@@ -66,6 +67,7 @@ declare const fullApi: ApiFromModules<{
   "lib/usernames": typeof lib_usernames;
   migrations: typeof migrations;
   players: typeof players;
+  reports: typeof reports;
   roadmap: typeof roadmap;
   roadmapCli: typeof roadmapCli;
   roles: typeof roles;

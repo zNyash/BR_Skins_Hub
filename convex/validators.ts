@@ -207,3 +207,21 @@ export const roadmapFields = {
 	show_inside: v.optional(v.boolean()),
 	icon: v.optional(v.string())
 };
+
+/* ------- */
+/* Reports */
+/* ------- */
+export const REPORT_REASONS = [
+	"wrong_info",
+	"inappropriate",
+	"broken_download",
+	"duplicate",
+	"other"
+] as const;
+export const reportReason = v.union(...REPORT_REASONS.map((r) => v.literal(r)));
+export const reportTarget = v.union(v.literal("player"), v.literal("skin"));
+export const reportStatus = v.union(
+	v.literal("open"),
+	v.literal("resolved"),
+	v.literal("dismissed")
+);

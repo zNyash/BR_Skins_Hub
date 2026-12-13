@@ -1,0 +1,41 @@
+<script lang="ts">
+	import type { ReportTarget } from "$lib/reports";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
+	import ReportDialog from "./report-dialog.svelte";
+
+	// Staff's "…" at the top right of a profile banner or a skin preview. The parent is the
+	// positioned `group`; the button shows on its hover (always on touch, where there's no hover).
+	let { target }: { target: ReportTarget } = $props();
+
+	let reporting = $state(false);
+</script>
+
+<div
+	class="absolute top-3 right-3 z-10 opacity-0 transition-opacity duration-fast group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
+>
+	<DropdownMenu.Root>
+		<DropdownMenu.Trigger>
+			{#snippet child({ props })}
+				<Button
+					{...props}
+					variant="secondary"
+					size="icon"
+					aria-label="Staff actions for {target.name}"
+					class="bg-surface/80 backdrop-blur-sm hover:bg-layer-3"
+				>
+					<Icon name="ellipsis" />
+				</Button>
+			{/snippet}
+		</DropdownMenu.Trigger>
+		<DropdownMenu.Content align="end">
+			<DropdownMenu.Item onSelect={() => (reporting = true)}>
+				<Icon name="flag" class="size-4" />
+				Report
+			</DropdownMenu.Item>
+		</DropdownMenu.Content>
+	</DropdownMenu.Root>
+</div>
+
+<ReportDialog bind:open={reporting} {target} />

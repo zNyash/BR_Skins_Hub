@@ -1,4 +1,6 @@
 <script lang="ts">
+	import StaffMenu from "$comp/staff-menu.svelte";
+	import { can } from "$convex/lib/roles";
 	import { formatBytes } from "$lib/bytes";
 	import { resolve } from "$app/paths";
 	import { playerPath } from "$lib/paths";
@@ -65,7 +67,10 @@
 <PageMeta meta={skinMeta(data.skin, page.url)} />
 <main class="main">
 	<div class="section lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-		<div class="overflow-hidden rounded-lg">
+		<div class="group relative overflow-hidden rounded-lg">
+			{#if can(data.user?.role, "reports.file")}
+				<StaffMenu target={{ type: "skin", id: data.skin._id, name: data.skin.name }} />
+			{/if}
 			<ImageCarousel
 				bind:this={carousel}
 				skin={data.skin}

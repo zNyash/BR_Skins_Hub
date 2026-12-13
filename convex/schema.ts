@@ -7,6 +7,9 @@ import {
 	playerBadge,
 	playerLink,
 	playerSetup,
+	reportReason,
+	reportStatus,
+	reportTarget,
 	profileTab,
 	roadmapFields,
 	roadmapStage
@@ -121,6 +124,24 @@ export default defineSchema({
 		/** "Use my color across the site" turned off. Missing = on (the default). */
 		site_hue_off: v.optional(v.boolean())
 	}).index("by_osu_id", ["osu_id"]),
+
+	/* ------- */
+	/* Reports */
+	/* ------- */
+	/** Staff flag a player or skin; Admins and the Owner resolve or dismiss it. */
+	reports: defineTable({
+		target_type: reportTarget,
+		target_id: v.string(),
+		reason: reportReason,
+		note: v.optional(v.string()),
+		reporter_osu_id: v.number(),
+		status: reportStatus,
+		resolution_note: v.optional(v.string()),
+		handled_by: v.optional(v.number()),
+		handled_at: v.optional(v.number())
+	})
+		.index("by_status", ["status"])
+		.index("by_reporter", ["reporter_osu_id"]),
 
 	/* ----- */
 	/* Roles */
