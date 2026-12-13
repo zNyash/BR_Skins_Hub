@@ -9,6 +9,7 @@ import {
 	mainInputPatch,
 	rtMode,
 	setupLayout,
+	setupRows,
 	tabletDiagram,
 	visibleChips,
 	diagramRatio,
@@ -316,5 +317,34 @@ describe("importedTabletDevice", () => {
 
 	it("finds nothing in an empty catalog", () => {
 		expect(importedTabletDevice("Wacom CTL-472", [])).toBeNull();
+	});
+});
+
+describe("setupRows", () => {
+	const rows = (...ids: CardId[]) =>
+		setupRows(setupLayout(new Set(ids))).map(
+			(r) => `${r.kind}:${r.items.map((c) => c.id).join(",")}`
+		);
+
+	it("a tall card takes the halves after it as its stack", () => {
+		expect(rows("keyboard", "tablet", "mouse", "monitor", "in_game", "pc")).toEqual([
+			"full:keyboard",
+			"split:tablet,mouse,monitor",
+			"full:in_game",
+			"full:pc"
+		]);
+	});
+
+	it("two halves make a pair", () => {
+		expect(rows("mouse", "monitor", "in_game")).toEqual(["pair:mouse,monitor", "full:in_game"]);
+	});
+
+	it("a lone card is full", () => {
+		expect(rows("pc")).toEqual(["full:pc"]);
+	});
+
+	it("each row is keyed by its first card", () => {
+		const all = setupRows(setupLayout(new Set<CardId>(["tablet", "mouse", "monitor"])));
+		expect(all.map((r) => r.key)).toEqual(["tablet"]);
 	});
 });
