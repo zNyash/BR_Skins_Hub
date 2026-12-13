@@ -1,14 +1,11 @@
-import { redirect } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
 import { can } from "$convex/lib/roles";
 import { convex, queryAsServer } from "$lib/server/convex";
 import { parseLayout, LAYOUT_COOKIE } from "./dashboard-layout";
-import { visibleSections } from "./sections";
+import { assertDashboardPage } from "./access";
 
 export async function load({ locals, cookies, depends }) {
-	const user = locals.user;
-	if (!user) redirect(302, "/auth/login");
-	if (visibleSections(user.role, user.translator).length === 0) redirect(302, "/");
+	const user = assertDashboardPage(locals);
 	depends("app:skins");
 	depends("app:players");
 	depends("app:ignored-models");
