@@ -1,3 +1,5 @@
+import { page as appPage } from "$app/state";
+import { mergeDictionary } from "$lib/i18n/core";
 import "../../../../layout.css";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
@@ -6,6 +8,9 @@ import { parseColor } from "../color";
 import { DEFAULT_THEME } from "../default-theme";
 import type { Token } from "../model";
 import Harness from "./__tests__/token-editor-harness.svelte";
+
+// Rendered without the root layout, so the page carries no dictionary.
+Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
 function setup() {
 	const state = { token: structuredClone(DEFAULT_THEME.accent) };

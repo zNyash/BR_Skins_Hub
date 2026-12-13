@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -57,27 +58,37 @@
 				<span class="min-w-0 flex-1 truncate">{name}</span>
 				{#if entry.linked}
 					<label class="flex items-center gap-2 text-caption text-text-muted">
-						<span class="hidden min-[900px]:inline">hue</span>
-						<NumberInput bind:value={entry.hue} label="{name} hue" min={0} max={360} wrap />
+						<span class="hidden min-[900px]:inline">{t("dashboard.theme.hue_word")}</span>
+						<NumberInput
+							bind:value={entry.hue}
+							label={t("dashboard.theme.color_hue", { name })}
+							min={0}
+							max={360}
+							wrap
+						/>
 					</label>
 				{/if}
 				<Button
 					variant="ghost"
 					size="sm"
 					class={cn("h-11 min-[900px]:h-8 min-[900px]:w-28", entry.linked && "text-accent-color")}
-					aria-label="Link {name} to accent"
+					aria-label={t("dashboard.theme.link_status", { name })}
 					aria-pressed={entry.linked}
 					onclick={() => toggleLink(name)}
 				>
 					<Icon name={entry.linked ? "link" : "unlink"} class="size-4" />
-					<span class="hidden min-[400px]:inline">{entry.linked ? "Linked" : "Unlinked"}</span>
+					<span class="hidden min-[400px]:inline"
+						>{entry.linked
+							? t("dashboard.theme.linked")
+							: t("dashboard.theme.unlinked_label")}</span
+					>
 				</Button>
 			</div>
 			{#if !entry.linked}
 				<TokenEditor bind:token={entry.color} {name} {pageHue} />
 				{#if entry.on}
 					<TokenEditor
-						bind:token={() => entry.on!, (t) => (entry.on = t)}
+						bind:token={() => entry.on!, (next) => (entry.on = next)}
 						name={onName(name)}
 						{pageHue}
 					/>

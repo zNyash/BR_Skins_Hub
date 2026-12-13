@@ -1,3 +1,4 @@
+import { english, type Translate } from "$lib/i18n/english";
 import * as v from "valibot";
 import { parseColor } from "./color";
 import { ALIAS_NAMES, LAYER_NAMES, PALETTE_NAMES, STATUS_NAMES, type Theme } from "./model";
@@ -9,7 +10,7 @@ const unit = v.pipe(num, v.minValue(0), v.maxValue(1));
 const bezier = v.tuple([unit, num, unit, num]);
 const cssColor = v.pipe(
 	v.string(),
-	v.check((s) => parseColor(s) !== null, "Invalid color")
+	v.check((s) => parseColor(s) !== null, "dashboard.theme.invalid_color")
 );
 
 const series = v.object({
@@ -81,17 +82,21 @@ const themeSchema = v.object({
 });
 
 export function parseThemeJson(
-	text: string
+	text: string,
+	t: Translate = english
 ): { ok: true; theme: Theme } | { ok: false; error: string } {
 	let raw: unknown;
 	try {
 		raw = JSON.parse(text);
 	} catch {
-		return { ok: false, error: "Not valid JSON" };
+		return { ok: false, error: t("dashboard.theme.not_json") };
 	}
 	const result = v.safeParse(themeSchema, raw);
 	if (result.success) return { ok: true, theme: result.output as Theme };
 	const issue = result.issues[0];
 	const path = v.getDotPath(issue);
-	return { ok: false, error: path ? `${path}: ${issue.message}` : issue.message };
+	// Our own checks carry a dictionary key; valibot's built-in messages stay English.
+	const message =
+		issue.message === "dashboard.theme.invalid_color" ? t(issue.message) : issue.message;
+	return { ok: false, error: path ? `${path}: ${message}` : message };
 }

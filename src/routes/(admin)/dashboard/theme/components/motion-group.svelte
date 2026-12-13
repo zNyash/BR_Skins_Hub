@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { CurveEditor } from "@brskins/ui/curve-editor";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -11,14 +12,14 @@
 	const CURVE_DEMO_MS = 800;
 
 	const EASES = [
-		{ key: "easeOut", label: "--ease-out", sample: "chip press" },
-		{ key: "easeDrawer", label: "--ease-drawer", sample: "drawer slide" }
+		{ key: "easeOut", label: "--ease-out", sample: "dashboard.theme.sample.chip" },
+		{ key: "easeDrawer", label: "--ease-drawer", sample: "dashboard.theme.sample.drawer" }
 	] as const;
 
 	const DURATIONS = [
-		{ key: "fast", use: "press, hover" },
-		{ key: "base", use: "rail, panels" },
-		{ key: "slow", use: "tabs, navbar" }
+		{ key: "fast", use: "dashboard.theme.use.fast" },
+		{ key: "base", use: "dashboard.theme.use.base" },
+		{ key: "slow", use: "dashboard.theme.use.slow" }
 	] as const;
 
 	type Track = { at: boolean; ms: number; curve: Bezier };
@@ -30,8 +31,8 @@
 	});
 
 	function play(track: string, ms: number, curve: Bezier) {
-		const t = tracks[track];
-		tracks[track] = { at: !t.at, ms, curve: [...curve] as Bezier };
+		const current = tracks[track];
+		tracks[track] = { at: !current.at, ms, curve: [...curve] as Bezier };
 	}
 
 	const bezierCss = (b: Bezier) => `cubic-bezier(${b.join(", ")})`;
@@ -57,33 +58,35 @@
 				variant="secondary"
 				size="sm"
 				class="h-11 min-[900px]:h-8"
-				aria-label="Play {ease.label}"
+				aria-label={t("dashboard.theme.play_name", { name: ease.label })}
 				onclick={() => play(ease.key, CURVE_DEMO_MS, motion[ease.key])}
 			>
 				<Icon name="play" class="size-4" />
-				Play
+				{t("dashboard.theme.play")}
 			</Button>
 		</div>
 		<CurveEditor
 			bind:value={motion[ease.key]}
-			label="{ease.label} curve"
+			label={t("dashboard.theme.curve_label", { label: ease.label })}
+			startLabel={t("dashboard.theme.start_handle")}
+			endLabel={t("dashboard.theme.end_handle")}
 			yRange={[-0.5, 1.5]}
 			class="flex-wrap"
 		/>
-		{@render bar(tracks[ease.key], ease.sample)}
+		{@render bar(tracks[ease.key], t(ease.sample))}
 	</div>
 {/each}
 
 <div class="flex flex-col gap-2">
-	<span class="text-body-strong">Durations</span>
+	<span class="text-body-strong">{t("dashboard.theme.durations")}</span>
 	{#each DURATIONS as duration (duration.key)}
 		<div class="flex items-center gap-3">
 			<span class="min-w-0 flex-1">{duration.key}</span>
-			<span class="hidden text-caption text-text-muted min-[400px]:inline">{duration.use}</span>
+			<span class="hidden text-caption text-text-muted min-[400px]:inline">{t(duration.use)}</span>
 			<label class="flex items-center gap-2 text-caption text-text-muted">
 				<NumberInput
 					bind:value={motion.durations[duration.key]}
-					label="Duration {duration.key} in ms"
+					label={t("dashboard.theme.duration_ms", { name: duration.key })}
 					min={0}
 					max={2000}
 					step={10}
@@ -95,12 +98,12 @@
 				variant="secondary"
 				size="icon"
 				class="min-[900px]:size-8"
-				aria-label="Play {duration.key}"
+				aria-label={t("dashboard.theme.play_name", { name: duration.key })}
 				onclick={() => play("durations", motion.durations[duration.key], motion.easeOut)}
 			>
 				<Icon name="play" class="size-4" />
 			</Button>
 		</div>
 	{/each}
-	{@render bar(tracks.durations, "with --ease-out")}
+	{@render bar(tracks.durations, t("dashboard.theme.with_ease_out"))}
 </div>

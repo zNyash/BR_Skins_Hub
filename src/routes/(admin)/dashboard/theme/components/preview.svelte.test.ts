@@ -1,9 +1,14 @@
+import { page as appPage } from "$app/state";
+import { mergeDictionary } from "$lib/i18n/core";
 import "../../../../layout.css";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { DEFAULT_THEME } from "../default-theme";
 import Preview from "./preview.svelte";
+
+// Rendered without the root layout, so the page carries no dictionary.
+Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
 // #ff0000 comes back either as rgb or, after the emitter's oklch conversion, as its oklch form.
 const isRed = (color: string) =>
