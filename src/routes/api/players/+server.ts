@@ -1,4 +1,4 @@
-import { json } from "@sveltejs/kit";
+import { error, json } from "@sveltejs/kit";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import { requirePermission } from "$lib/server/auth";
@@ -24,6 +24,8 @@ export const POST: RequestHandler = async (event) => {
 		previous_usernames: profile.previous_usernames,
 		only_if_exists: false
 	});
+	// syncFromOsu leaves a deleted player deleted and returns nothing for it.
+	if (!player) error(409, "This player was deleted. The Owner can restore them from Deleted.");
 
 	return json({ player, created: !existed }, { status: existed ? 200 : 201 });
 };

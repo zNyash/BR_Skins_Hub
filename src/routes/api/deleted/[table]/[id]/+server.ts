@@ -2,7 +2,7 @@ import { error } from "@sveltejs/kit";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import { requirePermission } from "$lib/server/auth";
-import { convex, mutateAsServer } from "$lib/server/convex";
+import { mutateAsServer, queryAsServer } from "$lib/server/convex";
 import { trashDriveFile } from "$lib/server/drive";
 import { deletedTable } from "$lib/server/schemas";
 import { deleteUploadThingImages } from "$lib/server/uploadthing";
@@ -21,8 +21,8 @@ export const DELETE: RequestHandler = async (event) => {
 	});
 	await deleteUploadThingImages(images);
 	if (download_url) {
-		// Another skin may link the same .osk; those links keep it.
-		const links = (await convex.query(api.skins.list, {})).map((s) => s.download_url);
+		// Another skin may link the same .osk, a deleted one included; those links keep it.
+		const links = await queryAsServer(api.skins.downloadLinks, {});
 		await trashDriveFile(download_url, links);
 	}
 	return new Response(null, { status: 204 });

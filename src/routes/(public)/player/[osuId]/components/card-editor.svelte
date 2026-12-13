@@ -100,7 +100,8 @@
 {#snippet deviceField(type: LinkableCard)}
 	{@const linked = card.draft.linked}
 	<div class="flex min-w-0 flex-col gap-2 @md:col-span-2">
-		{#if draft.device_id}
+		<!-- Linked to a device that was since deleted: the typed model shows, as on the card. -->
+		{#if draft.device_id && card.draft.linked}
 			<span class="text-label">Model</span>
 			<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
 				<div

@@ -268,7 +268,8 @@
 		}}
 	>
 		<section class="device-section flex flex-col gap-3" aria-label="Tablet model">
-			{#if draft.device_id}
+			<!-- Linked to a device that was since deleted: the typed model shows, as on the card. -->
+			{#if draft.device_id && linked}
 				<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
 					<div
 						class="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-layer-4 text-text-muted"

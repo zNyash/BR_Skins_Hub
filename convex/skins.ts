@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
 import { directDriveLink } from "./lib/links";
-import { fail, serverMutation, staffMutation } from "./lib/functions";
+import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
 import { setSkinPlayers } from "./lib/relations";
 import { skinFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -16,6 +16,12 @@ function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 export const list = query({
 	args: {},
 	handler: async (ctx) => live(await ctx.db.query("skins").collect())
+});
+
+/** Every skin's download link, deleted skins included: a file one of them links must stay. */
+export const downloadLinks = serverQuery({
+	args: {},
+	handler: async (ctx) => (await ctx.db.query("skins").collect()).map((s) => s.download_url)
 });
 
 export const listWithPlayers = query({

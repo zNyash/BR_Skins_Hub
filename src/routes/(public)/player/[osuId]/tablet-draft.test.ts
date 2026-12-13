@@ -83,6 +83,13 @@ describe("tablet draft", () => {
 		expect(d.card.link).toBe("manual");
 	});
 
+	it("typing a model drops a leftover link to a deleted device", () => {
+		// Linked in the data, but the device is gone, so nothing is `linked` and the input shows.
+		const d = tabletDraftFrom({ model: "old", device_id: "gone" as Id<"devices"> }, null);
+		typeModel(d, "new tablet");
+		expect(d.card.device_id).toBeNull();
+	});
+
 	it("removing every filter sends an empty list", () => {
 		const d = tabletDraftFrom({ model: "x", filters: profile("x").filters }, null);
 		d.card.filters = [];

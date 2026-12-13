@@ -29,6 +29,14 @@ describe("linkPatch", () => {
 				devices
 			)
 		).toEqual({ patch: { tablet: { model: "my ctl", device_id: "t1", area_w: 90 } } }));
+	it("keeps the stored link to a deleted device when the card is saved again", () =>
+		expect(
+			linkPatch(
+				{ tablet: { model: "old", device_id: id("gone"), area_w: 90 } },
+				{ tablet: { model: "old", device_id: id("gone"), area_w: 80 } },
+				devices
+			)
+		).toEqual({ patch: { tablet: { model: "old", device_id: "gone", area_w: 90 } } }));
 	it("400 when the picked device is gone", () =>
 		expect(linkPatch({ tablet: { device_id: id("gone") } }, undefined, devices)).toEqual({
 			status: 400,

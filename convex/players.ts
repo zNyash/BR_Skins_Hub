@@ -3,8 +3,8 @@ import { query, type QueryCtx } from "./_generated/server";
 import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { can, roleOf } from "./lib/roles";
 import { isLive, live } from "./lib/live";
-import { setPlayerSkins } from "./lib/relations";
-import { isSameSet, sortPlayerSkins } from "./lib/order";
+import { reorderSkins, setPlayerSkins } from "./lib/relations";
+import { sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
@@ -208,28 +208,15 @@ export const reorderOwnSkins = serverMutation({
 			.unique();
 		const playerId = authUser?.player_id ?? fail(403, "You can only reorder your own skins");
 
-		const rows = await ctx.db
+		const before = await ctx.db
 			.query("playerSkins")
 			.withIndex("by_player", (q) => q.eq("player_id", playerId))
 			.collect();
-		if (
-			!isSameSet(
-				rows.map((r) => r.skin_id),
-				skin_ids
-			)
-		) {
-			fail(409, "Your skins changed since the page loaded. Reload and try again");
-		}
-
-		const rowOf = new Map(rows.map((r) => [r.skin_id, r]));
-		const moved = skin_ids.filter((id, position) => rowOf.get(id)!.position !== position);
-		await Promise.all(
-			skin_ids.map((id, position) => {
-				const row = rowOf.get(id)!;
-				if (row.position !== position) return ctx.db.patch(row._id, { position });
-			})
+		await reorderSkins(ctx.db, playerId, skin_ids);
+		const moved = skin_ids.some(
+			(id, position) => before.find((r) => r.skin_id === id)?.position !== position
 		);
-		if (moved.length > 0) await ctx.db.patch(playerId, { edited_at: Date.now() });
+		if (moved) await ctx.db.patch(playerId, { edited_at: Date.now() });
 	}
 });
 
