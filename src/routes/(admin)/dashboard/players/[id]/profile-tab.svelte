@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { BADGE_IDS } from "$convex/validators";
 	import { BADGES, MAX_TIER, withBadge, withTier } from "$lib/badges";
 	import PlayerBadge from "$comp/player-badge.svelte";
@@ -56,7 +57,13 @@
 	</div>
 
 	<div class="flex flex-col gap-2">
-		<HuePicker value={draft.player.hue ?? 0} onPick={setHue} onSlide={setHue} />
+		<HuePicker
+			hueLabel={t("common.hue")}
+			hueValueLabel={t("common.hue_value")}
+			value={draft.player.hue ?? 0}
+			onPick={setHue}
+			onSlide={setHue}
+		/>
 	</div>
 
 	<div class="full">

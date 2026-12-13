@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { intlLocale } from "$lib/i18n/core";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { SvelteSet } from "svelte/reactivity";
 	import type { Doc, Id } from "$convex/_generated/dataModel";
@@ -66,7 +68,10 @@
 		{/snippet}
 	</Dialog.Trigger>
 
-	<Dialog.Content class="flex max-h-[85vh] flex-col gap-3 bg-layer-1 sm:max-w-3xl">
+	<Dialog.Content
+		closeLabel={t("common.close")}
+		class="flex max-h-[85vh] flex-col gap-3 bg-layer-1 sm:max-w-3xl"
+	>
 		<Dialog.Header>
 			<Dialog.Title>Assign players to {skinName || "skin"}</Dialog.Title>
 		</Dialog.Header>
@@ -156,10 +161,15 @@
 												aka {player.previous_usernames.slice(0, 3).join(", ")}
 											</p>
 										{/if}
-										{@render infoRow("Added", formatDate(player._creationTime))}
+										{@render infoRow(
+											"Added",
+											formatDate(player._creationTime, intlLocale(locale()))
+										)}
 										{@render infoRow(
 											"Synced",
-											player.synced_at ? formatDate(player.synced_at) : "Never"
+											player.synced_at
+												? formatDate(player.synced_at, intlLocale(locale()))
+												: "Never"
 										)}
 									</Tooltip.Content>
 								</Tooltip.Root>

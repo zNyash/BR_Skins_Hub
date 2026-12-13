@@ -6,6 +6,9 @@ export default {
 	"common.close": "Fechar",
 	"common.confirm": "Confirmar",
 	"lang.switch_label": "Idioma",
+	"common.hue": "Matiz",
+	"common.hue_value": "Valor da matiz",
+	"common.bigger_photo": "Foto maior de {title}",
 	"common.items.one": "{count} item",
 	"common.items.other": "{count} itens"
 } satisfies Partial<Record<keyof typeof enCommon, string>>;

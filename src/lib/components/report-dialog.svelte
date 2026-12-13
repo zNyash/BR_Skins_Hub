@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { request } from "$lib/api";
 	import { REPORT_LABELS, type ReportTarget } from "$lib/reports";
@@ -36,7 +37,7 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="bg-layer-1 sm:max-w-sm">
+	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-sm">
 		<Dialog.Header>
 			<Dialog.Title>Report {target.name}</Dialog.Title>
 			<Dialog.Description>An admin will look at it and decide what to do.</Dialog.Description>

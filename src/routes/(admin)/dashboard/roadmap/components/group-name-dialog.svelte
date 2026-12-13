@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";
@@ -25,7 +26,7 @@
 </script>
 
 <Dialog.Root open={!!drag.naming} onOpenChange={(open) => !open && (drag.naming = null)}>
-	<Dialog.Content>
+	<Dialog.Content closeLabel={t("common.close")}>
 		<Dialog.Header>
 			<Dialog.Title>New feature</Dialog.Title>
 			<Dialog.Description>

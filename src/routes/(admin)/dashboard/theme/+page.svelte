@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
@@ -262,7 +263,7 @@
 </div>
 
 <Dialog.Root bind:open={importOpen}>
-	<Dialog.Content class="sm:max-w-lg">
+	<Dialog.Content closeLabel={t("common.close")} class="sm:max-w-lg">
 		<form class="flex flex-col gap-4" onsubmit={submitImport}>
 			<Dialog.Header>
 				<Dialog.Title>Import JSON</Dialog.Title>

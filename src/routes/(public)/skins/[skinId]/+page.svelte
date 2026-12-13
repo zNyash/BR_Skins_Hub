@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { locale } from "$lib/i18n/t.svelte";
+	import { intlLocale } from "$lib/i18n/core";
 	import StaffMenu from "$comp/staff-menu.svelte";
 	import { can } from "$convex/lib/roles";
 	import { formatBytes } from "$lib/bytes";
@@ -112,7 +114,7 @@
 				<dd class="text-text">
 					<RelativeTime
 						timestamp={data.skin._creationTime}
-						title={formatDay(data.skin._creationTime)}
+						title={formatDay(data.skin._creationTime, intlLocale(locale()))}
 					/>
 				</dd>
 			</dl>

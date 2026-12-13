@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
@@ -55,7 +56,7 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="bg-layer-1 sm:max-w-sm">
+	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-sm">
 		<Dialog.Header>
 			<Dialog.Title>New player</Dialog.Title>
 			<Dialog.Description>

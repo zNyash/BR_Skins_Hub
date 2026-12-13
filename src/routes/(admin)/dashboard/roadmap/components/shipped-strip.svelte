@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { locale } from "$lib/i18n/t.svelte";
+	import { intlLocale } from "$lib/i18n/core";
 	import { formatDay } from "@brskins/ui/dates";
 	import { Icon } from "@brskins/ui/icon";
 	import { LucideIcon } from "@brskins/ui/lucide-icon";
@@ -55,7 +57,7 @@
 							<span class="line-clamp-2 text-body break-words">{card.title}</span>
 							{#if card.shipped_at}
 								<span class="text-caption text-text-muted tabular-nums">
-									{formatDay(card.shipped_at)}
+									{formatDay(card.shipped_at, intlLocale(locale()))}
 								</span>
 							{/if}
 						</span>

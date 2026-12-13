@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { intlLocale } from "$lib/i18n/core";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import { onDestroy, onMount, untrack } from "svelte";
 	import { formatDay } from "@brskins/ui/dates";
 	import { Icon } from "@brskins/ui/icon";
@@ -194,8 +196,8 @@
 				</Select.Content>
 			</Select.Root>
 			<span class="tabular-nums">
-				{#if c.created_at}Added {formatDay(c.created_at)}{/if}
-				{#if c.shipped_at}· shipped {formatDay(c.shipped_at)}{/if}
+				{#if c.created_at}Added {formatDay(c.created_at, intlLocale(locale()))}{/if}
+				{#if c.shipped_at}· shipped {formatDay(c.shipped_at, intlLocale(locale()))}{/if}
 			</span>
 		</div>
 
@@ -305,7 +307,7 @@
 
 {#if layout.isDesktop}
 	<Sheet.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
-		<Sheet.Content side="right" class="gap-0 pt-4">
+		<Sheet.Content closeLabel={t("common.close")} side="right" class="gap-0 pt-4">
 			{#if card}
 				<Sheet.Title class="sr-only">{card.title}</Sheet.Title>
 				{@render body(card)}

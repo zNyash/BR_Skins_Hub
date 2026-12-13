@@ -2,6 +2,7 @@
 	import { afterNavigate, onNavigate } from "$app/navigation";
 	import { page, updated } from "$app/state";
 	import favicon from "$lib/assets/favicon.svg";
+	import { t } from "$lib/i18n/t.svelte";
 	import { htmlLang } from "$lib/i18n/core";
 	import { pickHue } from "$lib/hue";
 	import { themeColor } from "$lib/theme-color";
@@ -86,5 +87,5 @@
 	{/if}
 </svelte:head>
 <Toaster toastOptions={{ class: "shadow-float!" }} />
-<ConfirmDialog />
+<ConfirmDialog confirmLabel={t("common.confirm")} cancelLabel={t("common.cancel")} />
 {@render children()}

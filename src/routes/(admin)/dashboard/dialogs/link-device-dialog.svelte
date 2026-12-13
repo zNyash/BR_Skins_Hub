@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
@@ -56,7 +57,7 @@
 		if (!next) onClose();
 	}}
 >
-	<Dialog.Content class="bg-layer-1 sm:max-w-md">
+	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-md">
 		{#if group}
 			<Dialog.Header>
 				<Dialog.Title>Link {group.label}</Dialog.Title>

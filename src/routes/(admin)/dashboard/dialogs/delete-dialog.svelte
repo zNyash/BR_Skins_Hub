@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -37,7 +38,7 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="bg-layer-1 sm:max-w-sm">
+	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-sm">
 		<Dialog.Header>
 			<Dialog.Title>Delete {kind}</Dialog.Title>
 			<Dialog.Description>

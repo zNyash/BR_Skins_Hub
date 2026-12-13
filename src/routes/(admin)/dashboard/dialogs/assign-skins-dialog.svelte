@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { intlLocale } from "$lib/i18n/core";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import { SvelteSet } from "svelte/reactivity";
 	import type { Id } from "$convex/_generated/dataModel";
 	import { SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
@@ -68,7 +70,10 @@
 		{/snippet}
 	</Dialog.Trigger>
 
-	<Dialog.Content class="flex max-h-[85vh] flex-col gap-3 bg-layer-1 sm:max-w-3xl">
+	<Dialog.Content
+		closeLabel={t("common.close")}
+		class="flex max-h-[85vh] flex-col gap-3 bg-layer-1 sm:max-w-3xl"
+	>
 		<Dialog.Header>
 			<Dialog.Title>Assign skins to {playerName || "player"}</Dialog.Title>
 		</Dialog.Header>
@@ -151,8 +156,14 @@
 													.join(", ")}{skin.players.length > 3 ? ", …" : ""}
 											</p>
 										{/if}
-										{@render infoRow("Uploaded", formatDate(skin._creationTime))}
-										{@render infoRow("Updated", formatDate(skin.updated_at ?? skin._creationTime))}
+										{@render infoRow(
+											"Uploaded",
+											formatDate(skin._creationTime, intlLocale(locale()))
+										)}
+										{@render infoRow(
+											"Updated",
+											formatDate(skin.updated_at ?? skin._creationTime, intlLocale(locale()))
+										)}
 									</Tooltip.Content>
 								</Tooltip.Root>
 							</div>
