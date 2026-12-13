@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
+	import { t } from "$lib/i18n/t.svelte";
 	import { SvelteSet } from "svelte/reactivity";
 	import type { Doc } from "$convex/_generated/dataModel";
 	import { Icon } from "@brskins/ui/icon";
@@ -111,7 +112,7 @@
 				<button
 					type="button"
 					tabindex={i === currentIndex ? 0 : -1}
-					aria-label="View preview {i + 1} full size"
+					aria-label={t("public.carousel.view_full", { n: i + 1 })}
 					class="size-full shrink-0 cursor-zoom-in snap-start"
 					onclick={(event) => onopen(i, event.currentTarget)}
 				>
@@ -145,7 +146,7 @@
 		</div>
 
 		<!-- Arrows: always shown on the skin page; in lists only on hover, and never on touch (swipe instead). -->
-		{#each [{ side: "left-2", icon: "chevron-left", label: "Previous preview", to: -1 }, { side: "right-2", icon: "chevron-right", label: "Next preview", to: 1 }] as arrow (arrow.side)}
+		{#each [{ side: "left-2", icon: "chevron-left", label: t("public.carousel.previous"), to: -1 }, { side: "right-2", icon: "chevron-right", label: t("public.carousel.next"), to: 1 }] as arrow (arrow.side)}
 			<span
 				class="absolute top-1/2 {arrow.side} -translate-y-1/2 {linked
 					? 'opacity-0 transition-opacity duration-fast group-hover/carousel:opacity-100 pointer-coarse:hidden'

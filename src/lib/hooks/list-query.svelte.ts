@@ -2,6 +2,7 @@ import { resolve } from "$app/paths";
 import Fuse from "fuse.js";
 import { BADGE_IDS, DEVICE_TYPES } from "$convex/validators";
 import { BADGES } from "$lib/badges";
+import { t } from "$lib/i18n/t.svelte";
 import type { Doc } from "$convex/_generated/dataModel";
 import { playerPath } from "$lib/paths";
 import { DEVICE_LABELS } from "$lib/setup/devices";
@@ -9,7 +10,7 @@ import { CARD_IDS, hasSetup, presentCards } from "$lib/setup/setup";
 import { LINK_ICONS, type LinkType } from "$lib/links";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
-import type { Field, ListConfig, Sort } from "$lib/search/types";
+import type { Field, ListConfig, Sort, Text } from "$lib/search/types";
 import type { Device, PlayerSkin } from "$lib/types";
 
 export type ListQuery<T, C = void> = ReturnType<typeof useListQuery<T, C>>;
@@ -40,7 +41,7 @@ export function useListQuery<T, C = void>(
 		get ctx() {
 			return ctx?.() as C;
 		},
-		caption: (item: T) => config.caption?.(item, parsed.text),
+		caption: (item: T) => config.caption?.(item, parsed.text, t),
 		config,
 		query
 	};
@@ -48,8 +49,8 @@ export function useListQuery<T, C = void>(
 // Older documents have no updated_at yet, so fall back to when they were created.
 const updatedAt = (d: Timestamps) => d.updated_at ?? d._creationTime;
 
-const NEWEST = { asc: "oldest first", desc: "newest first" };
-const MOST = { asc: "fewest first", desc: "most first" };
+const NEWEST = { asc: "public.search.oldest_first", desc: "public.search.newest_first" } as const;
+const MOST = { asc: "public.search.fewest_first", desc: "public.search.most_first" } as const;
 
 const byName = {
 	key: "name",
@@ -113,7 +114,7 @@ const byCustom = {
 	key: "custom",
 	label: "Custom",
 	dir: "asc",
-	words: { asc: "first to last", desc: "last to first" },
+	words: { asc: "public.search.first_to_last", desc: "public.search.last_to_first" },
 	compare: (a: PlayerSkin, b: PlayerSkin) => a.order - b.order
 } satisfies Sort<PlayerSkin>;
 
@@ -121,11 +122,11 @@ const updatedField = {
 	key: "updated",
 	kind: "date",
 	get: updatedAt,
-	description: "When it last changed",
+	description: "public.search.field.updated",
 	example: "updated:after(2026-10)"
 } satisfies Field<Timestamps>;
 
-const createdField = (key: string, description: string, example: string) =>
+const createdField = (key: string, description: Text, example: string) =>
 	({
 		key,
 		kind: "date",
@@ -138,21 +139,21 @@ const tagField = {
 	key: "tag",
 	kind: "text",
 	get: (d: { tags?: string[] }) => d.tags,
-	description: "Has this tag",
+	description: "public.search.field.tag",
 	example: "tag:anime"
 } satisfies Field<{ tags?: string[] }>;
 
 // `in_game` reads as `in-game` in a query.
 const SETUP_KINDS = CARD_IDS.map((id) => ({
 	value: id.replace("_", "-"),
-	label: `Filled the ${id.replace("_", "-")} card`,
+	label: { key: "public.search.has.setup_card" as const, params: { card: id.replace("_", "-") } },
 	test: (p: Doc<"players">) => presentCards(p.setup).has(id)
 }));
 
 // Players use a tablet or a mouse, rarely both, so either one completes the setup.
 const FULL_SETUP = {
 	value: "full",
-	label: "Filled every card (tablet or mouse)",
+	label: "public.search.has.setup_full",
 	test: (p: Doc<"players">) => {
 		const cards = presentCards(p.setup);
 		const rest = CARD_IDS.filter((id) => id !== "tablet" && id !== "mouse");
@@ -162,7 +163,10 @@ const FULL_SETUP = {
 
 const LINK_KINDS = (Object.keys(LINK_ICONS) as LinkType[]).map((type) => ({
 	value: type,
-	label: type === "custom" ? "Links to another site" : `Links to ${type}`,
+	label:
+		type === "custom"
+			? ("public.search.has.link_other" as const)
+			: { key: "public.search.has.link_to" as const, params: { site: type } },
 	test: (p: Doc<"players">) => p.links?.some((l) => l.type === type) ?? false
 }));
 
@@ -172,19 +176,19 @@ const playerHas = {
 	things: [
 		{
 			value: "setup",
-			label: "Filled any setup card · add :mouse, :full…",
+			label: "public.search.has.setup",
 			test: (p) => hasSetup(p.setup),
 			kinds: [...SETUP_KINDS, FULL_SETUP]
 		},
 		{
 			value: "links",
-			label: "Has any link · add :twitch, :youtube…",
+			label: "public.search.has.links",
 			test: (p) => (p.links?.length ?? 0) > 0,
 			kinds: LINK_KINDS
 		},
-		{ value: "bio", label: "Wrote a bio", test: (p) => Boolean(p.bio?.trim()) }
+		{ value: "bio", label: "public.search.has.bio", test: (p) => Boolean(p.bio?.trim()) }
 	],
-	description: "Has a setup, links or a bio",
+	description: "public.search.field.player_has",
 	example: "has:setup:mouse"
 } satisfies Field<Doc<"players">>;
 
@@ -195,12 +199,12 @@ export const SKIN_HAS = {
 	things: [
 		{
 			value: "players",
-			label: "Used by at least one player · add (3) for at least 3",
+			label: "public.search.has.players",
 			test: (s) => (s.players?.length ?? 0) > 0,
 			count: (s) => s.players?.length ?? 0
 		}
 	],
-	description: "Used by players",
+	description: "public.search.field.skin_has",
 	example: "has:players(3)"
 } satisfies Field<{ players?: readonly unknown[] }>;
 
@@ -210,10 +214,10 @@ const badgeField = {
 	// `bug_hunter` reads as `bug-hunter` in a query.
 	values: BADGE_IDS.map((id) => ({
 		value: id.replace("_", "-"),
-		label: BADGES[id].label,
+		label: BADGES[id].labelKey,
 		test: (p: Doc<"players">) => p.badges?.some((b) => b.id === id) ?? false
 	})),
-	description: "Has this badge",
+	description: "public.search.field.badge",
 	example: "badge:bug-hunter"
 } satisfies Field<Doc<"players">>;
 
@@ -221,7 +225,7 @@ const badgeField = {
 export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	keys: ["name", "osu_id", "previous_usernames", "tags"],
 	fields: [
-		createdField("added", "When the player joined the hub", "added:2026"),
+		createdField("added", "public.search.field.added", "added:2026"),
 		updatedField,
 		tagField,
 		playerHas,
@@ -230,26 +234,26 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	sorts: [byName, byCreated("added", "Added"), byUpdated, byViews],
 	defaultSort: "name",
 	href: (p) => playerPath(p.osu_id),
-	caption: (p, text) => {
+	caption: (p, text, t) => {
 		// A player found by an old username shows that name, so the match makes sense.
 		// Same fuzzy matching as the search: the old name is shown only when it beats the current one.
 		const needle = text.trim();
 		if (!needle || !p.previous_usernames?.length) return undefined;
 		const best = new Fuse([p.name, ...p.previous_usernames], { threshold: 0.4 }).search(needle)[0];
-		return best && best.refIndex > 0 ? `aka ${best.item}` : undefined;
+		return best && best.refIndex > 0 ? t("public.search.aka", { name: best.item }) : undefined;
 	}
 };
 
 export const SKIN_LIST: ListConfig<Doc<"skins">> = {
 	keys: ["name", "tags", "author"],
 	fields: [
-		createdField("uploaded", "When the skin was added", "uploaded:after(2025)"),
+		createdField("uploaded", "public.search.field.uploaded", "uploaded:after(2025)"),
 		updatedField,
 		{
 			key: "downloads",
 			kind: "number",
 			get: (s) => s.download_count,
-			description: "How many times it was downloaded",
+			description: "public.search.field.downloads",
 			example: "downloads:over(100)"
 		},
 		tagField,
@@ -257,16 +261,16 @@ export const SKIN_LIST: ListConfig<Doc<"skins">> = {
 			key: "author",
 			kind: "text",
 			get: (s) => s.author,
-			description: "Who made the skin",
+			description: "public.search.field.author",
 			example: "author:cosuichi"
 		}
 	],
 	sorts: [byCreated("uploaded", "Uploaded"), byName, byUpdated, byDownloads],
 	defaultSort: "uploaded",
 	href: (s) => resolve("/(public)/skins/[skinId]", { skinId: s._id }),
-	caption: (s) => {
-		const downloads = `${s.download_count.toLocaleString("en-US")} downloads`;
-		return s.author ? `by ${s.author} · ${downloads}` : downloads;
+	caption: (s, _text, t) => {
+		const downloads = t("public.skin.downloads", { count: s.download_count });
+		return s.author ? `${t("public.skin.by", { author: s.author })} · ${downloads}` : downloads;
 	}
 };
 
@@ -300,7 +304,7 @@ export const DEVICE_LIST: ListConfig<Device> = {
 				label: DEVICE_LABELS[type].many,
 				test: (d: Device) => d.type === type
 			})),
-			description: "Kind of device",
+			description: "public.search.field.device_type",
 			example: "type:tablet"
 		},
 		updatedField

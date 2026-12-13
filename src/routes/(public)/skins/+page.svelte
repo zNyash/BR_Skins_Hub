@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PUBLIC_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
@@ -21,10 +22,16 @@
 	);
 </script>
 
-<PageMeta meta={staticMeta("Skins", SKINS_DESCRIPTION, page.url, "summary_large_image")} />
+<PageMeta
+	meta={staticMeta("public.nav.skins", SKINS_DESCRIPTION, page.url, t, "summary_large_image")}
+/>
 <main class="main">
 	<section class="section">
-		<SearchToolbar list={skins} placeholder="Search skins" total={data.skins.length} />
+		<SearchToolbar
+			list={skins}
+			placeholder={t("public.skins.search_placeholder")}
+			total={data.skins.length}
+		/>
 		{#if skins.results.length === 0 && q.value.trim()}
 			<SearchEmpty noun="skins" query={q.value} onclear={() => (q.value = "")} />
 		{/if}
@@ -35,7 +42,10 @@
 		</div>
 		{#if shown.remaining > 0}
 			<Button variant="secondary" class="self-center" onclick={shown.more}>
-				Load more <span class="text-text-muted tabular-nums">({shown.remaining} left)</span>
+				{t("public.load_more")}
+				<span class="text-text-muted tabular-nums">
+					{t("public.load_more_left", { count: shown.remaining })}
+				</span>
 			</Button>
 		{/if}
 	</section>

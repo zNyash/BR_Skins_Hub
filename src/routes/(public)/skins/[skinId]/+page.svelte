@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { locale, t } from "$lib/i18n/t.svelte";
+	import { fmtNumber, locale, t } from "$lib/i18n/t.svelte";
 	import { intlLocale } from "$lib/i18n/core";
 	import StaffMenu from "$comp/staff-menu.svelte";
 	import { can } from "$convex/lib/roles";
@@ -57,7 +57,7 @@
 		{#key drops}
 			<Icon name="download" class="size-4 {drops > 0 ? 'download-drop' : ''}" />
 		{/key}
-		Download .osk
+		{t("public.skin.download")}
 		{#if data.skin.download_size}
 			<span class="font-normal tabular-nums opacity-80"
 				>· {formatBytes(data.skin.download_size)}</span
@@ -66,7 +66,7 @@
 	</Button>
 {/snippet}
 
-<PageMeta meta={skinMeta(data.skin, page.url)} />
+<PageMeta meta={skinMeta(data.skin, page.url, t)} />
 <main class="main">
 	<div class="section lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
 		<div class="group relative overflow-hidden rounded-lg">
@@ -92,7 +92,7 @@
 				<h1 class="text-page-title text-balance text-text">{data.skin.name}</h1>
 				{#if data.skin.author}
 					<p class="text-caption text-text-muted">
-						by
+						{t("public.skin.by_prefix")}
 						{#each data.skin.author_parts as part, i (i)}
 							{#if part.osu_id}
 								<a
@@ -108,9 +108,9 @@
 			</div>
 
 			<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-caption">
-				<dt class="text-text-muted">Downloads</dt>
-				<dd class="text-text tabular-nums">{downloads.toLocaleString("en-US")}</dd>
-				<dt class="text-text-muted">Added</dt>
+				<dt class="text-text-muted">{t("public.skin.downloads_label")}</dt>
+				<dd class="text-text tabular-nums">{fmtNumber(downloads)}</dd>
+				<dt class="text-text-muted">{t("public.skin.added")}</dt>
 				<dd class="text-text">
 					<RelativeTime
 						locale={intlLocale(locale())}
@@ -126,7 +126,7 @@
 				<Button
 					variant="secondary"
 					size="icon"
-					aria-label="Copy link to this skin"
+					aria-label={t("public.skin.copy_link")}
 					onclick={() => clipboard.copy(`${window.location.origin}/skins/${data.skin._id}`)}
 					class={clipboard.copied ? "bg-success/20 text-success hover:bg-success/20" : ""}
 				>
@@ -137,8 +137,8 @@
 			<section aria-labelledby="used-by" class="flex flex-col gap-2">
 				<h2 id="used-by" class="text-caption text-text-muted">
 					{playerCount === 0
-						? "No players are using this skin yet."
-						: `Used by ${playerCount} ${playerCount === 1 ? "player" : "players"}`}
+						? t("public.skin.no_players")
+						: t("public.skin.used_by", { count: playerCount })}
 				</h2>
 				{#if playerCount > 0}
 					<div class="flex flex-col gap-1">
