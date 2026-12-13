@@ -157,7 +157,7 @@
 				aria-label="Badges"
 			>
 				{#if data.staff}
-					<li><PlayerBadge badge="staff" /></li>
+					<li><PlayerBadge badge={{ staff: data.staff }} /></li>
 				{/if}
 				{#each badges as badge (badge.id)}
 					<li><PlayerBadge {badge} /></li>

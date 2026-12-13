@@ -9,13 +9,13 @@ export async function load({ depends }) {
 		convex.query(api.skins.listWithPlayers, {}),
 		convex.query(api.roles.staffRoles, {})
 	]);
-	const staff = new Set(staffRoles.map((r) => r.osu_id));
+	const staff = new Map(staffRoles.map((r) => [r.osu_id, r.role]));
 	const counts = skinCounts(skins);
 	return {
 		players: players.map((p) => ({
 			...p,
 			skin_count: counts.get(p.osu_id) ?? 0,
-			staff: staff.has(p.osu_id)
+			staff: staff.get(p.osu_id) ?? null
 		}))
 	};
 }

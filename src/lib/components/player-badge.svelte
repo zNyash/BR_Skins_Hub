@@ -1,15 +1,17 @@
 <script lang="ts">
+	import type { Role } from "$convex/lib/roles";
 	import { BADGES, STAFF, tierLabel, type PlayerBadge } from "$lib/badges";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
 	import { cn } from "@brskins/ui/utils";
 
 	// A badge as a pill (profile header) or an icon (list rows). Pills open a popover saying what
-	// the badge is for, since a tooltip never shows on a phone. `badge: "staff"` is the role badge.
-	let { badge, compact = false }: { badge: PlayerBadge | "staff"; compact?: boolean } = $props();
+	// the badge is for, since a tooltip never shows on a phone. `{ staff: role }` is the role badge.
+	let { badge, compact = false }: { badge: PlayerBadge | { staff: Role }; compact?: boolean } =
+		$props();
 
-	const info = $derived(badge === "staff" ? { ...STAFF, hue: null } : BADGES[badge.id]);
-	const tier = $derived(badge === "staff" ? "" : tierLabel(badge.tier));
+	const info = $derived("staff" in badge ? { ...STAFF[badge.staff], hue: null } : BADGES[badge.id]);
+	const tier = $derived("staff" in badge ? "" : tierLabel(badge.tier));
 	const name = $derived(tier ? `${info.label} ${tier}` : info.label);
 	// Earned badges wear their own hue; staff stays neutral, apart from them.
 	const style = $derived(

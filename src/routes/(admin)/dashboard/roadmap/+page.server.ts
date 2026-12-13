@@ -1,13 +1,15 @@
 import { api } from "$convex/_generated/api";
-import { assertPermissionPage } from "$lib/server/auth";
+import { assertPermissionPage, hasPermission } from "$lib/server/auth";
 import { lucideIconData } from "@brskins/ui/lucide-icon";
 import { queryAsServer } from "$lib/server/convex";
 import type { Card } from "$convex/lib/roadmap";
 
 export async function load({ locals, depends }) {
 	// Checked here too: a page's own load can run without the layout's.
-	assertPermissionPage(locals, "roadmap.view");
+	assertPermissionPage(locals, "dashboard.home");
 	depends("app:roadmap");
+	// Without roadmap.view the layout shows "no access"; nothing to load.
+	if (!hasPermission(locals, "roadmap.view")) return { cards: [] as Card[], icons: {} };
 	const cards = (await queryAsServer(api.roadmap.board, {
 		actor_osu_id: locals.user!.osu_id
 	})) as Card[];

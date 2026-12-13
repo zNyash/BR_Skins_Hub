@@ -1,5 +1,6 @@
 import type { Infer } from "convex/values";
 import { BADGE_IDS, type playerBadge } from "$convex/validators";
+import type { Role } from "$convex/lib/roles";
 
 export type BadgeId = (typeof BADGE_IDS)[number];
 export type PlayerBadge = Infer<typeof playerBadge>;
@@ -41,11 +42,15 @@ export const BADGES: Record<BadgeId, BadgeInfo> = {
 	}
 };
 
-/** Staff isn't given by hand: it comes from the roles in the environment (today, admins). */
-export const STAFF = {
-	label: "Admin",
-	icon: "shield",
-	description: "Runs the site: ask them for help"
+/** Staff badges aren't given by hand: they come from the person's role (Team page, OWNER_OSU_ID). */
+export const STAFF: Record<Role, { label: string; icon: string; description: string }> = {
+	owner: { label: "Owner", icon: "crown", description: "Made and runs the site" },
+	admin: { label: "Admin", icon: "shield", description: "Runs the site: ask them for help" },
+	moderator: {
+		label: "Moderator",
+		icon: "shield-check",
+		description: "Keeps an eye on the site: ask them for help"
+	}
 };
 
 export const MAX_TIER = 10;

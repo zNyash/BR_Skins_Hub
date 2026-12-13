@@ -12,6 +12,9 @@
 	} from "./dashboard-layout";
 	import BottomTabs from "./shell/bottom-tabs.svelte";
 	import Rail from "./shell/rail.svelte";
+	import NoAccess from "./components/no-access.svelte";
+	import { sectionAt } from "./sections";
+	import { can } from "$convex/lib/roles";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
 	import { provideGuard } from "$lib/unsaved/context.svelte";
 
@@ -71,6 +74,12 @@
 		},
 		setEditor
 	});
+
+	// A direct link to a section this role can't use shows "no access" instead of the page.
+	const allowed = $derived.by(() => {
+		const section = sectionAt(page.url.pathname);
+		return !section || can(data.user?.role, section.permission);
+	});
 </script>
 
 <svelte:head>
@@ -97,7 +106,11 @@
 	{/if}
 	<div class="flex min-w-0 flex-1 flex-col">
 		<div class="relative min-h-0 flex-1">
-			{@render children()}
+			{#if allowed}
+				{@render children()}
+			{:else}
+				<NoAccess />
+			{/if}
 			<UnsavedBar class="absolute" />
 		</div>
 		{#if !desktop.current}
