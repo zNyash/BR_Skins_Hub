@@ -21,7 +21,7 @@ export default {
 	"profile.card.tablet": "Tablet",
 	"profile.card.mouse": "Mouse",
 	"profile.card.monitor": "Monitor",
-	"profile.card.in_game": "No jogo",
+	"profile.card.in_game": "In-game",
 	"profile.card.pc": "PC",
 	"profile.add.keyboard": "Adicionar teclado…",
 	"profile.add.tablet": "Adicionar tablet…",
@@ -48,8 +48,8 @@ export default {
 	"profile.rt.enabled": "Ligado",
 	"profile.rt.disabled": "Desligado",
 	"profile.rt.unsupported": "Sem suporte",
-	"profile.editor.rt_press": "Pressionar",
-	"profile.editor.rt_release": "Soltar",
+	"profile.editor.rt_press": "Ao apertar",
+	"profile.editor.rt_release": "Ao soltar",
 	"profile.editor.split_release": "Valor diferente pra soltar",
 	"profile.editor.drive_type": "Tipo do disco {n}",
 	"profile.editor.drive_name": "Nome do disco {n}",
@@ -84,7 +84,7 @@ export default {
 	"profile.import.button": "Importar",
 	"profile.import.title": "Preencher pelo OpenTabletDriver",
 	"profile.import.intro":
-		"Escolha seu settings.json ou solte ele em qualquer lugar desta janela. Ele é lido no seu aparelho; só os filtros ligados entram.",
+		"Escolha seu settings.json ou solte ele em qualquer lugar desta janela. Ele é lido no seu computador; só os filtros ligados entram.",
 	"profile.import.choose": "Escolher settings.json",
 	"profile.import.where": "Onde fica o arquivo",
 	"profile.import.copy_path": "Copiar caminho",
@@ -122,7 +122,7 @@ export default {
 	"profile.filters.add": "Adicionar filtro",
 	"profile.filters.custom": "Filtro personalizado",
 	"profile.filters.blurb.antichatter":
-		"Smoothing que segura o cursor parado quando a caneta tá parada",
+		"Smoothing que deixa o cursor firme quando a caneta tá parada",
 	"profile.filters.blurb.hawku_smoothing": "Smoothing simples, com uma configuração de latência",
 	"profile.filters.blurb.noise_reduction": "Faz a média dos últimos reports pra cortar o jitter",
 	"profile.filters.blurb.temporal_resampler":
