@@ -19,7 +19,7 @@ export default {
 	"dashboard.section.deleted": "Excluídos",
 	"dashboard.no_access.title": "Você não tem acesso",
 	"dashboard.no_access.text":
-		"Seu cargo não pode usar essa parte do painel. Peça pro Owner se precisar.",
+		"Seu cargo não pode usar essa parte do painel. Peça pro Dono se precisar.",
 	"dashboard.catalog_failed": "Não deu pra carregar o catálogo de dispositivos",
 
 	// --- Shared words ---
@@ -394,5 +394,36 @@ export default {
 	"dashboard.roadmap.loading_icons": "Carregando ícones…",
 	"dashboard.roadmap.no_icon": "Nenhum ícone com “{query}”",
 	"dashboard.roadmap.use_icon": "Usar {name}",
-	"dashboard.roadmap.remove_icon": "Remover ícone"
+	"dashboard.roadmap.remove_icon": "Remover ícone",
+
+	// --- Team ---
+	"dashboard.team.add_title": "Adicionar alguém",
+	"dashboard.team.who": "Nome ou id do osu!",
+	"dashboard.team.who_placeholder": "ex.: NYASH ou 12976255",
+	"dashboard.team.role": "Cargo",
+	"dashboard.team.add": "Adicionar",
+	"dashboard.team.roles_text":
+		"Moderadores cuidam da fila de pedidos e fazem denúncias. Admins também editam e excluem jogadores, skins e dispositivos. Só você dá badges, vê os itens excluídos e cuida da equipe.",
+	"dashboard.team.list_title": "Admins e Moderadores",
+	"dashboard.team.nobody": "Ninguém ainda",
+	"dashboard.team.just_you": "Só você, o Dono.",
+	"dashboard.team.role_of": "Cargo de {name}",
+	"dashboard.team.no_player": "Nenhum jogador com esse nome; use o id do osu! dele",
+	"dashboard.team.added": "Adicionado como {role}",
+	"dashboard.team.osu_id": "osu! {id}",
+
+	// --- Deleted ---
+	"dashboard.deleted.intro":
+		"Só você vê esses itens. Quem excluiu vê eles como apagados. Restaurar traz tudo de volta como era.",
+	"dashboard.deleted.empty": "Nada excluído",
+	"dashboard.deleted.by": "Excluído por {name} · {ago}",
+	"dashboard.deleted.someone": "alguém",
+	"dashboard.deleted.restore": "Restaurar",
+	"dashboard.deleted.purge": "Excluir de vez",
+	"dashboard.deleted.purge_title": "Excluir {name} de vez?",
+	"dashboard.deleted.purge_text":
+		"Sai do banco de dados, e os arquivos vão pra lixeira. Isso não pode ser desfeito.",
+	"dashboard.deleted.keep": "Manter",
+	"dashboard.deleted.restored": "{name} voltou",
+	"dashboard.deleted.purged": "{name} foi excluído de vez"
 } satisfies Partial<Record<keyof typeof enDashboard, string>>;

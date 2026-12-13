@@ -18,7 +18,7 @@ export default {
 
 	// --- Players and skins ---
 	"errors.player.not_found": "Jogador não encontrado",
-	"errors.player.deleted": "Esse jogador foi excluído. O Owner pode restaurar em Excluídos.",
+	"errors.player.deleted": "Esse jogador foi excluído. O Dono pode restaurar em Excluídos.",
 	"errors.player.links_changed":
 		"Seus links foram alterados em outro lugar. Recarregue a página pra ver e edite de novo.",
 	"errors.skin.not_found": "Skin não encontrada",

@@ -1320,5 +1320,93 @@ export default {
 	"dashboard.roadmap.remove_icon": {
 		text: "Remove icon",
 		note: "Icon picker button that clears the card's icon."
+	},
+
+	// --- Team ---
+	"dashboard.team.add_title": {
+		text: "Add someone",
+		note: "Team page card that gives someone a role."
+	},
+	"dashboard.team.who": {
+		text: "osu! name or id",
+		note: "Team page: field for the person's osu! name or account number."
+	},
+	"dashboard.team.who_placeholder": {
+		text: "e.g. NYASH or 12976255",
+		note: "Placeholder of that field: an example name and number."
+	},
+	"dashboard.team.role": { text: "Role", note: "Team page: the role menu (Moderator or Admin)." },
+	"dashboard.team.add": { text: "Add", note: "Team page: button that gives the role." },
+	"dashboard.team.roles_text": {
+		text: "Moderators work the request queue and file reports. Admins also edit and delete players, skins and devices. Only you give badges, see deleted items and manage the team.",
+		note: "Team page: what each role can do. 'You' is the Owner reading it."
+	},
+	"dashboard.team.list_title": {
+		text: "Admins and Moderators",
+		note: "Team page card listing everyone with a role."
+	},
+	"dashboard.team.nobody": { text: "Nobody yet", note: "Team page when nobody has a role." },
+	"dashboard.team.just_you": {
+		text: "It's just you, the Owner.",
+		note: "Under 'Nobody yet'."
+	},
+	"dashboard.team.role_of": {
+		text: "Role of {name}",
+		note: "Screen-reader name of a team member's role menu."
+	},
+	"dashboard.team.no_player": {
+		text: "No player with that name; use their osu! id",
+		note: "Error toast when the typed name matches no player on the site."
+	},
+	"dashboard.team.added": {
+		text: "Added as {role}",
+		note: "Toast after giving someone a role; {role} is Admin or Moderator."
+	},
+	"dashboard.team.osu_id": {
+		text: "osu! {id}",
+		note: "Stands in for a name we don't know, with the osu! account number."
+	},
+
+	// --- Deleted ---
+	"dashboard.deleted.intro": {
+		text: "Only you see these. Anyone who deleted them sees them as gone. Restore brings back everything as it was.",
+		note: "Under the Deleted page's title; 'you' is the Owner."
+	},
+	"dashboard.deleted.empty": {
+		text: "Nothing deleted",
+		note: "The Deleted page when nothing was deleted."
+	},
+	"dashboard.deleted.by": {
+		text: "Deleted by {name} · {ago}",
+		note: "Under a deleted item: who deleted it and when ('3 days ago')."
+	},
+	"dashboard.deleted.someone": {
+		text: "someone",
+		note: "Stands in for {name} in 'Deleted by' when we don't know who."
+	},
+	"dashboard.deleted.restore": { text: "Restore", note: "Button that brings a deleted item back." },
+	"dashboard.deleted.purge": {
+		text: "Delete for good",
+		note: "Button that deletes an item for good; also the confirm button."
+	},
+	"dashboard.deleted.purge_title": {
+		text: "Delete {name} for good?",
+		note: "Confirmation before deleting for good."
+	},
+	"dashboard.deleted.purge_text": {
+		text: "It's gone from the database, and its files go to the trash. This can't be undone.",
+		note: "Under 'Delete … for good?'."
+	},
+	"dashboard.deleted.keep": {
+		text: "Keep it",
+		note: "Cancel button of the 'Delete for good?' confirmation."
+	},
+	"dashboard.deleted.restored": {
+		text: "{name} is back",
+		note: "Toast after restoring an item."
+	},
+	"dashboard.deleted.purged": {
+		text: "{name} was deleted for good",
+		note: "Toast after deleting an item for good."
 	}
 } as const satisfies Record<string, Entry>;

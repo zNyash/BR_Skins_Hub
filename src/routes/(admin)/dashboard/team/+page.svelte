@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
 	import { request } from "$lib/api";
@@ -11,7 +12,10 @@
 
 	let { data } = $props();
 
-	const ROLE_LABELS = { admin: "Admin", moderator: "Moderator" } as const;
+	const ROLE_LABELS = {
+		admin: "public.staff.admin.label",
+		moderator: "public.staff.moderator.label"
+	} as const;
 	type TeamRole = keyof typeof ROLE_LABELS;
 
 	let who = $state("");
@@ -26,11 +30,11 @@
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
 		const osu_id = findOsuId(who, data.players);
-		if (osu_id === null) return void toast.error("No player with that name; use their osu! id");
+		if (osu_id === null) return void toast.error(t("dashboard.team.no_player"));
 		busy = true;
 		try {
 			await save(osu_id, role);
-			toast.success(`Added as ${ROLE_LABELS[role]}`);
+			toast.success(t("dashboard.team.added", { role: t(ROLE_LABELS[role]) }));
 			who = "";
 		} catch (e) {
 			toast.error((e as Error).message);
@@ -51,43 +55,50 @@
 
 <div class="h-full overflow-y-auto p-4 md:p-6">
 	<div class="mx-auto flex max-w-3xl flex-col gap-6">
-		<h1 class="text-page-title">Team</h1>
+		<h1 class="text-page-title">{t("dashboard.section.team")}</h1>
 
-		<Card title="Add someone" icon="user-plus" level={2}>
+		<Card title={t("dashboard.team.add_title")} icon="user-plus" level={2}>
 			<form class="flex flex-wrap items-end gap-3" onsubmit={add}>
 				<label class="flex min-w-48 flex-1 flex-col gap-2 text-label">
-					osu! name or id
-					<Input class="bg-layer-2" placeholder="e.g. NYASH or 12976255" bind:value={who} />
+					{t("dashboard.team.who")}
+					<Input
+						class="bg-layer-2"
+						placeholder={t("dashboard.team.who_placeholder")}
+						bind:value={who}
+					/>
 				</label>
 				<div class="flex flex-col gap-2">
-					<span class="text-label" id="team-role">Role</span>
+					<span class="text-label" id="team-role">{t("dashboard.team.role")}</span>
 					<Select.Root type="single" bind:value={role}>
 						<Select.Trigger class="w-36 bg-layer-2" aria-labelledby="team-role">
-							{ROLE_LABELS[role]}
+							{t(ROLE_LABELS[role])}
 						</Select.Trigger>
 						<Select.Content>
-							<Select.Item value="moderator">Moderator</Select.Item>
-							<Select.Item value="admin">Admin</Select.Item>
+							<Select.Item value="moderator">{t(ROLE_LABELS.moderator)}</Select.Item>
+							<Select.Item value="admin">{t(ROLE_LABELS.admin)}</Select.Item>
 						</Select.Content>
 					</Select.Root>
 				</div>
-				<Button type="submit" disabled={!who.trim() || busy}>Add</Button>
+				<Button type="submit" disabled={!who.trim() || busy}>{t("dashboard.team.add")}</Button>
 			</form>
 			<p class="text-caption text-text-muted">
-				Moderators work the request queue and file reports. Admins also edit and delete players,
-				skins and devices. Only you give badges, see deleted items and manage the team.
+				{t("dashboard.team.roles_text")}
 			</p>
 		</Card>
 
-		<Card title="Admins and Moderators" icon="shield" level={2}>
+		<Card title={t("dashboard.team.list_title")} icon="shield" level={2}>
 			{#if data.team.length === 0}
-				<EmptyState icon="shield" title="Nobody yet" text="It's just you, the Owner." />
+				<EmptyState
+					icon="shield"
+					title={t("dashboard.team.nobody")}
+					text={t("dashboard.team.just_you")}
+				/>
 			{:else}
 				<ul class="flex flex-col gap-2">
 					{#each data.team as member (member.osu_id)}
 						<li class="flex flex-wrap items-center gap-3 rounded-md bg-layer-2 p-3">
 							<span class="min-w-0 flex-1 truncate text-body-strong">
-								{member.name ?? `osu! ${member.osu_id}`}
+								{member.name ?? t("dashboard.team.osu_id", { id: String(member.osu_id) })}
 							</span>
 							<Select.Root
 								type="single"
@@ -97,13 +108,15 @@
 							>
 								<Select.Trigger
 									class="w-36 bg-layer-3"
-									aria-label="Role of {member.name ?? member.osu_id}"
+									aria-label={t("dashboard.team.role_of", {
+										name: member.name ?? String(member.osu_id)
+									})}
 								>
-									{ROLE_LABELS[member.role]}
+									{t(ROLE_LABELS[member.role])}
 								</Select.Trigger>
 								<Select.Content>
-									<Select.Item value="moderator">Moderator</Select.Item>
-									<Select.Item value="admin">Admin</Select.Item>
+									<Select.Item value="moderator">{t(ROLE_LABELS.moderator)}</Select.Item>
+									<Select.Item value="admin">{t(ROLE_LABELS.admin)}</Select.Item>
 								</Select.Content>
 							</Select.Root>
 							<Button
@@ -112,7 +125,7 @@
 								class="hover:bg-layer-3"
 								onclick={() => remove(member.osu_id)}
 							>
-								Remove
+								{t("dashboard.remove")}
 							</Button>
 						</li>
 					{/each}
