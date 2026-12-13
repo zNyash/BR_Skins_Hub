@@ -7,8 +7,11 @@
 	let {
 		value = $bindable(),
 		l = 50,
-		label = t("dashboard.theme.chroma")
+		label: labelProp
 	}: { value: Chroma; l?: number; label?: string } = $props();
+
+	// The default reads here, not in $props(), so it follows a language switch.
+	const label = $derived(labelProp ?? t("dashboard.theme.chroma"));
 
 	const OPTIONS = $derived([
 		{

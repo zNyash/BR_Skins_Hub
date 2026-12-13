@@ -18,11 +18,16 @@
 		tags = $bindable(),
 		suggestions = [],
 		id,
-		label = t("dashboard.tags.label"),
-		hint = t("dashboard.tags.hint"),
-		placeholder = t("dashboard.tags.placeholder"),
+		label: labelProp,
+		hint: hintProp,
+		placeholder: placeholderProp,
 		normalize = normalizeTags
 	}: Props = $props();
+
+	// Defaults read here, not in $props(), so they follow a language switch.
+	const label = $derived(labelProp ?? t("dashboard.tags.label"));
+	const hint = $derived(hintProp ?? t("dashboard.tags.hint"));
+	const placeholder = $derived(placeholderProp ?? t("dashboard.tags.placeholder"));
 
 	let input = $state("");
 

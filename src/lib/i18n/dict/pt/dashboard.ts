@@ -6,7 +6,7 @@ export default {
 	"dashboard.back_to_website": "Voltar pro site",
 	"dashboard.back_to_site": "Voltar pro site",
 	"dashboard.rail.pin": "Fixar barra lateral",
-	"dashboard.rail.unpin": "Soltar barra lateral",
+	"dashboard.rail.unpin": "Desafixar barra lateral",
 	"dashboard.rail.resize": "Redimensionar barra lateral",
 	"dashboard.section.home": "Início",
 	"dashboard.section.players": "Jogadores",
@@ -188,7 +188,7 @@ export default {
 	"dashboard.new_device.text": "Tamanho e imagem dá pra adicionar no editor logo depois.",
 	"dashboard.new_device.created": "Dispositivo criado",
 	"dashboard.link.title": "Vincular {name}",
-	"dashboard.link.linked": "{setups} vinculados a {device}",
+	"dashboard.link.linked": "{device} vinculado a {setups}",
 
 	// --- Player list (also the 'is:' search filter's values) ---
 	"dashboard.filter.needs_attention": "Precisa de atenção",
@@ -340,7 +340,7 @@ export default {
 	"dashboard.roadmap.needs": "depende de {title}",
 	"dashboard.roadmap.parts.one": "{count} parte · {done}/{total}",
 	"dashboard.roadmap.parts.other": "{count} partes · {done}/{total}",
-	"dashboard.roadmap.fold_shipped": "Recolher Lançado",
+	"dashboard.roadmap.fold_shipped": "Recolher lançados",
 	"dashboard.roadmap.show_shipped.one": "Mostrar {count} card lançado",
 	"dashboard.roadmap.show_shipped.other": "Mostrar {count} cards lançados",
 	"dashboard.roadmap.shipped_count": "Lançado · {count}",
@@ -398,7 +398,7 @@ export default {
 
 	// --- Team ---
 	"dashboard.team.add_title": "Adicionar alguém",
-	"dashboard.team.who": "Nome ou id do osu!",
+	"dashboard.team.who": "Nome ou ID do osu!",
 	"dashboard.team.who_placeholder": "ex.: NYASH ou 12976255",
 	"dashboard.team.role": "Cargo",
 	"dashboard.team.add": "Adicionar",
@@ -408,15 +408,15 @@ export default {
 	"dashboard.team.nobody": "Ninguém ainda",
 	"dashboard.team.just_you": "Só você, o Dono.",
 	"dashboard.team.role_of": "Cargo de {name}",
-	"dashboard.team.no_player": "Nenhum jogador com esse nome; use o id do osu! dele",
+	"dashboard.team.no_player": "Nenhum jogador com esse nome; use o ID do osu! dele",
 	"dashboard.team.added": "Adicionado como {role}",
 	"dashboard.team.osu_id": "osu! {id}",
 
 	// --- Deleted ---
 	"dashboard.deleted.intro":
-		"Só você vê esses itens. Quem excluiu vê eles como apagados. Restaurar traz tudo de volta como era.",
+		"Só você vê esses itens. Pra quem excluiu, eles somem. Restaurar traz tudo de volta como era.",
 	"dashboard.deleted.empty": "Nada excluído",
-	"dashboard.deleted.by": "Excluído por {name} · {ago}",
+	"dashboard.deleted.by": "{name} excluiu · {ago}",
 	"dashboard.deleted.someone": "alguém",
 	"dashboard.deleted.restore": "Restaurar",
 	"dashboard.deleted.purge": "Excluir de vez",
@@ -450,7 +450,7 @@ export default {
 	"dashboard.theme.group.text": "Texto",
 	"dashboard.theme.group.accent": "Destaque",
 	"dashboard.theme.group.status": "Status",
-	"dashboard.theme.group.aliases": "Apelidos",
+	"dashboard.theme.group.aliases": "Aliases",
 	"dashboard.theme.group.radius": "Arredondamento",
 	"dashboard.theme.group.motion": "Movimento",
 	"dashboard.theme.tokens.one": "{count} token",
@@ -550,5 +550,7 @@ export default {
 	"dashboard.theme.sample.open_popover": "Abrir popover",
 	"dashboard.theme.sample.popover": "Popover",
 	"dashboard.theme.sample.popover_text":
-		"Desenhado dentro da prévia, então pega as variáveis do rascunho."
+		"Desenhado dentro da prévia, então pega as variáveis do rascunho.",
+
+	"dashboard.osk.invalid": "Esse arquivo não é um .osk válido"
 } satisfies Partial<Record<keyof typeof enDashboard, string>>;

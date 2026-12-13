@@ -14,7 +14,7 @@
 		file = $bindable(),
 		optimize = $bindable(true),
 		status = null,
-		label = t("dashboard.osk.drop"),
+		label: labelProp,
 		onpick
 	}: {
 		file: File | null;
@@ -23,6 +23,9 @@
 		label?: string;
 		onpick?: (file: File) => void;
 	} = $props();
+
+	// The default reads here, not in $props(), so it follows a language switch.
+	const label = $derived(labelProp ?? t("dashboard.osk.drop"));
 
 	let dragging = $state(false);
 

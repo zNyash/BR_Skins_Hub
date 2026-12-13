@@ -35,9 +35,9 @@
 			const info = await readOsk(file);
 			form.name = info.name;
 			form.author = info.author ?? "";
-		} catch (e) {
+		} catch {
 			osk = null;
-			toast.error((e as Error).message);
+			toast.error(t("dashboard.osk.invalid"));
 		}
 	}
 

@@ -8,8 +8,11 @@
 	let {
 		value = $bindable(),
 		pageHue = 0,
-		label = t("common.hue")
+		label: labelProp
 	}: { value: HueSource; pageHue?: number; label?: string } = $props();
+
+	// The default reads here, not in $props(), so it follows a language switch.
+	const label = $derived(labelProp ?? t("common.hue"));
 
 	const OPTIONS = $derived([
 		{

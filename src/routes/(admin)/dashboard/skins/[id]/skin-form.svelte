@@ -56,9 +56,9 @@
 			const info = await readOsk(file);
 			if (!draft.skin.name.trim()) draft.skin.name = info.name;
 			if (!draft.skin.author.trim() && info.author) draft.skin.author = info.author;
-		} catch (e) {
+		} catch {
 			draft.osk = null;
-			toast.error((e as Error).message);
+			toast.error(t("dashboard.osk.invalid"));
 		}
 	}
 

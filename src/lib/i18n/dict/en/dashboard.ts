@@ -1846,5 +1846,10 @@ export default {
 	"dashboard.theme.sample.popover_text": {
 		text: "Rendered inside the preview, so it picks up the draft variables.",
 		note: "Text of the sample floating panel."
+	},
+
+	"dashboard.osk.invalid": {
+		text: "That file isn't a valid .osk",
+		note: "Error toast when a dropped .osk can't be opened."
 	}
 } as const satisfies Record<string, Entry>;
