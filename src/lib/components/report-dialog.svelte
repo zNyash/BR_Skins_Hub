@@ -24,7 +24,7 @@
 				method: "POST",
 				body: { target_type: target.type, target_id: target.id, reason, note: note || undefined }
 			});
-			toast.success("Report sent");
+			toast.success(t("errors.report_form.sent"));
 			open = false;
 			reason = "";
 			note = "";
@@ -39,30 +39,33 @@
 <Dialog.Root bind:open>
 	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-sm">
 		<Dialog.Header>
-			<Dialog.Title>Report {target.name}</Dialog.Title>
-			<Dialog.Description>An admin will look at it and decide what to do.</Dialog.Description>
+			<Dialog.Title>{t("errors.report_form.title", { name: target.name })}</Dialog.Title>
+			<Dialog.Description>{t("errors.report_form.description")}</Dialog.Description>
 		</Dialog.Header>
 
 		<form id="report-form" class="flex flex-col gap-3" onsubmit={send}>
 			<div class="flex flex-col gap-2">
-				<span class="text-label" id="report-reason">Reason</span>
+				<span class="text-label" id="report-reason">{t("errors.report_form.reason")}</span>
 				<Select.Root type="single" bind:value={reason}>
 					<Select.Trigger class="bg-layer-2" aria-labelledby="report-reason">
-						{REPORT_LABELS[reason as keyof typeof REPORT_LABELS] ?? "Pick a reason"}
+						{t(
+							REPORT_LABELS[reason as keyof typeof REPORT_LABELS] ??
+								"errors.report_form.pick_reason"
+						)}
 					</Select.Trigger>
 					<Select.Content>
 						{#each Object.entries(REPORT_LABELS) as [value, label] (value)}
-							<Select.Item {value}>{label}</Select.Item>
+							<Select.Item {value}>{t(label)}</Select.Item>
 						{/each}
 					</Select.Content>
 				</Select.Root>
 			</div>
 			<label class="flex flex-col gap-2 text-label">
-				Note (optional)
+				{t("errors.report_form.note")}
 				<Textarea
 					class="bg-layer-2"
 					maxlength={500}
-					placeholder="What's wrong, so the admin doesn't have to guess"
+					placeholder={t("errors.report_form.note_placeholder")}
 					bind:value={note}
 				/>
 			</label>
@@ -71,12 +74,12 @@
 		<Dialog.Footer>
 			<Dialog.Close>
 				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">Cancel</Button>
+					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
 				{/snippet}
 			</Dialog.Close>
 			<Button form="report-form" type="submit" disabled={!reason || sending}>
 				{#if sending}<Icon name="loader-circle" class="animate-spin" />{/if}
-				Send report
+				{t("errors.report_form.send")}
 			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>

@@ -4,6 +4,7 @@
 	import type { FunctionReturnType } from "convex/server";
 	import type { api } from "$convex/_generated/api";
 	import { request } from "$lib/api";
+	import { t } from "$lib/i18n/t.svelte";
 	import { REPORT_LABELS } from "$lib/reports";
 	import { Card } from "@brskins/ui/card";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -57,7 +58,7 @@
 							<span class="text-body-strong text-text-muted">Deleted {report.target_type}</span>
 						{/if}
 						<span class="text-caption text-text-muted">
-							{REPORT_LABELS[report.reason]} · {timeAgo(report._creationTime, Date.now())}
+							{t(REPORT_LABELS[report.reason])} · {timeAgo(report._creationTime, Date.now())}
 						</span>
 						{#if !review}
 							<span class="ml-auto text-caption text-text-muted">{STATUS[report.status]}</span>

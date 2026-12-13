@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import type { ReportTarget } from "$lib/reports";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -22,7 +23,7 @@
 					{...props}
 					variant="secondary"
 					size="icon"
-					aria-label="Staff actions for {target.name}"
+					aria-label={t("errors.report_form.menu", { name: target.name })}
 					class="bg-surface/80 backdrop-blur-sm hover:bg-layer-3"
 				>
 					<Icon name="ellipsis" />
@@ -32,7 +33,7 @@
 		<DropdownMenu.Content align="end">
 			<DropdownMenu.Item onSelect={() => (reporting = true)}>
 				<Icon name="flag" class="size-4" />
-				Report
+				{t("errors.report_form.open")}
 			</DropdownMenu.Item>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>

@@ -1,5 +1,7 @@
+import { t } from "$lib/i18n/t.svelte";
+
 export async function readErrorMessage(response: Response): Promise<string> {
-	const fallback = `Request failed (${response.status})`;
+	const fallback = t("errors.request_failed", { status: String(response.status) });
 	const text = (await response.text()).trim();
 	if (!text) return fallback;
 
