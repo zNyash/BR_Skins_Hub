@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import { resolve } from "$app/paths";
@@ -41,7 +42,7 @@
 	const chips = $derived(
 		DEVICE_FILTERS.map((f) => ({
 			id: f.id,
-			label: f.label,
+			label: t(f.label),
 			count: data.devices.filter(f.test).length
 		}))
 	);

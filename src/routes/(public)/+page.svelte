@@ -105,12 +105,12 @@
 								<span
 									class="flex items-center gap-1"
 									aria-label={t("public.players.setup_cards", {
-										cards: cards.map((id) => CARD_INFO[id].title).join(", ")
+										cards: cards.map((id) => t(CARD_INFO[id].title)).join(", ")
 									})}
 									role="img"
 								>
 									{#each cards as id (id)}
-										<span title={CARD_INFO[id].title}>
+										<span title={t(CARD_INFO[id].title)}>
 											<Icon name={CARD_INFO[id].icon} class="size-3.5" />
 										</span>
 									{/each}

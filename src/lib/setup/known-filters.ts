@@ -1,3 +1,5 @@
+import type { TKey } from "$lib/i18n/dict";
+
 // OpenTabletDriver filters the tablet editor knows, so "Add filter" can offer them with their real
 // settings. Read from each plugin's C# source: `path` is the type name settings.json stores as
 // "Path", `property` the C# property name it stores as "Property", `label` the [Property] text,
@@ -5,6 +7,8 @@
 // show as free-form rows.
 // Sources: github.com/OpenTabletDriver/TabletDriverFilters (Devocub, Hawku),
 // github.com/shmkle/TemporalResampler.
+// Names and setting labels are OpenTabletDriver's own, so they stay in English; `blurb` is a
+// dictionary key.
 
 export type KnownField = {
 	property: string;
@@ -14,7 +18,7 @@ export type KnownField = {
 	default: string;
 };
 
-export type KnownFilter = { path: string; name: string; blurb: string; fields: KnownField[] };
+export type KnownFilter = { path: string; name: string; blurb: TKey; fields: KnownField[] };
 
 const num = (property: string, label: string, value: string, unit?: string): KnownField => ({
 	property,
@@ -34,7 +38,7 @@ export const KNOWN_FILTERS: KnownFilter[] = [
 	{
 		path: "TabletDriverFilters.Devocub.Antichatter",
 		name: "Devocub Antichatter",
-		blurb: "Smoothing that holds the cursor steady when the pen is still",
+		blurb: "profile.filters.blurb.antichatter",
 		fields: [
 			num("Latency", "Latency", "2"),
 			num("AntichatterStrength", "Antichatter Strength", "3"),
@@ -51,13 +55,13 @@ export const KNOWN_FILTERS: KnownFilter[] = [
 	{
 		path: "TabletDriverFilters.Hawku.Smoothing",
 		name: "Hawku Smoothing",
-		blurb: "Simple smoothing with one latency setting",
+		blurb: "profile.filters.blurb.hawku_smoothing",
 		fields: [num("Latency", "Latency", "2")]
 	},
 	{
 		path: "OpenTabletDriver.Plugin.NoiseReduction",
 		name: "Hawku Noise Reduction",
-		blurb: "Averages the last few reports to cut jitter",
+		blurb: "profile.filters.blurb.noise_reduction",
 		fields: [
 			num("Samples", "Buffer", "10"),
 			num("DistanceThreshold", "Distance Threshold", "0.5", "mm")
@@ -66,7 +70,7 @@ export const KNOWN_FILTERS: KnownFilter[] = [
 	{
 		path: "TemporalResampler",
 		name: "Temporal Resampler",
-		blurb: "Resamples reports to a steady rate, with optional prediction",
+		blurb: "profile.filters.blurb.temporal_resampler",
 		fields: [
 			num("frameShift", "Prediction Ratio", "0.5"),
 			num("followRadius", "Follow Radius", "0", "mm"),

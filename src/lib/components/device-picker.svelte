@@ -49,9 +49,7 @@
 		return first ? [first, ...found.filter((d) => d !== first)] : found;
 	});
 
-	const caption = $derived(
-		`${matches.length} ${DEVICE_LABELS[type][matches.length === 1 ? "one" : "many"].toLowerCase()}`
-	);
+	const caption = $derived(t(DEVICE_LABELS[type].count, { count: matches.length }));
 
 	// The typed model sits in the middle of the sentence, in its own color.
 	const keepLine = $derived.by(() => {

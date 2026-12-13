@@ -5,6 +5,7 @@ import { PLAYER_LIST, SKIN_HAS, SKIN_LIST } from "$lib/hooks/list-query.svelte";
 import { presentCards } from "$lib/setup/setup";
 import type { Field, ListConfig } from "$lib/search/types";
 import type { Device, SkinWithPlayers } from "$lib/types";
+import type { TKey } from "$lib/i18n/dict";
 
 export type PlayerFilter = "no-skins" | "no-setup" | "not-synced";
 export type SkinFilter = "no-players" | "no-images";
@@ -59,7 +60,8 @@ export const SKIN_FILTERS: readonly {
 
 export const DEVICE_FILTERS: readonly {
 	id: DeviceFilter;
-	label: string;
+	/** A dictionary key. */
+	label: TKey;
 	test: (d: Device) => boolean;
 }[] = DEVICE_TYPES.map((type) => ({
 	id: type,

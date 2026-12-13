@@ -14,7 +14,7 @@
 	const box = $derived(tabletDiagram(tablet));
 	const ratio = $derived(diagramRatio(tablet));
 	const hasArea = $derived(Boolean(tablet.area_w && tablet.area_h));
-	const caption = $derived(centreCaption(tablet));
+	const caption = $derived(centreCaption(tablet, t));
 	const areaLabel = $derived(
 		t("public.setup.area_label", { w: tablet.area_w ?? "", h: tablet.area_h ?? "" })
 	);

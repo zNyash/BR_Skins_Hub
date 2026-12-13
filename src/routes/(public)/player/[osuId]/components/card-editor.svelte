@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DevicePicker from "$comp/device-picker.svelte";
+	import { t } from "$lib/i18n/t.svelte";
 	import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
 	import { DEVICE_ICONS } from "$lib/setup/devices";
@@ -75,8 +76,10 @@
 	{@const inputId = `ce-${id}-${f.key}`}
 	<div class={cn("flex min-w-0 flex-col gap-2", f.wide && "@md:col-span-2")}>
 		<label for={inputId} class="text-label">
-			{f.label}
-			{#if f.unit}<span class="text-text-muted">({f.unit})</span>{/if}
+			{t(f.label)}
+			{#if f.unit}<span class="text-text-muted"
+					>({f.unit === "in" ? t("public.setup.inches") : f.unit})</span
+				>{/if}
 		</label>
 		{#if f.number}
 			<Input
@@ -102,7 +105,7 @@
 	<div class="flex min-w-0 flex-col gap-2 @md:col-span-2">
 		<!-- Linked to a device that was since deleted: the typed model shows, as on the card. -->
 		{#if draft.device_id && card.draft.linked}
-			<span class="text-label">Model</span>
+			<span class="text-label">{t("profile.field.model")}</span>
 			<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
 				<div
 					class="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-layer-4 text-text-muted"
@@ -115,7 +118,7 @@
 				</div>
 				<div class="flex min-w-0 flex-1 flex-col gap-1">
 					<span class="truncate text-body-strong">{linked?.name ?? draft.model}</span>
-					<span class="text-caption text-text-muted">From the catalog</span>
+					<span class="text-caption text-text-muted">{t("profile.editor.from_catalog")}</span>
 				</div>
 				<Button
 					variant="ghost"
@@ -123,11 +126,11 @@
 					class="hover:bg-layer-3"
 					onclick={() => unlinkDevice(card.draft)}
 				>
-					Change
+					{t("profile.editor.change")}
 				</Button>
 			</div>
 		{:else}
-			<label for="ce-{id}-model" class="text-label">Model</label>
+			<label for="ce-{id}-model" class="text-label">{t("profile.field.model")}</label>
 			<DevicePicker
 				{type}
 				devices={catalog}
@@ -152,7 +155,7 @@
 		>
 			<Icon name={info.icon} class="size-4" />
 		</div>
-		<h3 id="ce-{id}" class="min-w-0 flex-1 text-card-title text-accent-color">{info.title}</h3>
+		<h3 id="ce-{id}" class="min-w-0 flex-1 text-card-title text-accent-color">{t(info.title)}</h3>
 		<!-- Empties the card; the bar's Reset brings it back, so it asks nothing. -->
 		<Button
 			variant="ghost"
@@ -164,7 +167,7 @@
 				if (id === "mouse") main.set("mouse", false);
 			}}
 		>
-			Clear
+			{t("profile.editor.clear")}
 		</Button>
 	</header>
 
@@ -179,7 +182,7 @@
 			<!-- The main client decides the frame limiter's options. Clicking the picked one again
 			     unpicks it, and the frame limiter goes back to free text. -->
 			<div class="flex min-w-0 flex-col gap-2 @md:col-span-2">
-				<span class="text-label" id="ce-client-label">Main client</span>
+				<span class="text-label" id="ce-client-label">{t("profile.editor.main_client")}</span>
 				<ToggleGroup.Root
 					type="single"
 					aria-labelledby="ce-client-label"
@@ -211,7 +214,7 @@
 				{@render deviceField(id)}
 			{:else if f.key === "frame_limiter" && draft.client}
 				<div class="flex min-w-0 flex-col gap-2">
-					<span class="text-label" id="ce-limiter-label">Frame limiter</span>
+					<span class="text-label" id="ce-limiter-label">{t("public.setup.frame_limiter")}</span>
 					<Select.Root
 						type="single"
 						bind:value={() => draft.frame_limiter ?? "", (v) => (draft.frame_limiter = v || null)}
@@ -237,18 +240,20 @@
 
 		{#if id === "keyboard"}
 			<div class="flex min-w-0 flex-col gap-2">
-				<span class="text-label" id="ce-rt-label">Rapid trigger</span>
+				<span class="text-label" id="ce-rt-label">{t("public.setup.rapid_trigger")}</span>
 				<Select.Root type="single" bind:value={card.draft.rt}>
 					<Select.Trigger
 						class="bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3"
 						aria-labelledby="ce-rt-label"
 					>
-						{RT_OPTIONS[card.draft.rt as keyof typeof RT_OPTIONS] ?? "–"}
+						{card.draft.rt in RT_OPTIONS
+							? t(RT_OPTIONS[card.draft.rt as keyof typeof RT_OPTIONS])
+							: "–"}
 					</Select.Trigger>
 					<Select.Content>
 						<Select.Item value="">–</Select.Item>
 						{#each Object.entries(RT_OPTIONS) as [value, label] (value)}
-							<Select.Item {value}>{label}</Select.Item>
+							<Select.Item {value}>{t(label)}</Select.Item>
 						{/each}
 					</Select.Content>
 				</Select.Root>
@@ -256,16 +261,21 @@
 			{#if card.draft.rt === "enabled"}
 				{@render field({
 					key: "rt_press",
-					label: card.draft.splitRelease ? "Press" : "Rapid trigger",
+					label: card.draft.splitRelease ? "profile.editor.rt_press" : "public.setup.rapid_trigger",
 					unit: "mm",
 					number: true
 				})}
 				<label class="flex items-center justify-between gap-3 text-body @md:col-span-2">
-					Different release value
+					{t("profile.editor.split_release")}
 					<Switch bind:checked={card.draft.splitRelease} />
 				</label>
 				{#if card.draft.splitRelease}
-					{@render field({ key: "rt_release", label: "Release", unit: "mm", number: true })}
+					{@render field({
+						key: "rt_release",
+						label: "profile.editor.rt_release",
+						unit: "mm",
+						number: true
+					})}
 				{/if}
 			{/if}
 			<KeybindInput bind:slots={card.draft.osuKeys} />
@@ -273,18 +283,22 @@
 
 		{#if id === "in_game"}
 			<div class="flex min-w-0 flex-col gap-2">
-				<span class="text-label" id="ce-raw-label">Raw input</span>
+				<span class="text-label" id="ce-raw-label">{t("public.setup.raw_input")}</span>
 				<Select.Root type="single" bind:value={card.draft.rawInput}>
 					<Select.Trigger
 						class="bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3"
 						aria-labelledby="ce-raw-label"
 					>
-						{card.draft.rawInput === "on" ? "On" : card.draft.rawInput === "off" ? "Off" : "–"}
+						{card.draft.rawInput === "on"
+							? t("public.setup.on")
+							: card.draft.rawInput === "off"
+								? t("public.setup.off")
+								: "–"}
 					</Select.Trigger>
 					<Select.Content>
 						<Select.Item value="">–</Select.Item>
-						<Select.Item value="on">On</Select.Item>
-						<Select.Item value="off">Off</Select.Item>
+						<Select.Item value="on">{t("public.setup.on")}</Select.Item>
+						<Select.Item value="off">{t("public.setup.off")}</Select.Item>
 					</Select.Content>
 				</Select.Root>
 			</div>
@@ -292,13 +306,13 @@
 
 		{#if id === "pc"}
 			<fieldset class="flex flex-col gap-2 @md:col-span-2">
-				<legend class="mb-2 text-label">Storage</legend>
+				<legend class="mb-2 text-label">{t("public.setup.storage")}</legend>
 				{#each draft.storage ?? [] as drive, i (i)}
 					<div class="flex gap-2">
 						<Select.Root type="single" bind:value={drive.kind}>
 							<Select.Trigger
 								class="w-32 shrink-0 bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3"
-								aria-label="Drive {i + 1} type"
+								aria-label={t("profile.editor.drive_type", { n: i + 1 })}
 							>
 								{STORAGE_LABELS[drive.kind]}
 							</Select.Trigger>
@@ -309,7 +323,7 @@
 							</Select.Content>
 						</Select.Root>
 						<Input
-							aria-label="Drive {i + 1} name"
+							aria-label={t("profile.editor.drive_name", { n: i + 1 })}
 							placeholder="Samsung 990 Pro 2TB"
 							maxlength={100}
 							class="bg-layer-2"
@@ -318,7 +332,7 @@
 						<Button
 							variant="ghost"
 							size="icon"
-							aria-label="Remove drive {i + 1}"
+							aria-label={t("profile.editor.drive_remove", { n: i + 1 })}
 							onclick={() => draft.storage?.splice(i, 1)}
 						>
 							<Icon name="x" class="size-4" />
@@ -332,7 +346,7 @@
 						onclick={() => (draft.storage ??= []).push({ kind: "nvme", name: "" })}
 					>
 						<Icon name="plus" class="size-4" />
-						Add drive
+						{t("profile.editor.add_drive")}
 					</Button>
 				{/if}
 			</fieldset>
@@ -340,7 +354,7 @@
 
 		{#if id === "mouse"}
 			<label class="flex items-center justify-between gap-3 text-body @md:col-span-2">
-				This is my main input
+				{t("profile.editor.main_input")}
 				<Switch bind:checked={() => main.is("mouse"), (on) => main.set("mouse", on)} />
 			</label>
 		{/if}

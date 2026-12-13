@@ -1,3 +1,4 @@
+import type { TKey } from "$lib/i18n/dict";
 import type { CardId, Setup } from "$lib/setup/setup";
 
 type Cards = Required<Omit<Setup, "main_input">>;
@@ -12,62 +13,69 @@ type AllFields = Cards["keyboard"] &
 export type Draft = { [K in keyof AllFields]?: AllFields[K] | null };
 export type Field = {
 	key: keyof Draft;
-	label: string;
+	/** A dictionary key. */
+	label: TKey;
 	unit?: string;
 	number?: boolean;
 	whole?: boolean;
 	wide?: boolean;
 };
 
-const MODEL: Field = { key: "model", label: "Model", wide: true };
+const MODEL: Field = { key: "model", label: "profile.field.model", wide: true };
 export const FIELDS: Record<Exclude<CardId, "pc">, Field[]> = {
 	keyboard: [
 		MODEL,
-		{ key: "switch", label: "Switch" },
-		{ key: "actuation", label: "Actuation point", unit: "mm", number: true }
+		{ key: "switch", label: "public.setup.switch" },
+		{ key: "actuation", label: "public.setup.actuation", unit: "mm", number: true }
 	],
 	tablet: [
 		MODEL,
-		{ key: "area_w", label: "Area width", unit: "mm", number: true },
-		{ key: "area_h", label: "Area height", unit: "mm", number: true },
-		{ key: "center_x", label: "Centre X", unit: "mm", number: true },
-		{ key: "center_y", label: "Centre Y", unit: "mm", number: true },
-		{ key: "full_w", label: "Full area width", unit: "mm", number: true },
-		{ key: "full_h", label: "Full area height", unit: "mm", number: true },
-		{ key: "rotation", label: "Rotation", unit: "°", number: true }
+		{ key: "area_w", label: "profile.field.area_w", unit: "mm", number: true },
+		{ key: "area_h", label: "profile.field.area_h", unit: "mm", number: true },
+		{ key: "center_x", label: "profile.field.center_x", unit: "mm", number: true },
+		{ key: "center_y", label: "profile.field.center_y", unit: "mm", number: true },
+		{ key: "full_w", label: "profile.field.full_w", unit: "mm", number: true },
+		{ key: "full_h", label: "profile.field.full_h", unit: "mm", number: true },
+		{ key: "rotation", label: "public.setup.rotation", unit: "°", number: true }
 	],
 	mouse: [
 		MODEL,
-		{ key: "dpi", label: "DPI", number: true, whole: true },
-		{ key: "polling_hz", label: "Polling rate", unit: "Hz", number: true, whole: true }
+		{ key: "dpi", label: "public.setup.dpi", number: true, whole: true },
+		{ key: "polling_hz", label: "public.setup.polling_rate", unit: "Hz", number: true, whole: true }
 	],
 	monitor: [
 		MODEL,
-		{ key: "refresh_hz", label: "Refresh rate", unit: "Hz", number: true },
-		{ key: "size_in", label: "Size", unit: "in", number: true },
-		{ key: "res_w", label: "Resolution width", unit: "px", number: true, whole: true },
-		{ key: "res_h", label: "Resolution height", unit: "px", number: true, whole: true }
+		{ key: "refresh_hz", label: "public.setup.refresh_rate", unit: "Hz", number: true },
+		{ key: "size_in", label: "public.setup.size", unit: "in", number: true },
+		{ key: "res_w", label: "profile.field.res_w", unit: "px", number: true, whole: true },
+		{ key: "res_h", label: "profile.field.res_h", unit: "px", number: true, whole: true }
 	],
 	in_game: [
-		{ key: "sensitivity", label: "Sensitivity", unit: "×", number: true },
-		{ key: "cursor_size", label: "Cursor size", unit: "×", number: true },
-		{ key: "frame_limiter", label: "Frame limiter" },
-		{ key: "audio_offset_ms", label: "Audio offset", unit: "ms", number: true, whole: true }
+		{ key: "sensitivity", label: "public.setup.sensitivity", unit: "×", number: true },
+		{ key: "cursor_size", label: "public.setup.cursor_size", unit: "×", number: true },
+		{ key: "frame_limiter", label: "public.setup.frame_limiter" },
+		{
+			key: "audio_offset_ms",
+			label: "public.setup.audio_offset",
+			unit: "ms",
+			number: true,
+			whole: true
+		}
 	]
 };
 export const PC_FIELDS: Field[] = [
-	{ key: "os", label: "Operating system", wide: true },
-	{ key: "cpu", label: "CPU" },
-	{ key: "gpu", label: "GPU" },
-	{ key: "motherboard", label: "Motherboard" },
-	{ key: "ram", label: "RAM" },
-	{ key: "cooler", label: "Cooler" }
+	{ key: "os", label: "public.setup.os", wide: true },
+	{ key: "cpu", label: "public.setup.cpu" },
+	{ key: "gpu", label: "public.setup.gpu" },
+	{ key: "motherboard", label: "public.setup.motherboard" },
+	{ key: "ram", label: "public.setup.ram" },
+	{ key: "cooler", label: "public.setup.cooler" }
 ];
 export const RT_OPTIONS = {
-	enabled: "Enabled",
-	disabled: "Disabled",
-	unsupported: "Not supported"
-};
+	enabled: "profile.rt.enabled",
+	disabled: "profile.rt.disabled",
+	unsupported: "profile.rt.unsupported"
+} satisfies Record<string, TKey>;
 export const MAX_DRIVES = 8;
 
 export function draftFromCard(saved: Draft | undefined): Draft {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import { request } from "$lib/api";
@@ -50,7 +51,7 @@
 
 <EditorFrame
 	title={device.name}
-	subtitle={(device.type === "tablet" && formatArea(device)) || DEVICE_LABELS[device.type].one}
+	subtitle={(device.type === "tablet" && formatArea(device)) || t(DEVICE_LABELS[device.type].one)}
 	menu={[
 		imported
 			? {

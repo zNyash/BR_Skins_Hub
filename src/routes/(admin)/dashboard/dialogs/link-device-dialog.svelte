@@ -63,7 +63,7 @@
 				<Dialog.Title>Link {group.label}</Dialog.Title>
 				<Dialog.Description>
 					{count}
-					{count === 1 ? "setup" : "setups"} · {DEVICE_LABELS[group.type].one.toLowerCase()}
+					{count === 1 ? "setup" : "setups"} · {t(DEVICE_LABELS[group.type].one).toLowerCase()}
 				</Dialog.Description>
 			</Dialog.Header>
 

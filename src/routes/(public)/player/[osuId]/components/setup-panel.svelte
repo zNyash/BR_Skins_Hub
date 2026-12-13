@@ -135,7 +135,7 @@
 		onclick={() => added.add(id)}
 	>
 		<Icon name="plus" class="size-4" />
-		Add {CARD_INFO[id].title.toLowerCase()}…
+		{tr(CARD_INFO[id].add)}
 	</button>
 {/snippet}
 
@@ -163,8 +163,8 @@
 			{@const deviceName = modelOf(id)}
 			<!-- The device's name is the title; the kind of device follows it in small text. -->
 			<SetupCard
-				title={deviceName ?? info.title}
-				caption={deviceName ? info.title : undefined}
+				title={deviceName ?? tr(info.title)}
+				caption={deviceName ? tr(info.title) : undefined}
 				image={imageOf(id)}
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}

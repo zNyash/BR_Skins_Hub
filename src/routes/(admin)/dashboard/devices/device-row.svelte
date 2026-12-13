@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
 	import type { Device } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
@@ -9,7 +10,7 @@
 	let { device, href, current }: { device: Device; href: string; current: boolean } = $props();
 
 	const detail = $derived(
-		(device.type === "tablet" && formatArea(device)) || DEVICE_LABELS[device.type].one
+		(device.type === "tablet" && formatArea(device)) || t(DEVICE_LABELS[device.type].one)
 	);
 </script>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import {
 		CLIENT_LABELS,
 		STORAGE_LABELS,
@@ -112,7 +113,7 @@
 				{/if}
 			{/snippet}
 			<SetupCard
-				title={info.title}
+				title={t(info.title)}
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}
 				badge={id === "keyboard" ? rtBadge : id === "in_game" ? clientBadge : undefined}
