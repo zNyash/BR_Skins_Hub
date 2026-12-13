@@ -37,7 +37,7 @@
 					<Avatar.Fallback>{initials}</Avatar.Fallback>
 				</Avatar.Root>
 			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end">
+			<DropdownMenu.Content align="end" class="w-max whitespace-nowrap">
 				<DropdownMenu.Group>
 					<a href={playerPath(user.osu_id)} class="contents">
 						<DropdownMenu.Item>
