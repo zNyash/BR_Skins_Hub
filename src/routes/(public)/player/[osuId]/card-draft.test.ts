@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { Setup } from "$lib/setup/setup";
+import type { Id } from "$convex/_generated/dataModel";
 import { cardChanged, cardDraftFrom, cardPatch, clearCard } from "./card-draft";
+import { pickDevice } from "./tablet-draft";
 
 const setup: Setup = {
 	keyboard: { model: "Wooting 60HE", rapid_trigger: "enabled", rt_press: 0.2, rt_release: 0.3 },
@@ -68,6 +70,17 @@ describe("card draft", () => {
 		b.card.size_in = null;
 		expect(cardChanged(a, b)).toBe(false);
 		b.card.dpi = 1600;
+		expect(cardChanged(a, b)).toBe(true);
+	});
+
+	it("a linkable card links a catalog device like the tablet", () => {
+		const a = cardDraftFrom("mouse", setup, null);
+		const b = cardDraftFrom("mouse", setup, null);
+		pickDevice(b, { _id: "m1" as Id<"devices">, name: "Logitech G Pro X Superlight" });
+		expect(cardPatch("mouse", b).mouse).toMatchObject({
+			model: "Logitech G Pro X Superlight",
+			device_id: "m1"
+		});
 		expect(cardChanged(a, b)).toBe(true);
 	});
 });
