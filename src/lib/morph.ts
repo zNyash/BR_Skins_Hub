@@ -15,6 +15,8 @@ export function morphPlayer(from: URL | undefined, to: URL | undefined): number 
 	return match ? Number(match[1]) : null;
 }
 
+let marks = 0;
+
 // Null when the player isn't on screen (scrolled away or filtered out): then nothing morphs and the
 // page just fades.
 function mark(osuId: number): (() => void) | null {
@@ -24,8 +26,14 @@ function mark(osuId: number): (() => void) | null {
 	if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) {
 		return null;
 	}
-	scope.dataset.morphing = "";
-	return () => delete scope.dataset.morphing;
+	// Each mark has its own id. A second navigation mid-morph (Back) marks the same scope before the
+	// first transition's cleanup runs; that cleanup must leave the newer mark alone, or the Back
+	// would fade instead of morphing.
+	const id = String(++marks);
+	scope.dataset.morphing = id;
+	return () => {
+		if (scope.dataset.morphing === id) delete scope.dataset.morphing;
+	};
 }
 
 type Morph = {

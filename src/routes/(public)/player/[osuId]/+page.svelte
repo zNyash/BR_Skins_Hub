@@ -69,9 +69,10 @@
 		data-morph-player={player.osu_id}
 		class="w-full max-w-6xl px-2 [view-transition-name:profile-header] max-sm:px-4"
 	>
-		<!-- osu! profile covers are 2400×640, so the banner keeps that shape and only scales. -->
+		<!-- osu! profile covers are 2400×640, so the banner keeps that shape and only scales. Only a real
+		     cover morphs: a missing or broken one just fades in with the page. -->
 		<div
-			data-morph="cover"
+			data-morph={showCover ? "cover" : undefined}
 			class="relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
 		>
 			{#if showCover}
@@ -149,4 +150,4 @@
 		<ProfileTabs {player} {isOwner} {canEdit} bind:editing />
 	</div>
 </main>
-<UnsavedBar class="fixed" />
+<UnsavedBar class="fixed" reserve />

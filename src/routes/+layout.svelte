@@ -21,7 +21,11 @@
 	);
 
 	// A color the owner was trying out never follows them to another page.
-	afterNavigate(() => (huePreview.value = null));
+	// Only when the page changes: a link to the page you're on (the Settings tab you're already on)
+	// would otherwise drop a color being tried out, with no warning since the guard lets it through.
+	afterNavigate((n) => {
+		if (n.from?.url.pathname !== n.to?.url.pathname) huePreview.value = null;
+	});
 
 	// Pages and profile tabs change with the browser's View Transitions: it animates snapshots of the
 	// old and new screen on the GPU, so nothing re-renders meanwhile. Older browsers just switch.

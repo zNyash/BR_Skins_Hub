@@ -62,6 +62,15 @@
 		});
 	}
 
+	/** Jumps to an image without animating (the viewer closing on it) and returns its slide. */
+	export function show(index: number): HTMLElement | undefined {
+		if (!scroller) return;
+		scroller.scrollTo({ left: index * scroller.clientWidth, behavior: "instant" });
+		currentIndex = index;
+		warmUp();
+		return scroller.children[index] as HTMLElement | undefined;
+	}
+
 	function onScroll() {
 		if (!scroller) return;
 		currentIndex = Math.round(scroller.scrollLeft / scroller.clientWidth);
@@ -83,7 +92,8 @@
 		tabindex="-1"
 		class="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 	>
-		{#each skin.preview_images as image, i (image)}
+		<!-- Keyed by position: the same image twice in a skin's previews would break a keyed list. -->
+		{#each skin.preview_images as image, i (i)}
 			{@const img = { src: wanted.has(i) ? image : undefined, alt: wanted.has(i) ? skin.name : "" }}
 			{#if linked}
 				<!-- Mouse shortcut only: the card's title link is the keyboard and screen-reader path. -->
@@ -97,8 +107,10 @@
 					/>
 				</a>
 			{:else if onopen}
+				<!-- Only the shown slide is a tab stop; the arrows reach the others. -->
 				<button
 					type="button"
+					tabindex={i === currentIndex ? 0 : -1}
 					aria-label="View preview {i + 1} full size"
 					class="size-full shrink-0 cursor-zoom-in snap-start"
 					onclick={(event) => onopen(i, event.currentTarget)}

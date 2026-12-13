@@ -35,6 +35,18 @@ describe("startMorph", () => {
 		expect(marked()).toEqual([]);
 	});
 
+	it("an interrupted morph's cleanup leaves the next one's mark alone (Back mid-morph)", () => {
+		document.body.innerHTML = scope(1);
+		const first = startMorph(...toProfile)!;
+		first.markNew();
+		// Back before the first transition ends: it marks the same scope again.
+		const back = startMorph(url("/player/1"), url("/"))!;
+		first.clear();
+		expect(marked()).toEqual(["1"]);
+		back.clear();
+		expect(marked()).toEqual([]);
+	});
+
 	it("leaves the new page unmarked when its side is off screen", () => {
 		document.body.innerHTML = scope(1);
 		const morph = startMorph(...toProfile)!;

@@ -5,6 +5,7 @@ import { adminMutation, fail, serverMutation } from "./lib/functions";
 import { deleteRelations, setSkinPlayers } from "./lib/relations";
 import { skinFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
+import { authorParts } from "./lib/authors";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "Skin not found");
@@ -54,7 +55,11 @@ export const get = query({
 			.collect();
 		const players = await Promise.all(relations.map((r) => ctx.db.get(r.player_id)));
 
-		return { ...skin, players: players.filter((p) => p !== null) };
+		// The author is free text; names in it that are players on the site link to them.
+		const author_parts = skin.author
+			? authorParts(skin.author, await ctx.db.query("players").collect())
+			: [];
+		return { ...skin, players: players.filter((p) => p !== null), author_parts };
 	}
 });
 

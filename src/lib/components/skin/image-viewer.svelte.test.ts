@@ -33,6 +33,27 @@ describe("ImageViewer", () => {
 		await expect.element(page.getByText("2 / 6")).toBeVisible();
 	});
 
+	it("moves focus along the thumbnail strip with the arrow keys", async () => {
+		render(ImageViewer, { open: true, index: 0, skin: skin(3) });
+		const first = page.getByRole("button", { name: "Preview 1" });
+		await expect.element(first).toHaveAttribute("tabindex", "0");
+		(first.element() as HTMLElement).focus();
+		await userEvent.keyboard("{ArrowRight}");
+		const second = page.getByRole("button", { name: "Preview 2" });
+		await vi.waitFor(() => expect(document.activeElement).toBe(second.element()));
+		await expect.element(first).toHaveAttribute("tabindex", "-1");
+	});
+
+	it("stays open when a click lands on an image that hasn't loaded", async () => {
+		// A URL that never answers, so the image stays unloaded (and sizeless).
+		const slow = { ...skin(1), preview_images: ["http://127.0.0.1:9/never.png"] };
+		render(ImageViewer, { open: true, index: 0, skin: slow });
+		await expect.element(page.getByText("Test skin")).toBeVisible();
+		document.querySelector<HTMLElement>("[role=dialog] .snap-start")!.click();
+		await new Promise((r) => setTimeout(r, 100));
+		await expect.element(page.getByRole("dialog")).toBeInTheDocument();
+	});
+
 	it("never moves the strip on its own while a swipe rests between images", async () => {
 		render(ImageViewer, { open: true, index: 0, skin: skin(6) });
 		await expect.element(page.getByText("1 / 6")).toBeVisible();

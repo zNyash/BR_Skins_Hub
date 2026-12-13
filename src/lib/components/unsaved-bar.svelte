@@ -6,8 +6,9 @@
 	import { untrack } from "svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";
 
-	// The caller places it: `absolute` inside the dashboard's pane, `fixed` on a page.
-	let { class: className }: { class?: string } = $props();
+	// The caller places it: `absolute` inside the dashboard's pane, `fixed` on a page. `reserve`
+	// adds room at the end of the page while it shows, so it never covers the last thing on it.
+	let { class: className, reserve = false }: { class?: string; reserve?: boolean } = $props();
 
 	const unsaved = useGuard();
 
@@ -39,6 +40,10 @@
 	});
 </script>
 
+{#if unsaved.dirty && reserve}
+	<!-- The bar's height plus its gap from the bottom (bottom-6). -->
+	<div class="h-24" aria-hidden="true"></div>
+{/if}
 {#if unsaved.dirty}
 	<div
 		bind:this={bar}

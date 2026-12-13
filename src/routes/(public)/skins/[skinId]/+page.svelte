@@ -22,6 +22,7 @@
 	let viewerOpen = $derived.by(() => (data.skin._id, false));
 	let viewerIndex = $derived.by(() => (data.skin._id, 0));
 	let viewerOpener = $state<HTMLElement | null>(null);
+	let carousel = $state<ImageCarousel>();
 
 	// Counted here as well as on the server, so the click shows up without a reload.
 	// Both reset when another skin's page reuses this component.
@@ -60,6 +61,7 @@
 	<div class="section lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
 		<div class="overflow-hidden rounded-lg">
 			<ImageCarousel
+				bind:this={carousel}
 				skin={data.skin}
 				linked={false}
 				eager
@@ -76,7 +78,19 @@
 			<div class="flex flex-col gap-1">
 				<h1 class="text-page-title text-balance text-text">{data.skin.name}</h1>
 				{#if data.skin.author}
-					<p class="text-caption text-text-muted">by {data.skin.author}</p>
+					<p class="text-caption text-text-muted">
+						by
+						{#each data.skin.author_parts as part, i (i)}
+							{#if part.osu_id}
+								<a
+									href={resolve("/(public)/player/[osuId]", { osuId: String(part.osu_id) })}
+									class="text-text underline-offset-4 hover:underline">{part.text}</a
+								>
+							{:else}
+								{part.text}
+							{/if}
+						{/each}
+					</p>
 				{/if}
 			</div>
 
@@ -134,7 +148,8 @@
 <ImageViewer
 	bind:open={viewerOpen}
 	bind:index={viewerIndex}
-	skin={data.skin}
+	skin={{ ...data.skin, author: data.skin.author_parts.map((part) => part.text).join("") }}
 	download={downloadButton}
 	opener={viewerOpener}
+	onclose={(i) => carousel?.show(i)}
 />

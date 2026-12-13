@@ -11,7 +11,8 @@
 		index = $bindable(0),
 		skin,
 		download,
-		opener = null
+		opener = null,
+		onclose
 	}: {
 		open?: boolean;
 		index?: number;
@@ -21,6 +22,9 @@
 		/** What gets focus back on close: the image that opened the viewer (Safari doesn't focus a
 		 * clicked button, so the default "whatever had focus" would be the page itself). */
 		opener?: HTMLElement | null;
+		/** Called as it closes with the image last shown; returns what should get focus instead of
+		 * `opener` (the page's carousel moves to that image and hands back its slide). */
+		onclose?: (index: number) => HTMLElement | null | undefined;
 	} = $props();
 
 	const total = $derived(skin.preview_images.length);
@@ -80,11 +84,21 @@
 		if (event.target === event.currentTarget) open = false;
 	}
 
+	/** Same, beside an image. An image that hasn't loaded yet has no size, so the click lands on the
+	 * slide: that one doesn't close, or a click on a slow image would shut the viewer. */
+	function closeBesideImage(event: MouseEvent) {
+		const img = (event.currentTarget as HTMLElement).querySelector("img");
+		if (img && !(img.complete && img.naturalWidth > 0)) return;
+		closeOnEmpty(event);
+	}
+
 	function onKeydown(event: KeyboardEvent) {
 		if (event.key === "ArrowRight") go(index + 1);
 		else if (event.key === "ArrowLeft") go(index - 1);
 		else return;
 		event.preventDefault();
+		// On the thumbnail strip, focus moves with the image, so Enter and Tab carry on from there.
+		if (thumbs.includes(document.activeElement as HTMLElement)) thumbs[index]?.focus();
 	}
 </script>
 
@@ -102,9 +116,10 @@
 				closeButton?.focus();
 			}}
 			onCloseAutoFocus={(event) => {
-				if (!opener) return;
+				const target = onclose?.(index) ?? opener;
+				if (!target) return;
 				event.preventDefault();
-				opener.focus({ preventScroll: true });
+				target.focus({ preventScroll: true });
 			}}
 		>
 			<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -148,11 +163,12 @@
 					tabindex="-1"
 					class="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
 				>
-					{#each skin.preview_images as src, i (src)}
+					<!-- Keyed by position: the same image twice in a skin's previews would break a keyed list. -->
+					{#each skin.preview_images as src, i (i)}
 						<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 						<div
 							class="flex size-full shrink-0 snap-start items-center justify-center p-4"
-							onclick={closeOnEmpty}
+							onclick={closeBesideImage}
 						>
 							<img
 								{src}
@@ -187,10 +203,12 @@
 					class="flex gap-2 overflow-x-auto bg-surface/80 p-2 sm:justify-center"
 					onclick={closeOnEmpty}
 				>
-					{#each skin.preview_images as src, i (src)}
+					{#each skin.preview_images as src, i (i)}
+						<!-- One tab stop for the strip (the current image); arrow keys move along it. -->
 						<button
 							bind:this={thumbs[i]}
 							type="button"
+							tabindex={i === index ? 0 : -1}
 							aria-label="Preview {i + 1}"
 							aria-current={i === index}
 							onclick={() => (index = i)}
