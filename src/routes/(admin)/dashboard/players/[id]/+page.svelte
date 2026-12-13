@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { page } from "$app/state";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getPlayersList } from "../../context";
@@ -20,9 +21,9 @@
 	{/key}
 {:else}
 	<div class="flex h-full items-center justify-center rounded-xl bg-layer-1">
-		<EmptyState icon="search-x" title="This player doesn't exist anymore">
+		<EmptyState icon="search-x" title={t("dashboard.players.gone")}>
 			{#snippet action()}
-				<Button variant="link" href={ctx.listHref()}>Back to players</Button>
+				<Button variant="link" href={ctx.listHref()}>{t("dashboard.players.back")}</Button>
 			{/snippet}
 		</EmptyState>
 	</div>

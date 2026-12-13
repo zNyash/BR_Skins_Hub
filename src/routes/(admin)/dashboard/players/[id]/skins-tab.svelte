@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { flip } from "svelte/animate";
 	import type { Id } from "$convex/_generated/dataModel";
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "@brskins/ui/sortable";
@@ -30,7 +31,9 @@
 <div class="flex flex-col gap-4">
 	<div class="flex items-center justify-between gap-3">
 		<p class="text-body text-text-muted">
-			{draft.skins.length === 0 ? "No skins assigned yet." : "Drag to reorder · first shows first"}
+			{draft.skins.length === 0
+				? t("dashboard.players.no_skins")
+				: t("dashboard.players.skins_hint")}
 		</p>
 		<AssignSkinsDialog
 			{allSkins}
@@ -70,7 +73,7 @@
 							iconButton,
 							"absolute top-1 right-1 bg-surface/80 text-text-muted opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-text max-[899px]:opacity-100 [@media(hover:none)]:opacity-100"
 						)}
-						aria-label="Remove {item.skin.name}"
+						aria-label={t("dashboard.tags.remove", { tag: item.skin.name })}
 						onclick={() => removeSkin(item.id)}
 					>
 						<Icon name="x" class="size-4" />
@@ -80,7 +83,9 @@
 					<div class={cn("min-w-0 flex-1", item.hidden && "opacity-50")}>
 						<p class="truncate text-body">{item.skin.name}</p>
 						<p class="truncate text-caption text-text-muted">
-							{item.hidden ? "hidden from profile" : `by ${item.skin.author ?? "Unknown"}`}
+							{item.hidden
+								? t("dashboard.players.hidden")
+								: t("public.skin.by", { author: item.skin.author ?? t("dashboard.unknown") })}
 						</p>
 					</div>
 					<button
@@ -91,8 +96,12 @@
 							item.hidden ? "text-accent-color" : "text-text-muted"
 						)}
 						aria-pressed={item.hidden}
-						aria-label={item.hidden ? "Show on profile" : "Hide from profile"}
-						title={item.hidden ? "Show on profile" : "Hide from profile"}
+						aria-label={item.hidden
+							? t("dashboard.players.show_skin")
+							: t("dashboard.players.hide_skin")}
+						title={item.hidden
+							? t("dashboard.players.show_skin")
+							: t("dashboard.players.hide_skin")}
 						onclick={() => (item.hidden = !item.hidden)}
 					>
 						<Icon name={item.hidden ? "eye-off" : "eye"} class="size-4" />

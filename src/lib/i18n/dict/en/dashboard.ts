@@ -665,5 +665,243 @@ export default {
 	"dashboard.devices.sync.done_skipped": {
 		text: "Synced with OpenTabletDriver {ago} · {added} added, {updated} updated · {skipped} skipped",
 		note: "Like the line before, plus how many tablet files couldn't be read (hover lists them)."
+	},
+
+	// --- Players ---
+	"dashboard.players.empty": {
+		text: "No players yet.",
+		note: "The dashboard's player list when there are none."
+	},
+	"dashboard.players.search": {
+		text: "Search players",
+		note: "Search box over the dashboard's player list."
+	},
+	"dashboard.players.filter": {
+		text: "Filter players",
+		note: "Screen-reader name of the filter chips over the player list."
+	},
+	"dashboard.players.select": {
+		text: "Select a player",
+		note: "Editor pane while no player is open."
+	},
+	"dashboard.players.gone": {
+		text: "This player doesn't exist anymore",
+		note: "Editor pane when the open player was deleted or the link is wrong."
+	},
+	"dashboard.players.back": {
+		text: "Back to players",
+		note: "Link under 'This player doesn't exist anymore'."
+	},
+	"dashboard.players.setup_dots": {
+		text: "Setup {filled}/6",
+		note: "Screen-reader name of the six dots on a player row: how many setup cards are filled."
+	},
+	"dashboard.players.subtitle": {
+		text: "osu! #{id}",
+		note: "Under the player's name in the editor: their osu! account number."
+	},
+	"dashboard.players.sync": {
+		text: "Sync with osu!",
+		note: "Player editor's ⋯ menu: refresh name, cover and old names from osu!."
+	},
+	"dashboard.players.synced": {
+		text: "Synced from osu!",
+		note: "Toast after 'Sync with osu!'."
+	},
+	"dashboard.players.deleted": { text: "Player deleted", note: "Toast after deleting a player." },
+	"dashboard.players.saved": {
+		text: "Player saved",
+		note: "Toast after saving the player editor."
+	},
+	"dashboard.players.view_profile": {
+		text: "View profile ↗",
+		note: "Link next to the player's osu! number, opens their public page in a new tab."
+	},
+	"dashboard.players.tab.profile": {
+		text: "Profile",
+		note: "Player editor tab: name, bio, badges…"
+	},
+	"dashboard.players.tab.skins": {
+		text: "Skins · {count}",
+		note: "Player editor tab with how many skins they use."
+	},
+	"dashboard.players.tab.links": {
+		text: "Links · {count}",
+		note: "Player editor tab with how many links they have."
+	},
+	"dashboard.players.tab.setup": {
+		text: "Setup · {filled}/6",
+		note: "Player editor tab with how many of the 6 setup cards are filled."
+	},
+	"dashboard.players.cover": {
+		text: "Cover URL",
+		note: "Player editor: link of the banner image."
+	},
+	"dashboard.players.bio": { text: "Bio", note: "Player editor: the short text under the name." },
+	"dashboard.players.old_names": {
+		text: "Previous usernames",
+		note: "Player editor: the player's old osu! names."
+	},
+	"dashboard.players.old_names_hint": {
+		text: "(searchable, shown on the profile)",
+		note: "Next to 'Previous usernames'."
+	},
+	"dashboard.players.old_names_placeholder": {
+		text: "Type a name and press Enter",
+		note: "Placeholder of the previous usernames field."
+	},
+	"dashboard.players.badges": {
+		text: "Badges",
+		note: "Player editor: badges for what the player did for the site."
+	},
+	"dashboard.players.give_badge": {
+		text: "Give {badge}",
+		note: "Screen-reader name of the switch that gives a badge, e.g. 'Give Contributor'."
+	},
+	"dashboard.players.tier": {
+		text: "Tier",
+		note: "Label of a badge's level number (Supporter III)."
+	},
+	"dashboard.players.description": {
+		text: "Description (About tab)",
+		note: "Player editor: the long text on the player's About tab."
+	},
+	"dashboard.players.no_setup": {
+		text: "No setup yet.",
+		note: "Player editor's Setup tab when the player filled no card."
+	},
+	"dashboard.players.edit_setup": {
+		text: "Edit on profile ↗",
+		note: "Link on the Setup tab: setups are edited on the player's page, opens in a new tab."
+	},
+	"dashboard.players.no_skins": {
+		text: "No skins assigned yet.",
+		note: "Player editor's Skins tab when the player uses none."
+	},
+	"dashboard.players.skins_hint": {
+		text: "Drag to reorder · first shows first",
+		note: "Over the player's skins: the order is the order on their page."
+	},
+	"dashboard.players.hidden": {
+		text: "hidden from profile",
+		note: "Under a skin the player hid from their page."
+	},
+	"dashboard.players.show_skin": {
+		text: "Show on profile",
+		note: "Button on a hidden skin: show it on the player's page again."
+	},
+	"dashboard.players.hide_skin": {
+		text: "Hide from profile",
+		note: "Button on a skin: keep it assigned but hide it on the player's page."
+	},
+
+	// --- Skins ---
+	"dashboard.skins.empty": {
+		text: "No skins yet.",
+		note: "The dashboard's skin list when there are none."
+	},
+	"dashboard.skins.search": {
+		text: "Search skins",
+		note: "Search box over the dashboard's skin list."
+	},
+	"dashboard.skins.filter": {
+		text: "Filter skins",
+		note: "Screen-reader name of the filter chips over the skin list."
+	},
+	"dashboard.skins.select": { text: "Select a skin", note: "Editor pane while no skin is open." },
+	"dashboard.skins.gone": {
+		text: "This skin doesn't exist anymore",
+		note: "Editor pane when the open skin was deleted or the link is wrong."
+	},
+	"dashboard.skins.back": {
+		text: "Back to skins",
+		note: "Link under 'This skin doesn't exist anymore'."
+	},
+	"dashboard.skins.no_author": {
+		text: "No author",
+		note: "Under the skin's name in the editor when its author is empty."
+	},
+	"dashboard.skins.download": {
+		text: "Download link",
+		note: "Skin editor: link to the .osk file."
+	},
+	"dashboard.skins.invalid_url": {
+		text: "Enter a valid URL.",
+		note: "Under the download link when it isn't a link."
+	},
+	"dashboard.skins.replace_note": {
+		text: "Uploaded to Google Drive on save; the link above is replaced.",
+		note: "Skin editor, after dropping a new .osk."
+	},
+	"dashboard.skins.used_by": {
+		text: "Used by",
+		note: "Screen-reader name of the skin editor's player list."
+	},
+	"dashboard.skins.used_by_count": {
+		text: "Used by · {count}",
+		note: "Skin editor: heading over the players using the skin."
+	},
+	"dashboard.skins.nobody": {
+		text: "Nobody uses this skin",
+		note: "Skin editor when no player uses the skin."
+	},
+	"dashboard.skins.nobody_text": {
+		text: "Assign it to a player, or delete it to free up space.",
+		note: "Under 'Nobody uses this skin'."
+	},
+	"dashboard.skins.assign": {
+		text: "Assign",
+		note: "Button under 'Nobody uses this skin' that opens the player picker."
+	},
+	"dashboard.skins.unassign": {
+		text: "Unassign {name}",
+		note: "Screen-reader name of the × on a player using the skin."
+	},
+	"dashboard.skins.deleted": { text: "Skin deleted", note: "Toast after deleting a skin." },
+	"dashboard.skins.saved": { text: "Skin saved", note: "Toast after saving the skin editor." },
+	"dashboard.skins.needs_name": {
+		text: "Give the skin a name.",
+		note: "Error toast when saving a skin with an empty name."
+	},
+	"dashboard.skins.needs_link": {
+		text: "Enter a valid download link.",
+		note: "Error toast when saving a skin whose download link isn't a link."
+	},
+	"dashboard.skins.images": {
+		text: "Images",
+		note: "Screen-reader name of the skin editor's image list."
+	},
+	"dashboard.skins.images_count": {
+		text: "Images · {count}",
+		note: "Skin editor: heading over the skin's preview images."
+	},
+	"dashboard.skins.images_hint": {
+		text: "Drag to reorder · first is the thumbnail · drop files anywhere to add",
+		note: "Under the Images heading."
+	},
+	"dashboard.skins.add_images": { text: "Add images", note: "Button that picks image files." },
+	"dashboard.skins.no_images": {
+		text: "No images yet.",
+		note: "Skin editor when the skin has no images."
+	},
+	"dashboard.skins.drop_images": {
+		text: "Drop images to add them to {name}",
+		note: "Shown over the page while dragging files onto it; {name} is the skin."
+	},
+	"dashboard.skins.drop_images_unnamed": {
+		text: "Drop images to add them to this skin",
+		note: "The same, while the skin has no name."
+	},
+	"dashboard.skins.image_alt": {
+		text: "Image {n}",
+		note: "Screen-reader name of a skin image; {n} is its place in the list."
+	},
+	"dashboard.skins.remove_image": {
+		text: "Remove image {n}",
+		note: "Screen-reader name of the × on a skin image."
+	},
+	"dashboard.skins.thumbnail": {
+		text: "Thumbnail",
+		note: "Badge on the first image: the one shown in lists."
 	}
 } as const satisfies Record<string, Entry>;

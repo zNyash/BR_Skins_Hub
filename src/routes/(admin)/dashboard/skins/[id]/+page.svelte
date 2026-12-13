@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { page } from "$app/state";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getSkinsList } from "../../context";
@@ -20,9 +21,9 @@
 	{/key}
 {:else}
 	<div class="flex h-full items-center justify-center rounded-xl bg-layer-1">
-		<EmptyState icon="search-x" title="This skin doesn't exist anymore">
+		<EmptyState icon="search-x" title={t("dashboard.skins.gone")}>
 			{#snippet action()}
-				<Button variant="link" href={ctx.listHref()}>Back to skins</Button>
+				<Button variant="link" href={ctx.listHref()}>{t("dashboard.skins.back")}</Button>
 			{/snippet}
 		</EmptyState>
 	</div>

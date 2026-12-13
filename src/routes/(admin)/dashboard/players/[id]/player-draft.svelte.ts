@@ -1,3 +1,4 @@
+import { t } from "$lib/i18n/t.svelte";
 import { invalidate } from "$app/navigation";
 import type { Doc } from "$convex/_generated/dataModel";
 import { request } from "$lib/api";
@@ -19,14 +20,15 @@ export function createPlayerDraft(player: () => Doc<"players">, skins: () => Ski
 			skins: playerSkinItems(skins(), player()._id)
 		}),
 		isChanged: (draft, base) => draftChanged($state.snapshot(draft) as PlayerDraft, base),
-		problem: (draft) =>
-			hasBlankLink(draft.player.links) ? "Fill in or remove the empty link before saving." : null,
+		problem: (draft) => (hasBlankLink(draft.player.links) ? t("profile.links.blank") : null),
 		send: (draft, base) =>
 			request(`/api/players/${player()._id}`, {
 				method: "PATCH",
 				body: playerPatch($state.snapshot(draft) as PlayerDraft, base)
 			}),
 		reload: () => Promise.all([invalidate("app:players"), invalidate("app:skins")]),
-		savedMessage: "Player saved"
+		get savedMessage() {
+			return t("dashboard.players.saved");
+		}
 	});
 }

@@ -68,7 +68,7 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 	const editor = createDraft<SkinDraft>({
 		loaded: () => snapshotFromSkin(skin()),
 		isChanged: draftChanged,
-		problem: draftError,
+		problem: (draft) => draftError(draft, t),
 		send: async (draft, _base, report) => {
 			await uploadPendingOsk(draft, report);
 			const preview_images = await uploadPendingImages(draft, report);
@@ -79,7 +79,9 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 			});
 		},
 		reload: () => Promise.all([invalidate("app:skins"), invalidate("app:players")]),
-		savedMessage: "Skin saved",
+		get savedMessage() {
+			return t("dashboard.skins.saved");
+		},
 		release: (draft) => revokePreviews(draft.images)
 	});
 

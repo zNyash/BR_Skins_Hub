@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { flip } from "svelte/animate";
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "@brskins/ui/sortable";
 	import { cn } from "@brskins/ui/utils";
@@ -64,22 +65,24 @@
 			class="flex size-full flex-col items-center justify-center gap-3 rounded-xl text-section-title outline-2 outline-accent-color outline-dashed"
 		>
 			<Icon name="image-up" class="size-10 text-accent-color" />
-			Drop images to add them to {skinName || "this skin"}
+			{skinName
+				? t("dashboard.skins.drop_images", { name: skinName })
+				: t("dashboard.skins.drop_images_unnamed")}
 		</div>
 	</div>
 {/if}
 
-<section class="flex flex-col gap-4" aria-label="Images">
+<section class="flex flex-col gap-4" aria-label={t("dashboard.skins.images")}>
 	<div class="flex items-center justify-between gap-3">
 		<div class="flex min-w-0 flex-col gap-1">
-			<span class="text-label">Images · {images.length}</span>
+			<span class="text-label">{t("dashboard.skins.images_count", { count: images.length })}</span>
 			<span class="text-caption text-text-muted">
-				Drag to reorder · first is the thumbnail · drop files anywhere to add
+				{t("dashboard.skins.images_hint")}
 			</span>
 		</div>
 		<Button variant="secondary" class="min-[900px]:h-8" onclick={() => fileInput?.click()}>
 			<Icon name="image-up" class="size-4" />
-			Add images
+			{t("dashboard.skins.add_images")}
 		</Button>
 		<input
 			bind:this={fileInput}
@@ -95,7 +98,9 @@
 	</div>
 
 	{#if images.length === 0}
-		<p class="rounded-md bg-layer-2 p-4 text-center text-body text-text-muted">No images yet.</p>
+		<p class="rounded-md bg-layer-2 p-4 text-center text-body text-text-muted">
+			{t("dashboard.skins.no_images")}
+		</p>
 	{/if}
 	<div
 		class="images-grid grid gap-4"
@@ -113,15 +118,17 @@
 			>
 				<img
 					src={item.kind === "url" ? item.url : item.preview}
-					alt="Image {i + 1}"
+					alt={t("dashboard.skins.image_alt", { n: i + 1 })}
 					draggable="false"
 					class="pointer-events-none size-full object-cover"
 				/>
 				{#if i === 0}
-					<Badge class="absolute top-2 left-2 rounded-sm">Thumbnail</Badge>
+					<Badge class="absolute top-2 left-2 rounded-sm">{t("dashboard.skins.thumbnail")}</Badge>
 				{/if}
 				{#if item.kind === "file"}
-					<Badge variant="image" class="absolute bottom-2 left-2">not uploaded</Badge>
+					<Badge variant="image" class="absolute bottom-2 left-2"
+						>{t("dashboard.not_uploaded")}</Badge
+					>
 				{/if}
 				<button
 					type="button"
@@ -129,7 +136,7 @@
 						iconButton,
 						"absolute top-1 right-1 bg-surface/80 text-text-muted opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-text max-[899px]:opacity-100 [@media(hover:none)]:opacity-100"
 					)}
-					aria-label="Remove image {i + 1}"
+					aria-label={t("dashboard.skins.remove_image", { n: i + 1 })}
 					onclick={() => removeImage(i)}
 				>
 					<Icon name="x" class="size-4" />

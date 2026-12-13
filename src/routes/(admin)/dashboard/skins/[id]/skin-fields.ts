@@ -1,3 +1,4 @@
+import { english, type Translate } from "$lib/i18n/english";
 import type { Id } from "$convex/_generated/dataModel";
 import type { SkinWithPlayers } from "$lib/types";
 import type { ImageItem } from "../../skin-images";
@@ -41,11 +42,11 @@ export function draftChanged(draft: SkinDraft, base: SkinDraft): boolean {
 	);
 }
 
-export function draftError(draft: SkinDraft): string | null {
-	if (draft.skin.name.trim() === "") return "Give the skin a name.";
+export function draftError(draft: SkinDraft, t: Translate = english): string | null {
+	if (draft.skin.name.trim() === "") return t("dashboard.skins.needs_name");
 	// A pending .osk brings its own link.
 	if (!draft.osk && !URL.canParse(draft.skin.download_url.trim())) {
-		return "Enter a valid download link.";
+		return t("dashboard.skins.needs_link");
 	}
 	return null;
 }
