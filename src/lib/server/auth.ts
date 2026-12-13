@@ -1,6 +1,7 @@
 import { error, redirect, type RequestEvent } from "@sveltejs/kit";
 import { SignJWT, jwtVerify } from "jose";
 import * as v from "valibot";
+import { dev } from "$app/environment";
 import { ADMIN_OSU_IDS, JWT_SECRET } from "$env/static/private";
 
 type SessionUser = { osu_id: number };
@@ -56,6 +57,13 @@ export async function readSessionFromRequest(request: Request): Promise<SessionU
 const adminIds = new Set(ADMIN_OSU_IDS.split(",").map(Number).filter(Boolean));
 
 export const isAdmin = (osuId: number) => adminIds.has(osuId);
+
+/** Under `bun run dev` only, a visitor with no session acts as the first admin, so nothing needs
+ * an osu! login. `dev` is false in every build, so production still requires a real session. */
+export function devUser(): SessionUser | null {
+	const [osuId] = adminIds;
+	return dev && osuId ? { osu_id: osuId } : null;
+}
 
 export function requireUser(event: RequestEvent): SessionUser {
 	if (!event.locals.user) error(401, "You need to log in first");

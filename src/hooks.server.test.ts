@@ -3,6 +3,9 @@ import type { RequestEvent } from "@sveltejs/kit";
 import { createSessionToken } from "$lib/server/auth";
 import { handle, handleError } from "./hooks.server";
 
+const env = vi.hoisted(() => ({ dev: false }));
+vi.mock("$app/environment", () => env);
+
 const event = { request: { method: "GET" }, url: new URL("http://localhost/nope") } as RequestEvent;
 
 describe("handleError", () => {
@@ -53,5 +56,20 @@ describe("handle", () => {
 	it("treats a cookie under the old name as logged out", async () => {
 		const token = await createSessionToken({ osu_id: 7 });
 		expect(await userFor({ session: token })).toBeNull();
+	});
+
+	describe("in dev", () => {
+		afterEach(() => (env.dev = false));
+
+		it("acts as the first admin without a session", async () => {
+			env.dev = true;
+			expect(await userFor({})).toEqual({ osu_id: expect.any(Number) });
+		});
+
+		it("still prefers a real session", async () => {
+			env.dev = true;
+			const token = await createSessionToken({ osu_id: 7 });
+			expect(await userFor({ "__Host-session": token })).toEqual({ osu_id: 7 });
+		});
 	});
 });
