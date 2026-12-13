@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { locale } from "$lib/i18n/t.svelte";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import { intlLocale } from "$lib/i18n/core";
 	import StaffMenu from "$comp/staff-menu.svelte";
 	import { can } from "$convex/lib/roles";
@@ -113,6 +113,8 @@
 				<dt class="text-text-muted">Added</dt>
 				<dd class="text-text">
 					<RelativeTime
+						locale={intlLocale(locale())}
+						justNowLabel={t("common.just_now")}
 						timestamp={data.skin._creationTime}
 						title={formatDay(data.skin._creationTime, intlLocale(locale()))}
 					/>

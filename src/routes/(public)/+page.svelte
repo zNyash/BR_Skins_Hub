@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { intlLocale } from "$lib/i18n/core";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import PlayerBadge from "$comp/player-badge.svelte";
 	import { sortedBadges } from "$lib/badges";
 	import { playerPath } from "$lib/paths";
@@ -40,7 +42,12 @@
 							>
 								<Avatar size="md" osuId={player.osu_id} />
 								<span class="w-full truncate text-body-strong text-text">{player.name}</span>
-								<RelativeTime timestamp={player.edited_at} class="text-caption text-text-muted" />
+								<RelativeTime
+									timestamp={player.edited_at}
+									locale={intlLocale(locale())}
+									justNowLabel={t("common.just_now")}
+									class="text-caption text-text-muted"
+								/>
 							</a>
 						</li>
 					{/each}

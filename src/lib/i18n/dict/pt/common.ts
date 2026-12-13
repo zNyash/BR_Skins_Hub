@@ -9,6 +9,7 @@ export default {
 	"common.hue": "Matiz",
 	"common.hue_value": "Valor da matiz",
 	"common.bigger_photo": "Foto maior de {title}",
+	"common.just_now": "agora mesmo",
 	"common.items.one": "{count} item",
 	"common.items.other": "{count} itens"
 } satisfies Partial<Record<keyof typeof enCommon, string>>;

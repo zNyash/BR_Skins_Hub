@@ -21,6 +21,10 @@ export default {
 		text: "Bigger photo of {title}",
 		note: "Screen-reader name of the small photo button on a card; {title} is the card's title."
 	},
+	"common.just_now": {
+		text: "just now",
+		note: "Shown in place of '3 minutes ago' when something changed less than a minute ago."
+	},
 	"common.items.one": { text: "{count} item", note: "Count of items, singular." },
 	"common.items.other": { text: "{count} items", note: "Count of items, plural." }
 } as const satisfies Record<string, Entry>;
