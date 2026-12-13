@@ -3,7 +3,6 @@ import { beforeNavigate, goto } from "$app/navigation";
 import { askConfirm } from "@brskins/ui/confirm-dialog";
 import {
 	createUnsavedGuard,
-	type AskingEditor,
 	type Editor,
 	type GuardOptions,
 	type UnsavedGuard
@@ -13,7 +12,7 @@ export const UNSAVED_GUARD = Symbol("unsaved-guard");
 
 // Call while the page's component initializes; its editors and bar find the guard below it.
 export function provideGuard(
-	options: Pick<GuardOptions, "tabSwitchKeepsDrafts" | "reload" | "savedMessage">
+	options: Pick<GuardOptions, "tabSwitchKeepsDrafts" | "reload" | "savedMessage" | "onSaved">
 ): UnsavedGuard {
 	const guard = createUnsavedGuard({
 		...options,
@@ -53,9 +52,4 @@ export function useGuard(): UnsavedGuard {
 export function registerEditor(editor: Editor) {
 	const guard = useGuard();
 	$effect(() => untrack(() => guard.add(editor)));
-}
-
-export function registerAsking(editor: AskingEditor) {
-	const guard = useGuard();
-	$effect(() => untrack(() => guard.addAsking(editor)));
 }

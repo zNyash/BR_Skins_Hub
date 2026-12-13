@@ -81,6 +81,33 @@ export function setupLayout(present: ReadonlySet<CardId>): { id: CardId; shape: 
 	return layout;
 }
 
+export type SetupRow = {
+	key: CardId;
+	kind: "full" | "pair" | "split";
+	items: { id: CardId; shape: Shape }[];
+};
+
+/**
+ * The layout as rows, so a card that grows (an editor) only pushes what's below it: a full card
+ * alone, two halves side by side, or the tall card beside the stack of halves after it.
+ */
+export function setupRows(layout: readonly { id: CardId; shape: Shape }[]): SetupRow[] {
+	const rows: SetupRow[] = [];
+	for (let i = 0; i < layout.length; i++) {
+		const card = layout[i];
+		if (card.shape === "tall") {
+			const items = [card];
+			while (layout[i + 1]?.shape === "half") items.push(layout[++i]);
+			rows.push({ key: card.id, kind: "split", items });
+		} else if (card.shape === "half" && layout[i + 1]?.shape === "half") {
+			rows.push({ key: card.id, kind: "pair", items: [card, layout[++i]] });
+		} else {
+			rows.push({ key: card.id, kind: "full", items: [card] });
+		}
+	}
+	return rows;
+}
+
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
 /**
@@ -192,6 +219,20 @@ export function linkedDevices(setup: Setup | undefined, all: LinkedDevice[]): Li
 		if (device) found[card] = device;
 	}
 	return found;
+}
+
+/**
+ * The catalog tablet an OpenTabletDriver import names. The catalog is seeded from OpenTabletDriver's
+ * own configs, so the file's tablet name is the device's name: only a whole-name match counts (case
+ * and punctuation aside), and two devices with that name are left for the player to pick.
+ */
+export function importedTabletDevice<D extends { name: string }>(
+	tablet: string,
+	devices: readonly D[]
+): D | null {
+	const key = normalizeModel(tablet);
+	const hits = devices.filter((d) => normalizeModel(d.name) === key);
+	return key && hits.length === 1 ? hits[0] : null;
 }
 
 /**

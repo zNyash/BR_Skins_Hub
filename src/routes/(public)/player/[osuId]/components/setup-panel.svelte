@@ -8,6 +8,7 @@
 		diagramRatio,
 		rtMode,
 		setupLayout,
+		setupRows,
 		type CardId,
 		type Shape
 	} from "$lib/setup/setup";
@@ -16,15 +17,16 @@
 	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Badge, type BadgeVariant } from "@brskins/ui/primitives/badge";
+	import { SvelteSet } from "svelte/reactivity";
+	import type { AnimationConfig } from "svelte/animate";
+	import { expoOut } from "svelte/easing";
+	import { registerEditor } from "$lib/unsaved/context.svelte";
+	import { createMainInput } from "../main-input.svelte";
+	import CardEditor from "./card-editor.svelte";
 	import FilterChips from "./tablet-filter-chips.svelte";
 	import SetupCard from "./setup-card.svelte";
 	import TabletDiagram from "./tablet-diagram.svelte";
-
-	const SHAPE_CLASS: Record<Shape, string> = {
-		full: "md:col-span-2",
-		half: "",
-		tall: "md:row-span-2"
-	};
+	import TabletEditor from "./tablet-editor.svelte";
 
 	const RT_BADGE = {
 		enabled: { text: "Rapid trigger enabled", variant: "accent" },
@@ -32,15 +34,48 @@
 		unsupported: { text: "No rapid trigger", variant: "soft" }
 	} satisfies Record<string, { text: string; variant: BadgeVariant }>;
 
+	// With Edit on, every card with data is its editor, in its own spot and width; an empty card
+	// shows its "Add …" prompt, which opens its editor until Edit goes off. Edit off is the
+	// visitor view, plus a faint pencil on hover for whoever can edit (it switches Edit on).
 	let {
 		player,
 		canEdit,
-		onEdit
-	}: { player: PlayerWithSkins; canEdit: boolean; onEdit: (card: CardId) => void } = $props();
+		editing,
+		onPencil
+	}: {
+		player: PlayerWithSkins;
+		canEdit: boolean;
+		editing: boolean;
+		onPencil: (card: CardId) => void;
+	} = $props();
 
 	const setup = $derived(displaySetup(player.setup ?? {}, player.devices));
 	// Editors get every card (empty ones offer to add data); visitors only the ones with data.
-	const layout = $derived(setupLayout(canEdit ? new Set(CARD_IDS) : presentCards(setup)));
+	const rows = $derived(setupRows(setupLayout(editing ? new Set(CARD_IDS) : presentCards(setup))));
+
+	// Empty cards whose editor was opened from their "Add …" prompt; forgotten when Edit goes off.
+	const added = new SvelteSet<CardId>();
+	$effect(() => {
+		if (!editing) added.clear();
+	});
+	const isOpen = (id: CardId) => editing && (Boolean(setup[id]) || added.has(id));
+
+	// Main input spans the tablet and mouse cards, so both editors share this one draft.
+	const main = createMainInput(() => player);
+	registerEditor(main);
+
+	// Cards that move only glide to their new place: no scaling, so text never stretches.
+	// The site's speed token and curve (expoOut is cubic-bezier(0.16, 1, 0.3, 1)).
+	function glide(node: Element, { from, to }: { from: DOMRect; to: DOMRect }): AnimationConfig {
+		const dx = from.left - to.left;
+		const dy = from.top - to.top;
+		if (!dx && !dy) return { duration: 0 };
+		const value = getComputedStyle(document.documentElement).getPropertyValue("--duration-slow");
+		const duration = matchMedia("(prefers-reduced-motion: reduce)").matches
+			? 0
+			: parseFloat(value) || 200;
+		return { duration, easing: expoOut, css: (_t, u) => `translate: ${u * dx}px ${u * dy}px;` };
+	}
 
 	// Tiles wrap and the last one in a row stretches, so hidden values never leave holes.
 	const TILES = "flex flex-wrap gap-3";
@@ -93,122 +128,190 @@
 	<button
 		type="button"
 		class="flex min-h-24 flex-1 items-center justify-center gap-2 rounded-lg border border-dashed border-layer-5 text-body text-text-muted transition-colors duration-fast hover:bg-layer-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color"
-		onclick={() => onEdit(id)}
+		onclick={() => added.add(id)}
 	>
 		<Icon name="plus" class="size-4" />
 		Add {CARD_INFO[id].title.toLowerCase()}…
 	</button>
 {/snippet}
 
-<div role="tabpanel" class="grid grid-cols-1 gap-4 md:grid-cols-2">
-	{#each layout as { id, shape } (id)}
-		{@const info = CARD_INFO[id]}
-		{#snippet rtBadge()}
-			{@const rt = setup.keyboard?.rapid_trigger}
-			{#if rt}
-				<Badge variant={RT_BADGE[rt].variant}>{RT_BADGE[rt].text}</Badge>
+{#snippet slot(id: CardId, shape: Shape)}
+	{@const info = CARD_INFO[id]}
+	<div class="slot @container flex min-w-0 flex-col" data-card={id}>
+		{#if isOpen(id)}
+			{#if id === "tablet"}
+				<TabletEditor {player} {main} />
+			{:else}
+				<CardEditor {id} {player} {main} />
 			{/if}
-		{/snippet}
-		{@const deviceName = modelOf(id)}
-		<!-- The device's name is the title; the kind of device follows it in small text. -->
-		<SetupCard
-			title={deviceName ?? info.title}
-			caption={deviceName ? info.title : undefined}
-			image={imageOf(id)}
-			icon={info.icon}
-			mainInput={setup.main_input === id && Boolean(setup[id])}
-			{canEdit}
-			onEdit={() => onEdit(id)}
-			badge={id === "keyboard" ? rtBadge : undefined}
-			class={SHAPE_CLASS[shape]}
-		>
-			{#if !setup[id]}
-				{@render addPrompt(id)}
-			{:else if id === "keyboard" && setup.keyboard}
-				{@const k = setup.keyboard}
-				{@const mode = rtMode(k)}
-				<div class={TILES}>
-					{@render tile("Switch", k.switch, "", { text: true, wide: true })}
-					{@render tile("Actuation point", k.actuation, "mm")}
-					{#if mode === "single"}
-						{@render tile("Rapid trigger", k.rt_press, "mm", { hot: true })}
-					{:else if mode === "split"}
-						{@render tile("RT press", k.rt_press, "mm", { hot: true })}
-						{@render tile("RT release", k.rt_release, "mm", { hot: true })}
-					{/if}
-				</div>
-			{:else if id === "tablet" && setup.tablet}
-				{@const t = setup.tablet}
-				{#snippet tabletInfo()}
+		{:else}
+			{#snippet rtBadge()}
+				{@const rt = setup.keyboard?.rapid_trigger}
+				{#if rt}
+					<Badge variant={RT_BADGE[rt].variant}>{RT_BADGE[rt].text}</Badge>
+				{/if}
+			{/snippet}
+			{@const deviceName = modelOf(id)}
+			<!-- The device's name is the title; the kind of device follows it in small text. -->
+			<SetupCard
+				title={deviceName ?? info.title}
+				caption={deviceName ? info.title : undefined}
+				image={imageOf(id)}
+				icon={info.icon}
+				mainInput={setup.main_input === id && Boolean(setup[id])}
+				canEdit={canEdit && !editing}
+				onEdit={() => onPencil(id)}
+				badge={id === "keyboard" ? rtBadge : undefined}
+				class="flex-1"
+			>
+				{#if !setup[id]}
+					{@render addPrompt(id)}
+				{:else if id === "keyboard" && setup.keyboard}
+					{@const k = setup.keyboard}
+					{@const mode = rtMode(k)}
 					<div class={TILES}>
-						{@render tile("Area", pair(t.area_w, t.area_h), "mm", { text: true })}
-						{@render tile("Rotation", t.rotation, "°")}
+						{@render tile("Switch", k.switch, "", { text: true, wide: true })}
+						{@render tile("Actuation point", k.actuation, "mm")}
+						{#if mode === "single"}
+							{@render tile("Rapid trigger", k.rt_press, "mm", { hot: true })}
+						{:else if mode === "split"}
+							{@render tile("RT press", k.rt_press, "mm", { hot: true })}
+							{@render tile("RT release", k.rt_release, "mm", { hot: true })}
+						{/if}
 					</div>
-				{/snippet}
-				{#if shape === "tall"}
-					<!-- Mouse + Monitor set the height; the diagram takes what's left. -->
-					{@render tabletInfo()}
-					<TabletDiagram tablet={t} class="min-h-0 flex-1 basis-0 max-md:h-50 max-md:flex-none" />
-					<FilterChips filters={t.filters ?? []} />
-				{:else}
-					<div class="flex flex-col gap-3 md:grid md:grid-cols-[1fr_auto]">
-						<div class="flex min-w-0 flex-col gap-3">
-							{@render tabletInfo()}
-							<FilterChips filters={t.filters ?? []} />
+				{:else if id === "tablet" && setup.tablet}
+					{@const t = setup.tablet}
+					{#snippet tabletInfo()}
+						<div class={TILES}>
+							{@render tile("Area", pair(t.area_w, t.area_h), "mm", { text: true })}
+							{@render tile("Rotation", t.rotation, "°")}
 						</div>
-						<!-- Width hugs the drawing (+ p-3). -->
+					{/snippet}
+					{#if shape === "tall"}
+						<!-- Mouse + Monitor set the height; the diagram takes what's left. -->
+						{@render tabletInfo()}
 						<TabletDiagram
 							tablet={t}
-							class="h-50 md:h-49 md:w-(--w)"
-							--w="calc(172px * {diagramRatio(t)} + 24px)"
+							class="tall-diagram min-h-0 flex-1 basis-0 max-md:h-50 max-md:flex-none"
 						/>
-					</div>
-				{/if}
-			{:else if id === "mouse" && setup.mouse}
-				{@const m = setup.mouse}
-				<div class={TILES}>
-					{@render tile("DPI", m.dpi)}
-					{@render tile("Polling rate", m.polling_hz, "Hz")}
-				</div>
-			{:else if id === "monitor" && setup.monitor}
-				{@const m = setup.monitor}
-				<div class={TILES}>
-					{@render tile("Refresh rate", m.refresh_hz, "Hz")}
-					{@render tile("Size", m.size_in, "in")}
-					{@render tile("Resolution", pair(m.res_w, m.res_h), "", { text: true })}
-				</div>
-			{:else if id === "in_game" && setup.in_game}
-				{@const g = setup.in_game}
-				<div class={TILES}>
-					{@render tile("Sensitivity", g.sensitivity, "×")}
-					{@render tile("Raw input", onOff(g.raw_input))}
-					{@render tile("Cursor size", g.cursor_size, "×")}
-					{@render tile("Frame limiter", g.frame_limiter, "", { text: true, wide: true })}
-					{@render tile("Audio offset", g.audio_offset_ms, "ms")}
-				</div>
-			{:else if id === "pc" && setup.pc}
-				{@const pc = setup.pc}
-				<dl class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-6 gap-y-4">
-					{#each [["CPU", pc.cpu], ["GPU", pc.gpu], ["Motherboard", pc.motherboard], ["RAM", pc.ram], ["Cooler", pc.cooler]] as [label, value] (label)}
-						{#if value}
-							<div class="flex flex-col gap-1">
-								<dt class="text-label text-text-muted">{label}</dt>
-								<dd class="text-body-strong break-words">{value}</dd>
+						<FilterChips filters={t.filters ?? []} />
+					{:else}
+						<div class="flex flex-col gap-3 md:grid md:grid-cols-[1fr_auto]">
+							<div class="flex min-w-0 flex-col gap-3">
+								{@render tabletInfo()}
+								<FilterChips filters={t.filters ?? []} />
 							</div>
-						{/if}
-					{/each}
-					{#if pc.storage?.length}
-						<div class="flex flex-col gap-1">
-							<dt class="text-label text-text-muted">Storage</dt>
-							{#each pc.storage as drive, i (i)}
-								<dd class="text-body-strong break-words">
-									{STORAGE_LABELS[drive.kind]} · {drive.name}
-								</dd>
-							{/each}
+							<!-- Width hugs the drawing (+ p-3). -->
+							<TabletDiagram
+								tablet={t}
+								class="h-50 md:h-49 md:w-(--w)"
+								--w="calc(172px * {diagramRatio(t)} + 24px)"
+							/>
 						</div>
 					{/if}
-				</dl>
+				{:else if id === "mouse" && setup.mouse}
+					{@const m = setup.mouse}
+					<div class={TILES}>
+						{@render tile("DPI", m.dpi)}
+						{@render tile("Polling rate", m.polling_hz, "Hz")}
+					</div>
+				{:else if id === "monitor" && setup.monitor}
+					{@const m = setup.monitor}
+					<div class={TILES}>
+						{@render tile("Refresh rate", m.refresh_hz, "Hz")}
+						{@render tile("Size", m.size_in, "in")}
+						{@render tile("Resolution", pair(m.res_w, m.res_h), "", { text: true })}
+					</div>
+				{:else if id === "in_game" && setup.in_game}
+					{@const g = setup.in_game}
+					<div class={TILES}>
+						{@render tile("Sensitivity", g.sensitivity, "×")}
+						{@render tile("Raw input", onOff(g.raw_input))}
+						{@render tile("Cursor size", g.cursor_size, "×")}
+						{@render tile("Frame limiter", g.frame_limiter, "", { text: true, wide: true })}
+						{@render tile("Audio offset", g.audio_offset_ms, "ms")}
+					</div>
+				{:else if id === "pc" && setup.pc}
+					{@const pc = setup.pc}
+					<dl class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-6 gap-y-4">
+						{#each [["CPU", pc.cpu], ["GPU", pc.gpu], ["Motherboard", pc.motherboard], ["RAM", pc.ram], ["Cooler", pc.cooler]] as [label, value] (label)}
+							{#if value}
+								<div class="flex flex-col gap-1">
+									<dt class="text-label text-text-muted">{label}</dt>
+									<dd class="text-body-strong break-words">{value}</dd>
+								</div>
+							{/if}
+						{/each}
+						{#if pc.storage?.length}
+							<div class="flex flex-col gap-1">
+								<dt class="text-label text-text-muted">Storage</dt>
+								{#each pc.storage as drive, i (i)}
+									<dd class="text-body-strong break-words">
+										{STORAGE_LABELS[drive.kind]} · {drive.name}
+									</dd>
+								{/each}
+							</div>
+						{/if}
+					</dl>
+				{/if}
+			</SetupCard>
+		{/if}
+	</div>
+{/snippet}
+
+<!-- Rows, not one grid: an open card never changes its width or column, it only grows, so only
+     what's below it moves. The tablet and the Mouse/Monitor stack are two columns that grow on
+     their own (one grid would stretch the other side to match). -->
+<div class="board flex flex-col gap-4" role="tabpanel" data-edit={editing || undefined}>
+	{#each rows as g (g.key)}
+		{@const anyOpen = g.items.some((c) => isOpen(c.id))}
+		<div animate:glide class="min-w-0">
+			{#if g.kind === "full"}
+				{@render slot(g.items[0].id, g.items[0].shape)}
+			{:else if g.kind === "split"}
+				<div
+					class={cn(
+						"grid grid-cols-1 gap-4 md:grid-cols-2",
+						anyOpen && "split-open md:items-start"
+					)}
+				>
+					{@render slot(g.items[0].id, g.items[0].shape)}
+					<div class="flex min-w-0 flex-col gap-4">
+						{#each g.items.slice(1) as c (c.id)}{@render slot(c.id, c.shape)}{/each}
+					</div>
+				</div>
+			{:else}
+				<div class={cn("grid grid-cols-1 gap-4 md:grid-cols-2", anyOpen && "md:items-start")}>
+					{#each g.items as c (c.id)}{@render slot(c.id, c.shape)}{/each}
+				</div>
 			{/if}
-		</SetupCard>
+		</div>
 	{/each}
 </div>
+
+<style>
+	/* The page keeps the clicked card in place itself; the browser's own scroll anchoring would
+	   pick a node inside the card being swapped and nudge the page. */
+	.board {
+		overflow-anchor: none;
+	}
+
+	/* The tall tablet's drawing fills whatever its stretched card leaves. While the stack beside
+	   it is being edited the card stops stretching, so the drawing keeps a height of its own. */
+	@media (width >= 48rem) {
+		.split-open :global(.tall-diagram) {
+			min-height: 10rem;
+		}
+	}
+
+	/* Edit off: the owner's view is the visitor's, except a faint pencil while hovering a card,
+	   which switches Edit on and opens that card in one click. */
+	.board:not([data-edit]) .slot :global(button[aria-label^="Edit "]) {
+		opacity: 0;
+		transition: opacity var(--duration-base) var(--ease-out);
+	}
+	.board:not([data-edit]) .slot:hover :global(button[aria-label^="Edit "]),
+	.board:not([data-edit]) .slot :global(button[aria-label^="Edit "]:focus-visible) {
+		opacity: 0.7;
+	}
+</style>

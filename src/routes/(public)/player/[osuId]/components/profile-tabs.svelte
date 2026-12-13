@@ -7,6 +7,7 @@
 	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "@brskins/ui/sortable";
 	import { request } from "$lib/api";
 	import { cn } from "@brskins/ui/utils";
+	import { firstField, keepInPlace, topmostCard } from "$lib/scroll-anchor";
 	import { hasSetup, type CardId } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
@@ -29,7 +30,6 @@
 	import { canDragSkins } from "../skin-drag";
 	import { sendProfile } from "../save-profile";
 	import SettingsTab from "./settings-tab.svelte";
-	import SetupDialog from "./setup-dialog.svelte";
 	import SetupPanel from "./setup-panel.svelte";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 
@@ -53,8 +53,6 @@
 	let pendingTabsOf = $state<{ player: string; tabs: ProfileTab[] } | null>(null);
 	const pendingTabs = $derived(pendingTabsOf?.player === player._id ? pendingTabsOf.tabs : null);
 	const order = $derived(pendingTabs ?? resolveTabs(player.tab_order));
-
-	let editingCard = $state<CardId | null>(null);
 
 	// Skins the player hid only show up (dimmed, in their place) after "Show all skins".
 	// Filtering before the list query keeps search from finding them while they're hidden.
@@ -109,10 +107,23 @@
 
 	const guard = useGuard();
 
-	function setEditing(on: boolean) {
-		if (!on && !guard.allow()) return;
-		editing = on;
-		rememberEditMode(on);
+	// Edit on/off swaps every Setup card between its view and its editor, so the card nearest the
+	// top of the screen (or the one whose pencil was clicked) is kept where it was.
+	async function setEditing(on: boolean, anchor: () => HTMLElement | null = topmostCard) {
+		if (!on && !guard.allow()) return false;
+		await keepInPlace(anchor, () => {
+			editing = on;
+			rememberEditMode(on);
+		});
+		return true;
+	}
+
+	// The pencil on a card, with Edit off: Edit on, that card stays put and its first field is ready.
+	async function editCard(card: CardId) {
+		const find = () => document.querySelector<HTMLElement>(`[data-card="${card}"]`);
+		if (!(await setEditing(true, find))) return;
+		const editor = find();
+		if (editor) firstField(editor)?.focus();
 	}
 
 	// The bar shows only the visible tabs, but the stored order has all of them.
@@ -263,8 +274,7 @@
 	{:else if active === "about"}
 		<AboutPanel {player} editable={ownerEditing} />
 	{:else if active === "setup"}
-		<SetupPanel {player} canEdit={editorEditing} onEdit={(card) => (editingCard = card)} />
-		<SetupDialog {player} card={editingCard} onClose={() => (editingCard = null)} />
+		<SetupPanel {player} {canEdit} editing={editorEditing} onPencil={editCard} />
 	{:else if active === "settings"}
 		<SettingsTab {player} {order} {visible} onReorder={reorder} />
 	{/if}
