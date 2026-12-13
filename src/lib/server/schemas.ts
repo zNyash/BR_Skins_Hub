@@ -376,3 +376,18 @@ export const reportDecision = v.object({
 		v.pipe(v.string(), v.trim(), v.maxLength(500, msg("errors.field.max_chars", { max: 500 })))
 	)
 });
+
+const LOCALES = ["en", "pt"] as const;
+export const localeField = v.picklist(LOCALES, oneOf(LOCALES));
+
+/** A line on the Translations page; the text is checked in Convex (empty, {placeholders}). */
+export const translationBody = v.object({
+	key: v.pipe(v.string(), v.minLength(1, msg("errors.field.required"))),
+	locale: localeField,
+	text: v.string()
+});
+export const translationLocaleBody = v.object({ locale: localeField });
+export const translationRestoreBody = v.object({
+	locale: localeField,
+	index: v.pipe(v.number(), v.integer(), v.minValue(0))
+});
