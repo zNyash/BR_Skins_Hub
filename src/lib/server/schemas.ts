@@ -320,3 +320,8 @@ export const playerSkinPatch = v.strictObject({
 	hidden: v.optional(v.boolean()),
 	mods: v.optional(v.array(v.picklist(MODS)))
 });
+
+export const deletedTable = v.picklist(
+	["players", "skins", "devices"],
+	"must be players, skins or devices"
+);

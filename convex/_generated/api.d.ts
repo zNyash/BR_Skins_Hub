@@ -10,12 +10,14 @@
 
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
+import type * as deleted from "../deleted.js";
 import type * as devices from "../devices.js";
 import type * as lib_authors from "../lib/authors.js";
 import type * as lib_deviceMatch from "../lib/deviceMatch.js";
 import type * as lib_devices from "../lib/devices.js";
 import type * as lib_functions from "../lib/functions.js";
 import type * as lib_links from "../lib/links.js";
+import type * as lib_live from "../lib/live.js";
 import type * as lib_order from "../lib/order.js";
 import type * as lib_otd from "../lib/otd.js";
 import type * as lib_playerSkins from "../lib/playerSkins.js";
@@ -44,12 +46,14 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   crons: typeof crons;
+  deleted: typeof deleted;
   devices: typeof devices;
   "lib/authors": typeof lib_authors;
   "lib/deviceMatch": typeof lib_deviceMatch;
   "lib/devices": typeof lib_devices;
   "lib/functions": typeof lib_functions;
   "lib/links": typeof lib_links;
+  "lib/live": typeof lib_live;
   "lib/order": typeof lib_order;
   "lib/otd": typeof lib_otd;
   "lib/playerSkins": typeof lib_playerSkins;

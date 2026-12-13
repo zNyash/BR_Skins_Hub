@@ -2,7 +2,8 @@ import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
 import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { can, roleOf } from "./lib/roles";
-import { deleteRelations, setPlayerSkins } from "./lib/relations";
+import { isLive, live } from "./lib/live";
+import { setPlayerSkins } from "./lib/relations";
 import { isSameSet, sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch, sameValue } from "./lib/setup";
@@ -24,14 +25,14 @@ function normalizePlayerId(ctx: QueryCtx, id: string): Id<"players"> {
 
 export const list = query({
 	args: {},
-	handler: (ctx) => ctx.db.query("players").collect()
+	handler: async (ctx) => live(await ctx.db.query("players").collect())
 });
 
 export const get = query({
 	args: { osu_id: v.number() },
 	handler: async (ctx, { osu_id }) => {
 		const player = await findByOsuId(ctx, osu_id);
-		if (!player) return null;
+		if (!isLive(player)) return null;
 
 		const relations = await ctx.db
 			.query("playerSkins")
@@ -46,7 +47,7 @@ export const get = query({
 				const people = await Promise.all(
 					users.filter((u) => u.player_id !== player._id).map((u) => ctx.db.get(u.player_id))
 				);
-				const byId = new Map(people.flatMap((p) => (p ? [[p._id as string, p]] : [])));
+				const byId = new Map(people.flatMap((p) => (isLive(p) ? [[p._id as string, p]] : [])));
 				return {
 					skin: await ctx.db.get(r.skin_id),
 					position: r.position,
@@ -60,7 +61,7 @@ export const get = query({
 				};
 			})
 		);
-		const existing = entries.filter((e): e is typeof e & { skin: Doc<"skins"> } => e.skin !== null);
+		const existing = entries.filter((e): e is typeof e & { skin: Doc<"skins"> } => isLive(e.skin));
 
 		// Already in display order; `order` lets the page's "Custom" sort (and its reverse) use it.
 		const skins = sortPlayerSkins(existing).map((e, order) => ({
@@ -81,7 +82,8 @@ export const get = query({
 		for (const card of LINKABLE_CARDS) {
 			const id = player.setup?.[card]?.device_id;
 			const device = id ? await ctx.db.get(id) : null;
-			if (device) {
+			// A deleted device shows as unlinked: the typed model is still in the setup.
+			if (isLive(device)) {
 				const { _id, name, image_url, full_w, full_h } = device;
 				devices[card] = { _id, name, image_url, full_w, full_h };
 			}
@@ -103,6 +105,8 @@ export const syncFromOsu = serverMutation({
 	handler: async (ctx, { osu_id, name, cover_url, previous_usernames, only_if_exists }) => {
 		const now = Date.now();
 		const existing = await findByOsuId(ctx, osu_id);
+		// A deleted player stays deleted: logging in again neither restores nor re-creates it.
+		if (existing?.deleted_at !== undefined) return null;
 
 		if (existing) {
 			await ctx.db.patch(existing._id, {
@@ -245,7 +249,7 @@ export const updateSetup = serverMutation({
 			if (authUser?.player_id !== playerId) fail(403, "You can only edit your own setup");
 		}
 
-		const devices = await ctx.db.query("devices").collect();
+		const devices = live(await ctx.db.query("devices").collect());
 		const linked = linkPatch(patch, player.setup, devices);
 		if ("status" in linked) fail(linked.status, linked.message);
 
@@ -305,16 +309,8 @@ export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
 		const playerId = normalizePlayerId(ctx, id);
-		if (!(await ctx.db.get(playerId))) fail(404, "Player not found");
-
-		await deleteRelations(ctx.db, { player: playerId });
-
-		const linkedUsers = await ctx.db
-			.query("authUsers")
-			.filter((q) => q.eq(q.field("player_id"), playerId))
-			.collect();
-		await Promise.all(linkedUsers.map((user) => ctx.db.patch(user._id, { player_id: undefined })));
-
-		await ctx.db.delete(playerId);
+		if (!isLive(await ctx.db.get(playerId))) fail(404, "Player not found");
+		// Soft: skin links, setup and the login link stay, so the Owner can restore it.
+		await ctx.db.patch(playerId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
 	}
 });

@@ -3,6 +3,7 @@ import { internalMutation } from "./_generated/server";
 import { normalizeModel } from "./lib/deviceMatch";
 import { fail, serverQuery, staffMutation } from "./lib/functions";
 import { relinkSetup, type LinkableCard } from "./lib/setupLinks";
+import { isLive, live } from "./lib/live";
 import { deviceType } from "./validators";
 import type { MutationCtx } from "./_generated/server";
 
@@ -17,8 +18,8 @@ const cardRefs = v.array(v.object({ player_id: v.string(), card: linkableCard })
 export const relinkAll = internalMutation({
 	args: {},
 	handler: async (ctx) => {
-		const devices = await ctx.db.query("devices").collect();
-		for (const player of await ctx.db.query("players").collect()) {
+		const devices = live(await ctx.db.query("devices").collect());
+		for (const player of live(await ctx.db.query("players").collect())) {
 			const setup = relinkSetup(player.setup, devices);
 			if (setup) await ctx.db.patch(player._id, { setup });
 		}
@@ -33,7 +34,7 @@ export const link = staffMutation("requests.handle")({
 	handler: async (ctx, { device_id, cards }) => {
 		const device = ctx.db.normalizeId("devices", device_id);
 		const found = device && (await ctx.db.get(device));
-		if (!found) fail(404, "Device not found");
+		if (!isLive(found)) fail(404, "Device not found");
 
 		for (const { player_id, card } of cards) {
 			if (found.type !== card) fail(400, `That device isn't a ${card}`);

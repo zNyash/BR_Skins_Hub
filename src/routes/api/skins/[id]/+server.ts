@@ -47,11 +47,7 @@ export const PATCH: RequestHandler = async (event) => {
 
 export const DELETE: RequestHandler = async (event) => {
 	const admin = requirePermission(event, "content.delete");
-	const { images, download_url } = await mutateAsServer(api.skins.remove, {
-		actor_osu_id: admin.osu_id,
-		id: event.params.id
-	});
-	await deleteUploadThingImages(images);
-	await trashDriveFile(download_url, await skinLinks());
+	// A soft delete: the .osk and images stay until the Owner deletes it for good.
+	await mutateAsServer(api.skins.remove, { actor_osu_id: admin.osu_id, id: event.params.id });
 	return new Response(null, { status: 204 });
 };

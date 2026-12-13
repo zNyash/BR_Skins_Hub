@@ -26,10 +26,7 @@ export const PATCH: RequestHandler = async (event) => {
 
 export const DELETE: RequestHandler = async (event) => {
 	const admin = requirePermission(event, "content.delete");
-	const { image_url } = await mutateAsServer(api.devices.remove, {
-		actor_osu_id: admin.osu_id,
-		id: event.params.id
-	});
-	if (image_url) await deleteUploadThingImages([image_url]);
+	// A soft delete: the image stays until the Owner deletes it for good.
+	await mutateAsServer(api.devices.remove, { actor_osu_id: admin.osu_id, id: event.params.id });
 	return new Response(null, { status: 204 });
 };
