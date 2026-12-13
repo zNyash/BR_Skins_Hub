@@ -35,7 +35,8 @@ describe("snapshotFromPlayer", () => {
 			bio: "",
 			previous_usernames: [],
 			links: [],
-			tags: []
+			tags: [],
+			badges: []
 		});
 	});
 });

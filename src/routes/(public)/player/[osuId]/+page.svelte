@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PlayerBadge from "$comp/player-badge.svelte";
+	import { sortedBadges } from "$lib/badges";
 	import Avatar from "$comp/avatar.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
@@ -38,6 +40,7 @@
 	let failedCover = $state<string | null>(null);
 
 	const player = $derived(data.player);
+	const badges = $derived(sortedBadges(player.badges));
 	const isOwner = $derived(data.user?.player_id === player._id);
 	// Admins can fill in anyone's Setup tab, e.g. for players who never log in.
 	const canEdit = $derived(isOwner || Boolean(data.user?.is_admin));
@@ -141,6 +144,21 @@
 				{/if}
 			</div>
 		</div>
+		{#if data.staff || badges.length > 0}
+			<!-- What the player is or did for the site; each one opens to say what it means. Lined up
+			     with the name from sm up (avatar 8rem + the row's gap), under it on phones. -->
+			<ul
+				class="flex flex-wrap gap-2 px-4 pt-3 sm:pr-10 sm:pl-[calc(2.5rem+8rem+1rem)]"
+				aria-label="Badges"
+			>
+				{#if data.staff}
+					<li><PlayerBadge badge="staff" /></li>
+				{/if}
+				{#each badges as badge (badge.id)}
+					<li><PlayerBadge {badge} /></li>
+				{/each}
+			</ul>
+		{/if}
 	</header>
 
 	<div class="mt-4 flex w-full max-w-6xl flex-wrap items-start gap-7 px-2 max-sm:px-4">

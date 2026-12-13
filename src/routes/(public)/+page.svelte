@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PlayerBadge from "$comp/player-badge.svelte";
+	import { sortedBadges } from "$lib/badges";
 	import { playerPath } from "$lib/paths";
 	import { PUBLIC_PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
@@ -66,6 +68,14 @@
 					{@const caption = players.caption(player)}
 					<p class="flex min-w-0 items-baseline gap-2">
 						<span data-morph="name" class="truncate text-name text-text">{player.name}</span>
+						{#if player.staff || player.badges?.length}
+							<span class="flex shrink-0 items-center gap-1 self-center">
+								{#if player.staff}<PlayerBadge badge="staff" compact />{/if}
+								{#each sortedBadges(player.badges) as badge (badge.id)}
+									<PlayerBadge {badge} compact />
+								{/each}
+							</span>
+						{/if}
 						{#if caption}
 							<span class="shrink-0 text-caption text-text-muted">{caption}</span>
 						{/if}

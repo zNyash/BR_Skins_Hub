@@ -1,6 +1,7 @@
 import { resolve } from "$app/paths";
 import Fuse from "fuse.js";
-import { DEVICE_TYPES } from "$convex/validators";
+import { BADGE_IDS, DEVICE_TYPES } from "$convex/validators";
+import { BADGES } from "$lib/badges";
 import type { Doc } from "$convex/_generated/dataModel";
 import { playerPath } from "$lib/paths";
 import { DEVICE_LABELS } from "$lib/setup/devices";
@@ -203,6 +204,19 @@ export const SKIN_HAS = {
 	example: "has:players(3)"
 } satisfies Field<{ players?: readonly unknown[] }>;
 
+const badgeField = {
+	key: "badge",
+	kind: "enum",
+	// `bug_hunter` reads as `bug-hunter` in a query.
+	values: BADGE_IDS.map((id) => ({
+		value: id.replace("_", "-"),
+		label: BADGES[id].label,
+		test: (p: Doc<"players">) => p.badges?.some((b) => b.id === id) ?? false
+	})),
+	description: "Has this badge",
+	example: "badge:bug-hunter"
+} satisfies Field<Doc<"players">>;
+
 // --- Configs ---
 export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	keys: ["name", "osu_id", "previous_usernames", "tags"],
@@ -210,7 +224,8 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 		createdField("added", "When the player joined the hub", "added:2026"),
 		updatedField,
 		tagField,
-		playerHas
+		playerHas,
+		badgeField
 	],
 	sorts: [byName, byCreated("added", "Added"), byUpdated, byViews],
 	defaultSort: "name",

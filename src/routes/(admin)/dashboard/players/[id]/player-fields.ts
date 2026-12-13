@@ -19,7 +19,8 @@ export function snapshotFromPlayer(p: Doc<"players">) {
 		bio: p.bio ?? "",
 		previous_usernames: p.previous_usernames ?? [],
 		links: p.links ?? [],
-		tags: p.tags ?? []
+		tags: p.tags ?? [],
+		badges: p.badges ?? []
 	} satisfies Partial<Doc<"players">>;
 }
 

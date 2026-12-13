@@ -4,6 +4,7 @@ import { modValidator } from "./lib/playerSkins";
 import {
 	deviceFields,
 	deviceType,
+	playerBadge,
 	playerLink,
 	playerSetup,
 	profileTab,
@@ -29,6 +30,7 @@ export default defineSchema({
 		setup: v.optional(playerSetup),
 		views: v.optional(v.number()),
 		tags: v.optional(v.array(v.string())),
+		badges: v.optional(v.array(playerBadge)),
 		/** Last content change (edits, osu! syncs). Not bumped by views or skin assignments. */
 		updated_at: v.optional(v.number()),
 		/** The player's own last edit (profile, setup, skins): what "Recently active" sorts by.

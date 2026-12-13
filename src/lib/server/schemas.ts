@@ -1,4 +1,5 @@
 import * as v from "valibot";
+import { BADGE_IDS } from "$convex/validators";
 import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
 import { normalizeLink } from "$lib/links";
@@ -44,6 +45,19 @@ export const playerLinks = v.pipe(
 );
 
 export const tags = v.pipe(v.array(v.string()), v.transform(normalizeTags));
+
+/** One entry per badge; tier 1 and up, a whole number. */
+export const badges = v.pipe(
+	v.array(
+		v.object({
+			id: v.picklist(BADGE_IDS, "must be a known badge"),
+			tier: v.optional(
+				v.pipe(v.number(), v.integer("must be a whole number"), v.minValue(1), v.maxValue(10))
+			)
+		})
+	),
+	v.check((list) => new Set(list.map((b) => b.id)).size === list.length, "has the same badge twice")
+);
 
 // The same skin twice would make the order ambiguous.
 export const playerSkins = v.pipe(

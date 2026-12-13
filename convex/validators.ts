@@ -18,6 +18,12 @@ export const playerLink = v.object({
 
 export const profileTab = v.union(v.literal("skins"), v.literal("about"), v.literal("setup"));
 
+/** The badges an admin can give, for what the player did for the site. Order = display order. */
+export const BADGE_IDS = ["maintainer", "contributor", "bug_hunter", "supporter"] as const;
+export const badgeId = v.union(...BADGE_IDS.map((id) => v.literal(id)));
+/** `tier` (1 and up) grades a badge, e.g. Supporter III; missing = no tiers shown. */
+export const playerBadge = v.object({ id: badgeId, tier: v.optional(v.number()) });
+
 export const playerFields = {
 	name: v.optional(v.string()),
 	cover_url: v.optional(v.string()),
@@ -27,7 +33,8 @@ export const playerFields = {
 	bio: v.optional(v.string()),
 	previous_usernames: v.optional(v.array(v.string())),
 	links: v.optional(v.array(playerLink)),
-	tags: v.optional(v.array(v.string()))
+	tags: v.optional(v.array(v.string())),
+	badges: v.optional(v.array(playerBadge))
 };
 
 export const skinFields = {

@@ -26,6 +26,20 @@ const skin = (over: Partial<Doc<"skins">>) =>
 		...over
 	}) as Doc<"skins">;
 
+describe("badge filter", () => {
+	it("finds players by badge, with ids written kebab-style", () => {
+		const list = [
+			player({ name: "a", badges: [{ id: "bug_hunter" }] }),
+			player({ name: "b", badges: [{ id: "supporter", tier: 2 }] }),
+			player({ name: "c" })
+		];
+		const by = (text: string) =>
+			applyQuery(list, parseQuery(text, PLAYER_LIST), PLAYER_LIST, undefined).map((p) => p.name);
+		expect(by("badge:bug-hunter")).toEqual(["a"]);
+		expect(by("-badge:supporter")).toEqual(["a", "c"]);
+	});
+});
+
 describe("count sorts", () => {
 	const names = <T extends { name: string }>(r: T[]) => r.map((x) => x.name);
 

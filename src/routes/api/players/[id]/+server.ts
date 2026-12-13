@@ -4,6 +4,7 @@ import type { Id } from "$convex/_generated/dataModel";
 import { requireAdmin } from "$lib/server/auth";
 import { mutateAsServer } from "$lib/server/convex";
 import {
+	badges,
 	bio,
 	description,
 	hue,
@@ -29,6 +30,7 @@ const PlayerBody = v.object({
 	),
 	links: v.optional(playerLinks),
 	tags: v.optional(tags),
+	badges: v.optional(badges),
 	skins: playerSkins
 });
 

@@ -1,5 +1,9 @@
 <script lang="ts">
+	import { BADGE_IDS } from "$convex/validators";
+	import { BADGES, MAX_TIER, withBadge, withTier } from "$lib/badges";
+	import PlayerBadge from "$comp/player-badge.svelte";
 	import { DESCRIPTION_MAX } from "$lib/limits";
+	import { Switch } from "@brskins/ui/primitives/switch";
 	import { HuePicker } from "@brskins/ui/hue-picker";
 	import { Input } from "@brskins/ui/primitives/input";
 	import { Textarea } from "@brskins/ui/primitives/textarea";
@@ -65,6 +69,48 @@
 			bind:tags={draft.player.previous_usernames}
 		/>
 	</div>
+
+	<!-- Badges for what the player did for the site; a tier grades one (Supporter III). -->
+	<fieldset class="full flex flex-col gap-2">
+		<legend class="mb-2 text-label">Badges</legend>
+		{#each BADGE_IDS as id (id)}
+			{@const given = draft.player.badges.find((b) => b.id === id)}
+			<div class="flex min-h-11 items-center gap-3 rounded-md bg-layer-2 px-3 py-2">
+				<Switch
+					aria-label="Give {BADGES[id].label}"
+					checked={Boolean(given)}
+					onCheckedChange={(on) => (draft.player.badges = withBadge(draft.player.badges, id, on))}
+				/>
+				<div class="flex min-w-0 flex-1 flex-col">
+					{#if given}
+						<span class="w-fit"><PlayerBadge badge={given} /></span>
+					{:else}
+						<span class="text-body text-text-muted">{BADGES[id].label}</span>
+					{/if}
+				</div>
+				{#if given}
+					<label class="flex items-center gap-2 text-caption text-text-muted">
+						Tier
+						<Input
+							type="number"
+							min={1}
+							max={MAX_TIER}
+							step={1}
+							placeholder="1"
+							class="h-8 w-16 bg-layer-3"
+							value={given.tier ?? ""}
+							oninput={(e) =>
+								(draft.player.badges = withTier(
+									draft.player.badges,
+									id,
+									e.currentTarget.valueAsNumber || null
+								))}
+						/>
+					</label>
+				{/if}
+			</div>
+		{/each}
+	</fieldset>
 
 	<div class="full">
 		<TagInput id="player-tags" bind:tags={draft.player.tags} suggestions={tagSuggestions} />
