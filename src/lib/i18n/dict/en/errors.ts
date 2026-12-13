@@ -58,7 +58,7 @@ export default {
 	},
 	"errors.player.deleted": {
 		text: "This player was deleted. The Owner can restore them from Deleted.",
-		note: "Error toast when adding a player who was deleted. 'Deleted' is the dashboard page's name."
+		note: "Error toast when adding a player who was deleted. 'Deleted' is the dashboard page's name: use its name in your language (dashboard.section.deleted)."
 	},
 	"errors.player.links_changed": {
 		text: "Your links were changed somewhere else. Reload the page to see them, then edit again.",

@@ -33,7 +33,12 @@
 				method: "POST",
 				body: { device_id: device._id, cards: group.cards }
 			});
-			toast.success(`Linked ${count} ${count === 1 ? "setup" : "setups"} to ${device.name}`);
+			toast.success(
+				t("dashboard.link.linked", {
+					setups: t("dashboard.setups", { count }),
+					device: device.name
+				})
+			);
 			await invalidate("app:players");
 			onClose();
 		} catch (e) {
@@ -60,10 +65,9 @@
 	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-md">
 		{#if group}
 			<Dialog.Header>
-				<Dialog.Title>Link {group.label}</Dialog.Title>
+				<Dialog.Title>{t("dashboard.link.title", { name: group.label })}</Dialog.Title>
 				<Dialog.Description>
-					{count}
-					{count === 1 ? "setup" : "setups"} · {t(DEVICE_LABELS[group.type].one).toLowerCase()}
+					{t("dashboard.setups", { count })} · {t(DEVICE_LABELS[group.type].one).toLowerCase()}
 				</Dialog.Description>
 			</Dialog.Header>
 

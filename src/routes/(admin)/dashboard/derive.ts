@@ -6,6 +6,9 @@ import { presentCards } from "$lib/setup/setup";
 import type { Field, ListConfig } from "$lib/search/types";
 import type { Device, SkinWithPlayers } from "$lib/types";
 import type { TKey } from "$lib/i18n/dict";
+import { intlLocale, type Locale } from "$lib/i18n/core";
+import { english, type Translate } from "$lib/i18n/english";
+import { timeAgo as relativeTime } from "@brskins/ui/dates";
 
 export type PlayerFilter = "no-skins" | "no-setup" | "not-synced";
 export type SkinFilter = "no-players" | "no-images";
@@ -38,24 +41,34 @@ export function isStale(player: Doc<"players">, now: number): boolean {
 
 export const PLAYER_FILTERS: readonly {
 	id: PlayerFilter;
-	label: string;
+	/** A dictionary key. */
+	label: TKey;
 	test: (
 		p: Doc<"players">,
 		ctx: { skinCounts: Map<Id<"players">, number>; now: number }
 	) => boolean;
 }[] = [
-	{ id: "no-skins", label: "No skins", test: (p, ctx) => !ctx.skinCounts.get(p._id) },
-	{ id: "no-setup", label: "No setup", test: (p) => setupFilled(p) === 0 },
-	{ id: "not-synced", label: "Not synced", test: (p, ctx) => isStale(p, ctx.now) }
+	{
+		id: "no-skins",
+		label: "dashboard.filter.no_skins",
+		test: (p, ctx) => !ctx.skinCounts.get(p._id)
+	},
+	{ id: "no-setup", label: "dashboard.filter.no_setup", test: (p) => setupFilled(p) === 0 },
+	{ id: "not-synced", label: "dashboard.filter.not_synced", test: (p, ctx) => isStale(p, ctx.now) }
 ];
 
 export const SKIN_FILTERS: readonly {
 	id: SkinFilter;
-	label: string;
+	/** A dictionary key. */
+	label: TKey;
 	test: (s: SkinWithPlayers) => boolean;
 }[] = [
-	{ id: "no-players", label: "No players", test: (s) => s.players.length === 0 },
-	{ id: "no-images", label: "No images", test: (s) => s.preview_images.length === 0 }
+	{ id: "no-players", label: "dashboard.filter.no_players", test: (s) => s.players.length === 0 },
+	{
+		id: "no-images",
+		label: "dashboard.filter.no_images",
+		test: (s) => s.preview_images.length === 0
+	}
 ];
 
 export const DEVICE_FILTERS: readonly {
@@ -78,7 +91,7 @@ export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = 
 			key: "is",
 			kind: "enum",
 			values: PLAYER_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test })),
-			description: "Needs attention",
+			description: "dashboard.filter.needs_attention",
 			example: "is:no-skins"
 		}
 	],
@@ -96,14 +109,14 @@ export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers> = {
 			key: "is",
 			kind: "enum",
 			values: SKIN_FILTERS.map((f) => ({ value: f.id, label: f.label, test: f.test })),
-			description: "Needs attention",
+			description: "dashboard.filter.needs_attention",
 			example: "is:no-players"
 		},
 		{
 			key: "player",
 			kind: "text",
 			get: (s) => s.players.flatMap((p) => [p.name, ...(p.previous_usernames ?? [])]),
-			description: "Used by this player",
+			description: "dashboard.filter.used_by",
 			example: "player:logemi"
 		},
 		SKIN_HAS
@@ -131,16 +144,14 @@ export function recentlyEdited(
 	return all.sort((a, b) => (time(a) < time(b) ? 1 : time(a) > time(b) ? -1 : 0)).slice(0, n);
 }
 
-export function timeAgo(time: number, now: number): string {
-	const min = Math.floor((now - time) / 60000);
-	if (min < 1) return "just now";
-	if (min < 60) return `${min} min ago`;
-	const h = Math.floor(min / 60);
-	if (h < 24) return `${h} h ago`;
-	const d = Math.floor(h / 24);
-	if (d < 30) return `${d} d ago`;
-	const mo = Math.floor(d / 30);
-	return mo < 12 ? `${mo} mo ago` : `${Math.floor(d / 365)} y ago`;
+/** "5 minutes ago" in the visitor's language; `justNow` under a minute. */
+export function timeAgo(
+	time: number,
+	now: number,
+	locale: Locale = "en",
+	justNow = "just now"
+): string {
+	return relativeTime(time, now, intlLocale(locale), justNow);
 }
 
 export function formatArea(d: { full_w?: number; full_h?: number }): string | null {
@@ -149,13 +160,28 @@ export function formatArea(d: { full_w?: number; full_h?: number }): string | nu
 
 export function syncSummary(
 	run: Doc<"deviceSync"> | null,
-	now: number
+	now: number,
+	t: Translate = english,
+	locale: Locale = "en"
 ): { text: string; error: boolean } {
-	if (!run) return { text: "Never synced with OpenTabletDriver", error: false };
-	if (!run.ok) return { text: `Last sync failed: ${run.error ?? "unknown error"}`, error: true };
-	const skipped = run.skipped.length > 0 ? ` · ${run.skipped.length} skipped` : "";
+	if (!run) return { text: t("dashboard.devices.sync.never"), error: false };
+	if (!run.ok) {
+		const error = run.error ?? t("dashboard.devices.sync.unknown_error");
+		return { text: t("dashboard.devices.sync.failed", { error }), error: true };
+	}
+	const params = {
+		ago: timeAgo(run.ran_at, now, locale, t("common.just_now")),
+		added: run.added,
+		updated: run.updated,
+		skipped: run.skipped.length
+	};
 	return {
-		text: `Synced with OpenTabletDriver ${timeAgo(run.ran_at, now)} · ${run.added} added, ${run.updated} updated${skipped}`,
+		text: t(
+			run.skipped.length > 0
+				? "dashboard.devices.sync.done_skipped"
+				: "dashboard.devices.sync.done",
+			params
+		),
 		error: false
 	};
 }

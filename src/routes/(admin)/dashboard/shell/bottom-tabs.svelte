@@ -2,6 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { Icon } from "@brskins/ui/icon";
+	import { t } from "$lib/i18n/t.svelte";
 
 	import { visibleSections } from "../sections";
 
@@ -9,7 +10,7 @@
 	const tabs = $derived(
 		visibleSections(page.data.user?.role, page.data.user?.translator).map((s) => ({
 			href: resolve(s.path as "/dashboard"),
-			label: s.label,
+			label: t(s.label),
 			icon: s.icon,
 			exact: s.id === "home"
 		}))
@@ -20,7 +21,7 @@
 </script>
 
 <nav
-	aria-label="Dashboard"
+	aria-label={t("dashboard.title")}
 	style:grid-template-columns="repeat({tabs.length}, minmax(0, 1fr))"
 	class="grid shrink-0 bg-layer-1 pb-[env(safe-area-inset-bottom)]"
 >

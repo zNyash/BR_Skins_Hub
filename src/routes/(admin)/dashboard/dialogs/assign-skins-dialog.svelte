@@ -65,7 +65,7 @@
 		{#snippet child({ props })}
 			<Button {...props} type="button" variant="secondary" size="sm" class="h-11 min-[900px]:h-8">
 				<Icon name="plus" />
-				Assign skins
+				{t("dashboard.assign.skins")}
 			</Button>
 		{/snippet}
 	</Dialog.Trigger>
@@ -75,20 +75,30 @@
 		class="flex max-h-[85vh] flex-col gap-3 bg-layer-1 sm:max-w-3xl"
 	>
 		<Dialog.Header>
-			<Dialog.Title>Assign skins to {playerName || "player"}</Dialog.Title>
+			<Dialog.Title
+				>{playerName
+					? t("dashboard.assign.skins_title", { name: playerName })
+					: t("dashboard.assign.skins_title_unnamed")}</Dialog.Title
+			>
 		</Dialog.Header>
 
-		<SearchToolbar list={skins} placeholder="Search skins by name..." />
+		<SearchToolbar list={skins} placeholder={t("dashboard.assign.search_skins")} />
 
 		<div class="flex gap-2">
-			{@render chip("Hide assigned", hideAssigned, () => (hideAssigned = !hideAssigned))}
-			{@render chip("Unassigned to anyone", onlyUnused, () => (onlyUnused = !onlyUnused))}
+			{@render chip(
+				t("dashboard.assign.hide_assigned"),
+				hideAssigned,
+				() => (hideAssigned = !hideAssigned)
+			)}
+			{@render chip(t("dashboard.assign.unused"), onlyUnused, () => (onlyUnused = !onlyUnused))}
 		</div>
 
 		<Tooltip.Provider delayDuration={150}>
 			<div class="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
 				{#if visibleSkins.length === 0}
-					<p class="py-10 text-center text-body text-text-muted">No skins match.</p>
+					<p class="py-10 text-center text-body text-text-muted">
+						{t("dashboard.assign.no_skins")}
+					</p>
 				{:else}
 					<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
 						{#each visibleSkins as skin (skin._id)}
@@ -129,7 +139,7 @@
 
 								{#if isAssigned}
 									<Badge variant="image" class="pointer-events-none absolute bottom-10 left-2"
-										>Assigned</Badge
+										>{t("dashboard.assign.assigned")}</Badge
 									>
 								{/if}
 
@@ -146,8 +156,11 @@
 										arrowClasses="bg-layer-2 fill-layer-2"
 									>
 										<p class="col-span-2 text-center text-label">{skin.name}</p>
-										{@render infoRow("Author", skin.author ?? "Unknown")}
-										{@render infoRow("Players", String(skin.players.length))}
+										{@render infoRow(t("dashboard.author"), skin.author ?? t("dashboard.unknown"))}
+										{@render infoRow(
+											t("dashboard.assign.players_row"),
+											String(skin.players.length)
+										)}
 										{#if skin.players.length > 0}
 											<p class="col-span-2 text-center text-text-muted">
 												{skin.players
@@ -157,11 +170,11 @@
 											</p>
 										{/if}
 										{@render infoRow(
-											"Uploaded",
+											t("dashboard.assign.uploaded"),
 											formatDate(skin._creationTime, intlLocale(locale()))
 										)}
 										{@render infoRow(
-											"Updated",
+											t("dashboard.assign.updated"),
 											formatDate(skin.updated_at ?? skin._creationTime, intlLocale(locale()))
 										)}
 									</Tooltip.Content>
@@ -175,20 +188,24 @@
 
 		<Dialog.Footer class="flex-row items-center justify-between sm:justify-between">
 			<span class="text-caption text-text-muted">
-				{selected.size} selected
+				{t("dashboard.assign.selected", { count: selected.size })}
 				{#if selected.size > 0}
-					· <button type="button" class="underline" onclick={() => selected.clear()}>clear</button>
+					·
+					<button type="button" class="underline" onclick={() => selected.clear()}
+						>{t("dashboard.assign.clear")}</button
+					>
 				{/if}
 			</span>
 			<div class="flex gap-2">
 				<Dialog.Close>
 					{#snippet child({ props })}
-						<Button {...props} type="button" variant="secondary">Cancel</Button>
+						<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
 					{/snippet}
 				</Dialog.Close>
 				<Button type="button" disabled={selected.size === 0} onclick={confirm}>
-					Assign {selected.size || ""}
-					{selected.size === 1 ? "skin" : "skins"}
+					{selected.size
+						? t("dashboard.assign.skins_n", { count: selected.size })
+						: t("dashboard.assign.skins")}
 				</Button>
 			</div>
 		</Dialog.Footer>

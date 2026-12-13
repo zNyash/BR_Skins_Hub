@@ -4,7 +4,7 @@
 	import type { FunctionReturnType } from "convex/server";
 	import type { api } from "$convex/_generated/api";
 	import { request } from "$lib/api";
-	import { t } from "$lib/i18n/t.svelte";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import { REPORT_LABELS } from "$lib/reports";
 	import { Card } from "@brskins/ui/card";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -24,7 +24,13 @@
 		try {
 			await request(`/api/reports/${report._id}`, { method: "PATCH", body: { status } });
 			await invalidate("app:reports");
-			toast.success(status === "resolved" ? "Marked as resolved" : "Dismissed");
+			toast.success(
+				t(
+					status === "resolved"
+						? "dashboard.reports.resolved_toast"
+						: "dashboard.reports.status.dismissed"
+				)
+			);
 		} catch (e) {
 			toast.error((e as Error).message);
 		} finally {
@@ -32,15 +38,23 @@
 		}
 	}
 
-	const STATUS = { open: "Waiting", resolved: "Resolved", dismissed: "Dismissed" };
+	const STATUS = {
+		open: "dashboard.reports.status.open",
+		resolved: "dashboard.reports.status.resolved",
+		dismissed: "dashboard.reports.status.dismissed"
+	} as const;
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
-<Card title={review ? "Reports" : "Your reports"} icon="flag" level={2}>
+<Card
+	title={review ? t("dashboard.reports.title") : t("dashboard.reports.mine")}
+	icon="flag"
+	level={2}
+>
 	{#if reports.length === 0}
 		<EmptyState
 			icon="circle-check"
-			title={review ? "No open reports" : "You haven't reported anything"}
+			title={review ? t("dashboard.reports.none_open") : t("dashboard.reports.none_mine")}
 		/>
 	{:else}
 		<ul class="flex flex-col gap-2">
@@ -55,13 +69,24 @@
 								{report.target.name}
 							</a>
 						{:else}
-							<span class="text-body-strong text-text-muted">Deleted {report.target_type}</span>
+							<span class="text-body-strong text-text-muted"
+								>{t(
+									report.target_type === "player"
+										? "dashboard.reports.deleted_player"
+										: "dashboard.reports.deleted_skin"
+								)}</span
+							>
 						{/if}
 						<span class="text-caption text-text-muted">
-							{t(REPORT_LABELS[report.reason])} · {timeAgo(report._creationTime, Date.now())}
+							{t(REPORT_LABELS[report.reason])} · {timeAgo(
+								report._creationTime,
+								Date.now(),
+								locale(),
+								t("common.just_now")
+							)}
 						</span>
 						{#if !review}
-							<span class="ml-auto text-caption text-text-muted">{STATUS[report.status]}</span>
+							<span class="ml-auto text-caption text-text-muted">{t(STATUS[report.status])}</span>
 						{/if}
 					</div>
 					{#if report.note}
@@ -74,7 +99,7 @@
 								disabled={busy === report._id}
 								onclick={() => decide(report, "resolved")}
 							>
-								Resolve
+								{t("dashboard.reports.resolve")}
 							</Button>
 							<Button
 								size="sm"
@@ -83,7 +108,7 @@
 								disabled={busy === report._id}
 								onclick={() => decide(report, "dismissed")}
 							>
-								Dismiss
+								{t("dashboard.reports.dismiss")}
 							</Button>
 						</div>
 					{/if}

@@ -9,6 +9,8 @@ import enErrors from "./en/errors";
 import ptErrors from "./pt/errors";
 import enTranslations from "./en/translations";
 import ptTranslations from "./pt/translations";
+import enDashboard from "./en/dashboard";
+import ptDashboard from "./pt/dashboard";
 
 // One import line per area, then add it to the two spreads below.
 export const en = {
@@ -16,7 +18,8 @@ export const en = {
 	...enPublic,
 	...enProfile,
 	...enErrors,
-	...enTranslations
+	...enTranslations,
+	...enDashboard
 } satisfies Record<string, Entry>;
 
 export type Key = keyof typeof en;
@@ -28,5 +31,6 @@ export const pt: Partial<Record<Key, string>> = {
 	...ptPublic,
 	...ptProfile,
 	...ptErrors,
-	...ptTranslations
+	...ptTranslations,
+	...ptDashboard
 };

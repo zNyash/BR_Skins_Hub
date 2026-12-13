@@ -37,8 +37,8 @@
 
 			// Reload the player list first, so the editor can find the new player.
 			await invalidate("app:players");
-			if (created) toast.success(`${player.name} created`);
-			else toast.info(`${player.name} already exists, opened their editor`);
+			if (created) toast.success(t("dashboard.new_player.created", { name: player.name }));
+			else toast.info(t("dashboard.new_player.exists", { name: player.name }));
 
 			open = false;
 			onCreated(player._id);
@@ -58,24 +58,24 @@
 <Dialog.Root bind:open>
 	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-sm">
 		<Dialog.Header>
-			<Dialog.Title>New player</Dialog.Title>
+			<Dialog.Title>{t("dashboard.new_player.title")}</Dialog.Title>
 			<Dialog.Description>
-				Paste an osu! ID or profile link. Name, cover and previous usernames are fetched from osu!.
+				{t("dashboard.new_player.text")}
 			</Dialog.Description>
 		</Dialog.Header>
 
 		<form id="player-creator-form" class="flex flex-col gap-2" onsubmit={handleSubmit}>
-			<label for="create_osu_id" class="text-label">osu! ID or profile link</label>
+			<label for="create_osu_id" class="text-label">{t("dashboard.new_player.label")}</label>
 			<Input
 				id="create_osu_id"
 				class="bg-layer-2"
-				placeholder="7562902 or osu.ppy.sh/users/7562902"
+				placeholder={t("dashboard.new_player.placeholder")}
 				autocomplete="off"
 				bind:value={input}
 			/>
 			{#if input && !osuId}
 				<p class="text-caption text-text-muted">
-					That doesn't look like an osu! ID or profile link.
+					{t("dashboard.new_player.invalid")}
 				</p>
 			{/if}
 		</form>
@@ -83,16 +83,16 @@
 		<Dialog.Footer>
 			<Dialog.Close>
 				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">Cancel</Button>
+					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
 				{/snippet}
 			</Dialog.Close>
 			<Button form="player-creator-form" type="submit" disabled={!osuId || isCreating}>
 				{#if isCreating}
 					<Icon name="loader-circle" class="animate-spin" />
-					Fetching from osu!
+					{t("dashboard.new_player.fetching")}
 				{:else}
 					<Icon name="user-plus" />
-					Create
+					{t("dashboard.create")}
 				{/if}
 			</Button>
 		</Dialog.Footer>

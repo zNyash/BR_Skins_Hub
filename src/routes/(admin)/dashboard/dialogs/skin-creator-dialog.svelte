@@ -63,7 +63,7 @@
 					preview_images: []
 				}
 			});
-			toast.success("Skin created");
+			toast.success(t("dashboard.new_skin.created"));
 
 			// Reload the skin list first, so the editor can find the new skin.
 			await invalidate("app:skins");
@@ -93,9 +93,9 @@
 <Dialog.Root bind:open>
 	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-md">
 		<Dialog.Header>
-			<Dialog.Title>New skin</Dialog.Title>
+			<Dialog.Title>{t("dashboard.new_skin.title")}</Dialog.Title>
 			<Dialog.Description>
-				Images, tags and players can be added in the editor right after.
+				{t("dashboard.new_skin.text")}
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -104,7 +104,7 @@
 
 			<div class="grid grid-cols-2 gap-3">
 				<div class="flex flex-col gap-2">
-					<label for="create_skin_name" class="text-label">Name</label>
+					<label for="create_skin_name" class="text-label">{t("dashboard.name")}</label>
 					<Input
 						id="create_skin_name"
 						class="bg-layer-2"
@@ -114,7 +114,8 @@
 				</div>
 				<div class="flex flex-col gap-2">
 					<label for="create_skin_author" class="text-label">
-						Author <span class="text-caption text-text-muted">(optional)</span>
+						{t("dashboard.author")}
+						<span class="text-caption text-text-muted">{t("dashboard.new_skin.optional")}</span>
 					</label>
 					<Input
 						id="create_skin_author"
@@ -126,10 +127,10 @@
 			</div>
 
 			{#if osk}
-				<p class="text-caption text-text-muted">Uploads to Google Drive on create.</p>
+				<p class="text-caption text-text-muted">{t("dashboard.new_skin.uploads_on_create")}</p>
 			{:else}
 				<div class="flex flex-col gap-2">
-					<label for="create_skin_url" class="text-label">Download URL</label>
+					<label for="create_skin_url" class="text-label">{t("dashboard.new_skin.url")}</label>
 					<Input
 						id="create_skin_url"
 						class="bg-layer-2"
@@ -138,7 +139,7 @@
 						bind:value={form.download_url}
 					/>
 					{#if form.download_url && !urlValid}
-						<p class="text-caption text-text-muted">That doesn't look like a valid URL.</p>
+						<p class="text-caption text-text-muted">{t("dashboard.new_skin.invalid_url")}</p>
 					{/if}
 				</div>
 			{/if}
@@ -147,7 +148,7 @@
 		<Dialog.Footer>
 			<Dialog.Close>
 				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">Cancel</Button>
+					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
 				{/snippet}
 			</Dialog.Close>
 			<Button
@@ -157,10 +158,10 @@
 			>
 				{#if isCreating}
 					<Icon name="loader-circle" class="animate-spin" />
-					Creating
+					{t("dashboard.creating")}
 				{:else}
 					<Icon name="plus" />
-					Create
+					{t("dashboard.create")}
 				{/if}
 			</Button>
 		</Dialog.Footer>

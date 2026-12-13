@@ -17,11 +17,17 @@
 	import { can } from "$convex/lib/roles";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
 	import { provideGuard } from "$lib/unsaved/context.svelte";
+	import { t } from "$lib/i18n/t.svelte";
 
 	let { data, children } = $props();
 
 	// Editor tabs share one draft, so switching them keeps the edits.
-	provideGuard({ tabSwitchKeepsDrafts: true });
+	provideGuard({
+		tabSwitchKeepsDrafts: true,
+		get failedMessage() {
+			return t("dashboard.save_failed");
+		}
+	});
 
 	// svelte-ignore state_referenced_locally
 	let layout = $state<DashboardLayout>({ ...data.layout });
@@ -83,7 +89,7 @@
 </script>
 
 <svelte:head>
-	<title>{dashboardTitle(page.url.pathname, data)}</title>
+	<title>{dashboardTitle(page.url.pathname, data, t)}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

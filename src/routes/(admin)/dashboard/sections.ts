@@ -1,4 +1,5 @@
 import { can, type Permission, type Role } from "$convex/lib/roles";
+import type { TKey } from "$lib/i18n/dict";
 
 export type SectionId =
 	| "home"
@@ -14,61 +15,74 @@ export type SectionId =
 export type Section = {
 	id: SectionId;
 	path: string;
-	label: string;
+	/** A dictionary key. */
+	label: TKey;
 	icon: string;
 	permission: Permission;
 };
 
 /** The dashboard's sections in nav order, each with the permission it needs. */
 export const SECTIONS: readonly Section[] = [
-	{ id: "home", path: "/dashboard", label: "Home", icon: "house", permission: "dashboard.home" },
+	{
+		id: "home",
+		path: "/dashboard",
+		label: "dashboard.section.home",
+		icon: "house",
+		permission: "dashboard.home"
+	},
 	{
 		id: "players",
 		path: "/dashboard/players",
-		label: "Players",
+		label: "dashboard.section.players",
 		icon: "users",
 		permission: "content.edit"
 	},
 	{
 		id: "skins",
 		path: "/dashboard/skins",
-		label: "Skins",
+		label: "dashboard.section.skins",
 		icon: "palette",
 		permission: "content.edit"
 	},
 	{
 		id: "devices",
 		path: "/dashboard/devices",
-		label: "Devices",
+		label: "dashboard.section.devices",
 		icon: "cpu",
 		permission: "content.edit"
 	},
 	{
 		id: "roadmap",
 		path: "/dashboard/roadmap",
-		label: "Roadmap",
+		label: "dashboard.section.roadmap",
 		icon: "kanban",
 		permission: "roadmap.view"
 	},
 	{
 		id: "translations",
 		path: "/dashboard/translations",
-		label: "Translations",
+		label: "dashboard.section.translations",
 		icon: "languages",
 		permission: "translations.edit"
 	},
 	{
 		id: "theme",
 		path: "/dashboard/theme",
-		label: "Theme",
+		label: "dashboard.section.theme",
 		icon: "swatch-book",
 		permission: "theme.use"
 	},
-	{ id: "team", path: "/dashboard/team", label: "Team", icon: "shield", permission: "team.manage" },
+	{
+		id: "team",
+		path: "/dashboard/team",
+		label: "dashboard.section.team",
+		icon: "shield",
+		permission: "team.manage"
+	},
 	{
 		id: "deleted",
 		path: "/dashboard/deleted",
-		label: "Deleted",
+		label: "dashboard.section.deleted",
 		icon: "trash-2",
 		permission: "deleted.manage"
 	}

@@ -18,9 +18,9 @@ export default {
 
 	// --- Players and skins ---
 	"errors.player.not_found": "Jogador não encontrado",
-	"errors.player.deleted": "Esse jogador foi excluído. O Owner pode restaurar ele em Deleted.",
+	"errors.player.deleted": "Esse jogador foi excluído. O Owner pode restaurar em Excluídos.",
 	"errors.player.links_changed":
-		"Seus links foram alterados em outro lugar. Recarrega a página pra ver eles e edita de novo.",
+		"Seus links foram alterados em outro lugar. Recarregue a página pra ver e edite de novo.",
 	"errors.skin.not_found": "Skin não encontrada",
 	"errors.skin.not_used": "Esse jogador não usa essa skin",
 	"errors.skin.list_changed":
@@ -44,7 +44,7 @@ export default {
 	"errors.device.height_positive": "A altura precisa ser um número positivo",
 	"errors.device.imported_type": "Tablets importados continuam sendo tablets",
 	"errors.device.imported_delete":
-		"Tablets importados não podem ser excluídos; a próxima sincronização traria eles de volta",
+		"Tablets importados não podem ser excluídos; a próxima sincronização os traria de volta",
 	"errors.device.duplicate_tablet": 'Já existe um tablet chamado "{name}"',
 	"errors.device.duplicate_keyboard": 'Já existe um teclado chamado "{name}"',
 	"errors.device.duplicate_mouse": 'Já existe um mouse chamado "{name}"',

@@ -60,7 +60,9 @@
 			{@const status = unsaved.status}
 			<div class="flex min-w-0 flex-1 flex-col gap-2">
 				<div class="flex items-center gap-2 text-body">
-					<span class="truncate">{status?.label ?? t("profile.unsaved.saving")}…</span>
+					<span class="truncate"
+						>{status ? t(status.label, status.params) : t("profile.unsaved.saving")}…</span
+					>
 					{#if status?.percent != null}
 						<span class="ml-auto text-text-muted tabular-nums">{status.percent}%</span>
 					{/if}

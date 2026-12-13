@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
+	import { locale, t } from "$lib/i18n/t.svelte";
+	import { intlLocale } from "$lib/i18n/core";
 	import { MAX_OSK_BYTES } from "$lib/osk/osk";
 	import { cn } from "@brskins/ui/utils";
 	import type { OskStatus } from "$lib/osk/drive-upload";
@@ -12,7 +14,7 @@
 		file = $bindable(),
 		optimize = $bindable(true),
 		status = null,
-		label = "Drop a .osk here, or click to choose it",
+		label = t("dashboard.osk.drop"),
 		onpick
 	}: {
 		file: File | null;
@@ -27,18 +29,24 @@
 	function pick(next: File | undefined) {
 		if (!next) return;
 		if (!/\.osk$/i.test(next.name)) {
-			toast.error("That isn't a .osk file.");
+			toast.error(t("dashboard.osk.not_osk"));
 			return;
 		}
 		if (next.size > MAX_OSK_BYTES) {
-			toast.error("That .osk is over 300 MB.");
+			toast.error(t("dashboard.osk.too_big"));
 			return;
 		}
 		file = next;
 		onpick?.(next);
 	}
 
-	const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+	const megabytes = (bytes: number) =>
+		t("dashboard.osk.megabytes", {
+			size: new Intl.NumberFormat(intlLocale(locale()), {
+				minimumFractionDigits: 1,
+				maximumFractionDigits: 1
+			}).format(bytes / 1024 / 1024)
+		});
 </script>
 
 {#if file}
@@ -52,7 +60,7 @@
 			<Button
 				variant="ghost"
 				size="icon"
-				aria-label="Remove file"
+				aria-label={t("dashboard.osk.remove")}
 				disabled={status !== null}
 				onclick={() => (file = null)}
 			>
@@ -63,7 +71,7 @@
 		{#if status}
 			<div class="flex flex-col gap-2" aria-live="polite">
 				<div class="flex justify-between gap-3 text-caption">
-					<span class="truncate">{status.label}…</span>
+					<span class="truncate">{t(status.label, status.params)}…</span>
 					{#if status.percent !== null}
 						<span class="text-text-muted tabular-nums">{status.percent}%</span>
 					{/if}
@@ -78,9 +86,9 @@
 			<label class="flex items-center gap-3">
 				<Switch bind:checked={optimize} size="sm" />
 				<span class="flex flex-col">
-					<span class="text-body">Optimize before upload</span>
+					<span class="text-body">{t("dashboard.osk.optimize")}</span>
 					<span class="text-caption text-text-muted">
-						Lossless image compression and missing SD images
+						{t("dashboard.osk.optimize_hint")}
 					</span>
 				</span>
 			</label>

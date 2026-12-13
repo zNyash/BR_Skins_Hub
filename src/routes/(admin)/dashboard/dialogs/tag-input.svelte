@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { normalizeTags } from "$lib/tags";
+	import { t } from "$lib/i18n/t.svelte";
 	import { Input } from "@brskins/ui/primitives/input";
 	import TagChip from "../components/tag-chip.svelte";
 
@@ -17,9 +18,9 @@
 		tags = $bindable(),
 		suggestions = [],
 		id,
-		label = "Tags",
-		hint = "(search only, not shown publicly)",
-		placeholder = "Type a tag and press Enter",
+		label = t("dashboard.tags.label"),
+		hint = t("dashboard.tags.hint"),
+		placeholder = t("dashboard.tags.placeholder"),
 		normalize = normalizeTags
 	}: Props = $props();
 
@@ -40,7 +41,7 @@
 	}
 
 	function removeTag(tag: string) {
-		tags = tags.filter((t) => t !== tag);
+		tags = tags.filter((other) => other !== tag);
 	}
 </script>
 
@@ -68,7 +69,9 @@
 		<!-- The x buttons are 44px tall inside 28px chips on phones: the row gap keeps them apart. -->
 		<div class="flex flex-wrap gap-x-2 gap-y-4 min-[900px]:gap-y-2">
 			{#each tags as tag (tag)}
-				<TagChip onremove={() => removeTag(tag)} removeLabel="Remove {tag}">{tag}</TagChip>
+				<TagChip onremove={() => removeTag(tag)} removeLabel={t("dashboard.tags.remove", { tag })}
+					>{tag}</TagChip
+				>
 			{/each}
 		</div>
 	{/if}

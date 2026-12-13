@@ -227,5 +227,5 @@ export default {
 	"public.sort.views": "Visualizações",
 	"public.sort.skins": "Skins",
 	"public.sort.players": "Jogadores",
-	"public.sort.custom": "Personalizada"
+	"public.sort.custom": "Personalizado"
 } satisfies Partial<Record<keyof typeof enPublic, string>>;

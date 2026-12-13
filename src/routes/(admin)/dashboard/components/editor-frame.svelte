@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { Icon } from "@brskins/ui/icon";
+	import { t } from "$lib/i18n/t.svelte";
 	import { Popover } from "@brskins/ui/popover";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Tabs from "@brskins/ui/primitives/tabs";
@@ -68,7 +69,7 @@
 		<div class="relative flex shrink-0 items-center">
 			<Popover hover={false} class="flex min-w-40 flex-col p-1">
 				{#snippet trigger(props)}
-					<Button {...props} variant="ghost" size="icon" aria-label="More actions">
+					<Button {...props} variant="ghost" size="icon" aria-label={t("dashboard.more_actions")}>
 						<Icon name="ellipsis" />
 					</Button>
 				{/snippet}
@@ -98,9 +99,12 @@
 	{#if tabs}
 		<!-- The bar always shows ?tab=: a click only navigates, so a blocked navigation doesn't move it. -->
 		<Tabs.Root bind:value={() => tab ?? "", openTab} activationMode="manual" class="shrink-0 px-4">
-			<Tabs.List aria-label="Editor tabs" class="no-scrollbar w-full overflow-x-auto">
-				{#each tabs as t (t.id)}
-					<Tabs.Trigger value={t.id}>{t.label}</Tabs.Trigger>
+			<Tabs.List
+				aria-label={t("dashboard.editor_tabs")}
+				class="no-scrollbar w-full overflow-x-auto"
+			>
+				{#each tabs as item (item.id)}
+					<Tabs.Trigger value={item.id}>{item.label}</Tabs.Trigger>
 				{/each}
 			</Tabs.List>
 		</Tabs.Root>
