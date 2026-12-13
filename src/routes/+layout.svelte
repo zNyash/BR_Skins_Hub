@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { afterNavigate, onNavigate } from "$app/navigation";
-	import { page } from "$app/state";
+	import { page, updated } from "$app/state";
 	import favicon from "$lib/assets/favicon.svg";
 	import { pickHue } from "$lib/hue";
 	import { themeColor } from "$lib/theme-color";
@@ -9,6 +9,7 @@
 	import { huePreview } from "$lib/hue-preview.svelte";
 	import { ConfirmDialog } from "@brskins/ui/confirm-dialog";
 	import { Toaster } from "@brskins/ui/primitives/sonner";
+	import { toast } from "svelte-sonner";
 	import "./layout.css";
 
 	let { data, children } = $props();
@@ -51,6 +52,16 @@
 				transition.skipTransition();
 				resolve();
 			}, 100);
+		});
+	});
+
+	// A new deploy went out while this tab was open. The next link click loads the new version on
+	// its own (SvelteKit does a full reload once `updated` is set); this offers it right away.
+	$effect(() => {
+		if (!updated.current) return;
+		toast("A new version of the site is out", {
+			duration: Infinity,
+			action: { label: "Refresh", onClick: () => location.reload() }
 		});
 	});
 </script>

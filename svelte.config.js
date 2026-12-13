@@ -15,6 +15,8 @@ const config = {
 				config.include.push("../packages/**/*.ts", "../packages/**/*.svelte");
 			}
 		},
+		// Checks every 5 minutes for a new deploy; the root layout then offers a refresh.
+		version: { pollInterval: 5 * 60 * 1000 },
 		alias: {
 			$convex: "./convex",
 			$comp: "./src/lib/components"
