@@ -903,5 +903,155 @@ export default {
 	"dashboard.skins.thumbnail": {
 		text: "Thumbnail",
 		note: "Badge on the first image: the one shown in lists."
+	},
+
+	// --- Devices ---
+	"dashboard.devices.empty": {
+		text: "No devices yet.",
+		note: "The dashboard's device list when there are none."
+	},
+	"dashboard.devices.search": {
+		text: "Search devices",
+		note: "Search box over the dashboard's device list."
+	},
+	"dashboard.devices.filter": {
+		text: "Filter devices",
+		note: "Screen-reader name of the device type chips over the device list."
+	},
+	"dashboard.devices.select": {
+		text: "Select a device",
+		note: "Editor pane while no device is open."
+	},
+	"dashboard.devices.gone": {
+		text: "This device doesn't exist anymore",
+		note: "Editor pane when the open device was deleted or the link is wrong."
+	},
+	"dashboard.devices.back": {
+		text: "Back to devices",
+		note: "Link under 'This device doesn't exist anymore'."
+	},
+	"dashboard.devices.sync_now": {
+		text: "Sync now",
+		note: "Button that imports the tablet list from OpenTabletDriver now."
+	},
+	"dashboard.devices.sync_slow": {
+		text: "The sync is taking longer than usual. Check back in a few minutes.",
+		note: "Error toast when the OpenTabletDriver import hasn't finished after two minutes."
+	},
+	"dashboard.devices.deleted": { text: "Device deleted", note: "Toast after deleting a device." },
+	"dashboard.devices.saved": {
+		text: "Device saved",
+		note: "Toast after saving the device editor."
+	},
+	"dashboard.devices.width": {
+		text: "Width (mm)",
+		note: "Device editor: a tablet's full width in millimeters."
+	},
+	"dashboard.devices.height": {
+		text: "Height (mm)",
+		note: "Device editor: a tablet's full height in millimeters."
+	},
+	"dashboard.devices.imported": {
+		text: "Imported from OpenTabletDriver ({path}). Edits stay until OTD changes this file.",
+		note: "Device editor, on a tablet from the OpenTabletDriver import; {path} is its file, shown as code."
+	},
+	"dashboard.devices.wait_for_image": {
+		text: "Wait for the background removal to finish.",
+		note: "Error toast when saving a device while its image is still being cleaned."
+	},
+	"dashboard.devices.needs_name": {
+		text: "Give the device a name.",
+		note: "Error toast when saving a device with an empty name."
+	},
+	"dashboard.devices.bad_width": {
+		text: "Width must be a positive number.",
+		note: "Error toast when a tablet's width isn't a number above 0."
+	},
+	"dashboard.devices.bad_height": {
+		text: "Height must be a positive number.",
+		note: "Error toast when a tablet's height isn't a number above 0."
+	},
+
+	// --- Devices: image ---
+	"dashboard.devices.image": {
+		text: "Image",
+		note: "Device editor: heading of the device's photo."
+	},
+	"dashboard.devices.image_hint": {
+		text: "Drop a file anywhere to set it",
+		note: "Under the Image heading."
+	},
+	"dashboard.devices.drop_image": {
+		text: "Drop an image for {name}",
+		note: "Shown over the page while dragging a file onto it; {name} is the device."
+	},
+	"dashboard.devices.drop_image_unnamed": {
+		text: "Drop an image for this device",
+		note: "The same, while the device has no name."
+	},
+	"dashboard.devices.replace_image": {
+		text: "Replace",
+		note: "Button that picks a new image for a device that has one."
+	},
+	"dashboard.devices.add_image": { text: "Add image", note: "Button that picks a device's image." },
+	"dashboard.devices.no_image": {
+		text: "No image yet. The type icon is shown instead.",
+		note: "Device editor when the device has no image."
+	},
+	"dashboard.devices.kept_original": {
+		text: "{error}. Kept the original.",
+		note: "Error toast when the background removal failed; {error} says why."
+	},
+	"dashboard.devices.remove_bg": {
+		text: "Remove white background",
+		note: "Switch under a picked device photo."
+	},
+	"dashboard.devices.remove_bg_hint": {
+		text: "Works on white or near-white product photos. White parts touching the background get removed too, so check the preview.",
+		note: "Under 'Remove white background'."
+	},
+	"dashboard.devices.adjust": {
+		text: "Adjust",
+		note: "Fold-out with the background removal's settings."
+	},
+	"dashboard.devices.tolerance": {
+		text: "Tolerance",
+		note: "Slider: how far from white still counts as background."
+	},
+	"dashboard.devices.tolerance_hint": {
+		text: "Raise it to remove a light shadow touching the device. Too high eats light parts.",
+		note: "Under the Tolerance slider."
+	},
+	"dashboard.devices.margin": {
+		text: "Margin",
+		note: "Slider: empty space kept around the device, in pixels."
+	},
+	"dashboard.devices.edge": {
+		text: "Edge cleanup",
+		note: "Slider: how many pixels of the device's edge are cleaned of white."
+	},
+	"dashboard.devices.remove_shadow": {
+		text: "Remove shadow",
+		note: "Switch: keep only the biggest piece of the photo."
+	},
+	"dashboard.devices.remove_shadow_hint": {
+		text: "Keeps only the biggest piece. Turn off if a separate part goes missing.",
+		note: "Under 'Remove shadow'."
+	},
+	"dashboard.devices.removing_bg": {
+		text: "Removing background…",
+		note: "Over the device photo while the background is being removed."
+	},
+	"dashboard.devices.all_white": {
+		text: "The image looks all white",
+		note: "Why the background removal failed: nothing but white was found."
+	},
+	"dashboard.devices.too_big": {
+		text: "The cleaned image is over 8MB even compressed",
+		note: "Why the background removal failed: the result is too big to upload."
+	},
+	"dashboard.devices.unreadable": {
+		text: "Couldn't read that image",
+		note: "Why the background removal failed: the file isn't an image the browser can open."
 	}
 } as const satisfies Record<string, Entry>;

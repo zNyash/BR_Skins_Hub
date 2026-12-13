@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from "$lib/i18n/t.svelte";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import { resolve } from "$app/paths";
@@ -36,7 +36,8 @@
 		q
 	);
 
-	const sync = $derived(syncSummary(data.device_sync, Date.now()));
+	const summary = (run: typeof data.device_sync) => syncSummary(run, Date.now(), t, locale());
+	const sync = $derived(summary(data.device_sync));
 
 	// The chips count over the whole list, whatever the search says.
 	const chips = $derived(
@@ -66,12 +67,12 @@
 				await invalidate("app:devices");
 				const run = data.device_sync;
 				if (run && run.ran_at !== ranBefore) {
-					if (run.ok) toast.success(syncSummary(run, Date.now()).text);
-					else toast.error(syncSummary(run, Date.now()).text);
+					if (run.ok) toast.success(summary(run).text);
+					else toast.error(summary(run).text);
 					return;
 				}
 			}
-			toast.error("The sync is taking longer than usual. Check back in a few minutes.");
+			toast.error(t("dashboard.devices.sync_slow"));
 		} catch (e) {
 			toast.error((e as Error).message);
 		} finally {
@@ -112,7 +113,7 @@
 					{#if q.value.trim()}
 						<SearchEmpty noun="devices" query={q.value} onclear={() => (q.value = "")} />
 					{:else}
-						<p class="p-4 text-center text-body text-text-muted">No devices yet.</p>
+						<p class="p-4 text-center text-body text-text-muted">{t("dashboard.devices.empty")}</p>
 					{/if}
 				</li>
 			{/each}
@@ -126,15 +127,15 @@
 {#snippet header()}
 	<div class="flex shrink-0 flex-col gap-3">
 		<div class="flex items-center justify-between gap-3">
-			<h1 class="text-page-title">Devices</h1>
+			<h1 class="text-page-title">{t("dashboard.section.devices")}</h1>
 			<div class="flex items-center gap-2">
 				<Button variant="secondary" onclick={syncNow} disabled={syncing}>
 					<Icon name="refresh-cw" class={syncing ? "animate-spin" : ""} />
-					Sync now
+					{t("dashboard.devices.sync_now")}
 				</Button>
 				<Button onclick={openCreator}>
 					<Icon name="plus" />
-					New
+					{t("dashboard.new")}
 				</Button>
 			</div>
 		</div>
@@ -144,9 +145,13 @@
 		>
 			{sync.text}
 		</p>
-		<SearchToolbar list={listQuery} placeholder="Search devices" total={data.devices.length}>
+		<SearchToolbar
+			list={listQuery}
+			placeholder={t("dashboard.devices.search")}
+			total={data.devices.length}
+		>
 			<FilterChips
-				label="Filter devices"
+				label={t("dashboard.devices.filter")}
 				{chips}
 				value={chipValue(q.value, "type", chipIds)}
 				total={data.devices.length}

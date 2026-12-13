@@ -1,3 +1,4 @@
+import { english, type Translate } from "$lib/i18n/english";
 import type { DeviceType } from "$convex/validators";
 import type { Device } from "$lib/types";
 import type { ImageItem } from "../../skin-images";
@@ -30,13 +31,17 @@ export function draftChanged(draft: DeviceDraft, base: DeviceDraft): boolean {
 const DECIMAL = /^\d+(\.\d+)?$/;
 const badSize = (s: string) => s.trim() !== "" && !(DECIMAL.test(s.trim()) && Number(s) > 0);
 
-export function draftError(draft: DeviceDraft, imageBusy = false): string | null {
+export function draftError(
+	draft: DeviceDraft,
+	imageBusy = false,
+	t: Translate = english
+): string | null {
 	// Saving now would upload the uncleaned image and drop the cleaned one when it lands.
-	if (imageBusy) return "Wait for the background removal to finish.";
-	if (draft.name.trim() === "") return "Give the device a name.";
+	if (imageBusy) return t("dashboard.devices.wait_for_image");
+	if (draft.name.trim() === "") return t("dashboard.devices.needs_name");
 	if (draft.type !== "tablet") return null;
-	if (badSize(draft.full_w)) return "Width must be a positive number.";
-	if (badSize(draft.full_h)) return "Height must be a positive number.";
+	if (badSize(draft.full_w)) return t("dashboard.devices.bad_width");
+	if (badSize(draft.full_h)) return t("dashboard.devices.bad_height");
 	return null;
 }
 

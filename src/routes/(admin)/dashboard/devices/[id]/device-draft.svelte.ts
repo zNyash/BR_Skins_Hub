@@ -47,7 +47,7 @@ export function createDeviceDraft(device: () => Device, isImageBusy: () => boole
 	return createDraft<DeviceDraft>({
 		loaded: () => snapshotFromDevice(device()),
 		isChanged: draftChanged,
-		problem: (draft) => draftError(draft, isImageBusy()),
+		problem: (draft) => draftError(draft, isImageBusy(), t),
 		send: async (draft, _base, report) => {
 			const image_url = await uploadPendingImage(draft, report);
 			report({ label: "profile.unsaved.saving", percent: null });
@@ -57,7 +57,9 @@ export function createDeviceDraft(device: () => Device, isImageBusy: () => boole
 			});
 		},
 		reload: () => invalidate("app:devices"),
-		savedMessage: "Device saved",
+		get savedMessage() {
+			return t("dashboard.devices.saved");
+		},
 		release: (draft) => revokePreviews([draft.image])
 	});
 }

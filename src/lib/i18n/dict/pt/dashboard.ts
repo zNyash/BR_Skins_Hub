@@ -274,5 +274,52 @@ export default {
 	"dashboard.skins.drop_images_unnamed": "Solte imagens pra adicionar a esta skin",
 	"dashboard.skins.image_alt": "Imagem {n}",
 	"dashboard.skins.remove_image": "Remover imagem {n}",
-	"dashboard.skins.thumbnail": "Miniatura"
+	"dashboard.skins.thumbnail": "Miniatura",
+
+	// --- Devices ---
+	"dashboard.devices.empty": "Nenhum dispositivo ainda.",
+	"dashboard.devices.search": "Buscar dispositivos",
+	"dashboard.devices.filter": "Filtrar dispositivos",
+	"dashboard.devices.select": "Escolha um dispositivo",
+	"dashboard.devices.gone": "Esse dispositivo não existe mais",
+	"dashboard.devices.back": "Voltar pros dispositivos",
+	"dashboard.devices.sync_now": "Sincronizar agora",
+	"dashboard.devices.sync_slow":
+		"A sincronização está demorando mais que o normal. Volte daqui a alguns minutos.",
+	"dashboard.devices.deleted": "Dispositivo excluído",
+	"dashboard.devices.saved": "Dispositivo salvo",
+	"dashboard.devices.width": "Largura (mm)",
+	"dashboard.devices.height": "Altura (mm)",
+	"dashboard.devices.imported":
+		"Importado do OpenTabletDriver ({path}). As edições ficam até o OTD mudar esse arquivo.",
+	"dashboard.devices.wait_for_image": "Espere a remoção do fundo terminar.",
+	"dashboard.devices.needs_name": "Dê um nome pro dispositivo.",
+	"dashboard.devices.bad_width": "A largura precisa ser um número positivo.",
+	"dashboard.devices.bad_height": "A altura precisa ser um número positivo.",
+
+	// --- Devices: image ---
+	"dashboard.devices.image": "Imagem",
+	"dashboard.devices.image_hint": "Solte um arquivo em qualquer lugar pra usar",
+	"dashboard.devices.drop_image": "Solte uma imagem pra {name}",
+	"dashboard.devices.drop_image_unnamed": "Solte uma imagem pra este dispositivo",
+	"dashboard.devices.replace_image": "Trocar",
+	"dashboard.devices.add_image": "Adicionar imagem",
+	"dashboard.devices.no_image": "Nenhuma imagem ainda. O ícone do tipo aparece no lugar.",
+	"dashboard.devices.kept_original": "{error}. Mantive a original.",
+	"dashboard.devices.remove_bg": "Remover fundo branco",
+	"dashboard.devices.remove_bg_hint":
+		"Funciona com fotos de produto em fundo branco ou quase branco. Partes brancas encostando no fundo também somem, então confira a prévia.",
+	"dashboard.devices.adjust": "Ajustar",
+	"dashboard.devices.tolerance": "Tolerância",
+	"dashboard.devices.tolerance_hint":
+		"Aumente pra tirar uma sombra clara encostando no dispositivo. Alto demais come as partes claras.",
+	"dashboard.devices.margin": "Margem",
+	"dashboard.devices.edge": "Limpeza da borda",
+	"dashboard.devices.remove_shadow": "Remover sombra",
+	"dashboard.devices.remove_shadow_hint":
+		"Mantém só o maior pedaço. Desligue se uma parte separada sumir.",
+	"dashboard.devices.removing_bg": "Removendo o fundo…",
+	"dashboard.devices.all_white": "A imagem parece toda branca",
+	"dashboard.devices.too_big": "A imagem limpa passa de 8MB mesmo comprimida",
+	"dashboard.devices.unreadable": "Não deu pra ler essa imagem"
 } satisfies Partial<Record<keyof typeof enDashboard, string>>;
