@@ -14,6 +14,7 @@
 	import { invalidate } from "$app/navigation";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
 	import { provideGuard } from "$lib/unsaved/context.svelte";
+	import { rememberEditMode } from "./edit-mode";
 
 	let { data } = $props();
 
@@ -21,7 +22,12 @@
 	provideGuard({
 		tabSwitchKeepsDrafts: false,
 		reload: () => invalidate(`app:player:${data.player.osu_id}`),
-		savedMessage: "Profile saved"
+		savedMessage: "Profile saved",
+		// Saved: back to the visitor view, so the player sees the result (and stays there next visit).
+		onSaved: () => {
+			editing = false;
+			rememberEditMode(false);
+		}
 	});
 
 	// svelte-ignore state_referenced_locally

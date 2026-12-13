@@ -22,6 +22,8 @@ export type GuardOptions = {
 	tabSwitchKeepsDrafts: boolean;
 	reload?: () => Promise<unknown>;
 	savedMessage?: string;
+	/** After a save where every editor succeeded (e.g. the profile switches Edit off). */
+	onSaved?: () => void;
 	confirm: () => Promise<boolean>;
 	redo: (to: URL, tabSwitch: boolean) => Promise<void>;
 };
@@ -134,7 +136,9 @@ export function createUnsavedGuard(options: GuardOptions) {
 				// what it stored instead of keeping what was typed.
 				await tick();
 				pending.filter((_, i) => results[i].status === "fulfilled").forEach((e) => e.reset());
-				if (failed.length === 0 && options.savedMessage) toast.success(options.savedMessage);
+				if (failed.length > 0) return;
+				if (options.savedMessage) toast.success(options.savedMessage);
+				options.onSaved?.();
 			} finally {
 				saving = false;
 			}

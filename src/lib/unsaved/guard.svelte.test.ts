@@ -219,6 +219,29 @@ describe("save and reset", () => {
 		expect(toast.success).toHaveBeenCalledWith("Profile saved");
 	});
 
+	it("calls onSaved once after every dirty editor saved", async () => {
+		const order: string[] = [];
+		const reload = vi.fn(async () => void order.push("reload"));
+		const onSaved = vi.fn(() => void order.push("saved"));
+		const g = guard({ reload, onSaved });
+		g.add(editor());
+		g.add(editor());
+		await g.save();
+		expect(onSaved).toHaveBeenCalledTimes(1);
+		expect(order).toEqual(["reload", "saved"]);
+	});
+
+	it("doesn't call onSaved when any editor failed", async () => {
+		const onSaved = vi.fn();
+		const g = guard({ reload: async () => {}, onSaved });
+		const failed = editor({ save: async () => Promise.reject(new Error("nope")) });
+		g.add(failed);
+		g.add(editor());
+		await g.save();
+		expect(onSaved).not.toHaveBeenCalled();
+		expect(g.dirty).toBe(true);
+	});
+
 	it("after the reload, editors that saved take what the server stored", async () => {
 		const order: string[] = [];
 		const reload = vi.fn(async () => void order.push("reload"));

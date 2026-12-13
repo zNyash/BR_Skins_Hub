@@ -13,7 +13,7 @@ export const UNSAVED_GUARD = Symbol("unsaved-guard");
 
 // Call while the page's component initializes; its editors and bar find the guard below it.
 export function provideGuard(
-	options: Pick<GuardOptions, "tabSwitchKeepsDrafts" | "reload" | "savedMessage">
+	options: Pick<GuardOptions, "tabSwitchKeepsDrafts" | "reload" | "savedMessage" | "onSaved">
 ): UnsavedGuard {
 	const guard = createUnsavedGuard({
 		...options,
