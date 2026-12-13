@@ -33,10 +33,3 @@ export function topmostCard(): HTMLElement | null {
 	const cards = document.querySelectorAll<HTMLElement>("[data-card]");
 	return [...cards].find((card) => card.getBoundingClientRect().bottom > 0) ?? null;
 }
-
-/** The first thing to type in inside an editor: skips the hidden file input and buttons. */
-export function firstField(el: HTMLElement): HTMLElement | null {
-	return el.querySelector<HTMLElement>(
-		'input:not([type="file"]):not([type="hidden"]), [role="combobox"]'
-	);
-}

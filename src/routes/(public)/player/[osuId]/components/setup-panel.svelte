@@ -38,18 +38,8 @@
 
 	// With Edit on, every card with data is its editor, in its own spot and width; an empty card
 	// shows its "Add …" prompt, which opens its editor until Edit goes off. Edit off is the
-	// visitor view, plus a faint pencil on hover for whoever can edit (it switches Edit on).
-	let {
-		player,
-		canEdit,
-		editing,
-		onPencil
-	}: {
-		player: PlayerWithSkins;
-		canEdit: boolean;
-		editing: boolean;
-		onPencil: (card: CardId) => void;
-	} = $props();
+	// visitor view.
+	let { player, editing }: { player: PlayerWithSkins; editing: boolean } = $props();
 
 	const setup = $derived(displaySetup(player.setup ?? {}, player.devices));
 	// Editors get every card (empty ones offer to add data); visitors only the ones with data.
@@ -161,8 +151,6 @@
 				image={imageOf(id)}
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}
-				canEdit={canEdit && !editing}
-				onEdit={() => onPencil(id)}
 				badge={id === "keyboard" ? rtBadge : undefined}
 				class="flex-1"
 			>

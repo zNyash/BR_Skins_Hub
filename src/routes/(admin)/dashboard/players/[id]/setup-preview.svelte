@@ -109,8 +109,6 @@
 				title={info.title}
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}
-				canEdit={false}
-				onEdit={() => {}}
 				badge={id === "keyboard" ? rtBadge : undefined}
 				class={SHAPE_CLASS[shape]}
 			>

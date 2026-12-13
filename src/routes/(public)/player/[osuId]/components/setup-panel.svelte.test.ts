@@ -25,7 +25,7 @@ function mount(editing: boolean) {
 		redo: async () => {}
 	});
 	const screen = render(SetupPanel, {
-		props: { player, canEdit: true, editing, onPencil: () => {} },
+		props: { player, editing },
 		context: new Map([[UNSAVED_GUARD, guard]])
 	});
 	return { guard, ...screen };
@@ -60,17 +60,9 @@ describe("SetupPanel in place", () => {
 		const { rerender } = mount(true);
 		await page.getByRole("button", { name: "Add keyboard…" }).click();
 		await expect.element(page.getByRole("heading", { name: "Keyboard" })).toBeVisible();
-		await rerender({ player, canEdit: true, editing: false, onPencil: () => {} });
+		await rerender({ player, editing: false });
 		await expect.element(page.getByRole("heading", { name: "Keyboard" })).not.toBeInTheDocument();
 		await expect.element(page.getByLabelText("DPI")).not.toBeInTheDocument();
-	});
-
-	it("an empty card has no pencil while Edit is on", async () => {
-		mount(true);
-		await expect.element(page.getByRole("button", { name: "Add keyboard…" })).toBeVisible();
-		await expect
-			.element(page.getByRole("button", { name: "Edit keyboard" }))
-			.not.toBeInTheDocument();
 	});
 
 	it("clearing the main-input mouse also clears main input", async () => {
@@ -82,7 +74,7 @@ describe("SetupPanel in place", () => {
 			redo: async () => {}
 		});
 		render(SetupPanel, {
-			props: { player: main, canEdit: true, editing: true, onPencil: () => {} },
+			props: { player: main, editing: true },
 			context: new Map([[UNSAVED_GUARD, guard]])
 		});
 		await page.getByRole("button", { name: "Clear" }).click();

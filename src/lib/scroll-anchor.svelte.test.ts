@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { firstField, keepInPlace, topmostCard } from "./scroll-anchor";
+import { keepInPlace, topmostCard } from "./scroll-anchor";
 
 afterEach(() => {
 	document.body.innerHTML = "";
@@ -27,24 +27,5 @@ describe("keepInPlace", () => {
 		const screenTop = b.getBoundingClientRect().top;
 		await keepInPlace(topmostCard, () => (a.style.height = "600px"));
 		expect(Math.round(b.getBoundingClientRect().top)).toBe(Math.round(screenTop));
-	});
-});
-
-describe("firstField", () => {
-	it("skips the hidden file input", () => {
-		document.body.innerHTML = `<section>
-			<input type="file" class="hidden" style="display:none">
-			<button type="button">Change</button>
-			<input id="size" type="number">
-		</section>`;
-		expect(firstField(document.querySelector("section")!)?.id).toBe("size");
-	});
-
-	it("takes a device picker's combobox when it comes first", () => {
-		document.body.innerHTML = `<section>
-			<input id="model" role="combobox">
-			<input id="dpi" type="number">
-		</section>`;
-		expect(firstField(document.querySelector("section")!)?.id).toBe("model");
 	});
 });

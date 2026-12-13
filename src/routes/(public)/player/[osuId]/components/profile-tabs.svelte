@@ -7,8 +7,8 @@
 	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "@brskins/ui/sortable";
 	import { request } from "$lib/api";
 	import { cn } from "@brskins/ui/utils";
-	import { firstField, keepInPlace, topmostCard } from "$lib/scroll-anchor";
-	import { hasSetup, type CardId } from "$lib/setup/setup";
+	import { keepInPlace, topmostCard } from "$lib/scroll-anchor";
+	import { hasSetup } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
 	import * as Tabs from "@brskins/ui/primitives/tabs";
@@ -116,14 +116,6 @@
 			rememberEditMode(on);
 		});
 		return true;
-	}
-
-	// The pencil on a card, with Edit off: Edit on, that card stays put and its first field is ready.
-	async function editCard(card: CardId) {
-		const find = () => document.querySelector<HTMLElement>(`[data-card="${card}"]`);
-		if (!(await setEditing(true, find))) return;
-		const editor = find();
-		if (editor) firstField(editor)?.focus();
 	}
 
 	// The bar shows only the visible tabs, but the stored order has all of them.
@@ -274,7 +266,7 @@
 	{:else if active === "about"}
 		<AboutPanel {player} editable={ownerEditing} />
 	{:else if active === "setup"}
-		<SetupPanel {player} {canEdit} editing={editorEditing} onPencil={editCard} />
+		<SetupPanel {player} editing={editorEditing} />
 	{:else if active === "settings"}
 		<SettingsTab {player} {order} {visible} onReorder={reorder} />
 	{/if}
