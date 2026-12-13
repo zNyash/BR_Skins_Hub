@@ -4,11 +4,8 @@ import type { Translate } from "$lib/i18n/english";
 
 export type { Translate };
 
-/**
- * Words the search panel shows: a dictionary key, a key with its params, or plain text (shown as
- * is: a key that isn't in the dictionary reads as itself).
- */
-export type Text = TKey | (string & {}) | { key: TKey; params: Record<string, string | number> };
+/** Words the search panel shows: a dictionary key, or a key with its params. */
+export type Text = TKey | { key: TKey; params: Record<string, string | number> };
 
 /** `eq` = `key:value`; the rest are `key:word(value)`. */
 export type Compare = "eq" | "before" | "after" | "over" | "under";

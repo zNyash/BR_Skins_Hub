@@ -96,6 +96,8 @@ export default {
 	"public.search.fewest_first": "menores primeiro",
 	"public.search.first_to_last": "do primeiro ao último",
 	"public.search.last_to_first": "do último ao primeiro",
+	"public.search.a_to_z": "A–Z",
+	"public.search.z_to_a": "Z–A",
 	"public.search.field.updated": "Quando mudou pela última vez",
 	"public.search.field.added": "Quando o jogador entrou no hub",
 	"public.search.field.uploaded": "Quando a skin foi adicionada",

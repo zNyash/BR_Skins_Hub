@@ -1,11 +1,10 @@
-import type { TKey } from "$lib/i18n/dict";
 import { english } from "$lib/i18n/english";
 import { tokenAt } from "./parse";
 import type { Dir, ListConfig, Sort, Text, Translate } from "./types";
 
 /** A config's `Text` in the visitor's language. */
 export function say(t: Translate, text: Text): string {
-	return typeof text === "string" ? t(text as TKey) : t(text.key, text.params);
+	return typeof text === "string" ? t(text) : t(text.key, text.params);
 }
 
 /**

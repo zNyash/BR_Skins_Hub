@@ -57,7 +57,7 @@ const byName = {
 	key: "name",
 	label: "public.sort.name",
 	dir: "asc",
-	words: { asc: "A–Z", desc: "Z–A" },
+	words: { asc: "public.search.a_to_z", desc: "public.search.z_to_a" },
 	compare: (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
 } satisfies Sort<{ name: string }>;
 
@@ -154,7 +154,7 @@ const SETUP_KINDS = CARD_IDS.map((id) => ({
 // Players use a tablet or a mouse, rarely both, so either one completes the setup.
 const FULL_SETUP = {
 	value: "full",
-	label: "public.search.has.setup_full",
+	label: "public.search.has.setup_full" as const,
 	test: (p: Doc<"players">) => {
 		const cards = presentCards(p.setup);
 		const rest = CARD_IDS.filter((id) => id !== "tablet" && id !== "mouse");

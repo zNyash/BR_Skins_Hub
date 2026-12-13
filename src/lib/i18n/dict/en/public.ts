@@ -328,6 +328,14 @@ export default {
 		text: "last to first",
 		note: "Search suggestion: the player's own skin order, reversed."
 	},
+	"public.search.a_to_z": {
+		text: "A–Z",
+		note: "Search suggestion: sort by name in alphabetical order."
+	},
+	"public.search.z_to_a": {
+		text: "Z–A",
+		note: "Search suggestion: sort by name in reverse alphabetical order."
+	},
 	"public.search.field.updated": {
 		text: "When it last changed",
 		note: "Search suggestion: what the 'updated:' filter matches."
