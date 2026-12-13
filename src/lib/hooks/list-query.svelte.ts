@@ -48,6 +48,7 @@ export function useListQuery<T, C = void>(
 const updatedAt = (d: Timestamps) => d.updated_at ?? d._creationTime;
 
 const NEWEST = { asc: "oldest first", desc: "newest first" };
+const MOST = { asc: "fewest first", desc: "most first" };
 
 const byName = {
 	key: "name",
@@ -78,9 +79,34 @@ const byDownloads = {
 	key: "downloads",
 	label: "Downloads",
 	dir: "desc",
-	words: { asc: "fewest first", desc: "most first" },
+	words: MOST,
 	compare: (a: Doc<"skins">, b: Doc<"skins">) => a.download_count - b.download_count
 } satisfies Sort<Doc<"skins">>;
+
+const byViews = {
+	key: "views",
+	label: "Views",
+	dir: "desc",
+	words: MOST,
+	compare: (a: { views?: number }, b: { views?: number }) => (a.views ?? 0) - (b.views ?? 0)
+} satisfies Sort<{ views?: number }>;
+
+const bySkins = {
+	key: "skins",
+	label: "Skins",
+	dir: "desc",
+	words: MOST,
+	compare: (a: { skin_count: number }, b: { skin_count: number }) => a.skin_count - b.skin_count
+} satisfies Sort<{ skin_count: number }>;
+
+const byPlayers = {
+	key: "players",
+	label: "Players",
+	dir: "desc",
+	words: MOST,
+	compare: (a: { players?: readonly unknown[] }, b: { players?: readonly unknown[] }) =>
+		(a.players?.length ?? 0) - (b.players?.length ?? 0)
+} satisfies Sort<{ players?: readonly unknown[] }>;
 
 const byCustom = {
 	key: "custom",
@@ -186,7 +212,7 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 		tagField,
 		playerHas
 	],
-	sorts: [byName, byCreated("added", "Added"), byUpdated],
+	sorts: [byName, byCreated("added", "Added"), byUpdated, byViews],
 	defaultSort: "name",
 	href: (p) => playerPath(p.osu_id),
 	caption: (p, text) => {
@@ -229,10 +255,17 @@ export const SKIN_LIST: ListConfig<Doc<"skins">> = {
 	}
 };
 
-/** `/skins`: its skins carry their players, so `has:players` works there. */
+/** `/skins`: its skins carry their players, so `has:players` and `sort:players` work there. */
 export const PUBLIC_SKIN_LIST: ListConfig<Doc<"skins"> & { players?: readonly unknown[] }> = {
 	...SKIN_LIST,
-	fields: [...SKIN_LIST.fields, SKIN_HAS]
+	fields: [...SKIN_LIST.fields, SKIN_HAS],
+	sorts: [...SKIN_LIST.sorts, byPlayers]
+};
+
+/** The players page: each player comes with their skin count, so `sort:skins` works there. */
+export const PUBLIC_PLAYER_LIST: ListConfig<Doc<"players"> & { skin_count: number }> = {
+	...PLAYER_LIST,
+	sorts: [...PLAYER_LIST.sorts, bySkins]
 };
 
 export const PLAYER_SKIN_LIST: ListConfig<PlayerSkin> = {

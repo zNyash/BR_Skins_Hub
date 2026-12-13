@@ -8,6 +8,7 @@ import {
 	DEVICE_LIST,
 	PLAYER_LIST,
 	PLAYER_SKIN_LIST,
+	PUBLIC_PLAYER_LIST,
 	PUBLIC_SKIN_LIST,
 	SKIN_LIST
 } from "./list-query.svelte";
@@ -24,6 +25,36 @@ const skin = (over: Partial<Doc<"skins">>) =>
 		preview_images: [],
 		...over
 	}) as Doc<"skins">;
+
+describe("count sorts", () => {
+	const names = <T extends { name: string }>(r: T[]) => r.map((x) => x.name);
+
+	it("sorts players by views and by skins, most first", () => {
+		const list = [
+			{ ...player({ name: "a", views: 5 }), skin_count: 1 },
+			{ ...player({ name: "b" }), skin_count: 7 },
+			{ ...player({ name: "c", views: 9 }), skin_count: 3 }
+		];
+		const by = (text: string) =>
+			names(applyQuery(list, parseQuery(text, PUBLIC_PLAYER_LIST), PUBLIC_PLAYER_LIST, undefined));
+		expect(by("sort:views")).toEqual(["c", "a", "b"]);
+		expect(by("sort:skins")).toEqual(["b", "c", "a"]);
+		expect(by("sort:skins-asc")).toEqual(["a", "c", "b"]);
+	});
+
+	it("sorts skins by how many players use them", () => {
+		const list = [
+			{ ...skin({ name: "x" }), players: [1] },
+			{ ...skin({ name: "y" }), players: [1, 2, 3] },
+			{ ...skin({ name: "z" }) }
+		];
+		expect(
+			names(
+				applyQuery(list, parseQuery("sort:players", PUBLIC_SKIN_LIST), PUBLIC_SKIN_LIST, undefined)
+			)
+		).toEqual(["y", "x", "z"]);
+	});
+});
 
 describe("default sorts", () => {
 	it("PLAYER_SKIN_LIST defaults to custom ascending", () => {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { playerPath } from "$lib/paths";
-	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
+	import { PUBLIC_PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
 	import { CARD_IDS, CARD_INFO, presentCards } from "$lib/setup/setup";
 	import { Icon } from "@brskins/ui/icon";
@@ -17,7 +17,7 @@
 	let { data } = $props();
 
 	const q = useUrlQuery();
-	const players = useListQuery(() => data.players, PLAYER_LIST, q);
+	const players = useListQuery(() => data.players, PUBLIC_PLAYER_LIST, q);
 	const active = $derived(recentlyActive(data.players));
 </script>
 
