@@ -62,7 +62,8 @@ describe("readSessionFromRequest", () => {
 });
 
 describe("assertPermissionPage", () => {
-	const redirectTarget = (locals: App.Locals) => {
+	const redirectTarget = (user: App.Locals["user"]) => {
+		const locals = { user } as App.Locals;
 		try {
 			assertPermissionPage(locals, "dashboard.home");
 		} catch (e) {
@@ -73,15 +74,15 @@ describe("assertPermissionPage", () => {
 	};
 
 	it("sends visitors without a session to the login", () => {
-		expect(redirectTarget({ user: null })).toBe("/auth/login");
+		expect(redirectTarget(null)).toBe("/auth/login");
 	});
 
 	it("sends people without the permission to the home page", () => {
-		expect(redirectTarget({ user: { osu_id: 1, role: null } })).toBe("/");
+		expect(redirectTarget({ osu_id: 1, role: null, translator: false })).toBe("/");
 	});
 
 	it("lets staff with the permission through", () => {
-		expect(redirectTarget({ user: { osu_id: 1, role: "moderator" } })).toBeNull();
+		expect(redirectTarget({ osu_id: 1, role: "moderator", translator: false })).toBeNull();
 	});
 });
 
@@ -101,12 +102,12 @@ describe("requirePermission", () => {
 
 	it("is 401 without a login, 403 without the permission", () => {
 		expect(status(null, "content.edit")).toBe(401);
-		expect(status({ osu_id: 1, role: "moderator" }, "content.edit")).toBe(403);
+		expect(status({ osu_id: 1, role: "moderator", translator: false }, "content.edit")).toBe(403);
 	});
 
 	it("lets the right role through", () => {
-		expect(status({ osu_id: 1, role: "admin" }, "content.edit")).toBe(200);
-		expect(status({ osu_id: 1, role: "admin" }, "badges.give")).toBe(403);
-		expect(status({ osu_id: 1, role: "owner" }, "badges.give")).toBe(200);
+		expect(status({ osu_id: 1, role: "admin", translator: false }, "content.edit")).toBe(200);
+		expect(status({ osu_id: 1, role: "admin", translator: false }, "badges.give")).toBe(403);
+		expect(status({ osu_id: 1, role: "owner", translator: false }, "badges.give")).toBe(200);
 	});
 });

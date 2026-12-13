@@ -7,8 +7,8 @@ import { env } from "$env/dynamic/private";
 import { can, ownerOsuId, type Permission, type Role } from "$convex/lib/roles";
 
 type SessionUser = { osu_id: number };
-/** The signed-in person: the session's osu! id plus the role hooks.server.ts looked up. */
-export type LocalUser = SessionUser & { role: Role | null };
+/** The signed-in person: the session's osu! id plus the role and Translator badge hooks.server.ts looked up. */
+export type LocalUser = SessionUser & { role: Role | null; translator: boolean };
 
 // --- Session cookie ---
 /** `__Host-` makes browsers only accept it from this exact host, over https, for the whole site. */
@@ -73,16 +73,16 @@ export function requireUser(event: RequestEvent): LocalUser {
 /** API routes: 401 without a login, 403 without the permission. Convex checks again. */
 export function requirePermission(event: RequestEvent, permission: Permission): LocalUser {
 	const user = requireUser(event);
-	if (!can(user.role, permission)) error(403, "You don't have access");
+	if (!can(user.role, permission, user.translator)) error(403, "You don't have access");
 	return user;
 }
 
 export function hasPermission(locals: App.Locals, permission: Permission): boolean {
-	return can(locals.user?.role, permission);
+	return can(locals.user?.role, permission, locals.user?.translator);
 }
 
 /** Pages: the login page without a session, home without the permission. */
 export function assertPermissionPage(locals: App.Locals, permission: Permission): void {
 	if (!locals.user) redirect(302, "/auth/login");
-	if (!can(locals.user.role, permission)) redirect(302, "/");
+	if (!can(locals.user.role, permission, locals.user.translator)) redirect(302, "/");
 }

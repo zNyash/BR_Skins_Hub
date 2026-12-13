@@ -6,7 +6,10 @@ import { handle, handleError } from "./hooks.server";
 const env = vi.hoisted(() => ({ dev: false }));
 vi.mock("$app/environment", () => env);
 // The role comes from Convex; here every signed-in person is a moderator.
-vi.mock("$lib/server/convex", () => ({ queryAsServer: vi.fn(async () => "moderator") }));
+vi.mock("$lib/server/convex", () => ({
+	queryAsServer: vi.fn(async () => ({ role: "moderator", translator: false, locale: null })),
+	convex: { query: vi.fn(async () => []) }
+}));
 
 const event = { request: { method: "GET" }, url: new URL("http://localhost/nope") } as RequestEvent;
 
@@ -44,6 +47,7 @@ describe("handle", () => {
 		const locals = {} as App.Locals;
 		const event = {
 			cookies: { get: (name: string) => cookies[name] },
+			request: { headers: new Headers() },
 			locals
 		} as unknown as RequestEvent;
 		await handle({ event, resolve: async () => new Response() });
@@ -52,7 +56,11 @@ describe("handle", () => {
 
 	it("signs in from the session cookie", async () => {
 		const token = await createSessionToken({ osu_id: 7 });
-		expect(await userFor({ "__Host-session": token })).toEqual({ osu_id: 7, role: "moderator" });
+		expect(await userFor({ "__Host-session": token })).toEqual({
+			osu_id: 7,
+			role: "moderator",
+			translator: false
+		});
 	});
 
 	it("treats a cookie under the old name as logged out", async () => {
@@ -65,13 +73,21 @@ describe("handle", () => {
 
 		it("acts as the Owner without a session", async () => {
 			env.dev = true;
-			expect(await userFor({})).toEqual({ osu_id: expect.any(Number), role: "moderator" });
+			expect(await userFor({})).toEqual({
+				osu_id: expect.any(Number),
+				role: "moderator",
+				translator: false
+			});
 		});
 
 		it("still prefers a real session", async () => {
 			env.dev = true;
 			const token = await createSessionToken({ osu_id: 7 });
-			expect(await userFor({ "__Host-session": token })).toEqual({ osu_id: 7, role: "moderator" });
+			expect(await userFor({ "__Host-session": token })).toEqual({
+				osu_id: 7,
+				role: "moderator",
+				translator: false
+			});
 		});
 	});
 });

@@ -27,6 +27,7 @@ function callback(query: string, cookies: Record<string, string>) {
 	const deleted = new Map<string, { secure?: boolean }>();
 	const event = {
 		url: new URL(`https://brskins.com/auth/callback?${query}`),
+		locals: { locale: "en" },
 		cookies: {
 			get: (name: string) => jar.get(name),
 			set: (name: string, value: string) => jar.set(name, value),
