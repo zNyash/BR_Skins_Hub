@@ -56,6 +56,7 @@ export const FIELDS: Record<Exclude<CardId, "pc">, Field[]> = {
 	]
 };
 export const PC_FIELDS: Field[] = [
+	{ key: "os", label: "Operating system", wide: true },
 	{ key: "cpu", label: "CPU" },
 	{ key: "gpu", label: "GPU" },
 	{ key: "motherboard", label: "Motherboard" },

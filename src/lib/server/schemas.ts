@@ -219,6 +219,7 @@ export const setupPatch = v.strictObject({
 	),
 	pc: v.nullish(
 		v.object({
+			os: setupText,
 			cpu: setupText,
 			gpu: setupText,
 			motherboard: setupText,

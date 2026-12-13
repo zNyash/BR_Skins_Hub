@@ -237,7 +237,7 @@
 				{:else if id === "pc" && setup.pc}
 					{@const pc = setup.pc}
 					<dl class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-6 gap-y-4">
-						{#each [["CPU", pc.cpu], ["GPU", pc.gpu], ["Motherboard", pc.motherboard], ["RAM", pc.ram], ["Cooler", pc.cooler]] as [label, value] (label)}
+						{#each [["Operating system", pc.os], ["CPU", pc.cpu], ["GPU", pc.gpu], ["Motherboard", pc.motherboard], ["RAM", pc.ram], ["Cooler", pc.cooler]] as [label, value] (label)}
 							{#if value}
 								<div class="flex flex-col gap-1">
 									<dt class="text-label text-text-muted">{label}</dt>

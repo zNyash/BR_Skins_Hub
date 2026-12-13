@@ -139,6 +139,7 @@ export const inGameCard = v.object({
 });
 
 export const pcCard = v.object({
+	os: v.optional(v.string()),
 	cpu: v.optional(v.string()),
 	gpu: v.optional(v.string()),
 	motherboard: v.optional(v.string()),
