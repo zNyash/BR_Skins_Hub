@@ -1,9 +1,14 @@
+import { page as appPage } from "$app/state";
+import { mergeDictionary } from "$lib/i18n/core";
 import "../../../layout.css";
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { DRAFT_KEY } from "./draft";
 import Page from "./+page.svelte";
+
+// Rendered without the root layout, so the page carries no dictionary.
+Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
 const GROUPS = ["Text", "Accent", "Status", "Aliases", "Radius", "Motion"];
 
