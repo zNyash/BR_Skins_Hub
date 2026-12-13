@@ -7,27 +7,40 @@ import type { Id } from "$convex/_generated/dataModel";
 import { DESCRIPTION_MAX } from "$lib/limits";
 import { MAX_OSK_BYTES } from "$lib/osk/osk";
 import { normalizeTags } from "$lib/tags";
+import type { TKey } from "$lib/i18n/dict";
+import { tRequest } from "$lib/i18n/server";
+
+/** A message read when the check fails, so it's in that request's language. */
+const msg = (key: TKey, params?: Record<string, string | number>) => (): string =>
+	tRequest()(key, params);
+
+const oneOf = (options: readonly string[]) =>
+	msg("errors.field.one_of", { options: options.join(", ") });
 
 /** Building blocks for request body schemas. Messages read as "<field> <message>". */
 
-export const trimmedString = v.pipe(v.string(), v.trim(), v.minLength(1, "is required"));
-
-export const httpUrl = v.pipe(v.string(), v.trim(), v.url("must be a valid URL"));
-
-export const osuId = v.pipe(
-	v.number("must be a valid osu! ID"),
-	v.integer("must be a valid osu! ID"),
-	v.minValue(1, "must be a valid osu! ID")
+export const trimmedString = v.pipe(
+	v.string(),
+	v.trim(),
+	v.minLength(1, msg("errors.field.required"))
 );
 
-export const convexId = v.pipe(v.string(), v.minLength(1, "is required"));
+export const httpUrl = v.pipe(v.string(), v.trim(), v.url(msg("errors.field.url")));
+
+export const osuId = v.pipe(
+	v.number(msg("errors.field.osu_id")),
+	v.integer(msg("errors.field.osu_id")),
+	v.minValue(1, msg("errors.field.osu_id"))
+);
+
+export const convexId = v.pipe(v.string(), v.minLength(1, msg("errors.field.required")));
 
 export const hue = v.nullish(
 	v.pipe(
-		v.number("must be between 0 and 360"),
-		v.integer("must be between 0 and 360"),
-		v.minValue(0, "must be between 0 and 360"),
-		v.maxValue(360, "must be between 0 and 360")
+		v.number(msg("errors.field.between", { min: 0, max: 360 })),
+		v.integer(msg("errors.field.between", { min: 0, max: 360 })),
+		v.minValue(0, msg("errors.field.between", { min: 0, max: 360 })),
+		v.maxValue(360, msg("errors.field.between", { min: 0, max: 360 }))
 	)
 );
 
@@ -50,13 +63,21 @@ export const tags = v.pipe(v.array(v.string()), v.transform(normalizeTags));
 export const badges = v.pipe(
 	v.array(
 		v.object({
-			id: v.picklist(BADGE_IDS, "must be a known badge"),
+			id: v.picklist(BADGE_IDS, msg("errors.field.known_badge")),
 			tier: v.optional(
-				v.pipe(v.number(), v.integer("must be a whole number"), v.minValue(1), v.maxValue(10))
+				v.pipe(
+					v.number(),
+					v.integer(msg("errors.field.whole_number")),
+					v.minValue(1),
+					v.maxValue(10)
+				)
 			)
 		})
 	),
-	v.check((list) => new Set(list.map((b) => b.id)).size === list.length, "has the same badge twice")
+	v.check(
+		(list) => new Set(list.map((b) => b.id)).size === list.length,
+		msg("errors.field.badge_twice")
+	)
 );
 
 // The same skin twice would make the order ambiguous.
@@ -64,27 +85,28 @@ export const playerSkins = v.pipe(
 	v.array(v.object({ id: convexId, hidden: v.boolean() })),
 	v.check(
 		(list) => new Set(list.map((s) => s.id)).size === list.length,
-		"must not contain the same skin twice"
+		msg("errors.field.skin_twice")
 	)
 );
 
-export const bio = v.pipe(v.string(), v.trim(), v.maxLength(200, "must be at most 200 characters"));
+export const bio = v.pipe(
+	v.string(),
+	v.trim(),
+	v.maxLength(200, msg("errors.field.max_chars", { max: 200 }))
+);
 
 export const description = v.pipe(
 	v.string(),
-	v.maxLength(
-		DESCRIPTION_MAX,
-		`must be at most ${DESCRIPTION_MAX.toLocaleString("en-US")} characters`
-	)
+	v.maxLength(DESCRIPTION_MAX, msg("errors.field.max_chars", { max: DESCRIPTION_MAX }))
 );
 
 const PROFILE_TABS = ["skins", "about", "setup"] as const;
 
 export const tabOrder = v.pipe(
-	v.array(v.picklist(PROFILE_TABS, "must list each tab exactly once")),
+	v.array(v.picklist(PROFILE_TABS, msg("errors.field.tabs_once"))),
 	v.check(
 		(tabs) => tabs.length === PROFILE_TABS.length && new Set(tabs).size === PROFILE_TABS.length,
-		"must list each tab exactly once"
+		msg("errors.field.tabs_once")
 	)
 );
 
@@ -94,17 +116,19 @@ export const tabOrder = v.pipe(
 // Empty inputs arrive as "" or null and become undefined, so they're dropped instead of stored.
 
 const setupText = v.pipe(
-	v.nullish(v.pipe(v.string(), v.trim(), v.maxLength(100, "must be at most 100 characters"))),
+	v.nullish(
+		v.pipe(v.string(), v.trim(), v.maxLength(100, msg("errors.field.max_chars", { max: 100 })))
+	),
 	v.transform((text) => text || undefined)
 );
 
 function setupNumber(min: number, max: number, integer = false) {
-	const range = `must be between ${min} and ${max}`;
+	const range = msg("errors.field.between", { min, max });
 	return v.pipe(
 		v.nullish(
 			v.pipe(
 				v.number(range),
-				integer ? v.integer("must be a whole number") : v.finite(range),
+				integer ? v.integer(msg("errors.field.whole_number")) : v.finite(range),
 				v.minValue(min, range),
 				v.maxValue(max, range)
 			)
@@ -117,12 +141,12 @@ const mm = setupNumber(0.01, 4);
 const tabletMm = setupNumber(0.01, 500);
 
 const keybind = v.object({
-	kind: v.picklist(["key", "mouse", "text"], "must be key, mouse or text"),
+	kind: v.picklist(["key", "mouse", "text"], oneOf(["key", "mouse", "text"])),
 	label: v.pipe(
 		v.string(),
 		v.trim(),
-		v.minLength(1, "can't be empty"),
-		v.maxLength(20, "must be at most 20 characters")
+		v.minLength(1, msg("errors.field.empty")),
+		v.maxLength(20, msg("errors.field.max_chars", { max: 20 }))
 	)
 });
 
@@ -154,7 +178,9 @@ export const setupPatch = v.strictObject({
 			keybinds: v.pipe(
 				v.nullish(
 					v.object({
-						osu: v.optional(v.pipe(v.array(keybind), v.maxLength(2, "must have at most 2 keys")))
+						osu: v.optional(
+							v.pipe(v.array(keybind), v.maxLength(2, msg("errors.field.max_items", { max: 2 })))
+						)
 					})
 				),
 				v.transform((k) => (k?.osu?.length ? k : undefined))
@@ -179,24 +205,27 @@ export const setupPatch = v.strictObject({
 							path: v.pipe(
 								v.string(),
 								v.trim(),
-								v.minLength(1, "is required"),
-								v.maxLength(200, "must be at most 200 characters")
+								v.minLength(1, msg("errors.field.required")),
+								v.maxLength(200, msg("errors.field.max_chars", { max: 200 }))
 							),
 							settings: v.pipe(
 								v.array(
 									v.object({
 										property: v.pipe(
 											v.string(),
-											v.maxLength(200, "must be at most 200 characters")
+											v.maxLength(200, msg("errors.field.max_chars", { max: 200 }))
 										),
-										value: v.pipe(v.string(), v.maxLength(200, "must be at most 200 characters"))
+										value: v.pipe(
+											v.string(),
+											v.maxLength(200, msg("errors.field.max_chars", { max: 200 }))
+										)
 									})
 								),
-								v.maxLength(50, "must have at most 50 settings")
+								v.maxLength(50, msg("errors.field.max_items", { max: 50 }))
 							)
 						})
 					),
-					v.maxLength(20, "must have at most 20 filters")
+					v.maxLength(20, msg("errors.field.max_items", { max: 20 }))
 				)
 			)
 		})
@@ -222,7 +251,7 @@ export const setupPatch = v.strictObject({
 	in_game: v.nullish(
 		v.object({
 			client: v.pipe(
-				v.nullish(v.picklist(["lazer", "stable"], "must be lazer or stable")),
+				v.nullish(v.picklist(["lazer", "stable"], oneOf(["lazer", "stable"]))),
 				v.transform((c) => c ?? undefined)
 			),
 			sensitivity: setupNumber(0.01, 10),
@@ -248,11 +277,11 @@ export const setupPatch = v.strictObject({
 					v.pipe(
 						v.array(
 							v.object({
-								kind: v.picklist(["nvme", "sata_ssd", "hdd"], "must be NVMe SSD, SATA SSD or HDD"),
+								kind: v.picklist(["nvme", "sata_ssd", "hdd"], oneOf(["nvme", "sata_ssd", "hdd"])),
 								name: setupText
 							})
 						),
-						v.maxLength(8, "must have at most 8 drives")
+						v.maxLength(8, msg("errors.field.max_items", { max: 8 }))
 					)
 				),
 				// Rows without a name are dropped rather than rejected, like blank links.
@@ -265,53 +294,61 @@ export const setupPatch = v.strictObject({
 });
 
 export const oskSize = v.pipe(
-	v.number("must be a size in bytes"),
-	v.integer("must be a size in bytes"),
-	v.minValue(1, "must not be empty"),
-	v.maxValue(MAX_OSK_BYTES, "must be at most 300 MB")
+	v.number(msg("errors.field.bytes")),
+	v.integer(msg("errors.field.bytes")),
+	v.minValue(1, msg("errors.field.empty")),
+	v.maxValue(MAX_OSK_BYTES, msg("errors.field.max_mb", { max: MAX_OSK_BYTES / 1024 / 1024 }))
 );
 
-export const deviceType = v.picklist(
-	["tablet", "keyboard", "mouse", "monitor"],
-	"must be tablet, keyboard, mouse or monitor"
-);
+const DEVICE_TYPES = ["tablet", "keyboard", "mouse", "monitor"] as const;
+export const deviceType = v.picklist(DEVICE_TYPES, oneOf(DEVICE_TYPES));
 
 export const positiveMm = v.optional(
 	v.pipe(
-		v.number("must be a number"),
-		v.check((n) => n > 0, "must be a positive number")
+		v.number(msg("errors.field.number")),
+		v.check((n) => n > 0, msg("errors.field.positive"))
 	)
 );
 
 const setupCardRefs = v.pipe(
 	v.array(
 		v.object({
-			player_id: v.pipe(v.string("must be a string"), v.minLength(1, "must not be empty")),
-			card: v.picklist(LINKABLE_CARDS, "must be keyboard, tablet, mouse or monitor")
+			player_id: v.pipe(
+				v.string(msg("errors.field.string")),
+				v.minLength(1, msg("errors.field.empty"))
+			),
+			card: v.picklist(LINKABLE_CARDS, oneOf(LINKABLE_CARDS))
 		}),
-		"must be a list"
+		msg("errors.field.list")
 	),
-	v.minLength(1, "must not be empty"),
-	v.maxLength(500, "must have at most 500 items")
+	v.minLength(1, msg("errors.field.empty")),
+	v.maxLength(500, msg("errors.field.max_items", { max: 500 }))
 );
 
 export const setupLinkBody = v.object({
-	device_id: v.pipe(v.string("must be a string"), v.minLength(1, "must not be empty")),
+	device_id: v.pipe(
+		v.string(msg("errors.field.string")),
+		v.minLength(1, msg("errors.field.empty"))
+	),
 	cards: setupCardRefs
 });
 
 export const setupIgnoreBody = v.object({ cards: setupCardRefs });
 
-const linkableType = v.picklist(LINKABLE_CARDS, "must be keyboard, tablet, mouse or monitor");
+const linkableType = v.picklist(LINKABLE_CARDS, oneOf(LINKABLE_CARDS));
 
 export const ignoreModelBody = v.object({
 	type: linkableType,
-	model: v.pipe(v.string("must be a string"), v.trim(), v.minLength(1, "must not be empty"))
+	model: v.pipe(
+		v.string(msg("errors.field.string")),
+		v.trim(),
+		v.minLength(1, msg("errors.field.empty"))
+	)
 });
 
 export const unignoreModelBody = v.object({
 	type: linkableType,
-	key: v.pipe(v.string("must be a string"), v.minLength(1, "must not be empty"))
+	key: v.pipe(v.string(msg("errors.field.string")), v.minLength(1, msg("errors.field.empty")))
 });
 
 /** A player's flags on one of their skins (profile "⋯" popover). Only the keys being changed. */
@@ -321,19 +358,21 @@ export const playerSkinPatch = v.strictObject({
 	mods: v.optional(v.array(v.picklist(MODS)))
 });
 
-export const deletedTable = v.picklist(
-	["players", "skins", "devices"],
-	"must be players, skins or devices"
-);
+const DELETED_TABLES = ["players", "skins", "devices"] as const;
+export const deletedTable = v.picklist(DELETED_TABLES, oneOf(DELETED_TABLES));
 
 export const reportBody = v.object({
-	target_type: v.picklist(["player", "skin"], "must be player or skin"),
-	target_id: v.pipe(v.string(), v.minLength(1, "can't be empty")),
-	reason: v.picklist(REPORT_REASONS, "must be a known reason"),
-	note: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(500, "must be at most 500 characters")))
+	target_type: v.picklist(["player", "skin"], oneOf(["player", "skin"])),
+	target_id: v.pipe(v.string(), v.minLength(1, msg("errors.field.empty"))),
+	reason: v.picklist(REPORT_REASONS, msg("errors.field.known_reason")),
+	note: v.optional(
+		v.pipe(v.string(), v.trim(), v.maxLength(500, msg("errors.field.max_chars", { max: 500 })))
+	)
 });
 
 export const reportDecision = v.object({
-	status: v.picklist(["resolved", "dismissed"], "must be resolved or dismissed"),
-	note: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(500, "must be at most 500 characters")))
+	status: v.picklist(["resolved", "dismissed"], oneOf(["resolved", "dismissed"])),
+	note: v.optional(
+		v.pipe(v.string(), v.trim(), v.maxLength(500, msg("errors.field.max_chars", { max: 500 })))
+	)
 });

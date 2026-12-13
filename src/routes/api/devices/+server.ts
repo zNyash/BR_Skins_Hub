@@ -1,6 +1,7 @@
 import { error, json } from "@sveltejs/kit";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
+import { tRequest } from "$lib/i18n/server";
 import { requirePermission, requireUser } from "$lib/server/auth";
 import { convex, mutateAsServer } from "$lib/server/convex";
 import { deviceType } from "$lib/server/schemas";
@@ -11,7 +12,12 @@ import type { RequestHandler } from "./$types";
 export const GET: RequestHandler = async (event) => {
 	requireUser(event);
 	const parsed = v.safeParse(deviceType, event.url.searchParams.get("type"));
-	if (!parsed.success) error(400, "type must be tablet, keyboard, mouse or monitor");
+	if (!parsed.success) {
+		error(
+			400,
+			tRequest()("errors.invalid_field", { field: "type", problem: parsed.issues[0].message })
+		);
+	}
 
 	return json(await convex.query(api.devices.listByType, { type: parsed.output }));
 };

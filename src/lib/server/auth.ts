@@ -4,6 +4,7 @@ import * as v from "valibot";
 import { dev } from "$app/environment";
 import { JWT_SECRET } from "$env/static/private";
 import { env } from "$env/dynamic/private";
+import { tRequest } from "$lib/i18n/server";
 import { can, ownerOsuId, type Permission, type Role } from "$convex/lib/roles";
 
 type SessionUser = { osu_id: number };
@@ -66,14 +67,14 @@ export function devUser(): SessionUser | null {
 }
 
 export function requireUser(event: RequestEvent): LocalUser {
-	if (!event.locals.user) error(401, "You need to log in first");
+	if (!event.locals.user) error(401, tRequest()("errors.access.login"));
 	return event.locals.user;
 }
 
 /** API routes: 401 without a login, 403 without the permission. Convex checks again. */
 export function requirePermission(event: RequestEvent, permission: Permission): LocalUser {
 	const user = requireUser(event);
-	if (!can(user.role, permission, user.translator)) error(403, "You don't have access");
+	if (!can(user.role, permission, user.translator)) error(403, tRequest()("errors.access.denied"));
 	return user;
 }
 

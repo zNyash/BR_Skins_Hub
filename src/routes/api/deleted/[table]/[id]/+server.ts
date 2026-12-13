@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
+import { tRequest } from "$lib/i18n/server";
 import { requirePermission } from "$lib/server/auth";
 import { mutateAsServer, queryAsServer } from "$lib/server/convex";
 import { trashDriveFile } from "$lib/server/drive";
@@ -12,7 +13,12 @@ import type { RequestHandler } from "./$types";
 export const DELETE: RequestHandler = async (event) => {
 	const owner = requirePermission(event, "deleted.manage");
 	const table = v.safeParse(deletedTable, event.params.table);
-	if (!table.success) error(400, "table must be players, skins or devices");
+	if (!table.success) {
+		error(
+			400,
+			tRequest()("errors.invalid_field", { field: "table", problem: table.issues[0].message })
+		);
+	}
 
 	const { images, download_url } = await mutateAsServer(api.deleted.purge, {
 		table: table.output,

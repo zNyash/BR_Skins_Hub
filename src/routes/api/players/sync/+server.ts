@@ -1,5 +1,6 @@
 import { can } from "$convex/lib/roles";
 import { error } from "@sveltejs/kit";
+import { tRequest } from "$lib/i18n/server";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import { requireUser } from "$lib/server/auth";
@@ -27,7 +28,7 @@ export const POST: RequestHandler = async (event) => {
 		previous_usernames: profile.previous_usernames,
 		only_if_exists: true
 	});
-	if (!player) error(404, "Player not found");
+	if (!player) error(404, tRequest()("errors.player.not_found"));
 
 	return new Response(null, { status: 204 });
 };

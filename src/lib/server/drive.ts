@@ -1,4 +1,5 @@
 import { error } from "@sveltejs/kit";
+import { tRequest } from "$lib/i18n/server";
 import { env } from "$env/dynamic/private";
 import { letterFolder } from "$lib/osk/osk";
 
@@ -175,7 +176,7 @@ export function getDrive() {
 		!GOOGLE_REFRESH_TOKEN ||
 		!GOOGLE_DRIVE_FOLDER_ID
 	) {
-		error(500, "Google Drive isn't configured");
+		error(500, tRequest()("errors.drive.not_configured"));
 	}
 	drive = createDrive({
 		clientId: GOOGLE_CLIENT_ID,

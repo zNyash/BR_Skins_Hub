@@ -1,4 +1,5 @@
 import { error, type RequestEvent } from "@sveltejs/kit";
+import { tRequest } from "$lib/i18n/server";
 
 type RateLimiterOptions = {
 	key: string;
@@ -46,7 +47,7 @@ export function createRateLimiter({ key, maxRequests, windowMs }: RateLimiterOpt
 				const retryAfterSeconds = Math.ceil((existing.resetAt - now) / 1000);
 				// Must be SvelteKit's error(): any other thrown value (like a Response) is treated
 				// as a crash and turns into an opaque 500 "Error: {}".
-				error(429, `Too many requests, try again in ${retryAfterSeconds}s`);
+				error(429, tRequest()("errors.rate_limited", { seconds: retryAfterSeconds }));
 			}
 		}
 	};
