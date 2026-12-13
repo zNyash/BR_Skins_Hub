@@ -726,5 +726,28 @@ export default {
 	"public.privacy.title": {
 		text: "Privacy",
 		note: "Browser-tab title of the privacy policy page."
+	},
+
+	// --- Sort options (a list's sort; the Skins tab's drag hint names "Custom") ---
+	"public.sort.name": { text: "Name", note: "A list sort option: by name." },
+	"public.sort.updated": {
+		text: "Updated",
+		note: "A list sort option: by when it was last updated."
+	},
+	"public.sort.added": { text: "Added", note: "A list sort option: by when the player was added." },
+	"public.sort.uploaded": {
+		text: "Uploaded",
+		note: "A list sort option: by when the skin was uploaded."
+	},
+	"public.sort.downloads": { text: "Downloads", note: "A list sort option: by download count." },
+	"public.sort.views": { text: "Views", note: "A list sort option: by profile views." },
+	"public.sort.skins": { text: "Skins", note: "A list sort option: by skin count." },
+	"public.sort.players": {
+		text: "Players",
+		note: "A list sort option: by how many players use it."
+	},
+	"public.sort.custom": {
+		text: "Custom",
+		note: "A list sort option: in the player's own order (their skins list, drag to reorder)."
 	}
 } as const satisfies Record<string, Entry>;

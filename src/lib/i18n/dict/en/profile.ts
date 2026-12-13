@@ -47,8 +47,8 @@ export default {
 		note: "Screen-reader name of a skin's drag handle while editing; {name} is the skin name."
 	},
 	"profile.drag.skins_hint": {
-		text: "Sort by Custom, first to last, with no search to drag skins",
-		note: "Skins tab while editing, when the skins can't be dragged. 'Custom' is the sort option's name."
+		text: "Sort by Custom (sort:custom), first to last, with no search to drag skins",
+		note: "Skins tab while editing, when the skins can't be dragged. 'Custom' is the sort option's name (public.sort.custom); keep 'sort:custom' as written."
 	},
 
 	// --- Setup tab: cards ---

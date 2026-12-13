@@ -216,5 +216,16 @@ export default {
 	"public.setup.more_filters.other": "Mais {count} filtros",
 
 	// --- Privacy page ---
-	"public.privacy.title": "Privacidade"
+	"public.privacy.title": "Privacidade",
+
+	// --- Sort options ---
+	"public.sort.name": "Nome",
+	"public.sort.updated": "Atualizado",
+	"public.sort.added": "Adicionado",
+	"public.sort.uploaded": "Enviado",
+	"public.sort.downloads": "Downloads",
+	"public.sort.views": "Visualizações",
+	"public.sort.skins": "Skins",
+	"public.sort.players": "Jogadores",
+	"public.sort.custom": "Personalizada"
 } satisfies Partial<Record<keyof typeof enPublic, string>>;

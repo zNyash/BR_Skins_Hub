@@ -3,6 +3,7 @@ import Fuse from "fuse.js";
 import { BADGE_IDS, DEVICE_TYPES } from "$convex/validators";
 import { BADGES } from "$lib/badges";
 import { t } from "$lib/i18n/t.svelte";
+import type { TKey } from "$lib/i18n/dict";
 import type { Doc } from "$convex/_generated/dataModel";
 import { playerPath } from "$lib/paths";
 import { DEVICE_LABELS } from "$lib/setup/devices";
@@ -54,7 +55,7 @@ const MOST = { asc: "public.search.fewest_first", desc: "public.search.most_firs
 
 const byName = {
 	key: "name",
-	label: "Name",
+	label: "public.sort.name",
 	dir: "asc",
 	words: { asc: "A–Z", desc: "Z–A" },
 	compare: (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
@@ -62,13 +63,13 @@ const byName = {
 
 const byUpdated = {
 	key: "updated",
-	label: "Updated",
+	label: "public.sort.updated",
 	dir: "desc",
 	words: NEWEST,
 	compare: (a: Timestamps, b: Timestamps) => updatedAt(a) - updatedAt(b)
 } satisfies Sort<Timestamps>;
 
-const byCreated = (key: string, label: string) =>
+const byCreated = (key: string, label: TKey) =>
 	({
 		key,
 		label,
@@ -79,7 +80,7 @@ const byCreated = (key: string, label: string) =>
 
 const byDownloads = {
 	key: "downloads",
-	label: "Downloads",
+	label: "public.sort.downloads",
 	dir: "desc",
 	words: MOST,
 	compare: (a: Doc<"skins">, b: Doc<"skins">) => a.download_count - b.download_count
@@ -87,7 +88,7 @@ const byDownloads = {
 
 const byViews = {
 	key: "views",
-	label: "Views",
+	label: "public.sort.views",
 	dir: "desc",
 	words: MOST,
 	compare: (a: { views?: number }, b: { views?: number }) => (a.views ?? 0) - (b.views ?? 0)
@@ -95,7 +96,7 @@ const byViews = {
 
 const bySkins = {
 	key: "skins",
-	label: "Skins",
+	label: "public.sort.skins",
 	dir: "desc",
 	words: MOST,
 	compare: (a: { skin_count: number }, b: { skin_count: number }) => a.skin_count - b.skin_count
@@ -103,7 +104,7 @@ const bySkins = {
 
 const byPlayers = {
 	key: "players",
-	label: "Players",
+	label: "public.sort.players",
 	dir: "desc",
 	words: MOST,
 	compare: (a: { players?: readonly unknown[] }, b: { players?: readonly unknown[] }) =>
@@ -112,7 +113,7 @@ const byPlayers = {
 
 const byCustom = {
 	key: "custom",
-	label: "Custom",
+	label: "public.sort.custom",
 	dir: "asc",
 	words: { asc: "public.search.first_to_last", desc: "public.search.last_to_first" },
 	compare: (a: PlayerSkin, b: PlayerSkin) => a.order - b.order
@@ -231,7 +232,7 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 		playerHas,
 		badgeField
 	],
-	sorts: [byName, byCreated("added", "Added"), byUpdated, byViews],
+	sorts: [byName, byCreated("added", "public.sort.added"), byUpdated, byViews],
 	defaultSort: "name",
 	href: (p) => playerPath(p.osu_id),
 	caption: (p, text, t) => {
@@ -265,7 +266,7 @@ export const SKIN_LIST: ListConfig<Doc<"skins">> = {
 			example: "author:cosuichi"
 		}
 	],
-	sorts: [byCreated("uploaded", "Uploaded"), byName, byUpdated, byDownloads],
+	sorts: [byCreated("uploaded", "public.sort.uploaded"), byName, byUpdated, byDownloads],
 	defaultSort: "uploaded",
 	href: (s) => resolve("/(public)/skins/[skinId]", { skinId: s._id }),
 	caption: (s, _text, t) => {

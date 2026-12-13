@@ -14,7 +14,7 @@ export default {
 	"profile.drag.title": "Arraste pra reordenar",
 	"profile.drag.skin": "Arraste {name} pra reordenar",
 	"profile.drag.skins_hint":
-		"Pra arrastar as skins, ordene por Custom, do primeiro ao último, sem nenhuma busca",
+		"Pra arrastar as skins, ordene por Personalizada (sort:custom), do primeiro ao último, sem nenhuma busca",
 
 	// --- Setup tab: cards ---
 	"profile.card.keyboard": "Teclado",

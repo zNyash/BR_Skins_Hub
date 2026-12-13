@@ -56,7 +56,7 @@ export type Field<T, C = void> = CardInfo &
 
 export type Sort<T> = {
 	key: string;
-	label: string;
+	label: Text;
 	dir: Dir;
 	words?: { asc: Text; desc: Text };
 	compare: (a: T, b: T) => number;
