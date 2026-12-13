@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { LINK_ICONS, normalizeLink } from "$lib/links";
+	import { t } from "$lib/i18n/t.svelte";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { Card } from "@brskins/ui/card";
 	import { Icon } from "@brskins/ui/icon";
@@ -41,11 +42,11 @@
 </script>
 
 <aside
-	aria-label="Player"
+	aria-label={t("public.profile.sidebar")}
 	class="flex max-w-80 shrink-0 grow basis-64 flex-col gap-4 pt-4 max-md:max-w-none"
 >
 	{#if player.bio || hasDescription(player.description) || editable}
-		<Card title="Bio" level={2}>
+		<Card title={t("public.profile.bio")} level={2}>
 			{#if editable}
 				<Textarea aria-label="Bio" rows={4} class="bg-layer-2" bind:value={bio.draft} />
 				<span class="text-caption {length > BIO_MAX ? 'text-error' : 'text-text-muted'}">
@@ -61,7 +62,7 @@
 					class="w-fit text-body-strong text-accent-color hover:underline"
 					onclick={onReadMore}
 				>
-					Read more
+					{t("public.profile.read_more")}
 				</button>
 			{/if}
 		</Card>
@@ -78,7 +79,7 @@
 					aria-controls="player-links"
 					onclick={() => (linksOpen = !linksOpen)}
 				>
-					<span class="text-card-title text-accent-color">Links</span>
+					<span class="text-card-title text-accent-color">{t("public.profile.links")}</span>
 					<!-- Stays in place and fades, so the header never reflows while the card moves. -->
 					<span aria-hidden="true" class="folded-icons flex items-center gap-2 text-text-muted">
 						{#each links as link, i (i)}
@@ -92,7 +93,7 @@
 				<div>
 					<ul
 						id="player-links"
-						aria-label="Links"
+						aria-label={t("public.profile.links")}
 						class="flex flex-wrap gap-2 max-md:px-4 max-md:pb-4"
 					>
 						{#each links as link, i (i)}

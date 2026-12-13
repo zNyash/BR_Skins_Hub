@@ -38,7 +38,7 @@
 		<!-- Wraps on narrow cards, where the badges don't fit next to the title. -->
 		<div class="flex flex-wrap items-center justify-end gap-2">
 			{#if mainInput}
-				<Badge variant="accent">Main input</Badge>
+				<Badge variant="accent">{t("public.setup.main_input")}</Badge>
 			{/if}
 			{@render badge?.()}
 		</div>

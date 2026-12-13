@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { centreCaption, diagramRatio, tabletDiagram, type Setup } from "$lib/setup/setup";
+	import { t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
 	import { Popover } from "@brskins/ui/popover";
 
@@ -14,6 +15,9 @@
 	const ratio = $derived(diagramRatio(tablet));
 	const hasArea = $derived(Boolean(tablet.area_w && tablet.area_h));
 	const caption = $derived(centreCaption(tablet));
+	const areaLabel = $derived(
+		t("public.setup.area_label", { w: tablet.area_w ?? "", h: tablet.area_h ?? "" })
+	);
 	const fitStyle = $derived(`aspect-ratio: ${ratio}; width: min(100cqw, calc(100cqh * ${ratio}))`);
 </script>
 
@@ -25,7 +29,7 @@
 					<div
 						{...props}
 						role="img"
-						aria-label="Active area of {tablet.area_w} by {tablet.area_h} mm. {caption}"
+						aria-label="{areaLabel}. {caption}"
 						class="relative rounded-md border border-layer-3 bg-layer-1"
 						style={fitStyle}
 					>
@@ -47,12 +51,14 @@
 		<div class="[container-type:size] flex min-h-0 flex-1 items-center justify-center">
 			<div
 				role="img"
-				aria-label="Active area of {tablet.area_w} by {tablet.area_h} mm"
+				aria-label={areaLabel}
 				class="rounded-sm border-2 border-accent-color bg-accent-color/15"
 				style={fitStyle}
 			></div>
 		</div>
-		<span class="text-center text-caption trim text-text-muted">Full tablet size not set</span>
+		<span class="text-center text-caption trim text-text-muted">
+			{t("public.setup.no_full_size")}
+		</span>
 	{:else}
 		<span class="m-auto text-value-lg text-text-muted">–</span>
 	{/if}

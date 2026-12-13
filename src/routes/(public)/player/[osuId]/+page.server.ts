@@ -1,13 +1,14 @@
 import { error } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
 import { convex } from "$lib/server/convex";
+import { tFor } from "$lib/i18n/server";
 import { EDIT_MODE_COOKIE } from "./edit-mode";
 
-export async function load({ params, depends, cookies }) {
+export async function load({ params, depends, cookies, locals }) {
 	depends("app:player:" + params.osuId);
 
 	const player = await convex.query(api.players.get, { osu_id: Number(params.osuId) });
-	if (!player) error(404, "Player not found");
+	if (!player) error(404, tFor(locals)("public.error.player_not_found"));
 
 	return {
 		player,

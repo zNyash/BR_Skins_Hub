@@ -1,3 +1,5 @@
+import { page as appPage } from "$app/state";
+import { mergeDictionary } from "$lib/i18n/core";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
@@ -10,6 +12,9 @@ vi.mock("$lib/api", () => ({ request }));
 vi.mock("$lib/setup/device-catalog", () => ({ loadDevices: async () => [] }));
 
 import SetupPanel from "./setup-panel.svelte";
+
+// Rendered without the root layout, so the page carries no dictionary.
+Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
 const player = {
 	_id: "p1",
