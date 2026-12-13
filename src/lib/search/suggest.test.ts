@@ -207,3 +207,26 @@ describe("inside parentheses", () => {
 		expect(suggest("has:setup(", 10, base, items)).toEqual([]);
 	});
 });
+
+describe("deferred search bugs", () => {
+	const at = (text: string, caret = text.length) => suggest(text, caret, base, items);
+	const labels = (s: Suggestion[]) => s.map((x) => x.label);
+
+	it("has:setup( shows no number hint: setup takes no count", () => {
+		expect(at("has:setup(")).toEqual([]);
+		expect(labels(at("has:players("))).toEqual(["A number"]);
+	});
+
+	it("keeps suggesting text values when one has a (", () => {
+		const withParen = [...items, { name: "x", tags: ["std(old)"] }];
+		expect(labels(suggest("tag:std(", 8, base, withParen))).toEqual(["std(old)"]);
+	});
+
+	it("offers no word card that would drop a typed value mid-token", () => {
+		// Caret right after `downloads:`, with 100 already typed after it.
+		expect(at("downloads:100", "downloads:".length)).toEqual([]);
+		expect(labels(at("updated:2026-10", "updated:".length))).toEqual([
+			"Or a date: a year, month or day"
+		]);
+	});
+});

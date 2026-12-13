@@ -153,6 +153,12 @@ describe("parseQuery", () => {
 		expect(parseQuery("has:bogus", config).tokens[0].status).toBe("invalid");
 	});
 
+	it("treats has:setup: as half-typed, not wrong, until a kind follows", () => {
+		const r = parseQuery("has:setup:", config);
+		expect(r.tokens[0].status).toBe("pending");
+		expect(r.filters).toHaveLength(0);
+	});
+
 	it("negates with ! as well as -", () => {
 		expect(parseQuery("!is:no-skins", config).filters[0]).toMatchObject({ negated: true });
 	});

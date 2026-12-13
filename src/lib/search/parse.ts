@@ -127,6 +127,8 @@ function readHas<T>(token: Pair, things: readonly HasThing<T>[]): Reading {
 	const [thingKey, kindKey, ...extra] = token.segments.map((s) => s.toLowerCase());
 	const thing = things.find((t) => t.value === thingKey);
 	if (!thing || extra.length) return "invalid";
+	// `has:setup:` with nothing after the colon yet: a kind is on its way.
+	if (kindKey === "" && thing.kinds && token.arg === undefined) return "pending";
 	const kind = kindKey === undefined ? undefined : thing.kinds?.find((k) => k.value === kindKey);
 	if (kindKey !== undefined && !kind) return "invalid";
 	const value = kind ? `${thing.value}:${kind.value}` : thing.value;

@@ -4,7 +4,7 @@
 	import { goto } from "$app/navigation";
 	import { Command as CommandPrimitive } from "bits-ui";
 	import type { Snippet } from "svelte";
-	import { replaceToken } from "$lib/search/edit";
+	import { finishToken, replaceToken } from "$lib/search/edit";
 	import { tokenAt } from "$lib/search/parse";
 	import { suggest, type Suggestion } from "$lib/search/suggest";
 	import { modKey } from "$lib/components/search/platform";
@@ -119,10 +119,13 @@
 			return true;
 		}
 		const token = list.parsed.tokens.find((t) => t.start < caret && caret <= t.end);
-		if (token?.status !== "filter" || /\s/.test(text[token.end] ?? "")) return false;
-		list.query.value = text.slice(0, token.end) + " " + text.slice(token.end);
+		if (token?.status !== "filter") return false;
+		const next = finishToken(text, token.start, token.end);
+		// Already closed and followed by a space: nothing to finish, so Tab moves focus on.
+		if (next.text === text) return false;
+		list.query.value = next.text;
 		tick().then(() => {
-			input?.setSelectionRange(token.end + 1, token.end + 1);
+			input?.setSelectionRange(next.caret, next.caret);
 			sync();
 		});
 		return true;

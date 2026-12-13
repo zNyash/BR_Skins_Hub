@@ -11,6 +11,24 @@ export function replaceToken(
 	return { text: text.slice(0, start) + insert + text.slice(end), caret: start + insertCaret };
 }
 
+/**
+ * Tab on a finished filter: closes an open `(` (as in `over(10`), then adds the space that starts
+ * the next word, unless one is already there. The caret lands after that space.
+ */
+export function finishToken(
+	text: string,
+	start: number,
+	end: number
+): { text: string; caret: number } {
+	const raw = text.slice(start, end);
+	const close = !raw.includes('"') && raw.includes("(") && !raw.endsWith(")") ? ")" : "";
+	const space = /\s/.test(text[end] ?? "") ? "" : " ";
+	return {
+		text: text.slice(0, end) + close + space + text.slice(end),
+		caret: end + close.length + 1
+	};
+}
+
 function chipTokens(text: string, key: string) {
 	return tokenize(text).filter(
 		(t) => t.kind === "pair" && !t.negated && t.key.toLowerCase() === key

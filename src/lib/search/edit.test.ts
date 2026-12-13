@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chipValue, replaceToken, setChip } from "./edit";
+import { chipValue, finishToken, replaceToken, setChip } from "./edit";
 
 describe("replaceToken", () => {
 	it("replaces the token at the caret", () => {
@@ -57,5 +57,29 @@ describe("setChip", () => {
 	it("appends when absent", () => {
 		expect(setChip("x", "is", "c")).toBe("x is:c");
 		expect(setChip("", "is", "c")).toBe("is:c");
+	});
+});
+
+describe("finishToken", () => {
+	it("closes an open parenthesis and adds the space", () => {
+		expect(finishToken("downloads:over(10", 0, 17)).toEqual({
+			text: "downloads:over(10) ",
+			caret: 19
+		});
+	});
+
+	it("only adds the space when the token is complete", () => {
+		expect(finishToken("tag:anime", 0, 9)).toEqual({ text: "tag:anime ", caret: 10 });
+	});
+
+	it("steps over a space that's already there", () => {
+		expect(finishToken("downloads:over(10 beta", 0, 17)).toEqual({
+			text: "downloads:over(10) beta",
+			caret: 19
+		});
+	});
+
+	it("leaves a quoted value's parentheses alone", () => {
+		expect(finishToken('tag:"a (b"', 0, 10).text).toBe('tag:"a (b" ');
 	});
 });

@@ -89,7 +89,8 @@ export function suggest<T, C>(
 	const key = at.key!;
 	const field = config.fields.find((f) => f.key.toLowerCase() === key);
 
-	if (at.part === "arg") {
+	// A text value is literal, so a `(` in it is part of the value, not the start of an argument.
+	if (at.part === "arg" && field?.kind !== "text") {
 		if (field?.kind === "date") return [DATE_HINT];
 		if (field?.kind === "number") return [NUMBER_HINT];
 		if (field?.kind === "has") {
