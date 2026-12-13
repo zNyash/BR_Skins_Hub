@@ -4,6 +4,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
 	import { resizable } from "../resizable";
+	import { visibleSections, type SectionId } from "../sections";
 
 	const RAIL_PX = 64;
 
@@ -34,14 +35,21 @@
 	const row =
 		"flex h-12 items-center gap-4 rounded-md px-4 text-body whitespace-nowrap text-text-muted transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color";
 
-	const items = $derived([
-		{ href: resolve("/dashboard"), label: "Home", icon: "house", count: null, exact: true },
-		{ href: resolve("/dashboard/players"), label: "Players", icon: "users", count: playerCount },
-		{ href: resolve("/dashboard/skins"), label: "Skins", icon: "palette", count: skinCount },
-		{ href: resolve("/dashboard/devices"), label: "Devices", icon: "cpu", count: deviceCount },
-		{ href: resolve("/dashboard/roadmap"), label: "Roadmap", icon: "kanban", count: null },
-		{ href: resolve("/dashboard/theme"), label: "Theme", icon: "swatch-book", count: null }
-	]);
+	const counts: Partial<Record<SectionId, number>> = $derived({
+		players: playerCount,
+		skins: skinCount,
+		devices: deviceCount
+	});
+	// Only the sections this person's role can use.
+	const items = $derived(
+		visibleSections(page.data.user?.role).map((s) => ({
+			href: resolve(s.path as "/dashboard"),
+			label: s.label,
+			icon: s.icon,
+			count: counts[s.id] ?? null,
+			exact: s.id === "home"
+		}))
+	);
 
 	const label = $derived(
 		pinned

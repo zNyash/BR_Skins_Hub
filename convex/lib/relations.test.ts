@@ -17,12 +17,14 @@ type Row = {
 	hidden?: boolean;
 };
 
-function fakeDb(initial: Omit<Row, "_id">[]) {
+// `deleted`: ids of players or skins that are soft-deleted (db.get gives them a deleted_at).
+function fakeDb(initial: Omit<Row, "_id">[], deleted: string[] = []) {
 	let nextId = 0;
 	const rows: Row[] = initial.map((row) => ({ _id: `r${nextId++}`, ...row }));
 	const patched: string[] = [];
 
 	const db = {
+		get: async (id: string) => ({ _id: id, ...(deleted.includes(id) && { deleted_at: 1 }) }),
 		query: () => ({
 			withIndex: (_index: string, build: (q: unknown) => unknown) => {
 				const filters: Record<string, string> = {};
@@ -117,6 +119,32 @@ describe("setPlayerSkins", () => {
 	});
 });
 
+describe("links to deleted items survive a save", () => {
+	it("setPlayerSkins keeps the relation to a deleted skin the list can't show", async () => {
+		const { db, rows } = fakeDb(
+			[
+				{ player_id: "p1", skin_id: "s1" },
+				{ player_id: "p1", skin_id: "gone" }
+			],
+			["gone"]
+		);
+		await setPlayerSkins(db, player("p1"), [entry("s1")]);
+		expect(pairs(rows)).toEqual(["p1-gone", "p1-s1"]);
+	});
+
+	it("setSkinPlayers keeps the relation to a deleted player", async () => {
+		const { db, rows } = fakeDb(
+			[
+				{ player_id: "p1", skin_id: "s1" },
+				{ player_id: "gone", skin_id: "s1" }
+			],
+			["gone"]
+		);
+		await setSkinPlayers(db, skin("s1"), [player("p1")]);
+		expect(pairs(rows)).toEqual(["gone-s1", "p1-s1"]);
+	});
+});
+
 describe("setSkinPlayers", () => {
 	it("mirrors setPlayerSkins from the skin side", async () => {
 		const { db, rows } = fakeDb([
@@ -144,6 +172,21 @@ describe("setSkinPlayers", () => {
 });
 
 describe("reorderSkins", () => {
+	it("ignores a deleted skin the page can't show, and leaves its row alone", async () => {
+		const { db, rows } = fakeDb(
+			[
+				{ player_id: "p1", skin_id: "s1", position: 0 },
+				{ player_id: "p1", skin_id: "gone", position: 1 },
+				{ player_id: "p1", skin_id: "s2", position: 2 }
+			],
+			["gone"]
+		);
+		await reorderSkins(db, player("p1"), [skin("s2"), skin("s1")]);
+		expect(at(rows, "s2")?.position).toBe(0);
+		expect(at(rows, "s1")?.position).toBe(1);
+		expect(at(rows, "gone")?.position).toBe(1);
+	});
+
 	it("sets positions from the given order and keeps hidden", async () => {
 		const { db, rows } = fakeDb([
 			{ player_id: "p1", skin_id: "s1", hidden: true },
@@ -164,7 +207,7 @@ describe("reorderSkins", () => {
 			{ player_id: "p1", skin_id: "s2" }
 		]);
 		await expect(reorderSkins(db, player("p1"), list.map(skin))).rejects.toMatchObject({
-			data: { status: 400 }
+			data: { status: 409 }
 		});
 		expect(patched).toEqual([]);
 	});

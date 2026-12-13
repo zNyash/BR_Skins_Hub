@@ -1,15 +1,18 @@
 import type { Handle, HandleServerError } from "@sveltejs/kit";
+import { api } from "$convex/_generated/api";
 import { SESSION_COOKIE, devUser, verifySessionToken } from "$lib/server/auth";
+import { queryAsServer } from "$lib/server/convex";
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const token = event.cookies.get(SESSION_COOKIE);
 	event.locals.user = null;
 
-	if (token) {
-		const payload = await verifySessionToken(token);
-		if (payload) event.locals.user = payload;
+	const session = (token ? await verifySessionToken(token) : null) ?? devUser();
+	if (session) {
+		// Looked up once per request; every Convex write checks the role again on its own.
+		const role = await queryAsServer(api.roles.roleFor, { osu_id: session.osu_id });
+		event.locals.user = { osu_id: session.osu_id, role };
 	}
-	event.locals.user ??= devUser();
 
 	return resolve(event);
 };

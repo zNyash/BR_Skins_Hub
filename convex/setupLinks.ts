@@ -1,8 +1,9 @@
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { normalizeModel } from "./lib/deviceMatch";
-import { adminMutation, fail, serverQuery } from "./lib/functions";
+import { fail, serverQuery, staffMutation } from "./lib/functions";
 import { relinkSetup, type LinkableCard } from "./lib/setupLinks";
+import { isLive, live } from "./lib/live";
 import { deviceType } from "./validators";
 import type { MutationCtx } from "./_generated/server";
 
@@ -17,15 +18,15 @@ const cardRefs = v.array(v.object({ player_id: v.string(), card: linkableCard })
 export const relinkAll = internalMutation({
 	args: {},
 	handler: async (ctx) => {
-		const devices = await ctx.db.query("devices").collect();
-		for (const player of await ctx.db.query("players").collect()) {
+		const devices = live(await ctx.db.query("devices").collect());
+		for (const player of live(await ctx.db.query("players").collect())) {
 			const setup = relinkSetup(player.setup, devices);
 			if (setup) await ctx.db.patch(player._id, { setup });
 		}
 	}
 });
 
-export const link = adminMutation({
+export const link = staffMutation("requests.handle")({
 	args: {
 		device_id: v.string(),
 		cards: cardRefs
@@ -33,7 +34,7 @@ export const link = adminMutation({
 	handler: async (ctx, { device_id, cards }) => {
 		const device = ctx.db.normalizeId("devices", device_id);
 		const found = device && (await ctx.db.get(device));
-		if (!found) fail(404, "Device not found");
+		if (!isLive(found)) fail(404, "Device not found");
 
 		for (const { player_id, card } of cards) {
 			if (found.type !== card) fail(400, `That device isn't a ${card}`);
@@ -73,12 +74,12 @@ async function setIgnored(
 	}
 }
 
-export const ignoreCards = adminMutation({
+export const ignoreCards = staffMutation("requests.handle")({
 	args: { cards: cardRefs },
 	handler: (ctx, { cards }) => setIgnored(ctx, cards, true)
 });
 
-export const unignoreCards = adminMutation({
+export const unignoreCards = staffMutation("requests.handle")({
 	args: { cards: cardRefs },
 	handler: (ctx, { cards }) => setIgnored(ctx, cards, false)
 });
@@ -88,7 +89,7 @@ export const ignoredModels = serverQuery({
 	handler: (ctx) => ctx.db.query("ignoredModels").collect()
 });
 
-export const ignoreModel = adminMutation({
+export const ignoreModel = staffMutation("requests.handle")({
 	args: { type: deviceType, model: v.string() },
 	handler: async (ctx, { type, model }) => {
 		const key = normalizeModel(model);
@@ -107,7 +108,7 @@ export const ignoreModel = adminMutation({
 	}
 });
 
-export const unignoreModel = adminMutation({
+export const unignoreModel = staffMutation("requests.handle")({
 	args: { type: deviceType, key: v.string() },
 	handler: async (ctx, { type, key }) => {
 		const existing = await ctx.db

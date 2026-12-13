@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { BADGE_IDS } from "$convex/validators";
+import { BADGE_IDS, REPORT_REASONS } from "$convex/validators";
 import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
 import { normalizeLink } from "$lib/links";
@@ -319,4 +319,21 @@ export const playerSkinPatch = v.strictObject({
 	main: v.optional(v.boolean()),
 	hidden: v.optional(v.boolean()),
 	mods: v.optional(v.array(v.picklist(MODS)))
+});
+
+export const deletedTable = v.picklist(
+	["players", "skins", "devices"],
+	"must be players, skins or devices"
+);
+
+export const reportBody = v.object({
+	target_type: v.picklist(["player", "skin"], "must be player or skin"),
+	target_id: v.pipe(v.string(), v.minLength(1, "can't be empty")),
+	reason: v.picklist(REPORT_REASONS, "must be a known reason"),
+	note: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(500, "must be at most 500 characters")))
+});
+
+export const reportDecision = v.object({
+	status: v.picklist(["resolved", "dismissed"], "must be resolved or dismissed"),
+	note: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(500, "must be at most 500 characters")))
 });

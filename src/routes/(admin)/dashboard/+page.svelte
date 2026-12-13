@@ -12,6 +12,8 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getDashboardLayout } from "./context";
 	import EmptyState from "./components/empty-state.svelte";
+	import ReportsCard from "./components/reports-card.svelte";
+	import { can } from "$convex/lib/roles";
 	import {
 		PLAYER_FILTERS,
 		SKIN_FILTERS,
@@ -168,60 +170,73 @@
 	<div class="mx-auto flex max-w-3xl flex-col gap-6">
 		<h1 class="text-page-title">Home</h1>
 
-		<div class="grid grid-cols-2 gap-4">
-			<button
-				type="button"
-				class="flex min-h-16 items-center gap-3 rounded-lg bg-accent-color p-4 text-left text-body-strong text-on-accent transition-[filter] duration-fast hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color"
-				onclick={() => (playerDialogOpen = true)}
-			>
-				<Icon name="user-plus" />
-				New player
-			</button>
-			<button
-				type="button"
-				class="flex min-h-16 items-center gap-3 rounded-lg bg-layer-1 p-4 text-left text-body-strong transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color"
-				onclick={() => (skinDialogOpen = true)}
-			>
-				<Icon name="plus" />
-				New skin
-			</button>
-		</div>
+		{#if data.reports.open}
+			<ReportsCard reports={data.reports.open} review />
+		{/if}
+		{#if !can(data.user?.role, "reports.review")}
+			<ReportsCard reports={data.reports.mine} review={false} />
+		{/if}
 
-		<Card title="Recently edited" icon="history" level={2}>
-			{#if recent.length === 0}
-				<EmptyState icon="history" title="Nothing edited yet" />
-			{:else}
-				<ul class="flex flex-col gap-2">
-					{#each recent as item (item.kind + item.doc._id)}
-						<li>
-							<a
-								href={item.kind === "player"
-									? resolve(`/dashboard/players/${item.doc._id}`)
-									: resolve(`/dashboard/skins/${item.doc._id}`)}
-								class="flex min-h-16 items-center gap-3 rounded-md bg-layer-2 p-3 transition-colors duration-fast hover:bg-layer-3"
-							>
-								{#if item.kind === "player"}
-									<Avatar osuId={item.doc.osu_id} size="sm" />
-								{:else}
-									<div class="h-10 w-16 shrink-0 overflow-hidden rounded-md bg-layer-3">
-										{#if item.doc.preview_images[0]}
-											<img src={item.doc.preview_images[0]} alt="" class="size-full object-cover" />
-										{/if}
-									</div>
-								{/if}
-								<span class="min-w-0 flex-1 truncate text-body-strong">{item.doc.name}</span>
-								<span class="shrink-0 text-caption text-text-muted">
-									{item.kind === "player" ? "Player" : "Skin"}
-									{#if item.doc.updated_at !== undefined}
-										· {timeAgo(item.doc.updated_at, Date.now())}
+		{#if can(data.user?.role, "content.edit")}
+			<div class="grid grid-cols-2 gap-4">
+				<button
+					type="button"
+					class="flex min-h-16 items-center gap-3 rounded-lg bg-accent-color p-4 text-left text-body-strong text-on-accent transition-[filter] duration-fast hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color"
+					onclick={() => (playerDialogOpen = true)}
+				>
+					<Icon name="user-plus" />
+					New player
+				</button>
+				<button
+					type="button"
+					class="flex min-h-16 items-center gap-3 rounded-lg bg-layer-1 p-4 text-left text-body-strong transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color"
+					onclick={() => (skinDialogOpen = true)}
+				>
+					<Icon name="plus" />
+					New skin
+				</button>
+			</div>
+
+			<Card title="Recently edited" icon="history" level={2}>
+				{#if recent.length === 0}
+					<EmptyState icon="history" title="Nothing edited yet" />
+				{:else}
+					<ul class="flex flex-col gap-2">
+						{#each recent as item (item.kind + item.doc._id)}
+							<li>
+								<a
+									href={item.kind === "player"
+										? resolve(`/dashboard/players/${item.doc._id}`)
+										: resolve(`/dashboard/skins/${item.doc._id}`)}
+									class="flex min-h-16 items-center gap-3 rounded-md bg-layer-2 p-3 transition-colors duration-fast hover:bg-layer-3"
+								>
+									{#if item.kind === "player"}
+										<Avatar osuId={item.doc.osu_id} size="sm" />
+									{:else}
+										<div class="h-10 w-16 shrink-0 overflow-hidden rounded-md bg-layer-3">
+											{#if item.doc.preview_images[0]}
+												<img
+													src={item.doc.preview_images[0]}
+													alt=""
+													class="size-full object-cover"
+												/>
+											{/if}
+										</div>
 									{/if}
-								</span>
-							</a>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</Card>
+									<span class="min-w-0 flex-1 truncate text-body-strong">{item.doc.name}</span>
+									<span class="shrink-0 text-caption text-text-muted">
+										{item.kind === "player" ? "Player" : "Skin"}
+										{#if item.doc.updated_at !== undefined}
+											· {timeAgo(item.doc.updated_at, Date.now())}
+										{/if}
+									</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</Card>
+		{/if}
 
 		{#if groups.length > 0 || ignoredGroups.length > 0}
 			<Card title="Setups to link" icon="link" level={2}>

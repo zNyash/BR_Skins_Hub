@@ -49,6 +49,9 @@ export function unlinkDevice(d: TabletDraft) {
 // Changing the kept text takes back a "keep as typed"; typing back to it restores it.
 export function typeModel(d: TabletDraft, value: string) {
 	d.card.model = value;
+	// Typing only happens with nothing linked on screen, so a device_id left here points at a
+	// deleted device: the new name gets matched on save instead.
+	if (!d.linked) d.card.device_id = null;
 	if (d.keptModel !== null) d.card.link = value === d.keptModel ? "manual" : null;
 }
 

@@ -1,7 +1,8 @@
+import { can } from "$convex/lib/roles";
 import { error } from "@sveltejs/kit";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
-import { isAdmin, requireUser } from "$lib/server/auth";
+import { requireUser } from "$lib/server/auth";
 import { mutateAsServer } from "$lib/server/convex";
 import { fetchOsuProfile } from "$lib/server/osu";
 import { createRateLimiter } from "$lib/server/rate-limit";
@@ -15,7 +16,7 @@ const SyncBody = v.object({ osu_id: osuId });
 
 export const POST: RequestHandler = async (event) => {
 	const user = requireUser(event);
-	if (!isAdmin(user.osu_id)) rateLimiter.check(event);
+	if (!can(user.role, "content.edit")) rateLimiter.check(event);
 	const { osu_id } = await parseBody(event.request, SyncBody);
 
 	const profile = await fetchOsuProfile(osu_id);

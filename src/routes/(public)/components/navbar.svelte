@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { can } from "$convex/lib/roles";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { Icon } from "@brskins/ui/icon";
@@ -193,7 +194,7 @@
 				<Icon name="brush" />
 				Skins
 			</Button>
-			{#if user?.is_admin}
+			{#if can(user?.role, "dashboard.home")}
 				<Button variant="ghost" href="/dashboard">
 					<Icon name="layout-dashboard" />
 					Dashboard

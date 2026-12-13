@@ -35,15 +35,21 @@ export function linkPatch(
 		delete value.ignored;
 		const { link, ...rest } = value;
 
+		const stored = current?.[card] as LinkFields | undefined;
 		if (rest.device_id) {
 			const device = devices.find((d) => d._id === rest.device_id);
+			// The card's own link to a since-deleted device: kept, so restoring the device brings it
+			// back. Only a newly picked device has to exist.
+			if (!device && stored?.device_id === rest.device_id) {
+				next[card] = rest;
+				continue;
+			}
 			if (!device) return { status: 400, message: "That device no longer exists" };
 			if (device.type !== card) return { status: 400, message: `That device isn't a ${card}` };
 			next[card] = rest;
 			continue;
 		}
 
-		const stored = current?.[card] as LinkFields | undefined;
 		if (link === "manual" && (stored?.link !== "manual" || value.model === stored.model)) {
 			next[card] = value;
 			continue;

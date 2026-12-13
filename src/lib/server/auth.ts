@@ -2,9 +2,13 @@ import { error, redirect, type RequestEvent } from "@sveltejs/kit";
 import { SignJWT, jwtVerify } from "jose";
 import * as v from "valibot";
 import { dev } from "$app/environment";
-import { ADMIN_OSU_IDS, JWT_SECRET } from "$env/static/private";
+import { JWT_SECRET } from "$env/static/private";
+import { env } from "$env/dynamic/private";
+import { can, ownerOsuId, type Permission, type Role } from "$convex/lib/roles";
 
 type SessionUser = { osu_id: number };
+/** The signed-in person: the session's osu! id plus the role hooks.server.ts looked up. */
+export type LocalUser = SessionUser & { role: Role | null };
 
 // --- Session cookie ---
 /** `__Host-` makes browsers only accept it from this exact host, over https, for the whole site. */
@@ -54,29 +58,31 @@ export async function readSessionFromRequest(request: Request): Promise<SessionU
 }
 
 // --- Guards ---
-const adminIds = new Set(ADMIN_OSU_IDS.split(",").map(Number).filter(Boolean));
-
-export const isAdmin = (osuId: number) => adminIds.has(osuId);
-
-/** Under `bun run dev` only, a visitor with no session acts as the first admin, so nothing needs
- * an osu! login. `dev` is false in every build, so production still requires a real session. */
+/** Under `bun run dev` only, a visitor with no session acts as the Owner, so nothing needs an
+ * osu! login. `dev` is false in every build, so production still requires a real session. */
 export function devUser(): SessionUser | null {
-	const [osuId] = adminIds;
+	const osuId = ownerOsuId(env.OWNER_OSU_ID);
 	return dev && osuId ? { osu_id: osuId } : null;
 }
 
-export function requireUser(event: RequestEvent): SessionUser {
+export function requireUser(event: RequestEvent): LocalUser {
 	if (!event.locals.user) error(401, "You need to log in first");
 	return event.locals.user;
 }
 
-export function requireAdmin(event: RequestEvent): SessionUser {
+/** API routes: 401 without a login, 403 without the permission. Convex checks again. */
+export function requirePermission(event: RequestEvent, permission: Permission): LocalUser {
 	const user = requireUser(event);
-	if (!isAdmin(user.osu_id)) error(403, "Only admins can do this");
+	if (!can(user.role, permission)) error(403, "You don't have access");
 	return user;
 }
 
-export function assertAdminPage(locals: App.Locals): void {
+export function hasPermission(locals: App.Locals, permission: Permission): boolean {
+	return can(locals.user?.role, permission);
+}
+
+/** Pages: the login page without a session, home without the permission. */
+export function assertPermissionPage(locals: App.Locals, permission: Permission): void {
 	if (!locals.user) redirect(302, "/auth/login");
-	if (!isAdmin(locals.user.osu_id)) redirect(302, "/");
+	if (!can(locals.user.role, permission)) redirect(302, "/");
 }

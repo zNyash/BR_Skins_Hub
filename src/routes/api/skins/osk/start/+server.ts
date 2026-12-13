@@ -1,6 +1,6 @@
 import { json } from "@sveltejs/kit";
 import * as v from "valibot";
-import { requireAdmin } from "$lib/server/auth";
+import { requirePermission } from "$lib/server/auth";
 import { getDrive } from "$lib/server/drive";
 import { oskSize, trimmedString } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
@@ -14,7 +14,7 @@ const StartBody = v.object({
 
 /** Opens a Google Drive upload for a .osk; the browser then sends the file straight to `upload_url`. */
 export const POST: RequestHandler = async (event) => {
-	requireAdmin(event);
+	requirePermission(event, "content.edit");
 	const body = await parseBody(event.request, StartBody);
 
 	const upload_url = await getDrive().startUpload({

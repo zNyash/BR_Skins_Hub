@@ -1,8 +1,10 @@
 import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
-import { adminMutation, fail, isAdmin, serverMutation } from "./lib/functions";
-import { deleteRelations, setPlayerSkins } from "./lib/relations";
-import { isSameSet, sortPlayerSkins } from "./lib/order";
+import { fail, serverMutation, staffMutation } from "./lib/functions";
+import { can, roleOf } from "./lib/roles";
+import { isLive, live } from "./lib/live";
+import { reorderSkins, setPlayerSkins } from "./lib/relations";
+import { sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
@@ -23,14 +25,14 @@ function normalizePlayerId(ctx: QueryCtx, id: string): Id<"players"> {
 
 export const list = query({
 	args: {},
-	handler: (ctx) => ctx.db.query("players").collect()
+	handler: async (ctx) => live(await ctx.db.query("players").collect())
 });
 
 export const get = query({
 	args: { osu_id: v.number() },
 	handler: async (ctx, { osu_id }) => {
 		const player = await findByOsuId(ctx, osu_id);
-		if (!player) return null;
+		if (!isLive(player)) return null;
 
 		const relations = await ctx.db
 			.query("playerSkins")
@@ -45,7 +47,7 @@ export const get = query({
 				const people = await Promise.all(
 					users.filter((u) => u.player_id !== player._id).map((u) => ctx.db.get(u.player_id))
 				);
-				const byId = new Map(people.flatMap((p) => (p ? [[p._id as string, p]] : [])));
+				const byId = new Map(people.flatMap((p) => (isLive(p) ? [[p._id as string, p]] : [])));
 				return {
 					skin: await ctx.db.get(r.skin_id),
 					position: r.position,
@@ -59,7 +61,7 @@ export const get = query({
 				};
 			})
 		);
-		const existing = entries.filter((e): e is typeof e & { skin: Doc<"skins"> } => e.skin !== null);
+		const existing = entries.filter((e): e is typeof e & { skin: Doc<"skins"> } => isLive(e.skin));
 
 		// Already in display order; `order` lets the page's "Custom" sort (and its reverse) use it.
 		const skins = sortPlayerSkins(existing).map((e, order) => ({
@@ -80,7 +82,8 @@ export const get = query({
 		for (const card of LINKABLE_CARDS) {
 			const id = player.setup?.[card]?.device_id;
 			const device = id ? await ctx.db.get(id) : null;
-			if (device) {
+			// A deleted device shows as unlinked: the typed model is still in the setup.
+			if (isLive(device)) {
 				const { _id, name, image_url, full_w, full_h } = device;
 				devices[card] = { _id, name, image_url, full_w, full_h };
 			}
@@ -102,6 +105,8 @@ export const syncFromOsu = serverMutation({
 	handler: async (ctx, { osu_id, name, cover_url, previous_usernames, only_if_exists }) => {
 		const now = Date.now();
 		const existing = await findByOsuId(ctx, osu_id);
+		// A deleted player stays deleted: logging in again neither restores nor re-creates it.
+		if (existing?.deleted_at !== undefined) return null;
 
 		if (existing) {
 			await ctx.db.patch(existing._id, {
@@ -128,7 +133,7 @@ export const syncFromOsu = serverMutation({
 	}
 });
 
-export const update = adminMutation({
+export const update = staffMutation("content.edit")({
 	args: {
 		id: v.string(),
 		...playerFields,
@@ -136,7 +141,12 @@ export const update = adminMutation({
 	},
 	handler: async (ctx, { id, skins, hue, ...fields }) => {
 		const playerId = normalizePlayerId(ctx, id);
-		if (!(await ctx.db.get(playerId))) fail(404, "Player not found");
+		const current = await ctx.db.get(playerId);
+		if (!current) fail(404, "Player not found");
+		// Giving or taking badges is the Owner's call, even for Admins who may edit the rest.
+		if (fields.badges !== undefined && !sameValue(fields.badges, current.badges ?? [])) {
+			if (!can(ctx.role, "badges.give")) fail(403, "You don't have access");
+		}
 
 		await ctx.db.patch(playerId, {
 			...fields,
@@ -198,28 +208,15 @@ export const reorderOwnSkins = serverMutation({
 			.unique();
 		const playerId = authUser?.player_id ?? fail(403, "You can only reorder your own skins");
 
-		const rows = await ctx.db
+		const before = await ctx.db
 			.query("playerSkins")
 			.withIndex("by_player", (q) => q.eq("player_id", playerId))
 			.collect();
-		if (
-			!isSameSet(
-				rows.map((r) => r.skin_id),
-				skin_ids
-			)
-		) {
-			fail(409, "Your skins changed since the page loaded. Reload and try again");
-		}
-
-		const rowOf = new Map(rows.map((r) => [r.skin_id, r]));
-		const moved = skin_ids.filter((id, position) => rowOf.get(id)!.position !== position);
-		await Promise.all(
-			skin_ids.map((id, position) => {
-				const row = rowOf.get(id)!;
-				if (row.position !== position) return ctx.db.patch(row._id, { position });
-			})
+		await reorderSkins(ctx.db, playerId, skin_ids);
+		const moved = skin_ids.some(
+			(id, position) => before.find((r) => r.skin_id === id)?.position !== position
 		);
-		if (moved.length > 0) await ctx.db.patch(playerId, { edited_at: Date.now() });
+		if (moved) await ctx.db.patch(playerId, { edited_at: Date.now() });
 	}
 });
 
@@ -231,7 +228,7 @@ export const updateSetup = serverMutation({
 		const player = await ctx.db.get(playerId);
 		if (!player) fail(404, "Player not found");
 
-		if (!isAdmin(actor_osu_id)) {
+		if (!can(await roleOf(ctx, actor_osu_id), "content.edit")) {
 			const authUser = await ctx.db
 				.query("authUsers")
 				.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
@@ -239,7 +236,7 @@ export const updateSetup = serverMutation({
 			if (authUser?.player_id !== playerId) fail(403, "You can only edit your own setup");
 		}
 
-		const devices = await ctx.db.query("devices").collect();
+		const devices = live(await ctx.db.query("devices").collect());
 		const linked = linkPatch(patch, player.setup, devices);
 		if ("status" in linked) fail(linked.status, linked.message);
 
@@ -266,7 +263,7 @@ export const updateSkin = serverMutation({
 		const playerId = normalizePlayerId(ctx, id);
 		const skinId = ctx.db.normalizeId("skins", skin_id) ?? fail(404, "Skin not found");
 
-		if (!isAdmin(actor_osu_id)) {
+		if (!can(await roleOf(ctx, actor_osu_id), "content.edit")) {
 			const authUser = await ctx.db
 				.query("authUsers")
 				.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
@@ -295,20 +292,12 @@ export const incrementViews = serverMutation({
 	}
 });
 
-export const remove = adminMutation({
+export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
 		const playerId = normalizePlayerId(ctx, id);
-		if (!(await ctx.db.get(playerId))) fail(404, "Player not found");
-
-		await deleteRelations(ctx.db, { player: playerId });
-
-		const linkedUsers = await ctx.db
-			.query("authUsers")
-			.filter((q) => q.eq(q.field("player_id"), playerId))
-			.collect();
-		await Promise.all(linkedUsers.map((user) => ctx.db.patch(user._id, { player_id: undefined })));
-
-		await ctx.db.delete(playerId);
+		if (!isLive(await ctx.db.get(playerId))) fail(404, "Player not found");
+		// Soft: skin links, setup and the login link stay, so the Owner can restore it.
+		await ctx.db.patch(playerId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
 	}
 });

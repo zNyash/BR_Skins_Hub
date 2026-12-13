@@ -1,6 +1,7 @@
+import { can } from "$convex/lib/roles";
 import { error } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
-import { isAdmin, requireUser } from "$lib/server/auth";
+import { requireUser } from "$lib/server/auth";
 import { mutateAsServer, queryAsServer } from "$lib/server/convex";
 import { playerSkinPatch } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
@@ -9,7 +10,7 @@ import type { RequestHandler } from "./$types";
 /** Main/hidden/mods on one of a player's skins, by the player themself or an admin. Convex checks again. */
 export const PATCH: RequestHandler = async (event) => {
 	const user = requireUser(event);
-	if (!isAdmin(user.osu_id)) {
+	if (!can(user.role, "content.edit")) {
 		const authUser = await queryAsServer(api.auth.getUser, { osu_id: user.osu_id });
 		if (authUser?.player_id !== event.params.id) error(403, "You can only edit your own skins");
 	}

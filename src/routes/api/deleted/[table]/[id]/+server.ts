@@ -1,0 +1,29 @@
+import { error } from "@sveltejs/kit";
+import * as v from "valibot";
+import { api } from "$convex/_generated/api";
+import { requirePermission } from "$lib/server/auth";
+import { mutateAsServer, queryAsServer } from "$lib/server/convex";
+import { trashDriveFile } from "$lib/server/drive";
+import { deletedTable } from "$lib/server/schemas";
+import { deleteUploadThingImages } from "$lib/server/uploadthing";
+import type { RequestHandler } from "./$types";
+
+/** Delete for good: the old hard delete, files included. Only from the Owner's Deleted page. */
+export const DELETE: RequestHandler = async (event) => {
+	const owner = requirePermission(event, "deleted.manage");
+	const table = v.safeParse(deletedTable, event.params.table);
+	if (!table.success) error(400, "table must be players, skins or devices");
+
+	const { images, download_url } = await mutateAsServer(api.deleted.purge, {
+		table: table.output,
+		id: event.params.id,
+		actor_osu_id: owner.osu_id
+	});
+	await deleteUploadThingImages(images);
+	if (download_url) {
+		// Another skin may link the same .osk, a deleted one included; those links keep it.
+		const links = await queryAsServer(api.skins.downloadLinks, {});
+		await trashDriveFile(download_url, links);
+	}
+	return new Response(null, { status: 204 });
+};

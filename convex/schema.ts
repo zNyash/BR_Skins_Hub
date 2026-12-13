@@ -7,6 +7,9 @@ import {
 	playerBadge,
 	playerLink,
 	playerSetup,
+	reportReason,
+	reportStatus,
+	reportTarget,
 	profileTab,
 	roadmapFields,
 	roadmapStage
@@ -36,7 +39,10 @@ export default defineSchema({
 		/** The player's own last edit (profile, setup, skins): what "Recently active" sorts by.
 		 * Logins, osu! syncs and admin edits don't touch it. */
 		edited_at: v.optional(v.number()),
-		synced_at: v.optional(v.number())
+		synced_at: v.optional(v.number()),
+		/** Soft delete: set by a delete; only the Owner sees the item afterwards. */
+		deleted_at: v.optional(v.number()),
+		deleted_by: v.optional(v.number())
 	}).index("by_osu_id", ["osu_id"]),
 
 	/* ----- */
@@ -53,7 +59,10 @@ export default defineSchema({
 		 * cleared when the download link changes. Missing for links that aren't on Drive. */
 		download_size: v.optional(v.number()),
 		/** Last content change. Not bumped by downloads or player assignments. */
-		updated_at: v.optional(v.number())
+		updated_at: v.optional(v.number()),
+		/** Soft delete: set by a delete; only the Owner sees the item afterwards. */
+		deleted_at: v.optional(v.number()),
+		deleted_by: v.optional(v.number())
 	}).index("by_name", ["name"]),
 
 	/* ------------------------- */
@@ -80,7 +89,10 @@ export default defineSchema({
 		/** Set only on tablets imported from OpenTabletDriver: config path without ".json", e.g. "Wacom/CTL-472". */
 		otd_path: v.optional(v.string()),
 		otd_sha: v.optional(v.string()),
-		updated_at: v.optional(v.number())
+		updated_at: v.optional(v.number()),
+		/** Soft delete: set by a delete; only the Owner sees the item afterwards. */
+		deleted_at: v.optional(v.number()),
+		deleted_by: v.optional(v.number())
 	})
 		.index("by_otd_path", ["otd_path"])
 		.index("by_type", ["type"]),
@@ -111,6 +123,34 @@ export default defineSchema({
 		player_id: v.optional(v.id("players")),
 		/** "Use my color across the site" turned off. Missing = on (the default). */
 		site_hue_off: v.optional(v.boolean())
+	}).index("by_osu_id", ["osu_id"]),
+
+	/* ------- */
+	/* Reports */
+	/* ------- */
+	/** Staff flag a player or skin; Admins and the Owner resolve or dismiss it. */
+	reports: defineTable({
+		target_type: reportTarget,
+		target_id: v.string(),
+		reason: reportReason,
+		note: v.optional(v.string()),
+		reporter_osu_id: v.number(),
+		status: reportStatus,
+		resolution_note: v.optional(v.string()),
+		handled_by: v.optional(v.number()),
+		handled_at: v.optional(v.number())
+	})
+		.index("by_status", ["status"])
+		.index("by_reporter", ["reporter_osu_id"]),
+
+	/* ----- */
+	/* Roles */
+	/* ----- */
+	/** Admins and Moderators, given by the Owner (who comes from OWNER_OSU_ID, not this table). */
+	roles: defineTable({
+		osu_id: v.number(),
+		role: v.union(v.literal("admin"), v.literal("moderator")),
+		added_by: v.number()
 	}).index("by_osu_id", ["osu_id"]),
 
 	/* ------- */

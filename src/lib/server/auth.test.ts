@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isRedirect } from "@sveltejs/kit";
+import { isHttpError, isRedirect, type RequestEvent } from "@sveltejs/kit";
 import { SignJWT } from "jose";
-import { ADMIN_OSU_IDS, JWT_SECRET } from "$env/static/private";
+import { JWT_SECRET } from "$env/static/private";
 import {
-	assertAdminPage,
+	assertPermissionPage,
+	requirePermission,
 	createSessionToken,
 	readSessionFromRequest,
 	SESSION_COOKIE,
@@ -60,11 +61,10 @@ describe("readSessionFromRequest", () => {
 	});
 });
 
-describe("assertAdminPage", () => {
-	const adminId = Number(ADMIN_OSU_IDS.split(",")[0]);
+describe("assertPermissionPage", () => {
 	const redirectTarget = (locals: App.Locals) => {
 		try {
-			assertAdminPage(locals);
+			assertPermissionPage(locals, "dashboard.home");
 		} catch (e) {
 			if (isRedirect(e)) return e.location;
 			throw e;
@@ -76,11 +76,37 @@ describe("assertAdminPage", () => {
 		expect(redirectTarget({ user: null })).toBe("/auth/login");
 	});
 
-	it("sends non-admins to the home page", () => {
-		expect(redirectTarget({ user: { osu_id: adminId + 1 } })).toBe("/");
+	it("sends people without the permission to the home page", () => {
+		expect(redirectTarget({ user: { osu_id: 1, role: null } })).toBe("/");
 	});
 
-	it("lets admins through", () => {
-		expect(redirectTarget({ user: { osu_id: adminId } })).toBeNull();
+	it("lets staff with the permission through", () => {
+		expect(redirectTarget({ user: { osu_id: 1, role: "moderator" } })).toBeNull();
+	});
+});
+
+describe("requirePermission", () => {
+	const status = (
+		user: App.Locals["user"],
+		permission: Parameters<typeof requirePermission>[1]
+	) => {
+		try {
+			requirePermission({ locals: { user } } as RequestEvent, permission);
+		} catch (e) {
+			if (isHttpError(e)) return e.status;
+			throw e;
+		}
+		return 200;
+	};
+
+	it("is 401 without a login, 403 without the permission", () => {
+		expect(status(null, "content.edit")).toBe(401);
+		expect(status({ osu_id: 1, role: "moderator" }, "content.edit")).toBe(403);
+	});
+
+	it("lets the right role through", () => {
+		expect(status({ osu_id: 1, role: "admin" }, "content.edit")).toBe(200);
+		expect(status({ osu_id: 1, role: "admin" }, "badges.give")).toBe(403);
+		expect(status({ osu_id: 1, role: "owner" }, "badges.give")).toBe(200);
 	});
 });

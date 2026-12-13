@@ -1,6 +1,5 @@
 import { error } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
-import { isAdmin } from "$lib/server/auth";
 import { convex } from "$lib/server/convex";
 import { EDIT_MODE_COOKIE } from "./edit-mode";
 
@@ -12,8 +11,10 @@ export async function load({ params, depends, cookies }) {
 
 	return {
 		player,
-		// The staff badge comes from the roles in the environment, never from the player's data.
-		staff: isAdmin(player.osu_id),
+		// The staff badge comes from the person's role, never from the player's data.
+		staff:
+			(await convex.query(api.roles.staffRoles, {})).find((r) => r.osu_id === player.osu_id)
+				?.role ?? null,
 		page_hue: player.hue ?? null,
 		edit_mode: cookies.get(EDIT_MODE_COOKIE) === "1"
 	};

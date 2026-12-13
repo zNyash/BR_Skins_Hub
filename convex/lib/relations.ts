@@ -1,4 +1,5 @@
 import { fail } from "./functions";
+import { isLive } from "./live";
 import type { Id } from "../_generated/dataModel";
 import type { DatabaseReader, DatabaseWriter } from "../_generated/server";
 
@@ -9,6 +10,16 @@ function playerRelations(db: DatabaseReader, playerId: Id<"players">) {
 		.query("playerSkins")
 		.withIndex("by_player", (q) => q.eq("player_id", playerId))
 		.collect();
+}
+
+/** The rows whose other side (`side`) is still live. */
+async function liveOnly<R extends { skin_id: Id<"skins">; player_id: Id<"players"> }>(
+	db: DatabaseReader,
+	rows: R[],
+	side: "skin_id" | "player_id"
+): Promise<R[]> {
+	const others = await Promise.all(rows.map((r) => db.get(r[side])));
+	return rows.filter((_, i) => isLive(others[i]));
 }
 
 export async function setPlayerSkins(
@@ -24,7 +35,13 @@ export async function setPlayerSkins(
 	const wanted = [...firstOf.values()];
 
 	const byId = new Map(current.map((r) => [r.skin_id, r]));
-	const toRemove = current.filter((r) => !firstOf.has(r.skin_id));
+	// A deleted skin isn't in the dashboard's list, so it's missing from `skins` without being
+	// removed on purpose: its link stays, so restoring the skin brings it back on this profile.
+	const toRemove = await liveOnly(
+		db,
+		current.filter((r) => !firstOf.has(r.skin_id)),
+		"skin_id"
+	);
 
 	await Promise.all(toRemove.map((r) => db.delete(r._id)));
 	await Promise.all(
@@ -57,7 +74,12 @@ export async function setSkinPlayers(
 	const target = new Set(playerIds);
 	const currentIds = new Set(current.map((r) => r.player_id));
 
-	const toRemove = current.filter((r) => !target.has(r.player_id));
+	// Same for a deleted player: their link stays for a restore.
+	const toRemove = await liveOnly(
+		db,
+		current.filter((r) => !target.has(r.player_id)),
+		"player_id"
+	);
 	const toAdd = [...target].filter((id) => !currentIds.has(id));
 
 	await Promise.all(toRemove.map((r) => db.delete(r._id)));
@@ -77,14 +99,15 @@ export async function reorderSkins(
 	playerId: Id<"players">,
 	skinIds: Id<"skins">[]
 ) {
-	const current = await playerRelations(db, playerId);
+	// Deleted skins aren't on the page, so they aren't in `skinIds`; their rows stay as they are.
+	const current = await liveOnly(db, await playerRelations(db, playerId), "skin_id");
 	const currentIds = new Set(current.map((r) => r.skin_id));
 
 	const isSameSet =
 		new Set(skinIds).size === skinIds.length &&
 		skinIds.length === current.length &&
 		skinIds.every((id) => currentIds.has(id));
-	if (!isSameSet) fail(400, "Skin list doesn't match the player's skins");
+	if (!isSameSet) fail(409, "Your skins changed since the page loaded. Reload and try again");
 
 	const bySkin = new Map(current.map((r) => [r.skin_id, r]));
 	await Promise.all(

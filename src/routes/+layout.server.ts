@@ -1,5 +1,4 @@
 import { api } from "$convex/_generated/api";
-import { isAdmin } from "$lib/server/auth";
 import { queryAsServer } from "$lib/server/convex";
 import { osuAvatar } from "$lib/osu";
 import type { AuthUser } from "$lib/types";
@@ -12,7 +11,7 @@ export async function load({ locals }) {
 	return {
 		user: {
 			osu_id: locals.user.osu_id,
-			is_admin: isAdmin(locals.user.osu_id),
+			role: locals.user.role,
 			username: authUser?.username ?? null,
 			player_id: authUser?.player_id ?? null,
 			avatar_url: osuAvatar(locals.user.osu_id),

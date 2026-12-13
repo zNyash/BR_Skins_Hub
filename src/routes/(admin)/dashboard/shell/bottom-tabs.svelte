@@ -3,14 +3,17 @@
 	import { page } from "$app/state";
 	import { Icon } from "@brskins/ui/icon";
 
-	const tabs = [
-		{ href: resolve("/dashboard"), label: "Home", icon: "house", exact: true },
-		{ href: resolve("/dashboard/players"), label: "Players", icon: "users" },
-		{ href: resolve("/dashboard/skins"), label: "Skins", icon: "palette" },
-		{ href: resolve("/dashboard/devices"), label: "Devices", icon: "cpu" },
-		{ href: resolve("/dashboard/roadmap"), label: "Roadmap", icon: "kanban" },
-		{ href: resolve("/dashboard/theme"), label: "Theme", icon: "swatch-book" }
-	];
+	import { visibleSections } from "../sections";
+
+	// Only the sections this person's role can use.
+	const tabs = $derived(
+		visibleSections(page.data.user?.role).map((s) => ({
+			href: resolve(s.path as "/dashboard"),
+			label: s.label,
+			icon: s.icon,
+			exact: s.id === "home"
+		}))
+	);
 
 	const isActive = (tab: { href: string; exact?: boolean }) =>
 		tab.exact ? page.url.pathname === tab.href : page.url.pathname.startsWith(tab.href);
@@ -18,7 +21,8 @@
 
 <nav
 	aria-label="Dashboard"
-	class="grid shrink-0 grid-cols-6 bg-layer-1 pb-[env(safe-area-inset-bottom)]"
+	style:grid-template-columns="repeat({tabs.length}, minmax(0, 1fr))"
+	class="grid shrink-0 bg-layer-1 pb-[env(safe-area-inset-bottom)]"
 >
 	{#each tabs as tab (tab.href)}
 		<a

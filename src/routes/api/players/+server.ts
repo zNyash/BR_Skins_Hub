@@ -1,7 +1,7 @@
-import { json } from "@sveltejs/kit";
+import { error, json } from "@sveltejs/kit";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
-import { requireAdmin } from "$lib/server/auth";
+import { requirePermission } from "$lib/server/auth";
 import { convex, mutateAsServer } from "$lib/server/convex";
 import { fetchOsuProfile } from "$lib/server/osu";
 import { osuId } from "$lib/server/schemas";
@@ -12,7 +12,7 @@ const CreatePlayerBody = v.object({ osu_id: osuId });
 
 /** Creates a player from their osu! profile. An existing player is re-synced and returned with 200 (created: false). */
 export const POST: RequestHandler = async (event) => {
-	requireAdmin(event);
+	requirePermission(event, "content.edit");
 	const { osu_id } = await parseBody(event.request, CreatePlayerBody);
 
 	const existed = (await convex.query(api.players.get, { osu_id })) !== null;
@@ -24,6 +24,8 @@ export const POST: RequestHandler = async (event) => {
 		previous_usernames: profile.previous_usernames,
 		only_if_exists: false
 	});
+	// syncFromOsu leaves a deleted player deleted and returns nothing for it.
+	if (!player) error(409, "This player was deleted. The Owner can restore them from Deleted.");
 
 	return json({ player, created: !existed }, { status: existed ? 200 : 201 });
 };

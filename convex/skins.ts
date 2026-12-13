@@ -1,11 +1,12 @@
 import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
 import { directDriveLink } from "./lib/links";
-import { adminMutation, fail, serverMutation } from "./lib/functions";
-import { deleteRelations, setSkinPlayers } from "./lib/relations";
+import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
+import { setSkinPlayers } from "./lib/relations";
 import { skinFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
 import { authorParts } from "./lib/authors";
+import { isLive, live } from "./lib/live";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "Skin not found");
@@ -14,7 +15,13 @@ function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 // Without players, so the public listing stays small.
 export const list = query({
 	args: {},
-	handler: (ctx) => ctx.db.query("skins").collect()
+	handler: async (ctx) => live(await ctx.db.query("skins").collect())
+});
+
+/** Every skin's download link, deleted skins included: a file one of them links must stay. */
+export const downloadLinks = serverQuery({
+	args: {},
+	handler: async (ctx) => (await ctx.db.query("skins").collect()).map((s) => s.download_url)
 });
 
 export const listWithPlayers = query({
@@ -26,13 +33,13 @@ export const listWithPlayers = query({
 			ctx.db.query("players").collect()
 		]);
 
-		const playersById = new Map(players.map((p) => [p._id, p]));
+		const playersById = new Map(live(players).map((p) => [p._id, p]));
 		const relationsBySkin = new Map<Id<"skins">, Doc<"playerSkins">[]>();
 		for (const r of relations) {
 			relationsBySkin.set(r.skin_id, [...(relationsBySkin.get(r.skin_id) ?? []), r]);
 		}
 
-		return skins.map((skin) => ({
+		return live(skins).map((skin) => ({
 			...skin,
 			players: (relationsBySkin.get(skin._id) ?? []).flatMap((r) => {
 				const player = playersById.get(r.player_id);
@@ -47,7 +54,7 @@ export const get = query({
 	handler: async (ctx, { id }) => {
 		const skinId = ctx.db.normalizeId("skins", id);
 		const skin = skinId && (await ctx.db.get(skinId));
-		if (!skin) return null;
+		if (!isLive(skin)) return null;
 
 		const relations = await ctx.db
 			.query("playerSkins")
@@ -57,13 +64,13 @@ export const get = query({
 
 		// The author is free text; names in it that are players on the site link to them.
 		const author_parts = skin.author
-			? authorParts(skin.author, await ctx.db.query("players").collect())
+			? authorParts(skin.author, live(await ctx.db.query("players").collect()))
 			: [];
-		return { ...skin, players: players.filter((p) => p !== null), author_parts };
+		return { ...skin, players: players.filter(isLive), author_parts };
 	}
 });
 
-export const upsert = adminMutation({
+export const upsert = staffMutation("content.edit")({
 	args: {
 		id: v.optional(v.string()),
 		...skinFields,
@@ -108,15 +115,13 @@ export const incrementDownloads = serverMutation({
 	}
 });
 
-export const remove = adminMutation({
+export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
 		const skinId = normalizeSkinId(ctx, id);
 		const skin = await ctx.db.get(skinId);
-		if (!skin) fail(404, "Skin not found");
-
-		await deleteRelations(ctx.db, { skin: skinId });
-		await ctx.db.delete(skinId);
-		return { images: skin.preview_images, download_url: skin.download_url };
+		if (!isLive(skin)) fail(404, "Skin not found");
+		// Soft: the files and player links stay, so the Owner can restore it (convex/deleted.ts).
+		await ctx.db.patch(skinId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
 	}
 });

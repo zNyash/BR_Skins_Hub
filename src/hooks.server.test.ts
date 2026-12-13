@@ -5,6 +5,8 @@ import { handle, handleError } from "./hooks.server";
 
 const env = vi.hoisted(() => ({ dev: false }));
 vi.mock("$app/environment", () => env);
+// The role comes from Convex; here every signed-in person is a moderator.
+vi.mock("$lib/server/convex", () => ({ queryAsServer: vi.fn(async () => "moderator") }));
 
 const event = { request: { method: "GET" }, url: new URL("http://localhost/nope") } as RequestEvent;
 
@@ -50,7 +52,7 @@ describe("handle", () => {
 
 	it("signs in from the session cookie", async () => {
 		const token = await createSessionToken({ osu_id: 7 });
-		expect(await userFor({ "__Host-session": token })).toEqual({ osu_id: 7 });
+		expect(await userFor({ "__Host-session": token })).toEqual({ osu_id: 7, role: "moderator" });
 	});
 
 	it("treats a cookie under the old name as logged out", async () => {
@@ -61,15 +63,15 @@ describe("handle", () => {
 	describe("in dev", () => {
 		afterEach(() => (env.dev = false));
 
-		it("acts as the first admin without a session", async () => {
+		it("acts as the Owner without a session", async () => {
 			env.dev = true;
-			expect(await userFor({})).toEqual({ osu_id: expect.any(Number) });
+			expect(await userFor({})).toEqual({ osu_id: expect.any(Number), role: "moderator" });
 		});
 
 		it("still prefers a real session", async () => {
 			env.dev = true;
 			const token = await createSessionToken({ osu_id: 7 });
-			expect(await userFor({ "__Host-session": token })).toEqual({ osu_id: 7 });
+			expect(await userFor({ "__Host-session": token })).toEqual({ osu_id: 7, role: "moderator" });
 		});
 	});
 });

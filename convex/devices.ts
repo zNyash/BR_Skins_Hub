@@ -8,7 +8,9 @@ import {
 	type QueryCtx
 } from "./_generated/server";
 import { cleanDevice, deleteError, deviceEditError, relinkNeeded } from "./lib/devices";
-import { adminMutation, fail } from "./lib/functions";
+import { fail, staffMutation } from "./lib/functions";
+import { can } from "./lib/roles";
+import { isLive, live } from "./lib/live";
 import { clearDeviceLinks } from "./lib/setupLinks";
 import {
 	OTD_BRANCH,
@@ -27,7 +29,7 @@ function normalizeDeviceId(ctx: QueryCtx, id: string): Id<"devices"> {
 
 export const list = query({
 	args: {},
-	handler: (ctx) => ctx.db.query("devices").collect()
+	handler: async (ctx) => live(await ctx.db.query("devices").collect())
 });
 
 export const listByType = query({
@@ -37,7 +39,7 @@ export const listByType = query({
 			.query("devices")
 			.withIndex("by_type", (q) => q.eq("type", type))
 			.collect();
-		return devices
+		return live(devices)
 			.map(({ _id, name, image_url, full_w, full_h }) => ({ _id, name, image_url, full_w, full_h }))
 			.sort((a, b) => a.name.localeCompare(b.name));
 	}
@@ -48,13 +50,15 @@ export const lastSync = query({
 	handler: async (ctx) => (await ctx.db.query("deviceSync").order("desc").first()) ?? null
 });
 
-export const upsert = adminMutation({
+// Creating is part of the request queue (a device for a model players typed); editing is not.
+export const upsert = staffMutation("requests.handle")({
 	args: { id: v.optional(v.string()), ...deviceFields },
 	handler: async (ctx, { id, ...input }) => {
+		if (id !== undefined && !can(ctx.role, "content.edit")) fail(403, "You don't have access");
 		const current = id === undefined ? null : await ctx.db.get(normalizeDeviceId(ctx, id));
 		if (id !== undefined && !current) fail(404, "Device not found");
 
-		const all = await ctx.db.query("devices").collect();
+		const all = live(await ctx.db.query("devices").collect());
 		const problem = deviceEditError(input, current, all);
 		if (problem) fail(problem.status, problem.message);
 
@@ -78,21 +82,19 @@ export const upsert = adminMutation({
 	}
 });
 
-export const remove = adminMutation({
+export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
 		const device = await ctx.db.get(normalizeDeviceId(ctx, id));
-		if (!device) fail(404, "Device not found");
+		if (!isLive(device)) fail(404, "Device not found");
 		const problem = deleteError(device);
 		if (problem) fail(problem.status, problem.message);
-		await clearDeviceLinks(ctx.db, device._id);
-		await ctx.db.delete(device._id);
-		await ctx.scheduler.runAfter(0, internal.setupLinks.relinkAll, {});
-		return { image_url: device.image_url };
+		// Soft: setups keep their link (shown unlinked) and get it back on restore.
+		await ctx.db.patch(device._id, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
 	}
 });
 
-export const requestSync = adminMutation({
+export const requestSync = staffMutation("content.edit")({
 	args: {},
 	handler: async (ctx) => {
 		await ctx.scheduler.runAfter(0, internal.devices.syncOtd, {});

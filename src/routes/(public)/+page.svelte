@@ -70,7 +70,7 @@
 						<span data-morph="name" class="truncate text-name text-text">{player.name}</span>
 						{#if player.staff || player.badges?.length}
 							<span class="flex shrink-0 items-center gap-1 self-center">
-								{#if player.staff}<PlayerBadge badge="staff" compact />{/if}
+								{#if player.staff}<PlayerBadge badge={{ staff: player.staff }} compact />{/if}
 								{#each sortedBadges(player.badges) as badge (badge.id)}
 									<PlayerBadge {badge} compact />
 								{/each}

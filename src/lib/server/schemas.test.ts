@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import { MAX_OSK_BYTES } from "$lib/osk/osk";
 import {
+	reportBody,
 	playerLinks,
 	bio,
 	description,
@@ -244,5 +245,20 @@ describe("playerSkinPatch", () => {
 		expect(v.safeParse(playerSkinPatch, { main: true, mods: ["HD"] }).success).toBe(true);
 		expect(v.safeParse(playerSkinPatch, { mods: ["XX"] }).success).toBe(false);
 		expect(v.safeParse(playerSkinPatch, { order: 1 }).success).toBe(false);
+	});
+});
+
+describe("reportBody", () => {
+	const ok = { target_type: "skin", target_id: "abc", reason: "broken_download" };
+
+	it("takes a known reason and an optional note", () => {
+		expect(v.safeParse(reportBody, ok).success).toBe(true);
+		expect(v.safeParse(reportBody, { ...ok, note: "link is dead" }).success).toBe(true);
+	});
+
+	it("refuses an unknown reason, an unknown target and a note over 500 characters", () => {
+		expect(v.safeParse(reportBody, { ...ok, reason: "spam" }).success).toBe(false);
+		expect(v.safeParse(reportBody, { ...ok, target_type: "device" }).success).toBe(false);
+		expect(v.safeParse(reportBody, { ...ok, note: "x".repeat(501) }).success).toBe(false);
 	});
 });

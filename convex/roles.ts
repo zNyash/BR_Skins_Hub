@@ -1,0 +1,64 @@
+import { v } from "convex/values";
+import { query } from "./_generated/server";
+import { serverQuery, staffMutation, staffQuery } from "./lib/functions";
+import { ownerOsuId, roleOf, type Role } from "./lib/roles";
+
+/** The signed-in person's role, for SvelteKit's checks (Convex checks again on every write). */
+export const roleFor = serverQuery({
+	args: { osu_id: v.number() },
+	handler: (ctx, { osu_id }) => roleOf(ctx, osu_id)
+});
+
+/** Everyone with a role, the Owner included: what the staff badges read. */
+export const staffRoles = query({
+	args: {},
+	handler: async (ctx): Promise<{ osu_id: number; role: Role }[]> => {
+		const rows = await ctx.db.query("roles").collect();
+		const owner = ownerOsuId();
+		return [
+			...(owner ? [{ osu_id: owner, role: "owner" as const }] : []),
+			...rows.filter((r) => r.osu_id !== owner).map((r) => ({ osu_id: r.osu_id, role: r.role }))
+		];
+	}
+});
+
+/** The Team page: Admins and Moderators with their player name when they have a profile. */
+export const team = staffQuery("team.manage")({
+	args: {},
+	handler: async (ctx) => {
+		const rows = await ctx.db.query("roles").collect();
+		return Promise.all(
+			rows.map(async (r) => {
+				const player = await ctx.db
+					.query("players")
+					.withIndex("by_osu_id", (q) => q.eq("osu_id", r.osu_id))
+					.unique();
+				return { osu_id: r.osu_id, role: r.role, name: player?.name ?? null };
+			})
+		);
+	}
+});
+
+export const setRole = staffMutation("team.manage")({
+	args: { osu_id: v.number(), role: v.union(v.literal("admin"), v.literal("moderator")) },
+	handler: async (ctx, { osu_id, role }) => {
+		if (osu_id === ownerOsuId()) return; // the Owner's role comes from the environment
+		const row = await ctx.db
+			.query("roles")
+			.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
+			.unique();
+		if (row) await ctx.db.patch(row._id, { role });
+		else await ctx.db.insert("roles", { osu_id, role, added_by: ctx.actorOsuId });
+	}
+});
+
+export const removeRole = staffMutation("team.manage")({
+	args: { osu_id: v.number() },
+	handler: async (ctx, { osu_id }) => {
+		const row = await ctx.db
+			.query("roles")
+			.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
+			.unique();
+		if (row) await ctx.db.delete(row._id);
+	}
+});
