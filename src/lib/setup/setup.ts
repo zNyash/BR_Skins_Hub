@@ -132,6 +132,24 @@ export function tabletDiagram(
 	};
 }
 
+export type Client = "lazer" | "stable";
+export const CLIENT_LABELS: Record<Client, string> = { lazer: "lazer", stable: "stable" };
+
+/** The frame limiter settings each client offers, as its options menu names them. */
+export const FRAME_LIMITERS: Record<Client, readonly string[]> = {
+	stable: ["VSync", "Power saving", "Optimal", "Unlimited"],
+	lazer: ["VSync", "2x refresh rate", "4x refresh rate", "8x refresh rate", "Basically unlimited"]
+};
+
+/**
+ * The frame limiter to keep when the client changes: kept if the new client has it, else cleared,
+ * so a stable setting never shows under lazer. No client: any text stays.
+ */
+export function limiterForClient(client: Client | null | undefined, limiter?: string | null) {
+	if (!client || !limiter) return limiter ?? null;
+	return FRAME_LIMITERS[client].includes(limiter) ? limiter : null;
+}
+
 /** Split only when press and release are both set; a lone release is shown as the one value. */
 export function rtMode(keyboard: Setup["keyboard"]): "none" | "single" | "split" {
 	if (keyboard?.rapid_trigger !== "enabled") return "none";

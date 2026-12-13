@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	centreCaption,
+	limiterForClient,
 	displaySetup,
 	linkedDevices,
 	hasSetup,
@@ -366,5 +367,18 @@ describe("setupRows", () => {
 	it("each row is keyed by its first card", () => {
 		const all = setupRows(setupLayout(new Set<CardId>(["tablet", "mouse", "monitor"])));
 		expect(all.map((r) => r.key)).toEqual(["tablet"]);
+	});
+});
+
+describe("limiterForClient", () => {
+	it("keeps a setting the new client has, clears one it doesn't", () => {
+		expect(limiterForClient("lazer", "VSync")).toBe("VSync");
+		expect(limiterForClient("lazer", "Unlimited")).toBeNull();
+		expect(limiterForClient("stable", "Basically unlimited")).toBeNull();
+	});
+
+	it("keeps any text when no client is picked", () => {
+		expect(limiterForClient(null, "240 fps cap")).toBe("240 fps cap");
+		expect(limiterForClient("stable", undefined)).toBeNull();
 	});
 });

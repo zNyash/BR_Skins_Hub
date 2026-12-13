@@ -207,6 +207,10 @@ export const setupPatch = v.strictObject({
 	),
 	in_game: v.nullish(
 		v.object({
+			client: v.pipe(
+				v.nullish(v.picklist(["lazer", "stable"], "must be lazer or stable")),
+				v.transform((c) => c ?? undefined)
+			),
 			sensitivity: setupNumber(0.01, 10),
 			raw_input: v.pipe(
 				v.nullish(v.boolean()),

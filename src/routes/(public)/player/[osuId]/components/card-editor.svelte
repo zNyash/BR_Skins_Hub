@@ -3,7 +3,14 @@
 	import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
 	import { DEVICE_ICONS } from "$lib/setup/devices";
-	import { CARD_INFO, STORAGE_LABELS } from "$lib/setup/setup";
+	import {
+		CARD_INFO,
+		CLIENT_LABELS,
+		FRAME_LIMITERS,
+		STORAGE_LABELS,
+		limiterForClient,
+		type Client
+	} from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import { createDraft } from "$lib/unsaved/draft.svelte";
@@ -11,6 +18,7 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
 	import * as Select from "@brskins/ui/primitives/select";
+	import * as ToggleGroup from "@brskins/ui/primitives/toggle-group";
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import { cn } from "@brskins/ui/utils";
 	import {
@@ -166,9 +174,61 @@
 			guard.save();
 		}}
 	>
+		{#if id === "in_game"}
+			<!-- The main client decides the frame limiter's options. Clicking the picked one again
+			     unpicks it, and the frame limiter goes back to free text. -->
+			<div class="flex min-w-0 flex-col gap-2 @md:col-span-2">
+				<span class="text-label" id="ce-client-label">Main client</span>
+				<ToggleGroup.Root
+					type="single"
+					aria-labelledby="ce-client-label"
+					bind:value={
+						() => draft.client ?? "",
+						(value) => {
+							const client = (value || null) as Client | null;
+							draft.client = client;
+							draft.frame_limiter = limiterForClient(client, draft.frame_limiter);
+						}
+					}
+					spacing={4}
+					class="w-fit gap-1 rounded-md bg-layer-2 p-1"
+				>
+					{#each Object.entries(CLIENT_LABELS) as [value, label] (value)}
+						<ToggleGroup.Item
+							{value}
+							class="h-9 px-4 text-body text-text-muted hover:bg-layer-3 hover:text-text data-[state=on]:bg-layer-4 data-[state=on]:text-body-strong data-[state=on]:text-text min-[900px]:h-7"
+						>
+							{label}
+						</ToggleGroup.Item>
+					{/each}
+				</ToggleGroup.Root>
+			</div>
+		{/if}
+
 		{#each fields as f (f.key)}
 			{#if f.key === "model" && isLinkable(id)}
 				{@render deviceField(id)}
+			{:else if f.key === "frame_limiter" && draft.client}
+				<div class="flex min-w-0 flex-col gap-2">
+					<span class="text-label" id="ce-limiter-label">Frame limiter</span>
+					<Select.Root
+						type="single"
+						bind:value={() => draft.frame_limiter ?? "", (v) => (draft.frame_limiter = v || null)}
+					>
+						<Select.Trigger
+							class="bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3"
+							aria-labelledby="ce-limiter-label"
+						>
+							{draft.frame_limiter || "–"}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="">–</Select.Item>
+							{#each FRAME_LIMITERS[draft.client] as option (option)}
+								<Select.Item value={option}>{option}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				</div>
 			{:else}
 				{@render field(f)}
 			{/if}

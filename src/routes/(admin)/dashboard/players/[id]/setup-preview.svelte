@@ -1,5 +1,6 @@
 <script lang="ts">
 	import {
+		CLIENT_LABELS,
 		STORAGE_LABELS,
 		displaySetup,
 		presentCards,
@@ -99,6 +100,11 @@
 	<div class="grid grid-cols-1 gap-4 @min-[35rem]/setup:grid-cols-2">
 		{#each layout as { id, shape } (id)}
 			{@const info = CARD_INFO[id]}
+			{#snippet clientBadge()}
+				{#if setup.in_game?.client}
+					<Badge variant="soft">{CLIENT_LABELS[setup.in_game.client]}</Badge>
+				{/if}
+			{/snippet}
 			{#snippet rtBadge()}
 				{@const rt = setup.keyboard?.rapid_trigger}
 				{#if rt}
@@ -109,7 +115,7 @@
 				title={info.title}
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}
-				badge={id === "keyboard" ? rtBadge : undefined}
+				badge={id === "keyboard" ? rtBadge : id === "in_game" ? clientBadge : undefined}
 				class={SHAPE_CLASS[shape]}
 			>
 				{#if id === "keyboard" && setup.keyboard}

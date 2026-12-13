@@ -131,6 +131,8 @@ export const monitorCard = v.object({
 });
 
 export const inGameCard = v.object({
+	/** The player's main osu! client; it decides which frame limiter options there are. */
+	client: v.optional(v.union(v.literal("lazer"), v.literal("stable"))),
 	sensitivity: v.optional(v.number()),
 	raw_input: v.optional(v.boolean()),
 	cursor_size: v.optional(v.number()),
