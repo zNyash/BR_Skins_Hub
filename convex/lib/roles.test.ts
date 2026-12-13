@@ -23,3 +23,15 @@ describe("can", () => {
 		}
 	});
 });
+
+describe("translations.edit", () => {
+	it("is the Owner's, or any Translator's even without a role", () => {
+		expect(can("owner", "translations.edit")).toBe(true);
+		expect(can("admin", "translations.edit")).toBe(false);
+		expect(can(null, "translations.edit", true)).toBe(true);
+	});
+
+	it("gives a Translator nothing else", () => {
+		expect(can(null, "content.edit", true)).toBe(false);
+	});
+});

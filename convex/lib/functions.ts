@@ -2,6 +2,7 @@ import { customMutation, customQuery } from "convex-helpers/server/customFunctio
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { can, roleOf, type Permission } from "./roles";
+import { isTranslator } from "./translator";
 
 export type ErrorData = { status: number; message: string };
 
@@ -38,8 +39,8 @@ export const serverMutation = customMutation(mutation, serverOnly);
 
 /**
  * A function only staff with `permission` may call. The role is looked up here from the actor's osu!
- * id; a role sent by the caller would never be trusted. The handler gets `ctx.role` and
- * `ctx.actorOsuId`.
+ * id; a role sent by the caller would never be trusted. The handler gets `ctx.role` (null for a
+ * Translator with no role), `ctx.translator` and `ctx.actorOsuId`.
  */
 function staffOnly(permission: Permission) {
 	return {
@@ -50,8 +51,10 @@ function staffOnly(permission: Permission) {
 		) => {
 			checkSecret(secret);
 			const role = await roleOf(ctx, actor_osu_id);
-			if (!can(role, permission)) fail(403, "You don't have access");
-			return { ctx: { role: role!, actorOsuId: actor_osu_id }, args: {} };
+			const translator = await isTranslator(ctx, actor_osu_id);
+			if (!can(role, permission, translator)) fail(403, "You don't have access");
+			// `role` is null only for a translator on translations.edit
+			return { ctx: { role, translator, actorOsuId: actor_osu_id }, args: {} };
 		}
 	};
 }

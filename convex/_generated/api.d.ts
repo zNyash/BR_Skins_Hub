@@ -27,6 +27,7 @@ import type * as lib_roadmapOps from "../lib/roadmapOps.js";
 import type * as lib_roles from "../lib/roles.js";
 import type * as lib_setup from "../lib/setup.js";
 import type * as lib_setupLinks from "../lib/setupLinks.js";
+import type * as lib_translator from "../lib/translator.js";
 import type * as lib_usernames from "../lib/usernames.js";
 import type * as migrations from "../migrations.js";
 import type * as players from "../players.js";
@@ -36,6 +37,7 @@ import type * as roadmapCli from "../roadmapCli.js";
 import type * as roles from "../roles.js";
 import type * as setupLinks from "../setupLinks.js";
 import type * as skins from "../skins.js";
+import type * as translations from "../translations.js";
 import type * as validators from "../validators.js";
 
 import type {
@@ -64,6 +66,7 @@ declare const fullApi: ApiFromModules<{
   "lib/roles": typeof lib_roles;
   "lib/setup": typeof lib_setup;
   "lib/setupLinks": typeof lib_setupLinks;
+  "lib/translator": typeof lib_translator;
   "lib/usernames": typeof lib_usernames;
   migrations: typeof migrations;
   players: typeof players;
@@ -73,6 +76,7 @@ declare const fullApi: ApiFromModules<{
   roles: typeof roles;
   setupLinks: typeof setupLinks;
   skins: typeof skins;
+  translations: typeof translations;
   validators: typeof validators;
 }>;
 

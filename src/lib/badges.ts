@@ -39,6 +39,12 @@ export const BADGES: Record<BadgeId, BadgeInfo> = {
 		icon: "heart",
 		hue: 350,
 		description: "Supports the site with money"
+	},
+	translator: {
+		label: "Translator",
+		icon: "languages",
+		hue: 260,
+		description: "Helps translate the site"
 	}
 };
 
