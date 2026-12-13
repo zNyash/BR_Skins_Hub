@@ -4,6 +4,7 @@
 	import { page } from "$app/state";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
+	import LanguageSwitch from "$comp/language-switch.svelte";
 	import UserIcon from "./user-icon.svelte";
 
 	let { isFloating }: { isFloating: boolean } = $props();
@@ -201,7 +202,8 @@
 				</Button>
 			{/if}
 		</div>
-		<div class="justify-self-end">
+		<div class="flex items-center gap-2 justify-self-end">
+			<LanguageSwitch />
 			<UserIcon />
 		</div>
 	</div>

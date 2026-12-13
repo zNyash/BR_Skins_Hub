@@ -3,6 +3,7 @@
 	import { page } from "$app/state";
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
+	import LanguageSwitch from "$comp/language-switch.svelte";
 	import { resizable } from "../resizable";
 	import { visibleSections, type SectionId } from "../sections";
 
@@ -105,6 +106,7 @@
 					{pinned ? "Unpin sidebar" : "Pin sidebar"}
 				</span>
 			</button>
+			<LanguageSwitch class="h-12 justify-start px-4" />
 			<a href={resolve("/")} class={row}>
 				<Icon name="arrow-left" class="size-5 shrink-0" />
 				<span
