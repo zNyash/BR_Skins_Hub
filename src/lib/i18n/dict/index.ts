@@ -7,12 +7,17 @@ import enProfile from "./en/profile";
 import ptProfile from "./pt/profile";
 import enErrors from "./en/errors";
 import ptErrors from "./pt/errors";
+import enTranslations from "./en/translations";
+import ptTranslations from "./pt/translations";
 
 // One import line per area, then add it to the two spreads below.
-export const en = { ...enCommon, ...enPublic, ...enProfile, ...enErrors } satisfies Record<
-	string,
-	Entry
->;
+export const en = {
+	...enCommon,
+	...enPublic,
+	...enProfile,
+	...enErrors,
+	...enTranslations
+} satisfies Record<string, Entry>;
 
 export type Key = keyof typeof en;
 export type PluralBase<K> = K extends `${infer B}.one` ? B : never;
@@ -22,5 +27,6 @@ export const pt: Partial<Record<Key, string>> = {
 	...ptCommon,
 	...ptPublic,
 	...ptProfile,
-	...ptErrors
+	...ptErrors,
+	...ptTranslations
 };
