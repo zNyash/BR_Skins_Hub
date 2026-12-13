@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { diagramRatio, tabletDiagram, type Setup } from "$lib/setup/setup";
+	import { centreCaption, diagramRatio, tabletDiagram, type Setup } from "$lib/setup/setup";
 	import { cn } from "@brskins/ui/utils";
 	import { Popover } from "@brskins/ui/popover";
 
@@ -13,13 +13,7 @@
 	const box = $derived(tabletDiagram(tablet));
 	const ratio = $derived(diagramRatio(tablet));
 	const hasArea = $derived(Boolean(tablet.area_w && tablet.area_h));
-	const hasCentre = $derived(tablet.center_x !== undefined && tablet.center_y !== undefined);
-	const size = $derived(`${tablet.full_w} × ${tablet.full_h} mm`);
-	const caption = $derived(
-		hasCentre
-			? `Centre at X ${tablet.center_x} · Y ${tablet.center_y} mm, on a ${size} tablet`
-			: `Centred on a ${size} tablet`
-	);
+	const caption = $derived(centreCaption(tablet));
 	const fitStyle = $derived(`aspect-ratio: ${ratio}; width: min(100cqw, calc(100cqh * ${ratio}))`);
 </script>
 

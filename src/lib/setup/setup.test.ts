@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	centreCaption,
 	displaySetup,
 	linkedDevices,
 	hasSetup,
@@ -8,6 +9,7 @@ import {
 	keyboardBody,
 	mainInputPatch,
 	rtMode,
+	rtSingle,
 	setupLayout,
 	setupRows,
 	tabletDiagram,
@@ -135,6 +137,24 @@ describe("rtMode", () => {
 		expect(rtMode({ rapid_trigger: "enabled" })).toBe("single");
 		expect(rtMode({ rapid_trigger: "enabled", rt_press: 0.1 })).toBe("single");
 		expect(rtMode({ rapid_trigger: "enabled", rt_press: 0.1, rt_release: 0.2 })).toBe("split");
+	});
+
+	it("shows a lone release as the one value, not a split", () => {
+		const k = { rapid_trigger: "enabled", rt_release: 0.2 } as const;
+		expect(rtMode(k)).toBe("single");
+		expect(rtSingle(k)).toBe(0.2);
+	});
+});
+
+describe("centreCaption", () => {
+	const t = { full_w: 152, full_h: 95 };
+	it("says centred when no centre is set", () => {
+		expect(centreCaption(t)).toBe("Centred on a 152 × 95 mm tablet");
+	});
+	it("names the missing axis as centred when only one value is set", () => {
+		expect(centreCaption({ ...t, center_x: 40 })).toBe(
+			"Centre at X 40 mm · Y centred, on a 152 × 95 mm tablet"
+		);
 	});
 });
 

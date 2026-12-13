@@ -4,7 +4,7 @@ import { adminMutation, fail, isAdmin, serverMutation } from "./lib/functions";
 import { deleteRelations, setPlayerSkins } from "./lib/relations";
 import { isSameSet, sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
-import { applySetupPatch } from "./lib/setup";
+import { applySetupPatch, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
 import { playerFields, playerLink, profileTab, setupPatchFields } from "./validators";
@@ -153,25 +153,38 @@ export const updateOwnProfile = serverMutation({
 		description: v.optional(v.string()),
 		bio: v.optional(v.string()),
 		links: v.optional(v.array(playerLink)),
+		/** The links the editor loaded; the save fails if the stored ones changed since. */
+		links_base: v.optional(v.array(playerLink)),
 		tab_order: v.optional(v.array(profileTab)),
 		/** null clears it (JSON drops undefined, so null is how "remove" reaches Convex). */
 		hue: v.optional(v.union(v.number(), v.null()))
 	},
-	handler: async (ctx, { actor_osu_id, description, bio, links, tab_order, hue }) => {
+	handler: async (ctx, { actor_osu_id, description, bio, links, links_base, tab_order, hue }) => {
 		const authUser = await ctx.db
 			.query("authUsers")
 			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
 			.unique();
 		if (!authUser?.player_id) fail(403, "You can only edit your own profile");
 
-		await ctx.db.patch(authUser.player_id, {
+		const changes = {
 			...(description !== undefined && { description }),
 			...(bio !== undefined && { bio }),
 			...(tab_order !== undefined && { tab_order }),
 			...(hue !== undefined && { hue: hue ?? undefined }),
-			...(links !== undefined && { links: links.filter((link) => link.value.trim() !== "") }),
-			updated_at: Date.now()
-		});
+			...(links !== undefined && { links: links.filter((link) => link.value.trim() !== "") })
+		};
+		const player = await ctx.db.get(authUser.player_id);
+		if (links_base !== undefined && !sameValue(player?.links ?? [], links_base))
+			fail(
+				409,
+				"Your links were changed somewhere else. Reload the page to see them, then edit again."
+			);
+		// A save that changes nothing leaves the "updated" date alone.
+		const unchanged = Object.entries(changes).every(([key, value]) =>
+			sameValue(value, player?.[key as keyof typeof changes])
+		);
+		if (unchanged) return;
+		await ctx.db.patch(authUser.player_id, { ...changes, updated_at: Date.now() });
 	}
 });
 
@@ -227,10 +240,10 @@ export const updateSetup = serverMutation({
 		const linked = linkPatch(patch, player.setup, devices);
 		if ("status" in linked) fail(linked.status, linked.message);
 
-		await ctx.db.patch(playerId, {
-			setup: applySetupPatch(player.setup, linked.patch),
-			updated_at: Date.now()
-		});
+		// A save that changes nothing leaves the "updated" date alone.
+		const setup = applySetupPatch(player.setup, linked.patch);
+		if (sameValue(setup, player.setup)) return;
+		await ctx.db.patch(playerId, { setup, updated_at: Date.now() });
 	}
 });
 

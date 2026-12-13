@@ -79,11 +79,17 @@
 							? 'text-error'
 							: ''}"
 						disabled={item.disabled}
-						title={item.hint}
+						aria-describedby={item.hint ? `hint-${item.label}` : undefined}
 						onclick={(e) => select(e, item.onSelect)}
 					>
 						{item.label}
 					</button>
+					<!-- Why it's disabled, written out: a tooltip on a disabled button never shows on touch. -->
+					{#if item.hint}
+						<p id="hint-{item.label}" class="max-w-60 px-3 pb-2 text-caption text-text-muted">
+							{item.hint}
+						</p>
+					{/if}
 				{/each}
 			</Popover>
 		</div>

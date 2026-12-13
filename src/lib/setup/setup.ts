@@ -132,9 +132,25 @@ export function tabletDiagram(
 	};
 }
 
+/** Split only when press and release are both set; a lone release is shown as the one value. */
 export function rtMode(keyboard: Setup["keyboard"]): "none" | "single" | "split" {
 	if (keyboard?.rapid_trigger !== "enabled") return "none";
-	return keyboard.rt_release !== undefined ? "split" : "single";
+	return keyboard.rt_press !== undefined && keyboard.rt_release !== undefined ? "split" : "single";
+}
+
+/** The rapid trigger value in "single" mode: the press, or the release when it's the only one. */
+export function rtSingle(keyboard: Setup["keyboard"]): number | undefined {
+	return keyboard?.rt_press ?? keyboard?.rt_release;
+}
+
+/** The diagram's caption. A missing centre value is centred on that axis, so it's named as such. */
+export function centreCaption(tablet: NonNullable<Setup["tablet"]>): string {
+	const size = `${tablet.full_w} × ${tablet.full_h} mm`;
+	const { center_x: x, center_y: y } = tablet;
+	if (x === undefined && y === undefined) return `Centred on a ${size} tablet`;
+	const at = (axis: string, v?: number) =>
+		v === undefined ? `${axis} centred` : `${axis} ${v} mm`;
+	return `Centre at ${at("X", x)} · ${at("Y", y)}, on a ${size} tablet`;
 }
 
 /**

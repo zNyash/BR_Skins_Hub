@@ -5,6 +5,7 @@
 		presentCards,
 		diagramRatio,
 		rtMode,
+		rtSingle,
 		setupLayout,
 		type CardId,
 		type LinkedDevices,
@@ -143,7 +144,7 @@
 							{@render tile("Switch", k.switch, "", { small: true })}
 							{@render tile("Actuation point", k.actuation, "mm")}
 							{#if mode === "single"}
-								{@render tile("Rapid trigger", k.rt_press, "mm", {
+								{@render tile("Rapid trigger", rtSingle(k), "mm", {
 									hot: true,
 									class: "col-span-2"
 								})}

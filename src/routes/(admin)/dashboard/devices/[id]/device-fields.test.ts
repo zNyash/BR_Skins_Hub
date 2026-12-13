@@ -55,6 +55,9 @@ describe("draftError", () => {
 	it("rejects sizes that aren't positive numbers on tablets", () => {
 		expect(draftError({ ...draft, full_w: "0" })).toBe("Width must be a positive number.");
 		expect(draftError({ ...draft, full_w: "abc" })).toBe("Width must be a positive number.");
+		expect(draftError({ ...draft, full_w: "0x10" })).toBe("Width must be a positive number.");
+		expect(draftError({ ...draft, full_w: "1e3" })).toBe("Width must be a positive number.");
+		expect(draftError({ ...draft, full_w: "152.5" })).toBeNull();
 		expect(draftError({ ...draft, full_h: "-2" })).toBe("Height must be a positive number.");
 		expect(draftError({ ...draft, full_w: "152.5", full_h: "" })).toBeNull();
 	});

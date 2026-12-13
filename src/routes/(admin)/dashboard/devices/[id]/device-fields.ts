@@ -26,7 +26,9 @@ export function draftChanged(draft: DeviceDraft, base: DeviceDraft): boolean {
 	return plain(draft) !== plain(base);
 }
 
-const badSize = (s: string) => s.trim() !== "" && !(Number(s) > 0);
+// Plain decimals only: Number() would also take "0x10", "1e3" or "Infinity".
+const DECIMAL = /^\d+(\.\d+)?$/;
+const badSize = (s: string) => s.trim() !== "" && !(DECIMAL.test(s.trim()) && Number(s) > 0);
 
 export function draftError(draft: DeviceDraft, imageBusy = false): string | null {
 	// Saving now would upload the uncleaned image and drop the cleaned one when it lands.

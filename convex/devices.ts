@@ -170,7 +170,8 @@ function githubHeaders(): Record<string, string> {
 }
 
 async function fetchJson(url: string, headers: Record<string, string>): Promise<unknown> {
-	const res = await fetch(url, { headers });
+	// A hung request fails after 20s instead of holding the whole sync.
+	const res = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
 	if (!res.ok) {
 		const detail = ((await res.json().catch(() => null)) as { message?: string } | null)?.message;
 		throw new Error(`GitHub ${res.status} for ${url}${detail ? `: ${detail}` : ""}`);

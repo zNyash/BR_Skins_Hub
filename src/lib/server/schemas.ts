@@ -30,13 +30,16 @@ export const hue = v.nullish(
 	)
 );
 
+const playerLink = v.object({
+	type: v.picklist(["twitch", "kick", "twitter", "youtube", "github", "discord", "custom"]),
+	value: v.string()
+});
+
+/** Links exactly as stored, for comparing against: no trimming or normalizing. */
+export const storedLinks = v.array(playerLink);
+
 export const playerLinks = v.pipe(
-	v.array(
-		v.object({
-			type: v.picklist(["twitch", "kick", "twitter", "youtube", "github", "discord", "custom"]),
-			value: v.pipe(v.string(), v.trim())
-		})
-	),
+	v.array(v.object({ ...playerLink.entries, value: v.pipe(v.string(), v.trim()) })),
 	v.transform((list) => list.map(normalizeLink).filter((link) => link.value !== ""))
 );
 

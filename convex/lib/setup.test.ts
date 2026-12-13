@@ -1,6 +1,6 @@
 import type { Id } from "../_generated/dataModel";
 import { describe, expect, it } from "vitest";
-import { applySetupPatch } from "./setup";
+import { applySetupPatch, sameValue } from "./setup";
 
 describe("applySetupPatch", () => {
 	const current = { mouse: { dpi: 800 }, monitor: { refresh_hz: 240 } };
@@ -52,5 +52,14 @@ describe("applySetupPatch", () => {
 	it("keeps a card that holds only a device link", () => {
 		const device_id = "m1" as Id<"devices">;
 		expect(applySetupPatch(undefined, { mouse: { device_id } })).toEqual({ mouse: { device_id } });
+	});
+});
+
+describe("sameValue", () => {
+	it("ignores key order and undefined keys, not array order", () => {
+		expect(sameValue({ a: 1, b: { c: 2 } }, { b: { c: 2 }, a: 1, d: undefined })).toBe(true);
+		expect(sameValue([1, 2], [2, 1])).toBe(false);
+		expect(sameValue(undefined, undefined)).toBe(true);
+		expect(sameValue({ a: 1 }, undefined)).toBe(false);
 	});
 });

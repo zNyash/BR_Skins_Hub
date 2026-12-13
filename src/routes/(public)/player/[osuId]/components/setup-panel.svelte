@@ -7,6 +7,7 @@
 		presentCards,
 		diagramRatio,
 		rtMode,
+		rtSingle,
 		setupLayout,
 		setupRows,
 		type CardId,
@@ -187,7 +188,7 @@
 						{@render tile("Switch", k.switch, "", { text: true, wide: true })}
 						{@render tile("Actuation point", k.actuation, "mm")}
 						{#if mode === "single"}
-							{@render tile("Rapid trigger", k.rt_press, "mm", { hot: true })}
+							{@render tile("Rapid trigger", rtSingle(k), "mm", { hot: true })}
 						{:else if mode === "split"}
 							{@render tile("RT press", k.rt_press, "mm", { hot: true })}
 							{@render tile("RT release", k.rt_release, "mm", { hot: true })}

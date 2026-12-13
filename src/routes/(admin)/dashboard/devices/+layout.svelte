@@ -53,12 +53,24 @@
 		if (guard.allow()) creatorOpen = true;
 	}
 
+	// The sync runs in the background on Convex. The list reloads every few seconds until the sync
+	// records its run, up to two minutes; the spinner keeps going until then.
 	async function syncNow() {
 		syncing = true;
+		const ranBefore = data.device_sync?.ran_at ?? 0;
 		try {
 			await request("/api/devices/sync", { method: "POST" });
-			toast.success("Sync started");
-			setTimeout(() => invalidate("app:devices"), 5000);
+			for (let i = 0; i < 40; i++) {
+				await new Promise((r) => setTimeout(r, 3000));
+				await invalidate("app:devices");
+				const run = data.device_sync;
+				if (run && run.ran_at !== ranBefore) {
+					if (run.ok) toast.success(syncSummary(run, Date.now()).text);
+					else toast.error(syncSummary(run, Date.now()).text);
+					return;
+				}
+			}
+			toast.error("The sync is taking longer than usual. Check back in a few minutes.");
 		} catch (e) {
 			toast.error((e as Error).message);
 		} finally {

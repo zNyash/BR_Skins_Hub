@@ -16,7 +16,9 @@
 		loaded: () => player.links ?? [],
 		isChanged: (draft, base) => JSON.stringify(draft) !== JSON.stringify(base),
 		problem: (draft) => (hasBlankLink(draft) ? "Fill in or remove the blank link" : null),
-		send: (draft) => sendProfile({ links: draft })
+		// links_base is what this page loaded: the save fails if someone (an admin) changed the links
+		// since, instead of quietly overwriting their edit.
+		send: (draft) => sendProfile({ links: draft, links_base: player.links ?? [] })
 	});
 
 	registerEditor(links);

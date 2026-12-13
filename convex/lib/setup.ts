@@ -21,3 +21,19 @@ export function applySetupPatch(current: Setup | undefined, patch: SetupPatch): 
 	}
 	return Object.keys(next).length > 0 ? (next as Setup) : undefined;
 }
+
+/** Deep equality for stored values: object key order doesn't matter, array order does. */
+export function sameValue(a: unknown, b: unknown): boolean {
+	const sorted = (value: unknown): unknown =>
+		Array.isArray(value)
+			? value.map(sorted)
+			: value && typeof value === "object"
+				? Object.fromEntries(
+						Object.entries(value)
+							.filter(([, v]) => v !== undefined)
+							.sort(([x], [y]) => x.localeCompare(y))
+							.map(([k, v]) => [k, sorted(v)])
+					)
+				: value;
+	return JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+}
