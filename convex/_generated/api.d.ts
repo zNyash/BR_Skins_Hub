@@ -27,6 +27,7 @@ import type * as lib_roadmapOps from "../lib/roadmapOps.js";
 import type * as lib_roles from "../lib/roles.js";
 import type * as lib_setup from "../lib/setup.js";
 import type * as lib_setupLinks from "../lib/setupLinks.js";
+import type * as lib_translations from "../lib/translations.js";
 import type * as lib_translator from "../lib/translator.js";
 import type * as lib_usernames from "../lib/usernames.js";
 import type * as migrations from "../migrations.js";
@@ -66,6 +67,7 @@ declare const fullApi: ApiFromModules<{
   "lib/roles": typeof lib_roles;
   "lib/setup": typeof lib_setup;
   "lib/setupLinks": typeof lib_setupLinks;
+  "lib/translations": typeof lib_translations;
   "lib/translator": typeof lib_translator;
   "lib/usernames": typeof lib_usernames;
   migrations: typeof migrations;

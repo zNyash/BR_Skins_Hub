@@ -68,6 +68,12 @@ export default {
 	"errors.roadmap.needs_itself": "Um card não pode depender de si mesmo",
 	"errors.roadmap.cant_group": "Esses cards não podem ser agrupados desse jeito",
 
+	// --- Translations page ---
+	"errors.translation_empty": "A tradução não pode ficar vazia",
+	"errors.translation_placeholders": "Mantém as mesmas palavras entre {braces} da linha em inglês",
+	"errors.translation_unknown_key": "Essa linha não existe mais",
+	"errors.translation_no_version": "Essa versão não está mais no histórico",
+
 	// --- Request validation ---
 	"errors.bad_json": "O corpo da requisição precisa ser um JSON válido",
 	"errors.invalid_field": "{field} {problem}",

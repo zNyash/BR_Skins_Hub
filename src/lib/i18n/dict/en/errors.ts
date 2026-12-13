@@ -211,6 +211,24 @@ export default {
 		note: "Error toast on the dashboard Roadmap when grouping cards would break the board's nesting."
 	},
 
+	// --- Translations page ---
+	"errors.translation_empty": {
+		text: "A translation can't be empty",
+		note: "Error toast on the dashboard's Translations page when a line is saved blank."
+	},
+	"errors.translation_placeholders": {
+		text: "Keep the same {braces} words as the English line",
+		note: "Error toast on the Translations page when a fix adds, drops or renames a {placeholder}. The {braces} here are literal text, not a placeholder to fill: keep them as written."
+	},
+	"errors.translation_unknown_key": {
+		text: "That line no longer exists",
+		note: "Error toast on the Translations page when saving a line the site doesn't use anymore."
+	},
+	"errors.translation_no_version": {
+		text: "That version is no longer in the history",
+		note: "Error toast on the Translations page when restoring an old version that was dropped meanwhile."
+	},
+
 	// --- Request validation (the 400 names the bad field, as the API spells it) ---
 	"errors.bad_json": {
 		text: "Request body must be valid JSON",
