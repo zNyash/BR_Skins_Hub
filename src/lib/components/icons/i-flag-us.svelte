@@ -18,11 +18,11 @@
 			</clipPath>
 		</defs>
 		<g clip-path="url(#flag-us-clip)">
-			<rect width="16" height="12" fill="var(--layer-4)" />
-			<rect y="2" width="16" height="2" fill="var(--text-muted)" />
-			<rect y="6" width="16" height="2" fill="var(--text-muted)" />
-			<rect y="10" width="16" height="2" fill="var(--text-muted)" />
-			<rect width="7" height="6" fill="var(--accent-color)" />
+			<rect width="16" height="12" fill="oklch(0.9 0.01 265)" />
+			<rect y="2" width="16" height="2" fill="oklch(0.62 0.09 25)" />
+			<rect y="6" width="16" height="2" fill="oklch(0.62 0.09 25)" />
+			<rect y="10" width="16" height="2" fill="oklch(0.62 0.09 25)" />
+			<rect width="7" height="6" fill="oklch(0.5 0.08 265)" />
 		</g>
 	</svg>
 </span>
