@@ -1,14 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
 import { createSessionToken } from "$lib/server/auth";
+import { mergeDictionary } from "$lib/i18n/core";
 import { handle, handleError } from "./hooks.server";
 
 const env = vi.hoisted(() => ({ dev: false }));
 vi.mock("$app/environment", () => env);
 // The role comes from Convex; here every signed-in person is a moderator.
+const convex = vi.hoisted(() => ({ query: vi.fn(async (): Promise<unknown> => []) }));
 vi.mock("$lib/server/convex", () => ({
 	queryAsServer: vi.fn(async () => ({ role: "moderator", translator: false, locale: null })),
-	convex: { query: vi.fn(async () => []) }
+	convex
 }));
 
 const event = { request: { method: "GET" }, url: new URL("http://localhost/nope") } as RequestEvent;
@@ -37,8 +39,20 @@ describe("handleError", () => {
 			message: "Internal Error"
 		});
 		expect(result?.errorId).toMatch(/^[0-9a-f]{8}$/);
-		expect(result?.message).toBe(`Internal Error (ref ${result?.errorId})`);
+		expect(result?.message).toBe(`Something went wrong (ref ${result?.errorId})`);
 		expect(log).toHaveBeenCalledOnce();
+	});
+
+	it("words the message in the visitor's language", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const locals = { locale: "pt", dict: mergeDictionary("pt", []) } as App.Locals;
+		const result = await handleError({
+			error: new Error("boom"),
+			event: { ...event, locals },
+			status: 500,
+			message: "Internal Error"
+		});
+		expect(result?.message).toBe(`Algo deu errado (ref ${result?.errorId})`);
 	});
 });
 
@@ -61,6 +75,22 @@ describe("handle", () => {
 			role: "moderator",
 			translator: false
 		});
+	});
+
+	it("still picks the language when the translation fixes can't load", async () => {
+		const log = vi.spyOn(console, "error").mockImplementation(() => {});
+		convex.query.mockRejectedValueOnce(new Error("convex down"));
+		const locals = {} as App.Locals;
+		const event = {
+			cookies: { get: (name: string) => (name === "lang" ? "pt" : undefined) },
+			request: { headers: new Headers() },
+			locals
+		} as unknown as RequestEvent;
+		await handle({ event, resolve: async () => new Response() });
+		expect(locals.locale).toBe("pt");
+		expect(locals.dict["errors.skin.not_found"]).toBe("Skin não encontrada");
+		expect(log).toHaveBeenCalledOnce();
+		log.mockRestore();
 	});
 
 	it("treats a cookie under the old name as logged out", async () => {

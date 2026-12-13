@@ -2,7 +2,25 @@ import type { Handle, HandleServerError } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
 import { SESSION_COOKIE, devUser, verifySessionToken } from "$lib/server/auth";
 import { convex, queryAsServer } from "$lib/server/convex";
-import { htmlLang, mergeDictionary, pickLocale } from "$lib/i18n/core";
+import { htmlLang, mergeDictionary, pickLocale, type Override } from "$lib/i18n/core";
+import { english } from "$lib/i18n/english";
+import { tFor } from "$lib/i18n/server";
+
+// Logged when the fixes stop loading, not on every request while they're down.
+let overridesFailing = false;
+
+/** The dictionary fixes; without them the site still works in the repo's wording. */
+async function loadOverrides(): Promise<Override[]> {
+	try {
+		const overrides = await convex.query(api.translations.overrides, {});
+		overridesFailing = false;
+		return overrides;
+	} catch (e) {
+		if (!overridesFailing) console.error("[i18n] couldn't load the translation fixes", e);
+		overridesFailing = true;
+		return [];
+	}
+}
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const token = event.cookies.get(SESSION_COOKIE);
@@ -13,7 +31,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// checks the role again on its own. The dictionary fixes are fetched alongside.
 	const [viewer, overrides] = await Promise.all([
 		session ? queryAsServer(api.roles.viewer, { osu_id: session.osu_id }) : null,
-		convex.query(api.translations.overrides, {})
+		loadOverrides()
 	]);
 	if (session && viewer) {
 		event.locals.user = {
@@ -39,7 +57,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 // Runs only for unexpected errors (not error()/redirect()). `error` is the original thrown value,
 // so logging it directly keeps details that SvelteKit's own "Error: {}" message loses.
 export const handleError: HandleServerError = ({ error, event, status, message }) => {
-	// Unknown urls land here too; they aren't crashes, so no log and no reference.
+	// Unknown urls land here too; they aren't crashes, so no log and no reference. The error page
+	// recognizes SvelteKit's own "Not Found" and shows its translated heading instead.
 	if (status === 404) return { message };
 
 	const errorId = crypto.randomUUID().slice(0, 8);
@@ -51,5 +70,7 @@ export const handleError: HandleServerError = ({ error, event, status, message }
 	);
 
 	// Never leak internals to the client, just a reference to look up in the logs.
-	return { message: `${message} (ref ${errorId})`, errorId };
+	// Before the language is picked (a crash early in `handle`) the text is English.
+	const t = event.locals?.dict ? tFor(event.locals) : english;
+	return { message: t("errors.unexpected", { ref: errorId }), errorId };
 };
