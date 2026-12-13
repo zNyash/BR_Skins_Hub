@@ -25,6 +25,7 @@
 	import { sendSetup } from "../save-setup";
 	import { FIELDS, MAX_DRIVES, PC_FIELDS, RT_OPTIONS, type Field } from "../setup-fields";
 	import { keepTyped, pickDevice, typeModel, unlinkDevice } from "../tablet-draft";
+	import KeybindInput from "./keybind-input.svelte";
 
 	// The plain in-place form for the cards without an editor of their own yet: every field the old
 	// Setup dialog had. Saves through the page's unsaved bar.
@@ -206,6 +207,7 @@
 					{@render field({ key: "rt_release", label: "Release", unit: "mm", number: true })}
 				{/if}
 			{/if}
+			<KeybindInput bind:slots={card.draft.osuKeys} />
 		{/if}
 
 		{#if id === "in_game"}

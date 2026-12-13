@@ -99,6 +99,16 @@ function setupNumber(min: number, max: number, integer = false) {
 const mm = setupNumber(0.01, 4);
 const tabletMm = setupNumber(0.01, 500);
 
+const keybind = v.object({
+	kind: v.picklist(["key", "mouse", "text"], "must be key, mouse or text"),
+	label: v.pipe(
+		v.string(),
+		v.trim(),
+		v.minLength(1, "can't be empty"),
+		v.maxLength(20, "must be at most 20 characters")
+	)
+});
+
 const deviceLink = {
 	device_id: v.pipe(
 		v.nullish(v.pipe(v.string(), v.trim())),
@@ -123,7 +133,15 @@ export const setupPatch = v.strictObject({
 				v.transform((rt) => rt ?? undefined)
 			),
 			rt_press: mm,
-			rt_release: mm
+			rt_release: mm,
+			keybinds: v.pipe(
+				v.nullish(
+					v.object({
+						osu: v.optional(v.pipe(v.array(keybind), v.maxLength(2, "must have at most 2 keys")))
+					})
+				),
+				v.transform((k) => (k?.osu?.length ? k : undefined))
+			)
 		})
 	),
 	tablet: v.nullish(

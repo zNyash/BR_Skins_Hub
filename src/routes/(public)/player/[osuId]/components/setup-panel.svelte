@@ -24,6 +24,7 @@
 	import { createMainInput } from "../main-input.svelte";
 	import CardEditor from "./card-editor.svelte";
 	import FilterChips from "./tablet-filter-chips.svelte";
+	import Keycap from "./keycap.svelte";
 	import SetupCard from "./setup-card.svelte";
 	import TabletDiagram from "./tablet-diagram.svelte";
 	import TabletEditor from "./tablet-editor.svelte";
@@ -170,6 +171,19 @@
 					{@const k = setup.keyboard}
 					{@const mode = rtMode(k)}
 					<div class={TILES}>
+						{#if k.keybinds?.osu?.length}
+							<!-- Never squeezed below its keys; grows like the other tiles. -->
+							<div
+								class="flex h-18 flex-[1_0_auto] flex-col justify-between gap-2 rounded-md bg-layer-2 p-3"
+							>
+								<span class="text-label trim text-text-muted">osu! keys</span>
+								<div class="flex gap-1.5">
+									{#each k.keybinds.osu as key, i (i)}
+										<Keycap {key} />
+									{/each}
+								</div>
+							</div>
+						{/if}
 						{@render tile("Switch", k.switch, "", { text: true, wide: true })}
 						{@render tile("Actuation point", k.actuation, "mm")}
 						{#if mode === "single"}
