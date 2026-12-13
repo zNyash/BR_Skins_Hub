@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { mergeDictionary, translate } from "$lib/i18n/core";
+import { english, type Translate } from "$lib/i18n/english";
 import {
 	canonicalUrl,
 	clip,
@@ -8,6 +10,9 @@ import {
 	staticMeta,
 	type MetaPlayer
 } from "./meta";
+
+const ptDict = mergeDictionary("pt", []);
+const portuguese: Translate = (key, params) => translate(ptDict, "pt", key, params);
 
 const url = new URL("https://brskins.com/player/12976255");
 const withTab = (u: URL, tab: string) => new URL(`${u.href}?tab=${tab}`);
@@ -110,7 +115,8 @@ describe("skinMeta", () => {
 		expect(
 			skinMeta(
 				{ _id: "k1", name: "zdryash new", author: "nyash", download_count: 12, players: [{}] },
-				skinUrl
+				skinUrl,
+				english
 			)
 		).toMatchObject({
 			title: "zdryash new by nyash · BR Skins Hub",
@@ -122,16 +128,34 @@ describe("skinMeta", () => {
 	});
 
 	it("drops the parts it has no data for", () => {
-		const m = skinMeta({ _id: "k1", name: "x", download_count: 0, players: [] }, skinUrl);
+		const m = skinMeta({ _id: "k1", name: "x", download_count: 0, players: [] }, skinUrl, english);
 		expect(m.title).toBe("x · BR Skins Hub");
 		expect(m.description).toBe("osu! skin");
+	});
+
+	it("puts the tab title in the visitor's language and keeps the embed English", () => {
+		const skin = {
+			_id: "k1",
+			name: "zdryash new",
+			author: "nyash",
+			download_count: 0,
+			players: []
+		};
+		const m = skinMeta(skin, skinUrl, portuguese);
+		expect(m.title).toBe("zdryash new por nyash · BR Skins Hub");
+		expect(m.ogTitle).toBe("zdryash new by nyash");
 	});
 });
 
 describe("staticMeta", () => {
 	it("uses the site image and a small card by default", () => {
 		expect(
-			staticMeta("Privacy", "What we store.", new URL("https://brskins.com/privacy?q=1"))
+			staticMeta(
+				"public.privacy.title",
+				"What we store.",
+				new URL("https://brskins.com/privacy?q=1"),
+				english
+			)
 		).toEqual({
 			title: "Privacy · BR Skins Hub",
 			ogTitle: "Privacy",
@@ -140,5 +164,11 @@ describe("staticMeta", () => {
 			image: "https://brskins.com/og/site.png",
 			card: "summary"
 		});
+	});
+
+	it("translates only the tab title", () => {
+		const m = staticMeta("public.privacy.title", "What we store.", url, portuguese);
+		expect(m.title).toBe("Privacidade · BR Skins Hub");
+		expect(m.ogTitle).toBe("Privacy");
 	});
 });

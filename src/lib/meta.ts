@@ -1,5 +1,10 @@
 // What each page puts in the browser tab and in link embeds (Discord, Twitter...). Pure, so pages
 // build it from their data and the url without another load().
+// The browser tab follows the visitor's language (the `t` passed in); embeds are always English,
+// so the description lines below are plain English, not dictionary lines.
+
+import type { TKey } from "$lib/i18n/dict";
+import { english, type Translate } from "$lib/i18n/english";
 
 export const TITLE_SUFFIX = "BR Skins Hub";
 export const PLAYERS_DESCRIPTION = "Brazilian osu! players, the skins they use and their setups.";
@@ -122,17 +127,19 @@ export function playerMeta(player: MetaPlayer, url: URL): PageMeta {
 
 export function skinMeta(
 	skin: { _id: string; name: string; author?: string; download_count: number; players: unknown[] },
-	url: URL
+	url: URL,
+	t: Translate
 ): PageMeta {
-	const name = skin.author ? `${skin.name} by ${skin.author}` : skin.name;
+	const nameIn = (tr: Translate) =>
+		skin.author ? tr("public.skin.title_by", { name: skin.name, author: skin.author }) : skin.name;
 	const parts = [
 		skin.author ? `osu! skin by ${skin.author}` : "osu! skin",
 		skin.players.length ? `used by ${plural(skin.players.length, "player")}` : "",
 		skin.download_count ? plural(skin.download_count, "download") : ""
 	];
 	return {
-		title: pageTitle(name),
-		ogTitle: name,
+		title: pageTitle(nameIn(t)),
+		ogTitle: nameIn(english),
 		description: clip(parts.filter(Boolean).join(" · ")),
 		url: canonicalUrl(url),
 		image: `${url.origin}/og/skin/${skin._id}.png`,
@@ -140,15 +147,17 @@ export function skinMeta(
 	};
 }
 
+/** `description` goes to the embed, so callers pass English. */
 export function staticMeta(
-	name: string,
+	title: TKey,
 	description: string,
 	url: URL,
+	t: Translate,
 	card: PageMeta["card"] = "summary"
 ): PageMeta {
 	return {
-		title: pageTitle(name),
-		ogTitle: name,
+		title: pageTitle(t(title)),
+		ogTitle: english(title),
 		description: clip(description),
 		url: canonicalUrl(url),
 		image: `${url.origin}/og/site.png`,

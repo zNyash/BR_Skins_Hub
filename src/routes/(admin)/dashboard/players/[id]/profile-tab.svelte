@@ -84,7 +84,7 @@
 			{@const given = draft.player.badges.find((b) => b.id === id)}
 			<div class="flex min-h-11 items-center gap-3 rounded-md bg-layer-2 px-3 py-2">
 				<Switch
-					aria-label="Give {BADGES[id].label}"
+					aria-label="Give {t(BADGES[id].labelKey)}"
 					checked={Boolean(given)}
 					onCheckedChange={(on) => (draft.player.badges = withBadge(draft.player.badges, id, on))}
 				/>
@@ -92,7 +92,7 @@
 					{#if given}
 						<span class="w-fit"><PlayerBadge badge={given} /></span>
 					{:else}
-						<span class="text-body text-text-muted">{BADGES[id].label}</span>
+						<span class="text-body text-text-muted">{t(BADGES[id].labelKey)}</span>
 					{/if}
 				</div>
 				{#if given}
