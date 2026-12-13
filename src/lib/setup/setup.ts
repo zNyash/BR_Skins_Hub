@@ -195,6 +195,20 @@ export function linkedDevices(setup: Setup | undefined, all: LinkedDevice[]): Li
 }
 
 /**
+ * The catalog tablet an OpenTabletDriver import names. The catalog is seeded from OpenTabletDriver's
+ * own configs, so the file's tablet name is the device's name: only a whole-name match counts (case
+ * and punctuation aside), and two devices with that name are left for the player to pick.
+ */
+export function importedTabletDevice<D extends { name: string }>(
+	tablet: string,
+	devices: readonly D[]
+): D | null {
+	const key = normalizeModel(tablet);
+	const hits = devices.filter((d) => normalizeModel(d.name) === key);
+	return key && hits.length === 1 ? hits[0] : null;
+}
+
+/**
  * The tablet card's name change when an OpenTabletDriver settings.json is imported. The file comes
  * from the tablet's own driver, so a different name wins and the link is cleared (saving then
  * auto-links it); the same name (the linked device's, else the typed one) changes nothing.

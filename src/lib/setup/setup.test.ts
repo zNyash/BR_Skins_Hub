@@ -4,6 +4,7 @@ import {
 	linkedDevices,
 	hasSetup,
 	importedTablet,
+	importedTabletDevice,
 	keyboardBody,
 	mainInputPatch,
 	rtMode,
@@ -287,5 +288,33 @@ describe("importedTablet", () => {
 			device_id: undefined,
 			link: undefined
 		});
+	});
+});
+
+describe("importedTabletDevice", () => {
+	const ctl = { _id: "t1", name: "Wacom CTL-472" };
+	const h420 = { _id: "t2", name: "Huion H420" };
+
+	it("finds the catalog device named exactly like the imported tablet", () => {
+		expect(importedTabletDevice("Wacom CTL-472", [h420, ctl])).toBe(ctl);
+	});
+
+	it("ignores case and punctuation, like the rest of device matching", () => {
+		expect(importedTabletDevice("wacom ctl472", [ctl])).toBe(ctl);
+	});
+
+	it("doesn't link a name that only partly matches", () => {
+		expect(importedTabletDevice("Wacom CTL-472 Special", [ctl])).toBeNull();
+		expect(importedTabletDevice("CTL-472", [ctl])).toBeNull();
+	});
+
+	it("doesn't guess between two devices with the same name", () => {
+		expect(
+			importedTabletDevice("Wacom CTL-472", [ctl, { _id: "t3", name: "Wacom CTL 472" }])
+		).toBeNull();
+	});
+
+	it("finds nothing in an empty catalog", () => {
+		expect(importedTabletDevice("Wacom CTL-472", [])).toBeNull();
 	});
 });
