@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ScrollState } from "runed";
+	import { t } from "$lib/i18n/t.svelte";
 	import { playerPath } from "$lib/paths";
 	import Navbar from "./components/navbar.svelte";
 	import { CREATOR } from "./constants";
@@ -22,7 +23,7 @@
 </div>
 
 <footer class="border-t border-layer-2 py-6 text-center text-label text-text-muted">
-	Made by
+	{t("public.footer.made_by")}
 	<a href={playerPath(CREATOR.osu_id)} class="text-body-strong text-text hover:text-accent-color">
 		{CREATOR.name}
 	</a>

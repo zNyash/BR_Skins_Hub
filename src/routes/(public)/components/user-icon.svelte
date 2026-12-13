@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from "$app/state";
+	import { t } from "$lib/i18n/t.svelte";
 	import { playerPath } from "$lib/paths";
 	import { osuAvatar } from "$lib/osu";
 	import { Icon } from "@brskins/ui/icon";
@@ -41,27 +42,27 @@
 					<a href={playerPath(user.osu_id)} class="contents">
 						<DropdownMenu.Item>
 							<Icon name="user-round" class="size-4" />
-							Skin Page
+							{t("public.user.skin_page")}
 						</DropdownMenu.Item>
 					</a>
 					{#if user.player_id}
 						<a href="{playerPath(user.osu_id)}?tab=settings" class="contents">
 							<DropdownMenu.Item>
 								<Icon name="settings" class="size-4" />
-								Settings
+								{t("public.user.settings")}
 							</DropdownMenu.Item>
 						</a>
 					{/if}
 					<a href="https://osu.ppy.sh/users/{user.osu_id}" target="_blank" class="contents">
 						<DropdownMenu.Item>
 							<IOsuStandard class="size-4" />
-							osu! Profile
+							{t("public.user.osu_profile")}
 						</DropdownMenu.Item>
 					</a>
 					<DropdownMenu.Separator />
 					<DropdownMenu.Item onSelect={logout}>
 						<Icon name="log-out" class="size-4" />
-						Logout
+						{t("public.user.logout")}
 					</DropdownMenu.Item>
 				</DropdownMenu.Group>
 			</DropdownMenu.Content>
@@ -69,7 +70,7 @@
 	{:else}
 		<Button variant="ghost" onclick={login}>
 			<IOsuStandard class="size-4" />
-			Log in
+			{t("public.user.login")}
 		</Button>
 	{/if}
 </div>

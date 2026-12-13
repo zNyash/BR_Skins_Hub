@@ -70,9 +70,9 @@
 	// its own (SvelteKit does a full reload once `updated` is set); this offers it right away.
 	$effect(() => {
 		if (!updated.current) return;
-		toast("A new version of the site is out", {
+		toast(t("public.update.available"), {
 			duration: Infinity,
-			action: { label: "Refresh", onClick: () => location.reload() }
+			action: { label: t("public.update.refresh"), onClick: () => location.reload() }
 		});
 	});
 </script>

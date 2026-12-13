@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from "$app/state";
+	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import PageMeta from "$comp/page-meta.svelte";
 	import { staticMeta } from "$lib/meta";
@@ -11,34 +12,43 @@
 	// Back to the list the visitor came through: a missing skin goes back to the skins.
 	const back = $derived(
 		page.url.pathname === "/skins" || page.url.pathname.startsWith("/skins/")
-			? { href: "/skins", label: "Back to skins" }
-			: { href: "/", label: "Back to players" }
+			? { href: "/skins", label: t("public.error.back_skins") }
+			: { href: "/", label: t("public.error.back_players") }
 	);
 </script>
 
-<PageMeta meta={staticMeta(isNotFound ? "Not found" : "Error", detail ?? "", page.url)} />
+<PageMeta
+	meta={staticMeta(
+		isNotFound ? "public.error.not_found_title" : "public.error.title",
+		detail ?? "",
+		page.url,
+		t
+	)}
+/>
 
 <header class="flex h-11 items-center justify-center bg-surface">
 	<Button variant="ghost" href="/">
 		<Icon name="user-round" />
-		Players
+		{t("public.nav.players")}
 	</Button>
 	<Button variant="ghost" href="/skins">
 		<Icon name="brush" />
-		Skins
+		{t("public.nav.skins")}
 	</Button>
 </header>
 
 <main class="flex flex-col items-center gap-3 px-4 py-24 text-center">
 	<p class="text-6xl font-bold text-accent-color">{page.status}</p>
 	<h1 class="text-page-title">
-		{isNotFound ? "This page doesn't exist" : "Something went wrong"}
+		{t(isNotFound ? "public.error.not_found_heading" : "public.error.heading")}
 	</h1>
 	{#if detail}
 		<p class="text-text-muted">{detail}</p>
 	{/if}
 	{#if page.error?.errorId}
-		<p class="text-caption text-text-muted">Reference: {page.error.errorId}</p>
+		<p class="text-caption text-text-muted">
+			{t("public.error.reference", { id: page.error.errorId })}
+		</p>
 	{/if}
 	<Button href={back.href} class="mt-4">
 		<Icon name="arrow-left" />
