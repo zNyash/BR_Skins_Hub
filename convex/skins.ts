@@ -78,12 +78,24 @@ export const upsert = adminMutation({
 			skinId = await ctx.db.insert("skins", { ...fields, download_count: 0, updated_at: now });
 		} else {
 			skinId = normalizeSkinId(ctx, id);
-			if (!(await ctx.db.get(skinId))) fail(404, "Skin not found");
-			await ctx.db.patch(skinId, { ...fields, updated_at: now });
+			const current = await ctx.db.get(skinId);
+			if (!current) fail(404, "Skin not found");
+			// A new link is a new file: its size is looked up again on the next visit.
+			const size = current.download_url === fields.download_url ? {} : { download_size: undefined };
+			await ctx.db.patch(skinId, { ...fields, ...size, updated_at: now });
 		}
 
 		if (player_ids) await setSkinPlayers(ctx.db, skinId, player_ids);
 		return skinId;
+	}
+});
+
+/** Saves the size the skin page looked up, unless the link changed in the meantime. */
+export const setDownloadSize = serverMutation({
+	args: { id: v.id("skins"), download_url: v.string(), size: v.number() },
+	handler: async (ctx, { id, download_url, size }) => {
+		const skin = await ctx.db.get(id);
+		if (skin?.download_url === download_url) await ctx.db.patch(id, { download_size: size });
 	}
 });
 

@@ -184,7 +184,8 @@ export const updateOwnProfile = serverMutation({
 			sameValue(value, player?.[key as keyof typeof changes])
 		);
 		if (unchanged) return;
-		await ctx.db.patch(authUser.player_id, { ...changes, updated_at: Date.now() });
+		const now = Date.now();
+		await ctx.db.patch(authUser.player_id, { ...changes, updated_at: now, edited_at: now });
 	}
 });
 
@@ -211,12 +212,14 @@ export const reorderOwnSkins = serverMutation({
 		}
 
 		const rowOf = new Map(rows.map((r) => [r.skin_id, r]));
+		const moved = skin_ids.filter((id, position) => rowOf.get(id)!.position !== position);
 		await Promise.all(
 			skin_ids.map((id, position) => {
 				const row = rowOf.get(id)!;
 				if (row.position !== position) return ctx.db.patch(row._id, { position });
 			})
 		);
+		if (moved.length > 0) await ctx.db.patch(playerId, { edited_at: Date.now() });
 	}
 });
 
@@ -243,7 +246,9 @@ export const updateSetup = serverMutation({
 		// A save that changes nothing leaves the "updated" date alone.
 		const setup = applySetupPatch(player.setup, linked.patch);
 		if (sameValue(setup, player.setup)) return;
-		await ctx.db.patch(playerId, { setup, updated_at: Date.now() });
+		const now = Date.now();
+		const self = player.osu_id === actor_osu_id;
+		await ctx.db.patch(playerId, { setup, updated_at: now, ...(self && { edited_at: now }) });
 	}
 });
 
@@ -276,6 +281,8 @@ export const updateSkin = serverMutation({
 		if (!relation) fail(404, "This player doesn't use that skin");
 
 		await ctx.db.patch(relation._id, skinPatch(flags));
+		const player = await ctx.db.get(playerId);
+		if (player?.osu_id === actor_osu_id) await ctx.db.patch(playerId, { edited_at: Date.now() });
 	}
 });
 

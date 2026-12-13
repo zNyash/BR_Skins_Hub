@@ -118,6 +118,15 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 			return location;
 		},
 
+		/** The file's size in bytes, or null when Drive doesn't give one. */
+		async size(url: string): Promise<number | null> {
+			const id = getDriveFileId(url);
+			if (!id) return null;
+			const response = await call(`${FILES}/${encodeURIComponent(id)}?fields=size`);
+			const size = Number((await response.json()).size);
+			return Number.isFinite(size) && size > 0 ? size : null;
+		},
+
 		async publish(fileId: string) {
 			await call(`${FILES}/${encodeURIComponent(fileId)}/permissions`, {
 				method: "POST",
@@ -175,6 +184,17 @@ export function getDrive() {
 		folderId: GOOGLE_DRIVE_FOLDER_ID
 	});
 	return drive;
+}
+
+// A missing size must never fail a page, so errors are only logged.
+export async function driveFileSize(url: string): Promise<number | null> {
+	if (!getDriveFileId(url)) return null;
+	try {
+		return await getDrive().size(url);
+	} catch (e) {
+		console.error("[drive] failed to read the size of", url, e);
+		return null;
+	}
 }
 
 // Cleanup must never fail a save, so errors are only logged.

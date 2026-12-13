@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatBytes } from "$lib/bytes";
 	import { resolve } from "$app/paths";
 	import { playerPath } from "$lib/paths";
 	import { formatDay } from "@brskins/ui/dates";
@@ -53,6 +54,11 @@
 			<Icon name="download" class="size-4 {drops > 0 ? 'download-drop' : ''}" />
 		{/key}
 		Download .osk
+		{#if data.skin.download_size}
+			<span class="font-normal tabular-nums opacity-80"
+				>· {formatBytes(data.skin.download_size)}</span
+			>
+		{/if}
 	</Button>
 {/snippet}
 

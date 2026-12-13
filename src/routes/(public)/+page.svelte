@@ -11,16 +11,40 @@
 	import { ListRow } from "@brskins/ui/list-row";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
+	import { RelativeTime } from "@brskins/ui/relative-time";
+	import { recentlyActive } from "./recently-active";
 
 	let { data } = $props();
 
 	const q = useUrlQuery();
 	const players = useListQuery(() => data.players, PLAYER_LIST, q);
+	const active = $derived(recentlyActive(data.players));
 </script>
 
 <PageMeta meta={staticMeta("Players", PLAYERS_DESCRIPTION, page.url, "summary_large_image")} />
 <main class="main">
 	<section class="section">
+		<!-- Who edited their page lately. Hidden while searching, so results start at the top. No
+		     data-morph here: only the list rows morph into the profile. -->
+		{#if active.length > 0 && !q.value.trim()}
+			<section aria-labelledby="recently-active" class="flex flex-col gap-2">
+				<h2 id="recently-active" class="text-label text-text-muted">Recently active</h2>
+				<ul class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+					{#each active as player (player._id)}
+						<li class="shrink-0">
+							<a
+								href={playerPath(player.osu_id)}
+								class="flex w-28 flex-col items-center gap-2 rounded-lg bg-layer-1 p-3 text-center transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-accent-color"
+							>
+								<Avatar size="md" osuId={player.osu_id} />
+								<span class="w-full truncate text-body-strong text-text">{player.name}</span>
+								<RelativeTime timestamp={player.edited_at} class="text-caption text-text-muted" />
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
 		<SearchToolbar list={players} placeholder="Search players" total={data.players.length} />
 		{#if players.results.length === 0 && q.value.trim()}
 			<SearchEmpty noun="players" query={q.value} onclear={() => (q.value = "")} />
