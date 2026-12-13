@@ -43,7 +43,8 @@
 		// listHref is built with resolve() in the list layout.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(ctx.listHref());
-		await invalidate("app:devices");
+		// Deleting unlinks it from every setup, so the players reload too.
+		await Promise.all([invalidate("app:devices"), invalidate("app:players")]);
 	}
 </script>
 

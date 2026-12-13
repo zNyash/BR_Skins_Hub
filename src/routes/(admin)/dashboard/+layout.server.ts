@@ -7,20 +7,16 @@ export async function load({ locals, cookies, depends }) {
 	assertAdminPage(locals);
 	depends("app:skins");
 	depends("app:players");
-	depends("app:devices");
 	depends("app:ignored-models");
-	const [players, skins, devices, deviceSync, ignoredModels] = await Promise.all([
+	// Devices come from +layout.ts, so a device save doesn't reload all of this.
+	const [players, skins, ignoredModels] = await Promise.all([
 		convex.query(api.players.list, {}),
 		convex.query(api.skins.listWithPlayers, {}),
-		convex.query(api.devices.list, {}),
-		convex.query(api.devices.lastSync, {}),
 		queryAsServer(api.setupLinks.ignoredModels, {})
 	]);
 	return {
 		players,
 		skins,
-		devices,
-		device_sync: deviceSync,
 		ignored_models: ignoredModels,
 		layout: parseLayout(cookies.get(LAYOUT_COOKIE))
 	};
