@@ -3,7 +3,6 @@ import { beforeNavigate, goto } from "$app/navigation";
 import { askConfirm } from "@brskins/ui/confirm-dialog";
 import {
 	createUnsavedGuard,
-	type AskingEditor,
 	type Editor,
 	type GuardOptions,
 	type UnsavedGuard
@@ -53,9 +52,4 @@ export function useGuard(): UnsavedGuard {
 export function registerEditor(editor: Editor) {
 	const guard = useGuard();
 	$effect(() => untrack(() => guard.add(editor)));
-}
-
-export function registerAsking(editor: AskingEditor) {
-	const guard = useGuard();
-	$effect(() => untrack(() => guard.addAsking(editor)));
 }
