@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
+	import { fmtNumber, t } from "$lib/i18n/t.svelte";
 	import type { Doc } from "$convex/_generated/dataModel";
 	import { cn } from "@brskins/ui/utils";
 	import Avatar from "$comp/avatar.svelte";
@@ -43,7 +44,7 @@
 	{#if hidden}
 		<Badge
 			variant="image"
-			title="Hidden by the player"
+			title={t("public.skin.hidden_by_player")}
 			class="pointer-events-none absolute top-2 right-2"
 		>
 			<Icon name="eye-off" />
@@ -69,15 +70,15 @@
 					{/each}
 				</AvatarGroup>
 				<span class="min-w-0 truncate">
-					<span class="sr-only">Used by</span>
+					<span class="sr-only">{t("public.skin.used_by_prefix")}</span>
 					{usedBy}
 				</span>
 			{/if}
 
 			<span class="ml-auto flex shrink-0 items-center gap-1 tabular-nums">
 				<Icon name="arrow-down-to-line" class="size-4" />
-				{skin.download_count.toLocaleString("en-US")}
-				<span class="sr-only">downloads</span>
+				{fmtNumber(skin.download_count)}
+				<span class="sr-only">{t("public.skin.downloads_suffix")}</span>
 			</span>
 		</div>
 	</div>

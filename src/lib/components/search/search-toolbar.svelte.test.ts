@@ -1,8 +1,13 @@
+import { page as appPage } from "$app/state";
+import { mergeDictionary } from "$lib/i18n/core";
 import "../../../routes/layout.css";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import Harness from "./__tests__/search-toolbar-harness.svelte";
+
+// Rendered without the root layout, so the page carries no dictionary.
+Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
 describe("SearchToolbar", () => {
 	it("shows how many are shown", async () => {

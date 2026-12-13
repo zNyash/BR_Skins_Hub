@@ -11,6 +11,12 @@ describe("formatDay", () => {
 	});
 });
 
+describe("formatDay in Portuguese", () => {
+	it("writes the month name in the given locale", () => {
+		expect(formatDay(new Date(2026, 1, 5).getTime(), "pt-BR")).toBe("fev. (2) 5, 2026");
+	});
+});
+
 describe("timeAgo", () => {
 	const now = new Date(2026, 10, 15, 12).getTime();
 	const ago = (seconds: number) => timeAgo(now - seconds * 1000, now);
@@ -36,5 +42,14 @@ describe("timeAgo", () => {
 
 	it("handles the future", () => {
 		expect(timeAgo(now + 2 * 24 * 3600 * 1000, now)).toBe("in 2 days");
+	});
+
+	it("speaks the given locale", () => {
+		expect(timeAgo(now - 3 * 24 * 3600 * 1000, now, "pt-BR")).toBe("há 3 dias");
+		expect(timeAgo(now - 24 * 3600 * 1000, now, "pt-BR")).toBe("ontem");
+	});
+
+	it("uses the given just-now label", () => {
+		expect(timeAgo(now - 1000, now, "pt-BR", "agora há pouco")).toBe("agora há pouco");
 	});
 });

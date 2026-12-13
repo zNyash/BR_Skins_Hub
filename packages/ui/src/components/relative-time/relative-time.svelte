@@ -5,9 +5,16 @@
 
 	let {
 		timestamp,
+		locale = "en-US",
+		justNowLabel = "just now",
 		ref = $bindable(null),
 		...rest
-	}: WithElementRef<HTMLAttributes<HTMLElement>> & { timestamp: number } = $props();
+	}: WithElementRef<HTMLAttributes<HTMLElement>> & {
+		timestamp: number;
+		/** Intl locale, e.g. "pt-BR". */
+		locale?: string;
+		justNowLabel?: string;
+	} = $props();
 
 	let now = $state(Date.now());
 
@@ -18,5 +25,5 @@
 </script>
 
 <time bind:this={ref} {...rest} datetime={new Date(timestamp).toISOString()}
-	>{timeAgo(timestamp, now)}</time
+	>{timeAgo(timestamp, now, locale, justNowLabel)}</time
 >

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Badge } from "@brskins/ui/primitives/badge";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -8,6 +9,7 @@
 	import type { ImageItem } from "../../skin-images";
 	import { useGuard } from "$lib/unsaved/context.svelte";
 	import {
+		CleanError,
 		cleanImageFile,
 		DEFAULT_EDGE,
 		DEFAULT_PAD,
@@ -95,7 +97,8 @@
 			image = asItem(cleaned);
 		} catch (e) {
 			if (mine !== run) return;
-			toast.error(`${(e as Error).message}. Kept the original.`);
+			const error = e instanceof CleanError ? t(e.key) : (e as Error).message;
+			toast.error(t("dashboard.devices.kept_original", { error }));
 			removeBg = false;
 			image = asItem(source);
 		} finally {
@@ -170,16 +173,18 @@
 			class="flex size-full flex-col items-center justify-center gap-3 rounded-xl text-section-title outline-2 outline-accent-color outline-dashed"
 		>
 			<Icon name="image-up" class="size-10 text-accent-color" />
-			Drop an image for {deviceName || "this device"}
+			{deviceName
+				? t("dashboard.devices.drop_image", { name: deviceName })
+				: t("dashboard.devices.drop_image_unnamed")}
 		</div>
 	</div>
 {/if}
 
-<section class="flex flex-col gap-4" aria-label="Image">
+<section class="flex flex-col gap-4" aria-label={t("dashboard.devices.image")}>
 	<div class="flex items-center justify-between gap-3">
 		<div class="flex min-w-0 flex-col gap-1">
-			<span class="text-label">Image</span>
-			<span class="text-caption text-text-muted">Drop a file anywhere to set it</span>
+			<span class="text-label">{t("dashboard.devices.image")}</span>
+			<span class="text-caption text-text-muted">{t("dashboard.devices.image_hint")}</span>
 		</div>
 		<div class="flex items-center gap-2">
 			{#if image}
@@ -190,7 +195,7 @@
 					onclick={remove}
 				>
 					<Icon name="trash" class="size-4" />
-					Remove
+					{t("dashboard.remove")}
 				</Button>
 			{/if}
 			<Button
@@ -200,7 +205,7 @@
 				onclick={() => fileInput?.click()}
 			>
 				<Icon name="image-up" class="size-4" />
-				{image ? "Replace" : "Add image"}
+				{image ? t("dashboard.devices.replace_image") : t("dashboard.devices.add_image")}
 			</Button>
 		</div>
 		<input
@@ -225,10 +230,9 @@
 					size="sm"
 				/>
 				<span class="flex flex-col">
-					<span class="text-body">Remove white background</span>
+					<span class="text-body">{t("dashboard.devices.remove_bg")}</span>
 					<span class="text-caption text-text-muted">
-						Works on white or near-white product photos. White parts touching the background get
-						removed too, so check the preview.
+						{t("dashboard.devices.remove_bg_hint")}
 					</span>
 				</span>
 			</label>
@@ -237,12 +241,12 @@
 					class="flex w-fit cursor-pointer list-none items-center gap-1 text-caption text-text-muted hover:text-text"
 				>
 					<Icon name="chevron-right" class="size-4 transition-transform group-open:rotate-90" />
-					Adjust
+					{t("dashboard.devices.adjust")}
 				</summary>
 				<div class="flex max-w-80 flex-col gap-4 pt-3">
 					<div class="flex flex-col gap-2">
 						<div class="flex justify-between text-caption">
-							<span>Tolerance</span>
+							<span>{t("dashboard.devices.tolerance")}</span>
 							<span class="text-text-muted tabular-nums">{tol}</span>
 						</div>
 						<Slider
@@ -255,12 +259,12 @@
 							onValueChange={scheduleClean}
 						/>
 						<span class="text-caption text-text-muted">
-							Raise it to remove a light shadow touching the device. Too high eats light parts.
+							{t("dashboard.devices.tolerance_hint")}
 						</span>
 					</div>
 					<div class="flex flex-col gap-2">
 						<div class="flex justify-between text-caption">
-							<span>Margin</span>
+							<span>{t("dashboard.devices.margin")}</span>
 							<span class="text-text-muted tabular-nums">{pad}px</span>
 						</div>
 						<Slider
@@ -275,7 +279,7 @@
 					</div>
 					<div class="flex flex-col gap-2">
 						<div class="flex justify-between text-caption">
-							<span>Edge cleanup</span>
+							<span>{t("dashboard.devices.edge")}</span>
 							<span class="text-text-muted tabular-nums">{edge}px</span>
 						</div>
 						<Slider
@@ -296,9 +300,9 @@
 							size="sm"
 						/>
 						<span class="flex flex-col">
-							<span class="text-caption">Remove shadow</span>
+							<span class="text-caption">{t("dashboard.devices.remove_shadow")}</span>
 							<span class="text-caption text-text-muted">
-								Keeps only the biggest piece. Turn off if a separate part goes missing.
+								{t("dashboard.devices.remove_shadow_hint")}
 							</span>
 						</span>
 					</label>
@@ -329,16 +333,17 @@
 					aria-live="polite"
 				>
 					<Icon name="loader-circle" class="size-4 animate-spin" />
-					Removing background…
+					{t("dashboard.devices.removing_bg")}
 				</div>
 			{/if}
 			{#if image.kind === "file"}
-				<Badge variant="image" class="absolute bottom-2 left-2">not uploaded</Badge>
+				<Badge variant="image" class="absolute bottom-2 left-2">{t("dashboard.not_uploaded")}</Badge
+				>
 			{/if}
 		</div>
 	{:else}
 		<p class="rounded-md bg-layer-2 p-4 text-center text-body text-text-muted">
-			No image yet. The type icon is shown instead.
+			{t("dashboard.devices.no_image")}
 		</p>
 	{/if}
 </section>

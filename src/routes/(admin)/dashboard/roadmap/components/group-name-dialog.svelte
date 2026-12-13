@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";
@@ -25,20 +26,29 @@
 </script>
 
 <Dialog.Root open={!!drag.naming} onOpenChange={(open) => !open && (drag.naming = null)}>
-	<Dialog.Content>
+	<Dialog.Content closeLabel={t("common.close")}>
 		<Dialog.Header>
-			<Dialog.Title>New feature</Dialog.Title>
+			<Dialog.Title>{t("dashboard.roadmap.new_feature")}</Dialog.Title>
 			<Dialog.Description>
 				{#if drag.naming}
-					"{titleOf(drag.naming.target)}" and "{titleOf(drag.naming.dragged)}" ship together.
+					{t("dashboard.roadmap.ship_together", {
+						first: titleOf(drag.naming.target),
+						second: titleOf(drag.naming.dragged)
+					})}
 				{/if}
 			</Dialog.Description>
 		</Dialog.Header>
 		<form class="flex flex-col gap-4" onsubmit={create}>
-			<Input bind:value={name} aria-label="Feature name" placeholder="Feature name" />
+			<Input
+				bind:value={name}
+				aria-label={t("dashboard.roadmap.feature_name")}
+				placeholder={t("dashboard.roadmap.feature_name")}
+			/>
 			<Dialog.Footer>
-				<Button type="button" variant="ghost" onclick={() => (drag.naming = null)}>Cancel</Button>
-				<Button type="submit">Group them</Button>
+				<Button type="button" variant="ghost" onclick={() => (drag.naming = null)}
+					>{t("common.cancel")}</Button
+				>
+				<Button type="submit">{t("dashboard.roadmap.group_them")}</Button>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>

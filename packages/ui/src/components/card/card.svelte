@@ -12,6 +12,7 @@
 		image,
 		level = 3,
 		trailing,
+		imageLabel = (title) => `Bigger photo of ${title}`,
 		class: className,
 		children,
 		ref = $bindable(null),
@@ -25,6 +26,8 @@
 		image?: string;
 		level?: 2 | 3;
 		trailing?: Snippet;
+		/** Screen-reader name of the photo button. */
+		imageLabel?: (title: string) => string;
 		children: Snippet;
 	} = $props();
 
@@ -47,7 +50,7 @@
 						<button
 							{...props}
 							type="button"
-							aria-label="Bigger photo of {title}"
+							aria-label={imageLabel(title ?? "")}
 							class="shrink-0 rounded-md popover-trigger"
 						>
 							<img src={image} alt="" class="size-10 rounded-md bg-layer-2 object-contain" />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fmtNumber, t } from "$lib/i18n/t.svelte";
 	import { BADGE_IDS } from "$convex/validators";
 	import { BADGES, MAX_TIER, withBadge, withTier } from "$lib/badges";
 	import PlayerBadge from "$comp/player-badge.svelte";
@@ -26,7 +27,7 @@
 
 <div class="form-grid">
 	<div class="flex flex-col gap-2">
-		<label for="player-name" class="text-label">Name</label>
+		<label for="player-name" class="text-label">{t("dashboard.name")}</label>
 		<Input
 			id="player-name"
 			class="h-11 bg-layer-2 min-[900px]:h-9"
@@ -35,7 +36,7 @@
 	</div>
 
 	<div class="flex flex-col gap-2">
-		<label for="player-cover" class="text-label">Cover URL</label>
+		<label for="player-cover" class="text-label">{t("dashboard.players.cover")}</label>
 		<Input
 			id="player-cover"
 			class="h-11 bg-layer-2 min-[900px]:h-9"
@@ -45,7 +46,7 @@
 
 	<div class="flex flex-col gap-2">
 		<div class="flex items-end justify-between">
-			<label for="player-bio" class="text-label">Bio</label>
+			<label for="player-bio" class="text-label">{t("dashboard.players.bio")}</label>
 			<span
 				class="text-caption tabular-nums {bioLength > BIO_MAX ? 'text-error' : 'text-text-muted'}"
 			>
@@ -56,15 +57,21 @@
 	</div>
 
 	<div class="flex flex-col gap-2">
-		<HuePicker value={draft.player.hue ?? 0} onPick={setHue} onSlide={setHue} />
+		<HuePicker
+			hueLabel={t("common.hue")}
+			hueValueLabel={t("common.hue_value")}
+			value={draft.player.hue ?? 0}
+			onPick={setHue}
+			onSlide={setHue}
+		/>
 	</div>
 
 	<div class="full">
 		<TagInput
 			id="player-previous-usernames"
-			label="Previous usernames"
-			hint="(searchable, shown on the profile)"
-			placeholder="Type a name and press Enter"
+			label={t("dashboard.players.old_names")}
+			hint={t("dashboard.players.old_names_hint")}
+			placeholder={t("dashboard.players.old_names_placeholder")}
 			normalize={cleanNames}
 			bind:tags={draft.player.previous_usernames}
 		/>
@@ -72,12 +79,12 @@
 
 	<!-- Badges for what the player did for the site; a tier grades one (Supporter III). -->
 	<fieldset class="full flex flex-col gap-2">
-		<legend class="mb-2 text-label">Badges</legend>
+		<legend class="mb-2 text-label">{t("dashboard.players.badges")}</legend>
 		{#each BADGE_IDS as id (id)}
 			{@const given = draft.player.badges.find((b) => b.id === id)}
 			<div class="flex min-h-11 items-center gap-3 rounded-md bg-layer-2 px-3 py-2">
 				<Switch
-					aria-label="Give {BADGES[id].label}"
+					aria-label={t("dashboard.players.give_badge", { badge: t(BADGES[id].labelKey) })}
 					checked={Boolean(given)}
 					onCheckedChange={(on) => (draft.player.badges = withBadge(draft.player.badges, id, on))}
 				/>
@@ -85,12 +92,12 @@
 					{#if given}
 						<span class="w-fit"><PlayerBadge badge={given} /></span>
 					{:else}
-						<span class="text-body text-text-muted">{BADGES[id].label}</span>
+						<span class="text-body text-text-muted">{t(BADGES[id].labelKey)}</span>
 					{/if}
 				</div>
 				{#if given}
 					<label class="flex items-center gap-2 text-caption text-text-muted">
-						Tier
+						{t("dashboard.players.tier")}
 						<Input
 							type="number"
 							min={1}
@@ -118,13 +125,14 @@
 
 	<div class="full flex flex-col gap-2">
 		<div class="flex items-end justify-between">
-			<label for="player-description" class="text-label">Description (About tab)</label>
+			<label for="player-description" class="text-label">{t("dashboard.players.description")}</label
+			>
 			<span
 				class="text-caption tabular-nums {descriptionLength > DESCRIPTION_MAX
 					? 'text-error'
 					: 'text-text-muted'}"
 			>
-				{descriptionLength.toLocaleString("en-US")}/{DESCRIPTION_MAX.toLocaleString("en-US")}
+				{fmtNumber(descriptionLength)}/{fmtNumber(DESCRIPTION_MAX)}
 			</span>
 		</div>
 		<Textarea

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
+	import { t } from "$lib/i18n/t.svelte";
 	import { invalidateAll } from "$app/navigation";
 	import { page } from "$app/state";
 	import { request } from "$lib/api";
@@ -20,19 +21,19 @@
 				body: { use_my_color: !useMyColor }
 			});
 		} catch (err) {
-			toast.error(errorMessage(err, "Couldn't save that setting"));
+			toast.error(errorMessage(err, t("profile.prefs.save_failed")));
 		}
 		await invalidateAll();
 		saving = false;
 	}
 </script>
 
-<Card title="Preferences" level={2}>
+<Card title={t("profile.prefs.title")} level={2}>
 	<div class="flex items-center gap-4">
 		<div class="flex flex-1 flex-col gap-1">
-			<span id="pref-my-color" class="text-body-strong">My color everywhere</span>
+			<span id="pref-my-color" class="text-body-strong">{t("profile.prefs.my_color")}</span>
 			<span class="text-body text-text-muted">
-				Use your profile color on every page, except other players' profiles.
+				{t("profile.prefs.my_color_hint")}
 			</span>
 		</div>
 		<button
@@ -55,5 +56,5 @@
 			></span>
 		</button>
 	</div>
-	<p class="text-caption text-text-muted">Toggles save as soon as you flip them.</p>
+	<p class="text-caption text-text-muted">{t("profile.prefs.saves_at_once")}</p>
 </Card>

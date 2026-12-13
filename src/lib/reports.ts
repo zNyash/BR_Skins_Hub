@@ -1,12 +1,14 @@
 import type { REPORT_REASONS } from "$convex/validators";
+import type { TKey } from "$lib/i18n/dict";
 
 export type ReportReason = (typeof REPORT_REASONS)[number];
 export type ReportTarget = { type: "player" | "skin"; id: string; name: string };
 
-export const REPORT_LABELS: Record<ReportReason, string> = {
-	wrong_info: "Wrong information",
-	inappropriate: "Inappropriate",
-	broken_download: "Broken download",
-	duplicate: "Duplicate",
-	other: "Something else"
-};
+/** Dictionary keys of the reasons' names. */
+export const REPORT_LABELS = {
+	wrong_info: "errors.report_reason.wrong_info",
+	inappropriate: "errors.report_reason.inappropriate",
+	broken_download: "errors.report_reason.broken_download",
+	duplicate: "errors.report_reason.duplicate",
+	other: "errors.report_reason.other"
+} as const satisfies Record<ReportReason, TKey>;

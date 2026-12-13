@@ -1,7 +1,14 @@
 import { request } from "$lib/api";
 import type { OptimizeMessage } from "$lib/osk/osk-optimize.worker";
+import type { TKey } from "$lib/i18n/dict";
+import { t } from "$lib/i18n/t.svelte";
 
-export type OskStatus = { label: string; percent: number | null };
+/** `label` is a dictionary key with its `params`; the status line translates it. */
+export type OskStatus = {
+	label: TKey;
+	params?: Record<string, string | number>;
+	percent: number | null;
+};
 
 // Optimizing is a bonus: if it fails, the original file is used.
 function optimizeOsk(file: File, onStatus: (status: OskStatus) => void): Promise<File> {
@@ -39,7 +46,7 @@ function optimizeOsk(file: File, onStatus: (status: OskStatus) => void): Promise
 function putFile(uploadUrl: string, file: File, onProgress: (percent: number) => void) {
 	// fetch can't report upload progress, so this is the one place we use XMLHttpRequest.
 	return new Promise<string>((resolve, reject) => {
-		const fail = () => reject(new Error("Upload to Google Drive failed"));
+		const fail = () => reject(new Error(t("dashboard.upload.drive_failed")));
 		const xhr = new XMLHttpRequest();
 		xhr.open("PUT", uploadUrl);
 		xhr.upload.onprogress = (e) => {
@@ -65,15 +72,15 @@ export async function uploadOsk(
 	{ optimize, onStatus }: { optimize: boolean; onStatus: (status: OskStatus) => void }
 ): Promise<string> {
 	if (optimize) file = await optimizeOsk(file, onStatus);
-	onStatus({ label: "Starting upload", percent: null });
+	onStatus({ label: "dashboard.upload.starting", percent: null });
 	const { upload_url } = await request<{ upload_url: string }>("/api/skins/osk/start", {
 		method: "POST",
 		body: { file_name: file.name, size: file.size, skin_name: skinName }
 	});
 	const file_id = await putFile(upload_url, file, (percent) =>
-		onStatus({ label: "Uploading to Google Drive", percent })
+		onStatus({ label: "dashboard.upload.drive", percent })
 	);
-	onStatus({ label: "Getting the download link", percent: null });
+	onStatus({ label: "dashboard.upload.getting_link", percent: null });
 	const { download_url } = await request<{ download_url: string }>("/api/skins/osk/finish", {
 		method: "POST",
 		body: { file_id }

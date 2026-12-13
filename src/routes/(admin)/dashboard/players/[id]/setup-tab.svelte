@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { page } from "$app/state";
 	import type { Doc } from "$convex/_generated/dataModel";
 	import { playerPath } from "$lib/paths";
@@ -18,10 +19,10 @@
 			<SetupPreview setup={player.setup ?? {}} {devices} />
 		</div>
 	{:else}
-		<p class="text-body text-text-muted">No setup yet.</p>
+		<p class="text-body text-text-muted">{t("dashboard.players.no_setup")}</p>
 	{/if}
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolve() plus ?tab -->
 	<a href={profileSetup} target="_blank" class="text-body text-accent-color hover:underline">
-		Edit on profile ↗
+		{t("dashboard.players.edit_setup")}
 	</a>
 </div>

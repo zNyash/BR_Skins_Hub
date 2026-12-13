@@ -10,6 +10,8 @@
 		label,
 		yRange = [0, 1],
 		samples = [],
+		startLabel = "Start handle",
+		endLabel = "End handle",
 		class: className,
 		ref = $bindable(null),
 		...rest
@@ -18,6 +20,9 @@
 		label: string;
 		yRange?: [number, number];
 		samples?: number[];
+		/** Screen-reader names of the two drag points. */
+		startLabel?: string;
+		endLabel?: string;
 	} = $props();
 
 	const SIZE = 200;
@@ -133,7 +138,7 @@
 			<circle
 				role="slider"
 				tabindex="0"
-				aria-label={handle.name}
+				aria-label={hi === 0 ? startLabel : endLabel}
 				aria-valuemin={0}
 				aria-valuemax={1}
 				aria-valuenow={value[handle.x]}

@@ -7,6 +7,7 @@
 	import { finishToken, replaceToken } from "$lib/search/edit";
 	import { tokenAt } from "$lib/search/parse";
 	import { suggest, type Suggestion } from "$lib/search/suggest";
+	import { t } from "$lib/i18n/t.svelte";
 	import { modKey } from "$lib/components/search/platform";
 	import type { ListQuery } from "$lib/hooks/list-query.svelte";
 	import { Icon } from "@brskins/ui/icon";
@@ -43,7 +44,7 @@
 	const text = $derived(list.query.value);
 
 	const suggestions: Suggestion[] = $derived(
-		open ? suggest(text, caret, list.config, list.items) : []
+		open ? suggest(text, caret, list.config, list.items, t) : []
 	);
 	const cards = $derived(
 		suggestions.filter((s): s is Extract<Suggestion, { kind: "card" }> => s.kind === "card")
@@ -51,7 +52,13 @@
 	const showPanel = $derived(open && suggestions.length > 0);
 	// The first card is highlighted whenever the suggestions change, so Tab picks it.
 	let highlighted = $derived(cards[0] ? `card-${cards[0].insert}` : "");
-	const heading = $derived(tokenAt(text, caret).key === "sort" ? "Sort by" : "Filters");
+	const heading = $derived(
+		t(
+			tokenAt(text, caret).key === "sort"
+				? "public.search.heading_sort"
+				: "public.search.heading_filters"
+		)
+	);
 	const canOpen = $derived(Boolean(onPick || list.config.href));
 
 	/** The query split into plain gaps and tokens, drawn behind the (transparent) input text. */
@@ -275,7 +282,12 @@
 				</div>
 				<InputGroup.Addon align="inline-end">
 					{#if text}
-						<Button size="icon-xs" variant="ghost" aria-label="Clear search" onclick={clear}>
+						<Button
+							size="icon-xs"
+							variant="ghost"
+							aria-label={t("public.search.clear")}
+							onclick={clear}
+						>
 							<Icon name="x" class="size-4" />
 						</Button>
 					{/if}
@@ -342,9 +354,9 @@
 					<p
 						class="mt-1 hidden border-t border-layer-3 px-2 pt-2 pb-1 text-caption text-text-muted pointer-fine:block"
 					>
-						Tab complete · Enter search ·
-						{#if canOpen}{openKeys} open first ·{/if}
-						-key:value or !key:value excludes · Esc close
+						{canOpen
+							? t("public.search.keys_with_open", { open: openKeys })
+							: t("public.search.keys")}
 					</p>
 				</div>
 			{/if}
@@ -354,7 +366,7 @@
 		<div class="flex items-center justify-between gap-2">
 			{#if total !== undefined}
 				<p class="text-caption text-text-muted tabular-nums">
-					{list.results.length} of {total} shown
+					{t("public.search.shown", { shown: list.results.length, total })}
 				</p>
 			{/if}
 			{#if countAction}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { LucideIcon, loadLucide, lucide } from "@brskins/ui/lucide-icon";
 	import { Input } from "@brskins/ui/primitives/input";
@@ -21,7 +22,9 @@
 
 <Popover.Root bind:open onOpenChange={(o) => o && loadLucide()}>
 	<Popover.Trigger
-		aria-label={icon ? `Icon: ${icon}. Change it` : "Add an icon"}
+		aria-label={icon
+			? t("dashboard.roadmap.icon_change", { icon })
+			: t("dashboard.roadmap.add_icon")}
 		class="grid size-9 shrink-0 place-items-center rounded-md text-text-muted hover:bg-layer-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color data-[state=open]:bg-layer-2"
 	>
 		{#if icon}
@@ -34,21 +37,25 @@
 		<!-- 16px on touch, or iOS zooms into the field. -->
 		<Input
 			bind:value={query}
-			placeholder="Search Lucide icons"
-			aria-label="Search icons"
+			placeholder={t("dashboard.roadmap.search_icons_placeholder")}
+			aria-label={t("dashboard.roadmap.search_icons")}
 			class="[@media(pointer:coarse)]:text-base"
 		/>
 		{#if !lucide.names.length}
-			<p class="px-2 py-6 text-center text-caption text-text-muted">Loading icons…</p>
+			<p class="px-2 py-6 text-center text-caption text-text-muted">
+				{t("dashboard.roadmap.loading_icons")}
+			</p>
 		{:else if !results.length}
-			<p class="px-2 py-6 text-center text-caption text-text-muted">No icon matches "{query}"</p>
+			<p class="px-2 py-6 text-center text-caption text-text-muted">
+				{t("dashboard.roadmap.no_icon", { query })}
+			</p>
 		{:else}
 			<div class="grid max-h-64 grid-cols-8 gap-1 overflow-y-auto overscroll-contain">
 				{#each results as name (name)}
 					<button
 						type="button"
 						title={name}
-						aria-label="Use {name}"
+						aria-label={t("dashboard.roadmap.use_icon", { name })}
 						class="grid aspect-square place-items-center rounded-sm text-text-muted hover:bg-layer-3 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color {name ===
 						icon
 							? 'bg-layer-3 text-text'
@@ -66,7 +73,7 @@
 				class="flex items-center gap-2 rounded-sm px-2 py-1 text-caption text-text-muted hover:bg-layer-3 hover:text-text"
 				onclick={() => pick(null)}
 			>
-				<Icon name="x" class="size-3" />Remove icon
+				<Icon name="x" class="size-3" />{t("dashboard.roadmap.remove_icon")}
 			</button>
 		{/if}
 	</Popover.Content>

@@ -18,12 +18,19 @@ export const PERMISSIONS = {
 	"badges.give": "owner",
 	"roadmap.edit": "owner",
 	"theme.use": "owner",
-	"team.manage": "owner"
+	"team.manage": "owner",
+	"translations.edit": "owner"
 } as const satisfies Record<string, Role>;
 
 export type Permission = keyof typeof PERMISSIONS;
 
-export function can(role: Role | null | undefined, permission: Permission): boolean {
+/** `translator` (the Translator badge) only adds `translations.edit`; every other permission ignores it. */
+export function can(
+	role: Role | null | undefined,
+	permission: Permission,
+	translator = false
+): boolean {
+	if (translator && permission === "translations.edit") return true;
 	return role != null && ROLES.indexOf(role) >= ROLES.indexOf(PERMISSIONS[permission]);
 }
 

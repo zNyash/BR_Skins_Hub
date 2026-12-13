@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import type { Doc } from "$convex/_generated/dataModel";
 	import Avatar from "$comp/avatar.svelte";
 	import { ListRow } from "@brskins/ui/list-row";
@@ -34,8 +35,12 @@
 	{#snippet trailing()}
 		<div class="flex flex-col items-end gap-1">
 			<div class="flex items-center gap-2">
-				<span>{skinCount} {skinCount === 1 ? "skin" : "skins"}</span>
-				<span class="flex gap-1" role="img" aria-label="Setup {filled}/6">
+				<span>{t("public.players.skin_count", { count: skinCount })}</span>
+				<span
+					class="flex gap-1"
+					role="img"
+					aria-label={t("dashboard.players.setup_dots", { filled })}
+				>
 					{#each { length: 6 }, i (i)}
 						<span class="size-2 rounded-full {i < filled ? 'bg-accent-color' : 'bg-layer-4'}"
 						></span>
@@ -43,7 +48,7 @@
 				</span>
 			</div>
 			{#if player.updated_at !== undefined}
-				<span>{timeAgo(player.updated_at, Date.now())}</span>
+				<span>{timeAgo(player.updated_at, Date.now(), locale(), t("common.just_now"))}</span>
 			{/if}
 		</div>
 	{/snippet}

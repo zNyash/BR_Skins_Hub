@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -19,6 +20,10 @@
 	let isDeleting = $state(false);
 
 	const matches = $derived(typed === name);
+	// Split around the name, so it can be bold wherever the language puts it.
+	const [before, after] = $derived(
+		t(`dashboard.delete_dialog.text.${kind}`, { name: "\u0000" }).split("\u0000")
+	);
 
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
@@ -37,17 +42,17 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="bg-layer-1 sm:max-w-sm">
+	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-sm">
 		<Dialog.Header>
-			<Dialog.Title>Delete {kind}</Dialog.Title>
+			<Dialog.Title>{t(`dashboard.delete_dialog.title.${kind}`)}</Dialog.Title>
 			<Dialog.Description>
-				Type <strong class="text-text">{name}</strong> to delete this {kind}. This can't be undone.
+				{before}<strong class="text-text">{name}</strong>{after}
 			</Dialog.Description>
 		</Dialog.Header>
 
 		<form id="delete-form" onsubmit={handleSubmit}>
 			<Input
-				aria-label="Name to confirm"
+				aria-label={t("dashboard.delete_dialog.confirm_name")}
 				class="bg-layer-2"
 				autocomplete="off"
 				bind:value={typed}
@@ -57,7 +62,7 @@
 		<Dialog.Footer>
 			<Dialog.Close>
 				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">Cancel</Button>
+					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
 				{/snippet}
 			</Dialog.Close>
 			<Button
@@ -68,10 +73,10 @@
 			>
 				{#if isDeleting}
 					<Icon name="loader-circle" class="animate-spin" />
-					Deleting
+					{t("dashboard.delete_dialog.deleting")}
 				{:else}
 					<Icon name="trash" />
-					Delete
+					{t("dashboard.delete")}
 				{/if}
 			</Button>
 		</Dialog.Footer>

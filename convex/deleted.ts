@@ -33,9 +33,9 @@ export const list = staffQuery("deleted.manage")({
 });
 
 async function deletedDoc(ctx: MutationCtx, t: Table, id: string) {
-	const docId = ctx.db.normalizeId(t, id) ?? fail(404, "Not found");
+	const docId = ctx.db.normalizeId(t, id) ?? fail(404, "errors.not_found");
 	const doc = await ctx.db.get(docId);
-	if (!doc || doc.deleted_at === undefined) fail(404, "That isn't deleted");
+	if (!doc || doc.deleted_at === undefined) fail(404, "errors.deleted.not_deleted");
 	return doc;
 }
 

@@ -4,6 +4,7 @@ import { modValidator } from "./lib/playerSkins";
 import {
 	deviceFields,
 	deviceType,
+	locale,
 	playerBadge,
 	playerLink,
 	playerSetup,
@@ -122,8 +123,27 @@ export default defineSchema({
 		username: v.string(),
 		player_id: v.optional(v.id("players")),
 		/** "Use my color across the site" turned off. Missing = on (the default). */
-		site_hue_off: v.optional(v.boolean())
+		site_hue_off: v.optional(v.boolean()),
+		/** The saved site language. Missing = follow the cookie or the browser. */
+		locale: v.optional(locale)
 	}).index("by_osu_id", ["osu_id"]),
+
+	/* ------------ */
+	/* Translations */
+	/* ------------ */
+	/** Fixes made on the Translations page; the dictionaries in src/lib/i18n hold everything else. */
+	translations: defineTable({
+		key: v.string(),
+		locale,
+		text: v.string(),
+		/** The dictionary lines when the fix was made, to spot a line that changed since. */
+		base_en: v.string(),
+		base_pt: v.string(),
+		updated_by: v.number(),
+		updated_at: v.number(),
+		/** The last 10 earlier versions, newest first. */
+		history: v.array(v.object({ text: v.string(), by: v.number(), at: v.number() }))
+	}).index("by_key_locale", ["key", "locale"]),
 
 	/* ------- */
 	/* Reports */

@@ -3,6 +3,8 @@
 	import { page } from "$app/state";
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
+	import { t } from "$lib/i18n/t.svelte";
+	import LanguageSwitch from "$comp/language-switch.svelte";
 	import { resizable } from "../resizable";
 	import { visibleSections, type SectionId } from "../sections";
 
@@ -42,9 +44,9 @@
 	});
 	// Only the sections this person's role can use.
 	const items = $derived(
-		visibleSections(page.data.user?.role).map((s) => ({
+		visibleSections(page.data.user?.role, page.data.user?.translator).map((s) => ({
 			href: resolve(s.path as "/dashboard"),
-			label: s.label,
+			label: t(s.label),
 			icon: s.icon,
 			count: counts[s.id] ?? null,
 			exact: s.id === "home"
@@ -64,7 +66,7 @@
 <!-- The placeholder keeps the page from moving; the panel inside grows over it on hover. -->
 <div class="relative z-20 shrink-0" style:width="{pinned ? width : RAIL_PX}px">
 	<nav
-		aria-label="Dashboard"
+		aria-label={t("dashboard.title")}
 		class="group absolute inset-y-0 left-0 flex flex-col gap-1 overflow-hidden bg-layer-1 p-2 transition-[width] duration-base ease-out has-[:focus-visible]:transition-none {pinned
 			? ''
 			: 'w-16 hover:w-(--rail-w) hover:shadow-float has-[:focus-visible]:w-(--rail-w) has-[:focus-visible]:shadow-float'}"
@@ -102,14 +104,15 @@
 				<span
 					class="flex-1 text-left transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
 				>
-					{pinned ? "Unpin sidebar" : "Pin sidebar"}
+					{pinned ? t("dashboard.rail.unpin") : t("dashboard.rail.pin")}
 				</span>
 			</button>
+			<LanguageSwitch class="h-12 justify-start px-4" />
 			<a href={resolve("/")} class={row}>
 				<Icon name="arrow-left" class="size-5 shrink-0" />
 				<span
 					class="flex-1 transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
-					>Back to site</span
+					>{t("dashboard.back_to_site")}</span
 				>
 			</a>
 		</div>
@@ -117,7 +120,7 @@
 		{#if pinned}
 			<div
 				class="absolute inset-y-0 right-0 w-1 cursor-col-resize before:absolute before:inset-y-0 before:right-0 before:w-[2px] before:bg-accent-color before:opacity-0 hover:before:opacity-100 focus-visible:outline-none focus-visible:before:opacity-100"
-				aria-label="Resize sidebar"
+				aria-label={t("dashboard.rail.resize")}
 				use:resizable={{ min, max, value: width, side: "right", onResize, onCommit }}
 			></div>
 		{/if}

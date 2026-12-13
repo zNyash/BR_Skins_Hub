@@ -4,11 +4,12 @@ import * as v from "valibot";
 import { dev } from "$app/environment";
 import { JWT_SECRET } from "$env/static/private";
 import { env } from "$env/dynamic/private";
+import { tRequest } from "$lib/i18n/server";
 import { can, ownerOsuId, type Permission, type Role } from "$convex/lib/roles";
 
 type SessionUser = { osu_id: number };
-/** The signed-in person: the session's osu! id plus the role hooks.server.ts looked up. */
-export type LocalUser = SessionUser & { role: Role | null };
+/** The signed-in person: the session's osu! id plus the role and Translator badge hooks.server.ts looked up. */
+export type LocalUser = SessionUser & { role: Role | null; translator: boolean };
 
 // --- Session cookie ---
 /** `__Host-` makes browsers only accept it from this exact host, over https, for the whole site. */
@@ -66,23 +67,23 @@ export function devUser(): SessionUser | null {
 }
 
 export function requireUser(event: RequestEvent): LocalUser {
-	if (!event.locals.user) error(401, "You need to log in first");
+	if (!event.locals.user) error(401, tRequest()("errors.access.login"));
 	return event.locals.user;
 }
 
 /** API routes: 401 without a login, 403 without the permission. Convex checks again. */
 export function requirePermission(event: RequestEvent, permission: Permission): LocalUser {
 	const user = requireUser(event);
-	if (!can(user.role, permission)) error(403, "You don't have access");
+	if (!can(user.role, permission, user.translator)) error(403, tRequest()("errors.access.denied"));
 	return user;
 }
 
 export function hasPermission(locals: App.Locals, permission: Permission): boolean {
-	return can(locals.user?.role, permission);
+	return can(locals.user?.role, permission, locals.user?.translator);
 }
 
 /** Pages: the login page without a session, home without the permission. */
 export function assertPermissionPage(locals: App.Locals, permission: Permission): void {
 	if (!locals.user) redirect(302, "/auth/login");
-	if (!can(locals.user.role, permission)) redirect(302, "/");
+	if (!can(locals.user.role, permission, locals.user.translator)) redirect(302, "/");
 }

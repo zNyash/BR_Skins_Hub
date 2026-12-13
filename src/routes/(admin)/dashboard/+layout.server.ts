@@ -1,23 +1,23 @@
 import { api } from "$convex/_generated/api";
-import { assertPermissionPage } from "$lib/server/auth";
+import { can } from "$convex/lib/roles";
 import { convex, queryAsServer } from "$lib/server/convex";
 import { parseLayout, LAYOUT_COOKIE } from "./dashboard-layout";
+import { assertDashboardPage } from "./access";
 
 export async function load({ locals, cookies, depends }) {
-	assertPermissionPage(locals, "dashboard.home");
+	const user = assertDashboardPage(locals);
 	depends("app:skins");
 	depends("app:players");
 	depends("app:ignored-models");
+	const layout = parseLayout(cookies.get(LAYOUT_COOKIE));
+	// A Translator with no role only uses Translations: no staff data for them.
+	const staff = can(user.role, "dashboard.home");
+	if (!staff) return { staff, players: [], skins: [], ignored_models: [], layout };
 	// Devices come from +layout.ts, so a device save doesn't reload all of this.
 	const [players, skins, ignoredModels] = await Promise.all([
 		convex.query(api.players.list, {}),
 		convex.query(api.skins.listWithPlayers, {}),
 		queryAsServer(api.setupLinks.ignoredModels, {})
 	]);
-	return {
-		players,
-		skins,
-		ignored_models: ignoredModels,
-		layout: parseLayout(cookies.get(LAYOUT_COOKIE))
-	};
+	return { staff, players, skins, ignored_models: ignoredModels, layout };
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Command as CommandPrimitive } from "bits-ui";
+	import { t } from "$lib/i18n/t.svelte";
 	import { normalizeModel } from "$convex/lib/deviceMatch";
 	import type { Id } from "$convex/_generated/dataModel";
 	import type { DeviceType } from "$convex/validators";
@@ -48,9 +49,15 @@
 		return first ? [first, ...found.filter((d) => d !== first)] : found;
 	});
 
-	const caption = $derived(
-		`${matches.length} ${DEVICE_LABELS[type][matches.length === 1 ? "one" : "many"].toLowerCase()}`
-	);
+	const caption = $derived(t(DEVICE_LABELS[type].count, { count: matches.length }));
+
+	// The typed model sits in the middle of the sentence, in its own color.
+	const keepLine = $derived.by(() => {
+		const [before, after = ""] = t("public.device_picker.keep_typed", { model: "\u0000" }).split(
+			"\u0000"
+		);
+		return { before, after };
+	});
 
 	function pick(device: PickerDevice) {
 		onPick(device);
@@ -144,11 +151,9 @@
 				onmousedown={(event) => event.preventDefault()}
 			>
 				{#if devices === "loading"}
-					<p class="p-2 text-body text-text-muted">Loading devices…</p>
+					<p class="p-2 text-body text-text-muted">{t("public.device_picker.loading")}</p>
 				{:else if devices === "error"}
-					<p class="p-2 text-body text-text-muted">
-						Couldn't load the list. You can still type the model.
-					</p>
+					<p class="p-2 text-body text-text-muted">{t("public.device_picker.error")}</p>
 				{:else}
 					<p class="px-2 pt-1 text-caption text-text-muted">{caption}</p>
 					<Command.List class="min-h-0">
@@ -179,13 +184,13 @@
 							{/if}
 							<Command.Item value="keep-typed" onSelect={keepTyped}>
 								<span class="text-body text-text-muted">
-									Not listed? Keep <span class="text-text">"{query.trim()}"</span> as typed
+									{keepLine.before}<span class="text-text">"{query.trim()}"</span>{keepLine.after}
 								</span>
 							</Command.Item>
 						{/if}
 					</Command.List>
 				{/if}
-				<p class="px-2 pb-1 text-caption text-text-muted">↑ ↓ move · Enter choose · Esc close</p>
+				<p class="px-2 pb-1 text-caption text-text-muted">{t("public.device_picker.keys")}</p>
 			</div>
 		{/if}
 	</Command.Root>

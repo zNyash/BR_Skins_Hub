@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { dateRange, parseQuery, tokenAt, tokenize } from "./parse";
 import type { ListConfig } from "./types";
+import type { TKey } from "$lib/i18n/dict";
+
+// Plain words stand in for keys: a missing key reads as itself.
+const k = (text: string) => text as TKey;
 
 type Item = { name: string; updated: number };
 
-const card = { description: "", example: "" };
+const card = { description: k(""), example: "" };
 const config: ListConfig<Item> = {
 	keys: ["name"],
 	fields: [
@@ -14,7 +18,7 @@ const config: ListConfig<Item> = {
 		{
 			key: "is",
 			kind: "enum",
-			values: [{ value: "no-skins", label: "No skins", test: () => true }],
+			values: [{ value: "no-skins", label: k("No skins"), test: () => true }],
 			...card
 		},
 		{
@@ -23,21 +27,21 @@ const config: ListConfig<Item> = {
 			things: [
 				{
 					value: "setup",
-					label: "Setup",
+					label: k("Setup"),
 					test: () => true,
 					kinds: [
-						{ value: "mouse", label: "Mouse", test: () => true },
-						{ value: "keyboard", label: "Keyboard", test: () => true }
+						{ value: "mouse", label: k("Mouse"), test: () => true },
+						{ value: "keyboard", label: k("Keyboard"), test: () => true }
 					]
 				},
-				{ value: "players", label: "Players", test: () => true, count: () => 0 }
+				{ value: "players", label: k("Players"), test: () => true, count: () => 0 }
 			],
 			...card
 		}
 	],
 	sorts: [
-		{ key: "name", label: "Name", dir: "asc", compare: (a, b) => a.name.localeCompare(b.name) },
-		{ key: "updated", label: "Updated", dir: "desc", compare: (a, b) => a.updated - b.updated }
+		{ key: "name", label: k("Name"), dir: "asc", compare: (a, b) => a.name.localeCompare(b.name) },
+		{ key: "updated", label: k("Updated"), dir: "desc", compare: (a, b) => a.updated - b.updated }
 	],
 	defaultSort: "name"
 };

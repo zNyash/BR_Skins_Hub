@@ -1,6 +1,7 @@
 import { error } from "@sveltejs/kit";
 import { auth, v2 } from "osu-api-extended";
 import { OSU_CLIENT_ID, OSU_CLIENT_SECRET } from "$env/static/private";
+import { tRequest } from "$lib/i18n/server";
 
 export type OsuProfile = {
 	id: number;
@@ -22,13 +23,13 @@ export async function fetchOsuProfile(osuId: number): Promise<OsuProfile> {
 	} catch (e) {
 		// osu! answers an unknown user with { "error": null }, which osu-api-extended throws as "empty error".
 		if (e instanceof Error && e.message.includes("osu returned empty error")) {
-			error(404, `No osu! user with ID ${osuId}`);
+			error(404, tRequest()("errors.osu.no_user", { id: String(osuId) }));
 		}
 		console.error("[osu] request failed", e);
-		error(502, "Couldn't reach osu!, try again in a moment");
+		error(502, tRequest()("errors.osu.unreachable"));
 	}
 
-	if (!profile?.id) error(404, `No osu! user with ID ${osuId}`);
+	if (!profile?.id) error(404, tRequest()("errors.osu.no_user", { id: String(osuId) }));
 
 	return {
 		id: profile.id,

@@ -1,0 +1,631 @@
+import type { Entry } from "../../core";
+
+export default {
+	// --- Player page: saving, Edit toggle, tabs ---
+	"profile.saved": {
+		text: "Profile saved",
+		note: "Toast after a player saved their own player page from the unsaved bar."
+	},
+	"profile.save_failed": {
+		text: "Couldn't save your changes",
+		note: "Error toast when saving from the unsaved bar failed without a reason from the server."
+	},
+	"profile.banner_relogin": {
+		text: "Log in again to update your banner.",
+		note: "Shown to a player editing their page when their osu! banner couldn't load."
+	},
+	"profile.edit.off": {
+		text: "Edit",
+		note: "Toggle above your own player page (or any page, for admins) that shows the edit controls."
+	},
+	"profile.edit.on": {
+		text: "Editing",
+		note: "The same Edit toggle while it's on."
+	},
+	"profile.edit.title": {
+		text: "Show the edit controls on this page",
+		note: "Tooltip of the Edit toggle on a player page."
+	},
+	"profile.tab.settings": {
+		text: "Settings",
+		note: "Tab on your own player page with your color, links, tab order and preferences."
+	},
+	"profile.tab.settings_title": {
+		text: "Only you can see this tab",
+		note: "Tooltip of the Settings tab on your own player page."
+	},
+	"profile.settings.only_you": {
+		text: "Only you can see this tab.",
+		note: "First line of the Settings tab on your own player page."
+	},
+	"profile.drag.title": {
+		text: "Drag to reorder",
+		note: "Tooltip of a tab or a skin's drag handle while editing your player page."
+	},
+	"profile.drag.skin": {
+		text: "Drag {name} to reorder",
+		note: "Screen-reader name of a skin's drag handle while editing; {name} is the skin name."
+	},
+	"profile.drag.skins_hint": {
+		text: "Sort by Custom (sort:custom), first to last, with no search to drag skins",
+		note: "Skins tab while editing, when the skins can't be dragged. 'Custom' is the sort option's name (public.sort.custom); keep 'sort:custom' as written."
+	},
+
+	// --- Setup tab: cards ---
+	"profile.card.keyboard": {
+		text: "Keyboard",
+		note: "Title of the keyboard card on the Setup tab."
+	},
+	"profile.card.tablet": { text: "Tablet", note: "Title of the tablet card on the Setup tab." },
+	"profile.card.mouse": { text: "Mouse", note: "Title of the mouse card on the Setup tab." },
+	"profile.card.monitor": { text: "Monitor", note: "Title of the monitor card on the Setup tab." },
+	"profile.card.in_game": {
+		text: "In-game",
+		note: "Title of the card with osu!'s own settings (sens, raw input…) on the Setup tab."
+	},
+	"profile.card.pc": { text: "PC", note: "Title of the computer card on the Setup tab." },
+	"profile.add.keyboard": {
+		text: "Add keyboard…",
+		note: "Button in place of an empty keyboard card while editing the Setup tab."
+	},
+	"profile.add.tablet": {
+		text: "Add tablet…",
+		note: "Button in place of an empty tablet card while editing the Setup tab."
+	},
+	"profile.add.mouse": {
+		text: "Add mouse…",
+		note: "Button in place of an empty mouse card while editing the Setup tab."
+	},
+	"profile.add.monitor": {
+		text: "Add monitor…",
+		note: "Button in place of an empty monitor card while editing the Setup tab."
+	},
+	"profile.add.in_game": {
+		text: "Add in-game settings…",
+		note: "Button in place of an empty in-game (osu! settings) card while editing the Setup tab."
+	},
+	"profile.add.pc": {
+		text: "Add PC…",
+		note: "Button in place of an empty PC card while editing the Setup tab."
+	},
+
+	// --- Setup tab: card editors ---
+	"profile.field.model": {
+		text: "Model",
+		note: "Setup card editor: the device's model name, picked from the catalog or typed."
+	},
+	"profile.field.area_w": {
+		text: "Area width",
+		note: "Tablet editor: the active area's width, in mm."
+	},
+	"profile.field.area_h": {
+		text: "Area height",
+		note: "Tablet editor: the active area's height, in mm."
+	},
+	"profile.field.center_x": {
+		text: "Centre X",
+		note: "Tablet editor: where the area's centre sits across the tablet, in mm."
+	},
+	"profile.field.center_y": {
+		text: "Centre Y",
+		note: "Tablet editor: where the area's centre sits down the tablet, in mm."
+	},
+	"profile.field.full_w": {
+		text: "Full area width",
+		note: "Tablet editor: the whole tablet's width, in mm."
+	},
+	"profile.field.full_h": {
+		text: "Full area height",
+		note: "Tablet editor: the whole tablet's height, in mm."
+	},
+	"profile.field.res_w": {
+		text: "Resolution width",
+		note: "Monitor editor: screen width in pixels."
+	},
+	"profile.field.res_h": {
+		text: "Resolution height",
+		note: "Monitor editor: screen height in pixels."
+	},
+	"profile.editor.from_catalog": {
+		text: "From the catalog",
+		note: "Setup card editor, under a device picked from the site's device catalog."
+	},
+	"profile.editor.change": {
+		text: "Change",
+		note: "Setup card editor: button that unlinks the catalog device so another can be picked."
+	},
+	"profile.editor.clear": {
+		text: "Clear",
+		note: "Setup card editor: empties the card (saving then removes it)."
+	},
+	"profile.editor.main_client": {
+		text: "Main client",
+		note: "In-game editor: which osu! client the player mostly uses, lazer or stable."
+	},
+	"profile.editor.main_input": {
+		text: "This is my main input",
+		note: "Switch on the tablet and mouse editors: the device the player aims with."
+	},
+	"profile.rt.enabled": {
+		text: "Enabled",
+		note: "Keyboard editor, rapid trigger menu: the player uses it."
+	},
+	"profile.rt.disabled": {
+		text: "Disabled",
+		note: "Keyboard editor, rapid trigger menu: the keyboard has it but it's off."
+	},
+	"profile.rt.unsupported": {
+		text: "Not supported",
+		note: "Keyboard editor, rapid trigger menu: the keyboard has no rapid trigger."
+	},
+	"profile.editor.rt_press": {
+		text: "Press",
+		note: "Keyboard editor: rapid trigger distance on press, in mm, when release differs."
+	},
+	"profile.editor.rt_release": {
+		text: "Release",
+		note: "Keyboard editor: rapid trigger distance on release, in mm."
+	},
+	"profile.editor.split_release": {
+		text: "Different release value",
+		note: "Keyboard editor: switch to set a separate rapid trigger release distance."
+	},
+	"profile.editor.drive_type": {
+		text: "Drive {n} type",
+		note: "PC editor: screen-reader name of a drive's type menu (NVMe, SATA SSD, HDD)."
+	},
+	"profile.editor.drive_name": {
+		text: "Drive {n} name",
+		note: "PC editor: screen-reader name of a drive's name box."
+	},
+	"profile.editor.drive_remove": {
+		text: "Remove drive {n}",
+		note: "PC editor: screen-reader name of the button that removes a drive."
+	},
+	"profile.editor.add_drive": { text: "Add drive", note: "PC editor: adds a storage drive." },
+
+	// --- Setup tab: osu! keys editor ---
+	"profile.keys.slot": {
+		text: "Key {n}",
+		note: "Keyboard editor: label of one of the two osu! key slots."
+	},
+	"profile.keys.press": {
+		text: "Press a key or click here…",
+		note: "Keyboard editor: a key slot waiting for a key press or mouse click."
+	},
+	"profile.keys.click_to_record": {
+		text: "Click to record",
+		note: "Keyboard editor: an empty key slot."
+	},
+	"profile.keys.recording_label": {
+		text: "Key {n}: press a key or click here",
+		note: "Screen-reader name of a key slot while it waits for a key."
+	},
+	"profile.keys.slot_label": {
+		text: "Key {n}: {key}. Click to record",
+		note: "Screen-reader name of a key slot; {key} is the key it holds, or 'not set'."
+	},
+	"profile.keys.not_set": {
+		text: "not set",
+		note: "Put into 'Key 1: not set. Click to record' for an empty slot."
+	},
+	"profile.keys.name_label": {
+		text: "Key {n} name",
+		note: "Screen-reader name of the box for typing a key by hand (e.g. pen tap)."
+	},
+	"profile.keys.placeholder": {
+		text: "e.g. Pen tap",
+		note: "Placeholder of the box for typing a key by hand."
+	},
+	"profile.keys.type_instead": {
+		text: "Type instead",
+		note: "Button next to a key slot that swaps it for a text box."
+	},
+	"profile.keys.record_instead": {
+		text: "Record instead",
+		note: "Button next to the key text box that goes back to recording a key."
+	},
+	"profile.keys.clear": {
+		text: "Clear key {n}",
+		note: "Screen-reader name of the button that empties a key slot."
+	},
+
+	// --- Setup tab: tablet editor ---
+	"profile.tablet.model_section": {
+		text: "Tablet model",
+		note: "Screen-reader name of the tablet editor's model section."
+	},
+	"profile.tablet.no_area": {
+		text: "Enter your area to see it on the tablet",
+		note: "Tablet editor, in place of the drawing before an area is entered."
+	},
+	"profile.tablet.size": {
+		text: "Size",
+		note: "Tablet editor: row with the area's width × height."
+	},
+	"profile.tablet.centre": {
+		text: "Centre",
+		note: "Tablet editor: row with the area centre's X, Y."
+	},
+	"profile.tablet.full_size": {
+		text: "Tablet size",
+		note: "Tablet editor: folded section for the whole tablet's size."
+	},
+	"profile.tablet.full_size_hint": {
+		text: "For the diagram",
+		note: "Tablet editor, next to 'Tablet size' while it's empty: what it's used for."
+	},
+	"profile.tablet.full_width": {
+		text: "Full width",
+		note: "Tablet editor: the whole tablet's width, in mm."
+	},
+	"profile.tablet.full_height": {
+		text: "Full height",
+		note: "Tablet editor: the whole tablet's height, in mm."
+	},
+	"profile.tablet.filters": {
+		text: "Filters",
+		note: "Tablet editor: heading of the OpenTabletDriver filters section."
+	},
+
+	// --- Setup tab: OpenTabletDriver import ---
+	"profile.import.button": {
+		text: "Import",
+		note: "Tablet editor: opens the panel to fill the card from an OpenTabletDriver settings.json."
+	},
+	"profile.import.title": {
+		text: "Fill in from OpenTabletDriver",
+		note: "Heading of the tablet import panel."
+	},
+	"profile.import.intro": {
+		text: "Pick your settings.json, or drop it anywhere on this window. It's read on your device; only turned-on filters come in.",
+		note: "Tablet import panel: what the import does."
+	},
+	"profile.import.choose": {
+		text: "Choose settings.json",
+		note: "Tablet import panel: opens the file picker."
+	},
+	"profile.import.where": {
+		text: "Where the file is",
+		note: "Tablet import panel: above the settings.json path for the visitor's system."
+	},
+	"profile.import.copy_path": {
+		text: "Copy path",
+		note: "Tablet import panel: copies the settings.json path."
+	},
+	"profile.import.path_copied": {
+		text: "Path copied",
+		note: "Toast after copying the settings.json path."
+	},
+	"profile.import.howto_windows": {
+		text: "Copy the path, then paste it into the file name box of the file picker.",
+		note: "Tablet import panel on Windows: how to open the file."
+	},
+	"profile.import.howto_mac": {
+		text: "Copy the path, then in the file picker press Cmd+Shift+G and paste it.",
+		note: "Tablet import panel on macOS: how to open the file."
+	},
+	"profile.import.howto_linux": {
+		text: "Copy the path, then in the file picker press Ctrl+L and paste it.",
+		note: "Tablet import panel on Linux: how to open the file."
+	},
+	"profile.import.drop": {
+		text: "Drop settings.json to fill this in",
+		note: "Shown over the tablet editor while a file is dragged over it."
+	},
+	"profile.import.pick_profile": {
+		text: "This file has several tablets. Which one is yours?",
+		note: "Tablet editor, after importing a settings.json with several tablets, above their names."
+	},
+	"profile.import.read_failed": {
+		text: "Couldn't read that file",
+		note: "Error toast when an imported file couldn't be read."
+	},
+	"profile.import.not_otd": {
+		text: "That doesn't look like an OpenTabletDriver settings.json",
+		note: "Error toast when the imported file isn't an OpenTabletDriver settings file."
+	},
+	"profile.import.unknown_tablet": {
+		text: "Unknown tablet",
+		note: "Name used for a tablet in an imported settings file that doesn't name it."
+	},
+	"profile.import.filled": {
+		text: "Filled in from {name}",
+		note: "Toast after importing a settings.json; {name} is the tablet's name."
+	},
+	"profile.import.linked": {
+		text: "Linked to the catalog.",
+		note: "Second line of the import toast when the tablet matched one in the device catalog."
+	},
+	"profile.import.summary.one": {
+		text: "Area and {count} filter imported.",
+		note: "Second line of the import toast: what came in."
+	},
+	"profile.import.summary.other": {
+		text: "Area and {count} filters imported.",
+		note: "Second line of the import toast: what came in."
+	},
+	"profile.import.undo": {
+		text: "Undo",
+		note: "Button in the import toast that puts the tablet card back as it was."
+	},
+
+	// --- Setup tab: tablet filters editor ---
+	"profile.filters.empty": {
+		text: "No filters. Most players use one smoothing filter, or none.",
+		note: "Tablet editor, filters section with no filters."
+	},
+	"profile.filters.untitled": {
+		text: "Untitled filter",
+		note: "Tablet editor: a custom filter with no name yet."
+	},
+	"profile.filters.remove": {
+		text: "Remove {name}",
+		note: "Screen-reader name of the button that removes a filter; {name} is the filter's name."
+	},
+	"profile.filters.remove_untitled": {
+		text: "Remove filter",
+		note: "Screen-reader name of the button that removes a filter with no name."
+	},
+	"profile.filters.name": {
+		text: "Filter name",
+		note: "Tablet editor: name of a custom filter."
+	},
+	"profile.filters.name_placeholder": {
+		text: "e.g. Radial Follow",
+		note: "Placeholder of a custom filter's name. Radial Follow is a filter's real name."
+	},
+	"profile.filters.setting": {
+		text: "Setting",
+		note: "Tablet editor: column of a custom filter's setting names."
+	},
+	"profile.filters.value": {
+		text: "Value",
+		note: "Tablet editor: column of a custom filter's setting values."
+	},
+	"profile.filters.setting_name": {
+		text: "Setting {n} name",
+		note: "Screen-reader name of a custom filter setting's name box."
+	},
+	"profile.filters.setting_value": {
+		text: "Setting {n} value",
+		note: "Screen-reader name of a custom filter setting's value box."
+	},
+	"profile.filters.setting_remove": {
+		text: "Remove setting {n}",
+		note: "Screen-reader name of the button that removes a custom filter setting."
+	},
+	"profile.filters.add_setting": {
+		text: "Add setting",
+		note: "Tablet editor: adds a setting to a custom filter."
+	},
+	"profile.filters.add": {
+		text: "Add filter",
+		note: "Tablet editor: opens the menu of known filters."
+	},
+	"profile.filters.custom": {
+		text: "Custom filter",
+		note: "Last item of the Add filter menu: a filter the site doesn't know, typed by hand."
+	},
+	"profile.filters.blurb.antichatter": {
+		text: "Smoothing that holds the cursor steady when the pen is still",
+		note: "Add filter menu: what the Devocub Antichatter filter does."
+	},
+	"profile.filters.blurb.hawku_smoothing": {
+		text: "Simple smoothing with one latency setting",
+		note: "Add filter menu: what the Hawku Smoothing filter does."
+	},
+	"profile.filters.blurb.noise_reduction": {
+		text: "Averages the last few reports to cut jitter",
+		note: "Add filter menu: what the Hawku Noise Reduction filter does."
+	},
+	"profile.filters.blurb.temporal_resampler": {
+		text: "Resamples reports to a steady rate, with optional prediction",
+		note: "Add filter menu: what the Temporal Resampler filter does."
+	},
+
+	// --- Setup tab: tablet drawing caption ---
+	"profile.diagram.centred": {
+		text: "Centred on a {w} × {h} mm tablet",
+		note: "Tooltip of the tablet drawing on the Setup tab when the area is centred."
+	},
+	"profile.diagram.centre_at": {
+		text: "Centre at {x} · {y}, on a {w} × {h} mm tablet",
+		note: "Tooltip of the tablet drawing; {x} and {y} are like 'X 40 mm' or 'Y centred'."
+	},
+	"profile.diagram.axis_at": {
+		text: "{axis} {value} mm",
+		note: "One axis in the tablet drawing's tooltip, e.g. 'X 40 mm'."
+	},
+	"profile.diagram.axis_centred": {
+		text: "{axis} centred",
+		note: "One axis in the tablet drawing's tooltip when it isn't set, e.g. 'Y centred'."
+	},
+
+	// --- Device types (also the dashboard's device catalog) ---
+	"profile.device.tablet": { text: "Tablet", note: "A device type: one tablet." },
+	"profile.device.tablets": {
+		text: "Tablets",
+		note: "A device type, plural: filter and search option for tablets."
+	},
+	"profile.device.keyboard": { text: "Keyboard", note: "A device type: one keyboard." },
+	"profile.device.keyboards": {
+		text: "Keyboards",
+		note: "A device type, plural: filter and search option for keyboards."
+	},
+	"profile.device.mouse": { text: "Mouse", note: "A device type: one mouse." },
+	"profile.device.mice": {
+		text: "Mice",
+		note: "A device type, plural: filter and search option for mice."
+	},
+	"profile.device.monitor": { text: "Monitor", note: "A device type: one monitor." },
+	"profile.device.monitors": {
+		text: "Monitors",
+		note: "A device type, plural: filter and search option for monitors."
+	},
+	"profile.device.tablet_count.one": {
+		text: "{count} tablet",
+		note: "Device picker: how many catalog tablets match what was typed."
+	},
+	"profile.device.tablet_count.other": {
+		text: "{count} tablets",
+		note: "Device picker: how many catalog tablets match what was typed."
+	},
+	"profile.device.keyboard_count.one": {
+		text: "{count} keyboard",
+		note: "Device picker: how many catalog keyboards match what was typed."
+	},
+	"profile.device.keyboard_count.other": {
+		text: "{count} keyboards",
+		note: "Device picker: how many catalog keyboards match what was typed."
+	},
+	"profile.device.mouse_count.one": {
+		text: "{count} mouse",
+		note: "Device picker: how many catalog mice match what was typed."
+	},
+	"profile.device.mouse_count.other": {
+		text: "{count} mice",
+		note: "Device picker: how many catalog mice match what was typed."
+	},
+	"profile.device.monitor_count.one": {
+		text: "{count} monitor",
+		note: "Device picker: how many catalog monitors match what was typed."
+	},
+	"profile.device.monitor_count.other": {
+		text: "{count} monitors",
+		note: "Device picker: how many catalog monitors match what was typed."
+	},
+
+	// --- Skin options (the … menu on a skin while editing) ---
+	"profile.skin.options": {
+		text: "Options for {name}",
+		note: "Screen-reader name of the … button on a skin while editing; {name} is the skin."
+	},
+	"profile.skin.options_title": {
+		text: "Main, hidden and mods",
+		note: "Tooltip of the … button on a skin while editing."
+	},
+	"profile.skin.main": {
+		text: "Main skin",
+		note: "Skin options: switch that marks the skin as the player's main one."
+	},
+	"profile.skin.hide": {
+		text: "Hide from my page",
+		note: "Skin options: switch that hides the skin from the player's list."
+	},
+	"profile.skin.mods": {
+		text: "Mods I use it for",
+		note: "Skin options: above the osu! mod buttons (HD, HR, DT…)."
+	},
+	"profile.skin.save_failed": {
+		text: "Couldn't save the skin",
+		note: "Error toast when a skin option didn't save."
+	},
+
+	// --- About and bio ---
+	"profile.bio.too_long": {
+		text: "Your bio is too long",
+		note: "Error toast when saving a bio over the length limit."
+	},
+	"profile.description.label": {
+		text: "Description",
+		note: "Screen-reader name of the About tab's text box while editing."
+	},
+	"profile.description.too_long": {
+		text: "Your description is too long",
+		note: "Error toast when saving an About text over the length limit."
+	},
+
+	// --- Settings tab ---
+	"profile.colors.title": {
+		text: "Colors",
+		note: "Settings tab: card where the player picks their page color."
+	},
+	"profile.colors.hint": {
+		text: "Visitors see your page in this color. Save it from the bar below.",
+		note: "Settings tab, Colors card: under the color picker."
+	},
+	"profile.prefs.title": {
+		text: "Preferences",
+		note: "Settings tab: card with switches that save at once."
+	},
+	"profile.prefs.my_color": {
+		text: "My color everywhere",
+		note: "Preferences card: switch to use your page color on the whole site."
+	},
+	"profile.prefs.my_color_hint": {
+		text: "Use your profile color on every page, except other players' profiles.",
+		note: "Preferences card: under 'My color everywhere'."
+	},
+	"profile.prefs.saves_at_once": {
+		text: "Toggles save as soon as you flip them.",
+		note: "Preferences card: last line."
+	},
+	"profile.prefs.save_failed": {
+		text: "Couldn't save that setting",
+		note: "Error toast when a preference switch didn't save."
+	},
+	"profile.tab_order.title": {
+		text: "Tab order",
+		note: "Settings tab: card for ordering the page's tabs."
+	},
+	"profile.tab_order.hint": {
+		text: "Move tabs here or drag them on the tab bar. The first one opens by default.",
+		note: "Tab order card: first line."
+	},
+	"profile.tab_order.up": {
+		text: "Move {tab} up",
+		note: "Screen-reader name of the up arrow next to a tab name; {tab} is Skins, About or Setup."
+	},
+	"profile.tab_order.down": {
+		text: "Move {tab} down",
+		note: "Screen-reader name of the down arrow next to a tab name."
+	},
+
+	// --- Links editor (also the dashboard's player page) ---
+	"profile.links.blank": {
+		text: "Fill in or remove the blank link",
+		note: "Error toast when saving links with an empty row."
+	},
+	"profile.links.type": {
+		text: "Link type",
+		note: "Links editor: screen-reader name of the menu with X, Twitch, YouTube…"
+	},
+	"profile.links.custom": {
+		text: "Custom",
+		note: "Links editor, link type menu: any other site."
+	},
+	"profile.links.link": { text: "Link", note: "Links editor: screen-reader name of a link's box." },
+	"profile.links.placeholder": {
+		text: "URL or username",
+		note: "Links editor: placeholder of a link's box."
+	},
+	"profile.links.remove": {
+		text: "Remove link",
+		note: "Links editor: screen-reader name of a row's delete button."
+	},
+	"profile.links.empty": { text: "No links yet.", note: "Links editor with no links." },
+	"profile.links.blank_hint": {
+		text: "Fill in or remove the empty link before saving.",
+		note: "Links editor: under the rows while one is empty."
+	},
+	"profile.links.add": { text: "Add link", note: "Links editor: adds a link row." },
+
+	// --- Unsaved bar (player page and dashboard) ---
+	"profile.unsaved.message": {
+		text: "Careful — you have unsaved changes!",
+		note: "Bar at the bottom of the screen while there are unsaved edits."
+	},
+	"profile.unsaved.reset": {
+		text: "Reset",
+		note: "Unsaved bar: throws the edits away."
+	},
+	"profile.unsaved.save": {
+		text: "Save changes",
+		note: "Unsaved bar: saves the edits."
+	},
+	"profile.unsaved.saving": {
+		text: "Saving",
+		note: "Unsaved bar while saving (the button, and the status line followed by '…')."
+	}
+} as const satisfies Record<string, Entry>;

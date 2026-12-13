@@ -1,9 +1,14 @@
+import { page as appPage } from "$app/state";
+import { mergeDictionary } from "$lib/i18n/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import type { PlayerSkin } from "$lib/types";
 import ProfileSkinCard from "./profile-skin-card.svelte";
 import SkinOptions from "./skin-options.svelte";
+
+// Rendered without the root layout, so the page carries no dictionary.
+Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
 const { saveSkin, reload } = vi.hoisted(() => ({
 	saveSkin: vi.fn(),

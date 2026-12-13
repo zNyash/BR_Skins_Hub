@@ -112,8 +112,15 @@ describe("filters", () => {
 	});
 
 	it("has the expected labels", () => {
-		expect(PLAYER_FILTERS.map((f) => f.label)).toEqual(["No skins", "No setup", "Not synced"]);
-		expect(SKIN_FILTERS.map((f) => f.label)).toEqual(["No players", "No images"]);
+		expect(PLAYER_FILTERS.map((f) => f.label)).toEqual([
+			"dashboard.filter.no_skins",
+			"dashboard.filter.no_setup",
+			"dashboard.filter.not_synced"
+		]);
+		expect(SKIN_FILTERS.map((f) => f.label)).toEqual([
+			"dashboard.filter.no_players",
+			"dashboard.filter.no_images"
+		]);
 	});
 });
 
@@ -178,11 +185,16 @@ describe("recentlyEdited", () => {
 describe("timeAgo", () => {
 	it("rounds down to the largest unit", () => {
 		expect(timeAgo(NOW - 30 * 1000, NOW)).toBe("just now");
-		expect(timeAgo(NOW - 5 * 60 * 1000, NOW)).toBe("5 min ago");
-		expect(timeAgo(NOW - 3 * 60 * 60 * 1000, NOW)).toBe("3 h ago");
-		expect(timeAgo(NOW - 2 * DAY, NOW)).toBe("2 d ago");
-		expect(timeAgo(NOW - 125 * DAY, NOW)).toBe("4 mo ago");
-		expect(timeAgo(NOW - 400 * DAY, NOW)).toBe("1 y ago");
+		expect(timeAgo(NOW - 5 * 60 * 1000, NOW)).toBe("5 minutes ago");
+		expect(timeAgo(NOW - 3 * 60 * 60 * 1000, NOW)).toBe("3 hours ago");
+		expect(timeAgo(NOW - 3 * DAY, NOW)).toBe("3 days ago");
+		expect(timeAgo(NOW - 125 * DAY, NOW)).toBe("4 months ago");
+		expect(timeAgo(NOW - 800 * DAY, NOW)).toBe("2 years ago");
+	});
+
+	it("speaks the visitor's language", () => {
+		expect(timeAgo(NOW - 5 * 60 * 1000, NOW, "pt")).toBe("há 5 minutos");
+		expect(timeAgo(NOW - 30 * 1000, NOW, "pt", "agora mesmo")).toBe("agora mesmo");
 	});
 });
 
@@ -207,11 +219,11 @@ describe("device helpers", () => {
 
 	it("summarizes the last sync", () => {
 		expect(syncSummary(run({}), now)).toEqual({
-			text: "Synced with OpenTabletDriver 3 d ago · 2 added, 1 updated",
+			text: "Synced with OpenTabletDriver 3 days ago · 2 added, 1 updated",
 			error: false
 		});
 		expect(syncSummary(run({ skipped: ["A/x"] }), now)?.text).toBe(
-			"Synced with OpenTabletDriver 3 d ago · 2 added, 1 updated · 1 skipped"
+			"Synced with OpenTabletDriver 3 days ago · 2 added, 1 updated · 1 skipped"
 		);
 		expect(syncSummary(run({ ok: false, error: "GitHub 403 for x" }), now)).toEqual({
 			text: "Last sync failed: GitHub 403 for x",

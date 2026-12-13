@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import type { Doc, Id } from "$convex/_generated/dataModel";
@@ -55,9 +56,9 @@
 			const info = await readOsk(file);
 			if (!draft.skin.name.trim()) draft.skin.name = info.name;
 			if (!draft.skin.author.trim() && info.author) draft.skin.author = info.author;
-		} catch (e) {
+		} catch {
 			draft.osk = null;
-			toast.error((e as Error).message);
+			toast.error(t("dashboard.osk.invalid"));
 		}
 	}
 
@@ -72,7 +73,7 @@
 	async function remove() {
 		// Rejections are shown by the dialog, which then stays open.
 		await request(`/api/skins/${skin._id}`, { method: "DELETE" });
-		toast.success("Skin deleted");
+		toast.success(t("dashboard.skins.deleted"));
 		// Edits to a deleted skin have nowhere to go; dropping them lets the navigation through.
 		editor.reset();
 		// Leave first, so the editor doesn't flash "doesn't exist anymore" once the list reloads.
@@ -85,8 +86,12 @@
 
 <EditorFrame
 	title={skin.name}
-	subtitle={skin.author ? `by ${skin.author}` : "No author"}
-	menu={[{ label: "Delete…", onSelect: () => (deleteOpen = true), destructive: true }]}
+	subtitle={skin.author
+		? t("public.skin.by", { author: skin.author })
+		: t("dashboard.skins.no_author")}
+	menu={[
+		{ label: t("dashboard.delete_menu"), onSelect: () => (deleteOpen = true), destructive: true }
+	]}
 >
 	{#snippet avatar()}
 		<div class="h-10 w-16 overflow-hidden rounded-md bg-layer-3">
@@ -98,17 +103,17 @@
 
 	<div class="form-grid">
 		<div class="flex flex-col gap-2">
-			<label for="skin-name" class="text-label">Name</label>
+			<label for="skin-name" class="text-label">{t("dashboard.name")}</label>
 			<Input id="skin-name" class={field} bind:value={draft.skin.name} />
 		</div>
 
 		<div class="flex flex-col gap-2">
-			<label for="skin-author" class="text-label">Author</label>
+			<label for="skin-author" class="text-label">{t("dashboard.author")}</label>
 			<Input id="skin-author" class={field} bind:value={draft.skin.author} />
 		</div>
 
 		<div class="full flex flex-col gap-2">
-			<label for="skin-url" class="text-label">Download link</label>
+			<label for="skin-url" class="text-label">{t("dashboard.skins.download")}</label>
 			<Input
 				id="skin-url"
 				type="url"
@@ -117,18 +122,18 @@
 				bind:value={draft.skin.download_url}
 			/>
 			{#if !urlValid}
-				<p class="text-caption text-error">Enter a valid URL.</p>
+				<p class="text-caption text-error">{t("dashboard.skins.invalid_url")}</p>
 			{/if}
 			<OskDropzone
 				bind:file={draft.osk}
 				bind:optimize={editor.optimizeOsk}
 				status={editor.oskStatus}
-				label="Drop a .osk to replace the file, or click to choose it"
+				label={t("dashboard.osk.replace")}
 				onpick={fillFromOsk}
 			/>
 			{#if draft.osk}
 				<p class="text-caption text-text-muted">
-					Uploaded to Google Drive on save; the link above is replaced.
+					{t("dashboard.skins.replace_note")}
 				</p>
 			{/if}
 		</div>
@@ -141,9 +146,11 @@
 			<ImagesField bind:images={draft.images} skinName={draft.skin.name} />
 		</div>
 
-		<section class="full flex flex-col gap-4" aria-label="Used by">
+		<section class="full flex flex-col gap-4" aria-label={t("dashboard.skins.used_by")}>
 			<div class="flex items-center justify-between gap-3">
-				<span class="text-label">Used by · {assigned.length}</span>
+				<span class="text-label"
+					>{t("dashboard.skins.used_by_count", { count: assigned.length })}</span
+				>
 				<!-- Always mounted here (never moved), so it can't unmount while open. -->
 				<AssignPlayersDialog
 					bind:open={assignOpen}
@@ -157,8 +164,8 @@
 			{#if assigned.length === 0}
 				<EmptyState
 					icon="users"
-					title="Nobody uses this skin"
-					text="Assign it to a player, or delete it to free up space."
+					title={t("dashboard.skins.nobody")}
+					text={t("dashboard.skins.nobody_text")}
 				>
 					{#snippet action()}
 						<div class="flex flex-wrap justify-center gap-3">
@@ -168,7 +175,7 @@
 								onclick={() => (assignOpen = true)}
 							>
 								<Icon name="user-plus" />
-								Assign
+								{t("dashboard.skins.assign")}
 							</Button>
 							<Button
 								variant="ghost"
@@ -176,7 +183,7 @@
 								onclick={() => (deleteOpen = true)}
 							>
 								<Icon name="trash" />
-								Delete
+								{t("dashboard.delete")}
 							</Button>
 						</div>
 					{/snippet}
@@ -188,7 +195,7 @@
 						<li>
 							<TagChip
 								onremove={() => removePlayer(player._id)}
-								removeLabel="Unassign {player.name}"
+								removeLabel={t("dashboard.skins.unassign", { name: player.name })}
 							>
 								{player.name}
 							</TagChip>

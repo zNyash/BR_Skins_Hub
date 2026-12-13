@@ -10,13 +10,17 @@
 		onPreview,
 		onPick,
 		onSlide,
-		label = "Profile color"
+		label = "Profile color",
+		hueLabel = "Hue",
+		hueValueLabel = "Hue value"
 	}: {
 		value: number;
 		onPreview?: (hue: number) => void;
 		onPick: (hue: number) => void;
 		onSlide?: (hue: number) => void;
 		label?: string;
+		hueLabel?: string;
+		hueValueLabel?: string;
 	} = $props();
 
 	const TRACK = `linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360]
@@ -39,7 +43,7 @@
 			type="button"
 			role="radio"
 			aria-checked={value === hue}
-			aria-label="Hue {hue}"
+			aria-label="{hueLabel} {hue}"
 			class={cn(
 				"size-11 rounded-full transition-shadow min-[900px]:size-8",
 				value === hue && "shadow-[0_0_0_2px_var(--layer-1),0_0_0_4px_var(--text)]"
@@ -55,7 +59,7 @@
 		min="0"
 		max="360"
 		step="1"
-		aria-label="Hue"
+		aria-label={hueLabel}
 		{value}
 		class="h-3 min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-accent-color"
 		style:background={TRACK}
@@ -66,7 +70,7 @@
 		type="number"
 		min="0"
 		max="360"
-		aria-label="Hue value"
+		aria-label={hueValueLabel}
 		class="h-11 w-20 bg-layer-2 min-[900px]:h-9"
 		{value}
 		onchange={fromNumber}

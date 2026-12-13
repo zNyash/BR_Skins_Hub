@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { CurveEditor } from "@brskins/ui/curve-editor";
 	import { Button } from "@brskins/ui/primitives/button";
 	import type { Series } from "../model";
@@ -28,30 +29,30 @@
 		<span class="text-body-strong">{label}</span>
 		<span class="flex flex-wrap items-center gap-2 text-caption text-text-muted">
 			<label class="flex items-center gap-2">
-				from
+				{t("dashboard.theme.from")}
 				<NumberInput
 					bind:value={series.from}
-					label="{label} from{suffix}"
+					label={t("dashboard.theme.from_label", { label, unit: suffix })}
 					min={range[0]}
 					max={range[1]}
 					{step}
 				/>
 			</label>
 			<label class="flex items-center gap-2">
-				to
+				{t("dashboard.theme.to")}
 				<NumberInput
 					bind:value={series.to}
-					label="{label} to{suffix}"
+					label={t("dashboard.theme.to_label", { label, unit: suffix })}
 					min={range[0]}
 					max={range[1]}
 					{step}
 				/>
 			</label>
 			<label class="flex items-center gap-2">
-				round
+				{t("dashboard.theme.round")}
 				<NumberInput
 					bind:value={series.round}
-					label="{label} rounding step"
+					label={t("dashboard.theme.round_label", { label })}
 					min={step}
 					max={range[1] - range[0]}
 					{step}
@@ -60,14 +61,21 @@
 		</span>
 	</div>
 	<div class="flex flex-wrap items-end gap-3">
-		<CurveEditor bind:value={series.curve} label="{label} curve" {samples} class="flex-wrap" />
+		<CurveEditor
+			bind:value={series.curve}
+			label={t("dashboard.theme.curve_label", { label })}
+			startLabel={t("dashboard.theme.start_handle")}
+			endLabel={t("dashboard.theme.end_handle")}
+			{samples}
+			class="flex-wrap"
+		/>
 		<Button
 			variant="secondary"
 			size="sm"
 			class="h-11 min-[900px]:h-8"
 			onclick={() => (series.curve = [0, 0, 1, 1])}
 		>
-			Linear
+			{t("dashboard.theme.linear")}
 		</Button>
 	</div>
 </div>

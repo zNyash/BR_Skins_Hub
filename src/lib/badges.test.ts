@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { BADGE_IDS } from "$convex/validators";
+import { en } from "$lib/i18n/dict";
 import { BADGES, sortedBadges, tierLabel, withBadge, withTier } from "./badges";
 
 describe("badges", () => {
 	it("every badge id has a look and a meaning", () => {
-		for (const id of BADGE_IDS) expect(BADGES[id].label).toBeTruthy();
+		for (const id of BADGE_IDS) {
+			expect(en[BADGES[id].labelKey as keyof typeof en]).toBeTruthy();
+			expect(en[BADGES[id].descriptionKey as keyof typeof en]).toBeTruthy();
+		}
 	});
 
 	it("shows tiers as numerals from II up", () => {

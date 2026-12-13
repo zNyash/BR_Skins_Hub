@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { CHROMA_RANGE, type Chroma } from "../model";
 	import NumberInput from "./number-input.svelte";
 	import Segmented from "./segmented.svelte";
@@ -6,13 +7,20 @@
 	let {
 		value = $bindable(),
 		l = 50,
-		label = "Chroma"
+		label: labelProp
 	}: { value: Chroma; l?: number; label?: string } = $props();
 
-	const OPTIONS = [
-		{ value: "follow", label: "Follows lightness", short: "Follows L" },
-		{ value: "fixed", label: "Fixed" }
-	] as const;
+	// The default reads here, not in $props(), so it follows a language switch.
+	const label = $derived(labelProp ?? t("dashboard.theme.chroma"));
+
+	const OPTIONS = $derived([
+		{
+			value: "follow" as const,
+			label: t("dashboard.theme.follows_l"),
+			short: t("dashboard.theme.follows_l_short")
+		},
+		{ value: "fixed" as const, label: t("dashboard.theme.fixed") }
+	]);
 
 	// Each switch keeps the current C at this lightness, so the color doesn't jump.
 	function change(kind: Chroma["kind"]) {
@@ -30,7 +38,7 @@
 			C = L ×
 			<NumberInput
 				bind:value={value.factor}
-				label="{label} factor"
+				label={t("dashboard.theme.factor", { label })}
 				min={0}
 				max={0.01}
 				step={0.0001}
@@ -40,7 +48,7 @@
 			C
 			<NumberInput
 				bind:value={value.c}
-				label="{label} C"
+				label={t("dashboard.theme.c_value", { label })}
 				min={0}
 				max={CHROMA_RANGE[1]}
 				step={0.001}

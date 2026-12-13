@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import { page } from "$app/state";
@@ -40,10 +41,13 @@
 
 	// Counts follow the draft, so assigning skins or adding links shows up before saving.
 	const tabs = $derived<{ id: EditorTab; label: string }[]>([
-		{ id: "profile", label: "Profile" },
-		{ id: "skins", label: `Skins · ${editor.draft.skins.length}` },
-		{ id: "links", label: `Links · ${editor.draft.player.links.length}` },
-		{ id: "setup", label: `Setup · ${setupFilled(player)}/6` }
+		{ id: "profile", label: t("dashboard.players.tab.profile") },
+		{ id: "skins", label: t("dashboard.players.tab.skins", { count: editor.draft.skins.length }) },
+		{
+			id: "links",
+			label: t("dashboard.players.tab.links", { count: editor.draft.player.links.length })
+		},
+		{ id: "setup", label: t("dashboard.players.tab.setup", { filled: setupFilled(player) }) }
 	]);
 
 	const tagSuggestions = $derived(
@@ -55,7 +59,7 @@
 		if (!guard.allow()) return;
 		try {
 			await request("/api/players/sync", { method: "POST", body: { osu_id: player.osu_id } });
-			toast.success("Synced from osu!");
+			toast.success(t("dashboard.players.synced"));
 			await invalidate("app:players");
 		} catch (e) {
 			toast.error((e as Error).message);
@@ -65,7 +69,7 @@
 	async function remove() {
 		// Rejections are shown by the dialog, which then stays open.
 		await request(`/api/players/${player._id}`, { method: "DELETE" });
-		toast.success("Player deleted");
+		toast.success(t("dashboard.players.deleted"));
 		// Edits to a deleted player have nowhere to go; dropping them lets the navigation through.
 		editor.reset();
 		// Leave first, so the editor doesn't flash "doesn't exist anymore" once the list reloads.
@@ -78,11 +82,11 @@
 
 <EditorFrame
 	title={player.name}
-	subtitle="osu! #{player.osu_id}"
+	subtitle={t("dashboard.players.subtitle", { id: String(player.osu_id) })}
 	cover={player.cover_url}
 	menu={[
-		{ label: "Sync with osu!", onSelect: sync },
-		{ label: "Delete…", onSelect: () => (deleteOpen = true), destructive: true }
+		{ label: t("dashboard.players.sync"), onSelect: sync },
+		{ label: t("dashboard.delete_menu"), onSelect: () => (deleteOpen = true), destructive: true }
 	]}
 	{tabs}
 	{tab}
@@ -96,7 +100,7 @@
 			target="_blank"
 			class="shrink-0 text-accent-color hover:underline"
 		>
-			View profile ↗
+			{t("dashboard.players.view_profile")}
 		</a>
 	{/snippet}
 	{#if tab === "profile"}

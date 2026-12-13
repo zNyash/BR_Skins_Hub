@@ -118,20 +118,20 @@ describe("createDraft", () => {
 		let seen: unknown;
 		const { draft } = setup({
 			send: async (_draft, _base, report) => {
-				report({ label: "Uploading image", percent: 40 });
+				report({ label: "dashboard.upload.image", percent: 40 });
 				seen = draft.status();
 			}
 		});
 		draft.draft.name = "b";
 		await draft.save();
-		expect(seen).toEqual({ label: "Uploading image", percent: 40 });
+		expect(seen).toEqual({ label: "dashboard.upload.image", percent: 40 });
 		expect(draft.status()).toBeNull();
 	});
 
 	it("clears the status when send fails", async () => {
 		const { draft } = setup({
 			send: async (_draft, _base, report) => {
-				report({ label: "Uploading image", percent: 10 });
+				report({ label: "dashboard.upload.image", percent: 10 });
 				throw new Error("Image upload failed");
 			}
 		});

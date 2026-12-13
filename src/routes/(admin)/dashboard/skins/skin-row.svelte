@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import type { SkinWithPlayers } from "$lib/types";
 	import { ListRow } from "@brskins/ui/list-row";
 	import { timeAgo } from "../derive";
@@ -20,14 +21,14 @@
 	<div class="flex flex-col gap-1">
 		<p class="truncate text-body-strong">{skin.name}</p>
 		<p class="truncate text-caption text-text-muted">
-			{players}
-			{players === 1 ? "player" : "players"} · {images}
-			{images === 1 ? "image" : "images"}
+			{t("dashboard.players_count", { count: players })} · {t("dashboard.images_count", {
+				count: images
+			})}
 		</p>
 	</div>
 	{#snippet trailing()}
 		{#if skin.updated_at !== undefined}
-			{timeAgo(skin.updated_at, Date.now())}
+			{timeAgo(skin.updated_at, Date.now(), locale(), t("common.just_now"))}
 		{/if}
 	{/snippet}
 </ListRow>

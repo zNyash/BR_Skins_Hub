@@ -1,5 +1,6 @@
 import { invalidate } from "$app/navigation";
 import { request } from "$lib/api";
+import { t } from "$lib/i18n/t.svelte";
 import type { Device } from "$lib/types";
 import { createDraft, type Report } from "$lib/unsaved/draft.svelte";
 import { revokePreviews } from "../../skin-images";
@@ -27,8 +28,8 @@ export function createDeviceDraft(device: () => Device, isImageBusy: () => boole
 		const image = draft.image;
 		if (!image) return undefined;
 		if (image.kind === "url") return image.url;
-		report({ label: "Uploading image", percent: 0 });
-		onProgress = (percent) => report({ label: "Uploading image", percent });
+		report({ label: "dashboard.upload.image", percent: 0 });
+		onProgress = (percent) => report({ label: "dashboard.upload.image", percent });
 		let uploaded;
 		try {
 			uploaded = await startUpload([image.file]);
@@ -36,7 +37,7 @@ export function createDeviceDraft(device: () => Device, isImageBusy: () => boole
 			onProgress = null;
 		}
 		const url = uploaded?.[0]?.ufsUrl;
-		if (!url) throw new Error("Image upload failed");
+		if (!url) throw new Error(t("dashboard.upload.images_failed"));
 		// From here on it's an ordinary uploaded image, so saving again doesn't upload it twice.
 		revokePreviews([image]);
 		draft.image = { id: url, kind: "url", url };
@@ -46,17 +47,19 @@ export function createDeviceDraft(device: () => Device, isImageBusy: () => boole
 	return createDraft<DeviceDraft>({
 		loaded: () => snapshotFromDevice(device()),
 		isChanged: draftChanged,
-		problem: (draft) => draftError(draft, isImageBusy()),
+		problem: (draft) => draftError(draft, isImageBusy(), t),
 		send: async (draft, _base, report) => {
 			const image_url = await uploadPendingImage(draft, report);
-			report({ label: "Saving", percent: null });
+			report({ label: "profile.unsaved.saving", percent: null });
 			await request(`/api/devices/${device()._id}`, {
 				method: "PATCH",
 				body: deviceBody($state.snapshot(draft) as DeviceDraft, image_url)
 			});
 		},
 		reload: () => invalidate("app:devices"),
-		savedMessage: "Device saved",
+		get savedMessage() {
+			return t("dashboard.devices.saved");
+		},
 		release: (draft) => revokePreviews([draft.image])
 	});
 }

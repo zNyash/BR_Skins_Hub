@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { flip } from "svelte/animate";
 	import { page } from "$app/state";
+	import { t } from "$lib/i18n/t.svelte";
+	import type { TKey } from "$lib/i18n/dict";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { openTab, useTabs, useUrlQuery } from "$lib/page-url.svelte";
@@ -33,7 +35,11 @@
 	import SetupPanel from "./setup-panel.svelte";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 
-	const LABELS: Record<ProfileTab, string> = { skins: "Skins", about: "About", setup: "Setup" };
+	const LABELS: Record<ProfileTab, TKey> = {
+		skins: "public.profile.tab.skins",
+		about: "public.profile.tab.about",
+		setup: "public.profile.tab.setup"
+	};
 
 	let {
 		player,
@@ -149,7 +155,10 @@
 	});
 </script>
 
-<section aria-label="Profile content" class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4">
+<section
+	aria-label={t("public.profile.content")}
+	class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4"
+>
 	<!-- The URL is the only source of truth: a click asks openTab to change ?tab=, and the bar
 	     follows `active`, so a cancelled navigation (unsaved changes) leaves it where it was.
 	     The search goes along, as typed, even if it hasn't reached the address bar yet. -->
@@ -158,7 +167,7 @@
 		<Tabs.Root bind:value={() => active, (tab) => openTab(tab)} activationMode="manual">
 			<Tabs.List
 				variant="line"
-				aria-label="Profile sections"
+				aria-label={t("public.profile.sections")}
 				class="w-full justify-start border-b border-layer-2"
 			>
 				<div
@@ -170,10 +179,10 @@
 							<Tabs.Trigger
 								value={tab}
 								data-sortable-handle={ownerEditing || undefined}
-								title={ownerEditing ? "Drag to reorder" : undefined}
+								title={ownerEditing ? t("profile.drag.title") : undefined}
 								class={cn(ownerEditing && "cursor-grab touch-manipulation")}
 							>
-								{LABELS[tab]}
+								{t(LABELS[tab])}
 								{#if tab === "skins"}
 									<span class="text-body text-text-muted">{player.skins.length - hiddenCount}</span>
 								{/if}
@@ -186,17 +195,21 @@
 						<!-- A toggle, not a tab: it never changes the open tab, only shows the edit controls. -->
 						<Toggle
 							bind:pressed={() => editing, setEditing}
-							title="Show the edit controls on this page"
+							title={t("profile.edit.title")}
 							class="h-11 gap-2 px-3 text-body-strong text-text-muted hover:bg-layer-1 hover:text-text aria-pressed:bg-accent-color/15 aria-pressed:text-accent-color min-[900px]:h-8"
 						>
 							<Icon name="pencil" />
-							{editing ? "Editing" : "Edit"}
+							{t(editing ? "profile.edit.on" : "profile.edit.off")}
 							{#if editing}<span class="size-2 rounded-full bg-accent-color"></span>{/if}
 						</Toggle>
 						{#if isOwner}
-							<Tabs.Trigger value="settings" title="Only you can see this tab" class="flex-none">
+							<Tabs.Trigger
+								value="settings"
+								title={t("profile.tab.settings_title")}
+								class="flex-none"
+							>
 								<Icon name="settings" />
-								Settings
+								{t("profile.tab.settings")}
 							</Tabs.Trigger>
 						{/if}
 					</div>
@@ -209,13 +222,13 @@
 		<div role="tabpanel" class="flex flex-col gap-4">
 			<SearchToolbar
 				list={skins}
-				placeholder="Search skins"
+				placeholder={t("public.skins.search_placeholder")}
 				total={showHidden ? player.skins.length : player.skins.length - hiddenCount}
 			>
 				{#snippet countAction()}
 					{#if ownerEditing && !customOrder}
 						<span class="text-caption text-text-muted">
-							Sort by Custom, first to last, with no search to drag skins
+							{t("profile.drag.skins_hint")}
 						</span>
 					{/if}
 					{#if hiddenCount > 0}
@@ -226,7 +239,9 @@
 							onclick={() => (showHidden = !showHidden)}
 						>
 							<!-- No eye icon: hiding only tidies the list, it isn't private. -->
-							{showHidden ? "Show fewer skins" : `Show all skins (${hiddenCount} more)`}
+							{showHidden
+								? t("public.profile.show_fewer")
+								: t("public.profile.show_all", { count: hiddenCount })}
 						</button>
 					{/if}
 				{/snippet}
@@ -247,8 +262,8 @@
 							<button
 								type="button"
 								data-sortable-handle
-								aria-label="Drag {skin.name} to reorder"
-								title="Drag to reorder"
+								aria-label={t("profile.drag.skin", { name: skin.name })}
+								title={t("profile.drag.title")}
 								class="absolute top-2 right-12 z-20 flex size-8 cursor-grab touch-none items-center justify-center rounded-md bg-layer-2 text-text shadow-float"
 							>
 								<Icon name="grip-vertical" />
@@ -259,7 +274,10 @@
 			</div>
 			{#if shownSkins.remaining > 0}
 				<Button variant="secondary" class="self-center" onclick={shownSkins.more}>
-					Load more <span class="text-text-muted tabular-nums">({shownSkins.remaining} left)</span>
+					{t("public.load_more")}
+					<span class="text-text-muted tabular-nums">
+						{t("public.load_more_left", { count: shownSkins.remaining })}
+					</span>
 				</Button>
 			{/if}
 		</div>

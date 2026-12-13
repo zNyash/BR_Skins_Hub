@@ -1,10 +1,19 @@
-export function formatDay(timestamp: number): string {
+export function formatDay(timestamp: number, locale = "en-US"): string {
 	const date = new Date(timestamp);
-	const month = date.toLocaleString("en-US", { month: "short" });
+	const month = date.toLocaleString(locale, { month: "short" });
 	return `${month} (${date.getMonth() + 1}) ${date.getDate()}, ${date.getFullYear()}`;
 }
 
-const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+const formatters = new Map<string, Intl.RelativeTimeFormat>();
+
+function relativeFormat(locale: string) {
+	let format = formatters.get(locale);
+	if (!format) {
+		format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+		formatters.set(locale, format);
+	}
+	return format;
+}
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 	["year", 365 * 24 * 3600],
@@ -15,11 +24,16 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 	["minute", 60]
 ];
 
-export function timeAgo(timestamp: number, now = Date.now()): string {
+export function timeAgo(
+	timestamp: number,
+	now = Date.now(),
+	locale = "en-US",
+	justNow = "just now"
+): string {
 	const seconds = (timestamp - now) / 1000;
 	for (const [unit, size] of UNITS) {
 		const amount = Math.trunc(seconds / size);
-		if (amount !== 0) return relative.format(amount, unit);
+		if (amount !== 0) return relativeFormat(locale).format(amount, unit);
 	}
-	return "just now";
+	return justNow;
 }

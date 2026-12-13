@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
@@ -35,7 +36,7 @@
 				method: "POST",
 				body: { name: name.trim(), type }
 			});
-			toast.success("Device created");
+			toast.success(t("dashboard.new_device.created"));
 			// Reload the list first, so the editor can find the new device.
 			await invalidate("app:devices");
 			open = false;
@@ -58,20 +59,19 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="bg-layer-1 sm:max-w-md">
+	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-md">
 		<Dialog.Header>
-			<Dialog.Title>New device</Dialog.Title>
-			<Dialog.Description>Size and image can be added in the editor right after.</Dialog.Description
-			>
+			<Dialog.Title>{t("dashboard.new_device.title")}</Dialog.Title>
+			<Dialog.Description>{t("dashboard.new_device.text")}</Dialog.Description>
 		</Dialog.Header>
 
 		<form id="device-creator-form" class="grid grid-cols-2 gap-3" onsubmit={handleSubmit}>
 			<div class="flex flex-col gap-2">
-				<label for="create_device_name" class="text-label">Name</label>
+				<label for="create_device_name" class="text-label">{t("dashboard.name")}</label>
 				<Input id="create_device_name" class="bg-layer-2" autocomplete="off" bind:value={name} />
 			</div>
 			<div class="flex flex-col gap-2">
-				<label for="create_device_type" class="text-label">Type</label>
+				<label for="create_device_type" class="text-label">{t("dashboard.type")}</label>
 				<TypeSelect id="create_device_type" bind:value={type} />
 			</div>
 		</form>
@@ -79,16 +79,16 @@
 		<Dialog.Footer>
 			<Dialog.Close>
 				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">Cancel</Button>
+					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
 				{/snippet}
 			</Dialog.Close>
 			<Button form="device-creator-form" type="submit" disabled={!nameValid || isCreating}>
 				{#if isCreating}
 					<Icon name="loader-circle" class="animate-spin" />
-					Creating
+					{t("dashboard.creating")}
 				{:else}
 					<Icon name="plus" />
-					Create
+					{t("dashboard.create")}
 				{/if}
 			</Button>
 		</Dialog.Footer>

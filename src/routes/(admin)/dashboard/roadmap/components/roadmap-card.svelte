@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { LucideIcon } from "@brskins/ui/lucide-icon";
 	import { flip } from "svelte/animate";
@@ -40,7 +41,11 @@
 	const feature = $derived(card.children.length > 0);
 	const count = $derived(
 		progress.parts
-			? `${progress.parts} ${progress.parts === 1 ? "part" : "parts"} · ${progress.done}/${progress.total}`
+			? t("dashboard.roadmap.parts", {
+					count: progress.parts,
+					done: progress.done,
+					total: progress.total
+				})
 			: `${progress.done}/${progress.total}`
 	);
 
@@ -59,7 +64,7 @@
 <div
 	role="button"
 	tabindex="0"
-	aria-label="Open {card.title}"
+	aria-label={t("dashboard.roadmap.open", { title: card.title })}
 	onclick={() => onOpen(card._id)}
 	onkeydown={onKeydown}
 	oncontextmenu={(e) => {
@@ -87,7 +92,11 @@
 			<LucideIcon name={card.icon} class="mr-1 inline size-4 align-[-3px] text-text-muted" />
 		{/if}
 		{#if card.done}
-			<Icon name="check" class="mr-1 inline size-4 align-[-3px] text-success" aria-label="Done" />
+			<Icon
+				name="check"
+				class="mr-1 inline size-4 align-[-3px] text-success"
+				aria-label={t("dashboard.roadmap.done")}
+			/>
 		{/if}
 		{card.title}
 	</p>
@@ -105,7 +114,9 @@
 				<span class={chip}>{count}</span>
 			{/if}
 			{#each needs as need (need)}
-				<span class={cn(chip, "max-w-full truncate text-warning")}>needs {need}</span>
+				<span class={cn(chip, "max-w-full truncate text-warning")}
+					>{t("dashboard.roadmap.needs", { title: need })}</span
+				>
 			{/each}
 			{#if card.pr}
 				<a

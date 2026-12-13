@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { english } from "$lib/i18n/english";
 import { readErrorMessage, request } from "./api";
+
+vi.mock("$lib/i18n/t.svelte", () => ({ t: english }));
 
 const response = (body: string, status: number, contentType = "application/json") =>
 	new Response(body, { status, headers: { "Content-Type": contentType } });

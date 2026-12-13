@@ -9,7 +9,7 @@ import { authorParts } from "./lib/authors";
 import { isLive, live } from "./lib/live";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
-	return ctx.db.normalizeId("skins", id) ?? fail(404, "Skin not found");
+	return ctx.db.normalizeId("skins", id) ?? fail(404, "errors.skin.not_found");
 }
 
 // Without players, so the public listing stays small.
@@ -86,7 +86,7 @@ export const upsert = staffMutation("content.edit")({
 		} else {
 			skinId = normalizeSkinId(ctx, id);
 			const current = await ctx.db.get(skinId);
-			if (!current) fail(404, "Skin not found");
+			if (!current) fail(404, "errors.skin.not_found");
 			// A new link is a new file: its size is looked up again on the next visit.
 			const size = current.download_url === fields.download_url ? {} : { download_size: undefined };
 			await ctx.db.patch(skinId, { ...fields, ...size, updated_at: now });
@@ -110,7 +110,7 @@ export const incrementDownloads = serverMutation({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
 		const skin = await ctx.db.get(normalizeSkinId(ctx, id));
-		if (!skin) fail(404, "Skin not found");
+		if (!skin) fail(404, "errors.skin.not_found");
 		await ctx.db.patch(skin._id, { download_count: skin.download_count + 1 });
 	}
 });
@@ -120,7 +120,7 @@ export const remove = staffMutation("content.delete")({
 	handler: async (ctx, { id }) => {
 		const skinId = normalizeSkinId(ctx, id);
 		const skin = await ctx.db.get(skinId);
-		if (!isLive(skin)) fail(404, "Skin not found");
+		if (!isLive(skin)) fail(404, "errors.skin.not_found");
 		// Soft: the files and player links stay, so the Owner can restore it (convex/deleted.ts).
 		await ctx.db.patch(skinId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
 	}

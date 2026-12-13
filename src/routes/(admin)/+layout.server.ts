@@ -1,6 +1,6 @@
 import type { RequestEvent } from "@sveltejs/kit";
-import { assertPermissionPage } from "$lib/server/auth";
+import { assertDashboardPage } from "./dashboard/access";
 
 export function load(event: RequestEvent) {
-	assertPermissionPage(event.locals, "dashboard.home");
+	assertDashboardPage(event.locals);
 }

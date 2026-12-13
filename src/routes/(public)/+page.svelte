@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { intlLocale } from "$lib/i18n/core";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import PlayerBadge from "$comp/player-badge.svelte";
 	import { sortedBadges } from "$lib/badges";
 	import { playerPath } from "$lib/paths";
@@ -23,14 +25,18 @@
 	const active = $derived(recentlyActive(data.players));
 </script>
 
-<PageMeta meta={staticMeta("Players", PLAYERS_DESCRIPTION, page.url, "summary_large_image")} />
+<PageMeta
+	meta={staticMeta("public.nav.players", PLAYERS_DESCRIPTION, page.url, t, "summary_large_image")}
+/>
 <main class="main">
 	<section class="section">
 		<!-- Who edited their page lately. Hidden while searching, so results start at the top. No
 		     data-morph here: only the list rows morph into the profile. -->
 		{#if active.length > 0 && !q.value.trim()}
 			<section aria-labelledby="recently-active" class="flex flex-col gap-2">
-				<h2 id="recently-active" class="text-label text-text-muted">Recently active</h2>
+				<h2 id="recently-active" class="text-label text-text-muted">
+					{t("public.players.recently_active")}
+				</h2>
 				<ul class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
 					{#each active as player (player._id)}
 						<li class="shrink-0">
@@ -40,14 +46,23 @@
 							>
 								<Avatar size="md" osuId={player.osu_id} />
 								<span class="w-full truncate text-body-strong text-text">{player.name}</span>
-								<RelativeTime timestamp={player.edited_at} class="text-caption text-text-muted" />
+								<RelativeTime
+									timestamp={player.edited_at}
+									locale={intlLocale(locale())}
+									justNowLabel={t("common.just_now")}
+									class="text-caption text-text-muted"
+								/>
 							</a>
 						</li>
 					{/each}
 				</ul>
 			</section>
 		{/if}
-		<SearchToolbar list={players} placeholder="Search players" total={data.players.length} />
+		<SearchToolbar
+			list={players}
+			placeholder={t("public.players.search_placeholder")}
+			total={data.players.length}
+		/>
 		{#if players.results.length === 0 && q.value.trim()}
 			<SearchEmpty noun="players" query={q.value} onclear={() => (q.value = "")} />
 		{/if}
@@ -84,16 +99,18 @@
 						{@const filled = presentCards(player.setup)}
 						{@const cards = CARD_IDS.filter((id) => filled.has(id))}
 						<div class="flex flex-col items-end gap-1">
-							<span>{player.skin_count} {player.skin_count === 1 ? "skin" : "skins"}</span>
+							<span>{t("public.players.skin_count", { count: player.skin_count })}</span>
 							{#if cards.length > 0}
 								<!-- Which setup cards the player filled, in the Setup tab's order. -->
 								<span
 									class="flex items-center gap-1"
-									aria-label="Setup: {cards.map((id) => CARD_INFO[id].title).join(', ')}"
+									aria-label={t("public.players.setup_cards", {
+										cards: cards.map((id) => t(CARD_INFO[id].title)).join(", ")
+									})}
 									role="img"
 								>
 									{#each cards as id (id)}
-										<span title={CARD_INFO[id].title}>
+										<span title={t(CARD_INFO[id].title)}>
 											<Icon name={CARD_INFO[id].icon} class="size-3.5" />
 										</span>
 									{/each}

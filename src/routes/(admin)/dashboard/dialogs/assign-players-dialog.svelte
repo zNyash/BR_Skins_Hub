@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { intlLocale } from "$lib/i18n/core";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { SvelteSet } from "svelte/reactivity";
 	import type { Doc, Id } from "$convex/_generated/dataModel";
@@ -61,17 +63,24 @@
 		{#snippet child({ props })}
 			<Button {...props} type="button" variant="secondary" size="sm" class="h-11 min-[900px]:h-8">
 				<Icon name="plus" />
-				Assign players
+				{t("dashboard.assign.players")}
 			</Button>
 		{/snippet}
 	</Dialog.Trigger>
 
-	<Dialog.Content class="flex max-h-[85vh] flex-col gap-3 bg-layer-1 sm:max-w-3xl">
+	<Dialog.Content
+		closeLabel={t("common.close")}
+		class="flex max-h-[85vh] flex-col gap-3 bg-layer-1 sm:max-w-3xl"
+	>
 		<Dialog.Header>
-			<Dialog.Title>Assign players to {skinName || "skin"}</Dialog.Title>
+			<Dialog.Title
+				>{skinName
+					? t("dashboard.assign.players_title", { name: skinName })
+					: t("dashboard.assign.players_title_unnamed")}</Dialog.Title
+			>
 		</Dialog.Header>
 
-		<SearchToolbar list={players} placeholder="Search players..." />
+		<SearchToolbar list={players} placeholder={t("dashboard.assign.search_players")} />
 
 		<div class="flex gap-2">
 			<button
@@ -85,14 +94,16 @@
 						: "bg-layer-2 text-text-muted hover:bg-layer-3 hover:text-text"
 				)}
 			>
-				Hide assigned
+				{t("dashboard.assign.hide_assigned")}
 			</button>
 		</div>
 
 		<Tooltip.Provider delayDuration={150}>
 			<div class="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 py-1">
 				{#if visiblePlayers.length === 0}
-					<p class="py-10 text-center text-body text-text-muted">No players match.</p>
+					<p class="py-10 text-center text-body text-text-muted">
+						{t("dashboard.assign.no_players")}
+					</p>
 				{:else}
 					<div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
 						{#each visiblePlayers as player (player._id)}
@@ -133,7 +144,7 @@
 
 								{#if isAssigned}
 									<Badge variant="image" class="pointer-events-none absolute bottom-10 left-2"
-										>Assigned</Badge
+										>{t("dashboard.assign.assigned")}</Badge
 									>
 								{/if}
 
@@ -150,16 +161,23 @@
 										arrowClasses="bg-layer-2 fill-layer-2"
 									>
 										<p class="col-span-2 text-center text-label">{player.name}</p>
-										{@render infoRow("osu! ID", String(player.osu_id))}
+										{@render infoRow(t("dashboard.assign.osu_id"), String(player.osu_id))}
 										{#if player.previous_usernames?.length}
 											<p class="col-span-2 text-center text-text-muted">
-												aka {player.previous_usernames.slice(0, 3).join(", ")}
+												{t("public.search.aka", {
+													name: player.previous_usernames.slice(0, 3).join(", ")
+												})}
 											</p>
 										{/if}
-										{@render infoRow("Added", formatDate(player._creationTime))}
 										{@render infoRow(
-											"Synced",
-											player.synced_at ? formatDate(player.synced_at) : "Never"
+											t("dashboard.assign.added"),
+											formatDate(player._creationTime, intlLocale(locale()))
+										)}
+										{@render infoRow(
+											t("dashboard.assign.synced"),
+											player.synced_at
+												? formatDate(player.synced_at, intlLocale(locale()))
+												: t("dashboard.never")
 										)}
 									</Tooltip.Content>
 								</Tooltip.Root>
@@ -172,20 +190,24 @@
 
 		<Dialog.Footer class="flex-row items-center justify-between sm:justify-between">
 			<span class="text-caption text-text-muted">
-				{selected.size} selected
+				{t("dashboard.assign.selected", { count: selected.size })}
 				{#if selected.size > 0}
-					· <button type="button" class="underline" onclick={() => selected.clear()}>clear</button>
+					·
+					<button type="button" class="underline" onclick={() => selected.clear()}
+						>{t("dashboard.assign.clear")}</button
+					>
 				{/if}
 			</span>
 			<div class="flex gap-2">
 				<Dialog.Close>
 					{#snippet child({ props })}
-						<Button {...props} type="button" variant="secondary">Cancel</Button>
+						<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
 					{/snippet}
 				</Dialog.Close>
 				<Button type="button" disabled={selected.size === 0} onclick={confirm}>
-					Assign {selected.size || ""}
-					{selected.size === 1 ? "player" : "players"}
+					{selected.size
+						? t("dashboard.assign.players_n", { count: selected.size })
+						: t("dashboard.assign.players")}
 				</Button>
 			</div>
 		</Dialog.Footer>

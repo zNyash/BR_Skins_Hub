@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { page } from "$app/state";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getDevicesList } from "../../context";
@@ -20,9 +21,9 @@
 	{/key}
 {:else}
 	<div class="flex h-full items-center justify-center rounded-xl bg-layer-1">
-		<EmptyState icon="search-x" title="This device doesn't exist anymore">
+		<EmptyState icon="search-x" title={t("dashboard.devices.gone")}>
 			{#snippet action()}
-				<Button variant="link" href={ctx.listHref()}>Back to devices</Button>
+				<Button variant="link" href={ctx.listHref()}>{t("dashboard.devices.back")}</Button>
 			{/snippet}
 		</EmptyState>
 	</div>

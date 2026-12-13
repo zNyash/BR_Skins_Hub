@@ -3,6 +3,7 @@ import optimisePng from "@jsquash/oxipng/optimise";
 import decodePng from "@jsquash/png/decode";
 import { downscaleHalf, isJunk, missingSdFiles } from "./osk-optimize";
 import type { OskStatus } from "./drive-upload";
+import type { TKey } from "$lib/i18n/dict";
 
 export type OptimizeMessage =
 	| { type: "status"; status: OskStatus }
@@ -12,11 +13,15 @@ export type OptimizeMessage =
 const post = (message: OptimizeMessage, transfer: Transferable[] = []) =>
 	self.postMessage(message, { transfer });
 
-const status = (label: string, percent: number | null = null) =>
+// Labels are dictionary keys: the worker has no dictionary, the page translates them.
+const status = (label: TKey, percent: number | null = null) =>
 	post({ type: "status", status: { label, percent } });
 
-const counted = (label: string, done: number, total: number) =>
-	status(`${label} (${done}/${total})`, Math.round((done / total) * 100));
+const counted = (label: TKey, done: number, total: number) =>
+	post({
+		type: "status",
+		status: { label, params: { done, total }, percent: Math.round((done / total) * 100) }
+	});
 
 async function shrinkPng(bytes: Uint8Array): Promise<Uint8Array> {
 	try {
@@ -39,7 +44,7 @@ async function makeSd(hd: Uint8Array): Promise<Uint8Array | null> {
 
 self.onmessage = async (event: MessageEvent<File>) => {
 	try {
-		status("Unzipping .osk");
+		status("dashboard.upload.unzipping");
 		const all = unzipSync(new Uint8Array(await event.data.arrayBuffer()));
 		const files = new Map<string, Uint8Array>();
 		for (const [path, bytes] of Object.entries(all)) {
@@ -53,7 +58,7 @@ self.onmessage = async (event: MessageEvent<File>) => {
 		// SDs first, from the untouched HD bytes.
 		let sdAdded = 0;
 		for (const [i, { hd, sd }] of missing.entries()) {
-			counted("Making SD versions", i, missing.length);
+			counted("dashboard.upload.making_sd", i, missing.length);
 			const bytes = await makeSd(files.get(hd)!);
 			if (bytes) {
 				files.set(sd, bytes);
@@ -61,11 +66,11 @@ self.onmessage = async (event: MessageEvent<File>) => {
 			}
 		}
 		for (const [i, path] of pngs.entries()) {
-			counted("Compressing images", i, pngs.length);
+			counted("dashboard.upload.compressing", i, pngs.length);
 			files.set(path, await shrinkPng(files.get(path)!));
 		}
 
-		status("Packaging skin");
+		status("dashboard.upload.packaging");
 		// Max deflate for everything: even PNGs often shrink further, and it's never much bigger.
 		const zipped = zipSync(Object.fromEntries(files), { level: 9 });
 		post({ type: "done", bytes: zipped, sdAdded }, [zipped.buffer]);

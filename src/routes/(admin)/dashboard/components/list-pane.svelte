@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { Icon } from "@brskins/ui/icon";
+	import { t } from "$lib/i18n/t.svelte";
 	import { getDashboardLayout } from "../context";
 	import { EDITOR } from "../dashboard-layout";
 	import { resizable } from "../resizable";
@@ -77,13 +78,13 @@
 		style:container-type="inline-size"
 		role={ctx.isDesktop ? undefined : "dialog"}
 		aria-modal={ctx.isDesktop ? undefined : "true"}
-		aria-label={ctx.isDesktop ? undefined : "Editor"}
+		aria-label={ctx.isDesktop ? undefined : t("dashboard.editor")}
 		bind:offsetWidth={editorWidth}
 	>
 		{#if ctx.isDesktop}
 			<div
 				class="absolute inset-y-0 left-0 w-1 cursor-col-resize before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-accent-color before:opacity-0 hover:before:opacity-100 focus-visible:outline-none focus-visible:before:opacity-100"
-				aria-label="Resize editor"
+				aria-label={t("dashboard.resize_editor")}
 				use:resizable={{
 					min: EDITOR.min,
 					max: EDITOR.max,
@@ -106,7 +107,7 @@
 				<button
 					type="button"
 					class="absolute top-0 right-0 flex size-11 items-center justify-center text-text-muted"
-					aria-label="Close"
+					aria-label={t("common.close")}
 					onclick={onClose}
 				>
 					<Icon name="x" class="size-5" />

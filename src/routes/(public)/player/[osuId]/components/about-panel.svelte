@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fmtNumber, t } from "$lib/i18n/t.svelte";
 	import { DESCRIPTION_MAX } from "$lib/limits";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor } from "$lib/unsaved/context.svelte";
@@ -17,7 +18,7 @@
 	const description = createDraft<string>({
 		loaded: () => player.description ?? "",
 		isChanged: (draft, base) => draft !== base,
-		problem: (draft) => (draft.length > DESCRIPTION_MAX ? "Your description is too long" : null),
+		problem: (draft) => (draft.length > DESCRIPTION_MAX ? t("profile.description.too_long") : null),
 		send: (draft) => sendProfile({ description: draft })
 	});
 
@@ -36,10 +37,10 @@
 					? 'text-error'
 					: 'text-text-muted'}"
 			>
-				{description.draft.length.toLocaleString("en-US")}/{DESCRIPTION_MAX.toLocaleString("en-US")}
+				{fmtNumber(description.draft.length)}/{fmtNumber(DESCRIPTION_MAX)}
 			</span>
 			<Textarea
-				aria-label="Description"
+				aria-label={t("profile.description.label")}
 				rows={14}
 				class="font-mono"
 				bind:value={description.draft}

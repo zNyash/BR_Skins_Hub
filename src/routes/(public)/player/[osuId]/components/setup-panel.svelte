@@ -15,6 +15,8 @@
 		type Shape
 	} from "$lib/setup/setup";
 	import { cn } from "@brskins/ui/utils";
+	import { t as tr } from "$lib/i18n/t.svelte";
+	import type { TKey } from "$lib/i18n/dict";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
@@ -32,10 +34,10 @@
 	import TabletEditor from "./tablet-editor.svelte";
 
 	const RT_BADGE = {
-		enabled: { text: "Rapid trigger enabled", variant: "accent" },
-		disabled: { text: "Rapid trigger disabled", variant: "soft" },
-		unsupported: { text: "No rapid trigger", variant: "soft" }
-	} satisfies Record<string, { text: string; variant: BadgeVariant }>;
+		enabled: { text: "public.setup.rt_enabled", variant: "accent" },
+		disabled: { text: "public.setup.rt_disabled", variant: "soft" },
+		unsupported: { text: "public.setup.rt_unsupported", variant: "soft" }
+	} satisfies Record<string, { text: TKey; variant: BadgeVariant }>;
 
 	// With Edit on, every card with data is its editor, in its own spot and width; an empty card
 	// shows its "Add …" prompt, which opens its editor until Edit goes off. Edit off is the
@@ -82,13 +84,22 @@
 			: undefined;
 	const pair = (a?: number, b?: number) =>
 		a !== undefined && b !== undefined ? `${a} × ${b}` : undefined;
-	const onOff = (on?: boolean) => (on === undefined ? undefined : on ? "On" : "Off");
+	const PC_ROWS = [
+		["public.setup.os", "os"],
+		["public.setup.cpu", "cpu"],
+		["public.setup.gpu", "gpu"],
+		["public.setup.motherboard", "motherboard"],
+		["public.setup.ram", "ram"],
+		["public.setup.cooler", "cooler"]
+	] as const;
+	const onOff = (on?: boolean) =>
+		on === undefined ? undefined : tr(on ? "public.setup.on" : "public.setup.off");
 </script>
 
 <!-- A value the player didn't set isn't shown at all. Long text (switch names, frame limiter)
      starts twice as wide so it rarely needs to fade out. -->
 {#snippet tile(
-	label: string,
+	label: TKey,
 	value: string | number | undefined,
 	unit = "",
 	opts: { text?: boolean; wide?: boolean; hot?: boolean } = {}
@@ -100,7 +111,7 @@
 				opts.wide && "basis-64"
 			)}
 		>
-			<span class="text-label trim text-text-muted">{label}</span>
+			<span class="text-label trim text-text-muted">{tr(label)}</span>
 			<FadeText
 				text={String(value)}
 				class={cn(
@@ -124,7 +135,7 @@
 		onclick={() => added.add(id)}
 	>
 		<Icon name="plus" class="size-4" />
-		Add {CARD_INFO[id].title.toLowerCase()}…
+		{tr(CARD_INFO[id].add)}
 	</button>
 {/snippet}
 
@@ -146,14 +157,14 @@
 			{#snippet rtBadge()}
 				{@const rt = setup.keyboard?.rapid_trigger}
 				{#if rt}
-					<Badge variant={RT_BADGE[rt].variant}>{RT_BADGE[rt].text}</Badge>
+					<Badge variant={RT_BADGE[rt].variant}>{tr(RT_BADGE[rt].text)}</Badge>
 				{/if}
 			{/snippet}
 			{@const deviceName = modelOf(id)}
 			<!-- The device's name is the title; the kind of device follows it in small text. -->
 			<SetupCard
-				title={deviceName ?? info.title}
-				caption={deviceName ? info.title : undefined}
+				title={deviceName ?? tr(info.title)}
+				caption={deviceName ? tr(info.title) : undefined}
 				image={imageOf(id)}
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}
@@ -171,7 +182,7 @@
 							<div
 								class="flex h-18 flex-[1_0_auto] flex-col justify-between gap-2 rounded-md bg-layer-2 p-3"
 							>
-								<span class="text-label trim text-text-muted">osu! keys</span>
+								<span class="text-label trim text-text-muted">{tr("public.setup.osu_keys")}</span>
 								<div class="flex gap-1.5">
 									{#each k.keybinds.osu as key, i (i)}
 										<Keycap {key} />
@@ -179,21 +190,21 @@
 								</div>
 							</div>
 						{/if}
-						{@render tile("Switch", k.switch, "", { text: true, wide: true })}
-						{@render tile("Actuation point", k.actuation, "mm")}
+						{@render tile("public.setup.switch", k.switch, "", { text: true, wide: true })}
+						{@render tile("public.setup.actuation", k.actuation, "mm")}
 						{#if mode === "single"}
-							{@render tile("Rapid trigger", rtSingle(k), "mm", { hot: true })}
+							{@render tile("public.setup.rapid_trigger", rtSingle(k), "mm", { hot: true })}
 						{:else if mode === "split"}
-							{@render tile("RT press", k.rt_press, "mm", { hot: true })}
-							{@render tile("RT release", k.rt_release, "mm", { hot: true })}
+							{@render tile("public.setup.rt_press", k.rt_press, "mm", { hot: true })}
+							{@render tile("public.setup.rt_release", k.rt_release, "mm", { hot: true })}
 						{/if}
 					</div>
 				{:else if id === "tablet" && setup.tablet}
 					{@const t = setup.tablet}
 					{#snippet tabletInfo()}
 						<div class={TILES}>
-							{@render tile("Area", pair(t.area_w, t.area_h), "mm", { text: true })}
-							{@render tile("Rotation", t.rotation, "°")}
+							{@render tile("public.setup.area", pair(t.area_w, t.area_h), "mm", { text: true })}
+							{@render tile("public.setup.rotation", t.rotation, "°")}
 						</div>
 					{/snippet}
 					{#if shape === "tall"}
@@ -221,39 +232,43 @@
 				{:else if id === "mouse" && setup.mouse}
 					{@const m = setup.mouse}
 					<div class={TILES}>
-						{@render tile("DPI", m.dpi)}
-						{@render tile("Polling rate", m.polling_hz, "Hz")}
+						{@render tile("public.setup.dpi", m.dpi)}
+						{@render tile("public.setup.polling_rate", m.polling_hz, "Hz")}
 					</div>
 				{:else if id === "monitor" && setup.monitor}
 					{@const m = setup.monitor}
 					<div class={TILES}>
-						{@render tile("Refresh rate", m.refresh_hz, "Hz")}
-						{@render tile("Size", m.size_in, "in")}
-						{@render tile("Resolution", pair(m.res_w, m.res_h), "", { text: true })}
+						{@render tile("public.setup.refresh_rate", m.refresh_hz, "Hz")}
+						{@render tile("public.setup.size", m.size_in, tr("public.setup.inches"))}
+						{@render tile("public.setup.resolution", pair(m.res_w, m.res_h), "", { text: true })}
 					</div>
 				{:else if id === "in_game" && setup.in_game}
 					{@const g = setup.in_game}
 					<div class={TILES}>
-						{@render tile("Sensitivity", g.sensitivity, "×")}
-						{@render tile("Raw input", onOff(g.raw_input))}
-						{@render tile("Cursor size", g.cursor_size, "×")}
-						{@render tile("Frame limiter", g.frame_limiter, "", { text: true, wide: true })}
-						{@render tile("Audio offset", g.audio_offset_ms, "ms")}
+						{@render tile("public.setup.sensitivity", g.sensitivity, "×")}
+						{@render tile("public.setup.raw_input", onOff(g.raw_input))}
+						{@render tile("public.setup.cursor_size", g.cursor_size, "×")}
+						{@render tile("public.setup.frame_limiter", g.frame_limiter, "", {
+							text: true,
+							wide: true
+						})}
+						{@render tile("public.setup.audio_offset", g.audio_offset_ms, "ms")}
 					</div>
 				{:else if id === "pc" && setup.pc}
 					{@const pc = setup.pc}
 					<dl class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-6 gap-y-4">
-						{#each [["Operating system", pc.os], ["CPU", pc.cpu], ["GPU", pc.gpu], ["Motherboard", pc.motherboard], ["RAM", pc.ram], ["Cooler", pc.cooler]] as [label, value] (label)}
+						{#each PC_ROWS as [label, part] (label)}
+							{@const value = pc[part]}
 							{#if value}
 								<div class="flex flex-col gap-1">
-									<dt class="text-label text-text-muted">{label}</dt>
+									<dt class="text-label text-text-muted">{tr(label)}</dt>
 									<dd class="text-body-strong break-words">{value}</dd>
 								</div>
 							{/if}
 						{/each}
 						{#if pc.storage?.length}
 							<div class="flex flex-col gap-1">
-								<dt class="text-label text-text-muted">Storage</dt>
+								<dt class="text-label text-text-muted">{tr("public.setup.storage")}</dt>
 								{#each pc.storage as drive, i (i)}
 									<dd class="text-body-strong break-words">
 										{STORAGE_LABELS[drive.kind]} · {drive.name}

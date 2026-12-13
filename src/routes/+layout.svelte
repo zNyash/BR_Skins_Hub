@@ -2,6 +2,8 @@
 	import { afterNavigate, onNavigate } from "$app/navigation";
 	import { page, updated } from "$app/state";
 	import favicon from "$lib/assets/favicon.svg";
+	import { t } from "$lib/i18n/t.svelte";
+	import { htmlLang } from "$lib/i18n/core";
 	import { pickHue } from "$lib/hue";
 	import { themeColor } from "$lib/theme-color";
 	import { transitionKind } from "$lib/transition";
@@ -19,6 +21,11 @@
 	const hue = $derived(
 		pickHue(page.data.page_hue, data.user?.hue, data.user?.use_my_color ?? false, huePreview.value)
 	);
+
+	// SSR sets <html lang>; after a switch without a reload this keeps it in step.
+	$effect(() => {
+		document.documentElement.lang = htmlLang(data.locale);
+	});
 
 	// A color the owner was trying out never follows them to another page.
 	// Only when the page changes: a link to the page you're on (the Settings tab you're already on)
@@ -63,9 +70,9 @@
 	// its own (SvelteKit does a full reload once `updated` is set); this offers it right away.
 	$effect(() => {
 		if (!updated.current) return;
-		toast("A new version of the site is out", {
+		toast(t("public.update.available"), {
 			duration: Infinity,
-			action: { label: "Refresh", onClick: () => location.reload() }
+			action: { label: t("public.update.refresh"), onClick: () => location.reload() }
 		});
 	});
 </script>
@@ -80,5 +87,5 @@
 	{/if}
 </svelte:head>
 <Toaster toastOptions={{ class: "shadow-float!" }} />
-<ConfirmDialog />
+<ConfirmDialog confirmLabel={t("common.confirm")} cancelLabel={t("common.cancel")} />
 {@render children()}

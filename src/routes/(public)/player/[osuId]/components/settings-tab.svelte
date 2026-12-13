@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import type { PlayerWithSkins } from "$lib/types";
 	import ColorsCard from "./colors-card.svelte";
 	import LinksCard from "./links-card.svelte";
@@ -20,7 +21,7 @@
 </script>
 
 <div role="tabpanel" class="flex flex-col gap-3">
-	<p class="text-body text-text-muted">Only you can see this tab.</p>
+	<p class="text-body text-text-muted">{t("profile.settings.only_you")}</p>
 	<div class="grid grid-cols-1 items-stretch gap-4 min-[760px]:grid-cols-2">
 		<ColorsCard {player} />
 		<LinksCard {player} />

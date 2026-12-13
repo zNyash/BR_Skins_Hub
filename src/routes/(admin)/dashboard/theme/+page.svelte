@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
@@ -44,7 +45,7 @@
 
 	const tokenSummary = (token: Token) =>
 		token.kind === "manual"
-			? "hand-picked"
+			? t("dashboard.theme.hand_picked_tag")
 			: `L ${token.l} · C ${fmtC(token.chroma.kind === "fixed" ? token.chroma.c : token.l * token.chroma.factor)}`;
 
 	// The preview boundary's reset, kept while it shows the error; any edit to the theme retries.
@@ -78,15 +79,19 @@
 		}
 	}
 
-	const copyCss = () => copy(() => themeToCss(theme), "CSS copied");
+	const copyCss = () => copy(() => themeToCss(theme), t("dashboard.theme.css_copied"));
 	const copyJson = () =>
-		copy(() => JSON.stringify($state.snapshot(theme), null, "\t"), "JSON copied");
+		copy(
+			() => JSON.stringify($state.snapshot(theme), null, "\t"),
+			t("dashboard.theme.json_copied")
+		);
 
 	async function reset() {
 		const confirmed = await askConfirm({
-			title: "Reset to default?",
-			description: "The draft is replaced by the site's current theme.",
-			confirmLabel: "Reset",
+			title: t("dashboard.theme.reset_title"),
+			description: t("dashboard.theme.reset_text"),
+			confirmLabel: t("dashboard.theme.reset_confirm"),
+			cancelLabel: t("common.cancel"),
 			destructive: true
 		});
 		if (confirmed) theme = structuredClone(DEFAULT_THEME);
@@ -100,14 +105,14 @@
 
 	function submitImport(event: SubmitEvent) {
 		event.preventDefault();
-		const result = parseThemeJson(importText);
+		const result = parseThemeJson(importText, t);
 		if (!result.ok) {
 			importError = result.error;
 			return;
 		}
 		theme = result.theme;
 		importOpen = false;
-		toast.success("Theme imported");
+		toast.success(t("dashboard.theme.imported"));
 	}
 </script>
 
@@ -123,24 +128,24 @@
 	<div class="flex flex-col gap-4 min-[900px]:gap-6">
 		<header class="flex flex-wrap items-center justify-between gap-3">
 			<div class="flex min-w-0 flex-1 flex-col gap-1">
-				<h1 class="text-page-title">Theme</h1>
+				<h1 class="text-page-title">{t("dashboard.section.theme")}</h1>
 				<p class="hidden text-caption text-text-muted min-[900px]:block">
-					Draft saved in this browser
+					{t("dashboard.theme.draft_saved")}
 				</p>
 			</div>
 			<div class="flex flex-wrap gap-2">
 				<div class="hidden gap-2 min-[900px]:flex">
 					<Button variant="ghost" onclick={reset}>
 						<Icon name="rotate-ccw" />
-						Reset to default
+						{t("dashboard.theme.reset")}
 					</Button>
 					<Button variant="secondary" onclick={openImport}>
 						<Icon name="upload" />
-						Import JSON
+						{t("dashboard.theme.import_json")}
 					</Button>
 					<Button variant="secondary" onclick={copyJson}>
 						<Icon name="copy" />
-						Copy JSON
+						{t("dashboard.theme.copy_json")}
 					</Button>
 				</div>
 				<div class="min-[900px]:hidden">
@@ -151,7 +156,7 @@
 									{...props}
 									variant="secondary"
 									size="icon"
-									aria-label="More: import, copy JSON, reset"
+									aria-label={t("dashboard.theme.more")}
 								>
 									<Icon name="ellipsis" />
 								</Button>
@@ -160,22 +165,22 @@
 						<DropdownMenu.Content align="end">
 							<DropdownMenu.Item onSelect={openImport}>
 								<Icon name="upload" class="size-4" />
-								Import JSON
+								{t("dashboard.theme.import_json")}
 							</DropdownMenu.Item>
 							<DropdownMenu.Item onSelect={copyJson}>
 								<Icon name="copy" class="size-4" />
-								Copy JSON
+								{t("dashboard.theme.copy_json")}
 							</DropdownMenu.Item>
 							<DropdownMenu.Item onSelect={reset}>
 								<Icon name="rotate-ccw" class="size-4" />
-								Reset to default
+								{t("dashboard.theme.reset")}
 							</DropdownMenu.Item>
 						</DropdownMenu.Content>
 					</DropdownMenu.Root>
 				</div>
 				<Button onclick={copyCss}>
 					<Icon name="copy" />
-					Copy CSS
+					{t("dashboard.theme.copy_css")}
 				</Button>
 			</div>
 		</header>
@@ -187,21 +192,25 @@
 			<div
 				class="order-2 flex min-w-0 flex-col gap-3 @min-[1000px]:order-1 @min-[1000px]:max-w-[520px] @min-[1000px]:flex-[1_1_440px]"
 			>
-				<GroupCard title="Layers" icon="layers" bind:open={open.layers}>
+				<GroupCard title={t("dashboard.theme.group.layers")} icon="layers" bind:open={open.layers}>
 					{#snippet summary()}crust → layer-5{/snippet}
 					<LayersGroup bind:theme {palette} pageHue={hue} />
 				</GroupCard>
-				<GroupCard title="Text" icon="type" bind:open={open.text}>
+				<GroupCard title={t("dashboard.theme.group.text")} icon="type" bind:open={open.text}>
 					{#snippet summary()}
 						{@render swatches(["text", "text-muted"])}
 						<span class="hidden min-[900px]:inline">text · text-muted</span>
-						<span class="min-[900px]:hidden">3 tokens</span>
+						<span class="min-[900px]:hidden">{t("dashboard.theme.tokens", { count: 3 })}</span>
 					{/snippet}
 					<TokenEditor bind:token={theme.text} name="text" pageHue={hue} />
 					<TokenEditor bind:token={theme.textMuted} name="text-muted" pageHue={hue} />
 					<TokenEditor bind:token={theme.overlay} name="overlay" pageHue={hue} />
 				</GroupCard>
-				<GroupCard title="Accent" icon="paintbrush" bind:open={open.accent}>
+				<GroupCard
+					title={t("dashboard.theme.group.accent")}
+					icon="paintbrush"
+					bind:open={open.accent}
+				>
 					{#snippet summary()}
 						{@render swatches(["accent-color", "on-accent-color"])}
 						{tokenSummary(theme.accent)}
@@ -209,36 +218,57 @@
 					<TokenEditor bind:token={theme.accent} name="accent-color" pageHue={hue} />
 					<TokenEditor bind:token={theme.onAccent} name="on-accent-color" pageHue={hue} />
 				</GroupCard>
-				<GroupCard title="Status" icon="circle-check" bind:open={open.status}>
+				<GroupCard
+					title={t("dashboard.theme.group.status")}
+					icon="circle-check"
+					bind:open={open.status}
+				>
 					{#snippet summary()}
 						{@render swatches(["success", "error"])}
-						{unlinked === 0 ? "linked to accent" : `${unlinked} unlinked`}
+						{unlinked === 0
+							? t("dashboard.theme.linked_all")
+							: t("dashboard.theme.unlinked", { count: unlinked })}
 					{/snippet}
 					<p class="text-caption text-text-muted">
-						Linked colors take L and C from accent (on- colors from on-accent) with their own hue.
+						{t("dashboard.theme.status_text")}
 					</p>
 					<StatusGroup bind:theme {palette} pageHue={hue} />
 				</GroupCard>
-				<GroupCard title="Aliases" icon="link" bind:open={open.aliases}>
+				<GroupCard title={t("dashboard.theme.group.aliases")} icon="link" bind:open={open.aliases}>
 					{#snippet summary()}
-						{ALIAS_NAMES.length - customAliases} mapped{customAliases
-							? ` · ${customAliases} custom`
-							: ""}
+						{customAliases
+							? t("dashboard.theme.mapped_custom", {
+									count: ALIAS_NAMES.length - customAliases,
+									custom: customAliases
+								})
+							: t("dashboard.theme.mapped", { count: ALIAS_NAMES.length })}
 					{/snippet}
 					<AliasesGroup bind:theme {palette} pageHue={hue} />
 				</GroupCard>
-				<GroupCard title="Radius" icon="square-round-corner" bind:open={open.radius}>
+				<GroupCard
+					title={t("dashboard.theme.group.radius")}
+					icon="square-round-corner"
+					bind:open={open.radius}
+				>
 					{#snippet summary()}
 						<span class="hidden min-[900px]:inline">{Object.values(radii).join(" · ")} px</span>
 						<span class="min-[900px]:hidden">{radii.xs}–{radii.xl} px</span>
 					{/snippet}
 					<RadiusGroup bind:radius={theme.radius} />
 				</GroupCard>
-				<GroupCard title="Motion" icon="activity" bind:open={open.motion}>
+				<GroupCard
+					title={t("dashboard.theme.group.motion")}
+					icon="activity"
+					bind:open={open.motion}
+				>
 					{#snippet summary()}
 						{@const d = theme.motion.durations}
-						<span class="hidden min-[900px]:inline">2 curves · {d.fast}/{d.base}/{d.slow} ms</span>
-						<span class="min-[900px]:hidden">2 curves</span>
+						<span class="hidden min-[900px]:inline"
+							>{t("dashboard.theme.curves_ms", {
+								durations: `${d.fast}/${d.base}/${d.slow}`
+							})}</span
+						>
+						<span class="min-[900px]:hidden">{t("dashboard.theme.curves")}</span>
 					{/snippet}
 					<MotionGroup bind:motion={theme.motion} />
 				</GroupCard>
@@ -252,7 +282,7 @@
 					<Preview {theme} bind:hue />
 					{#snippet failed(error)}
 						<p role="alert" class="rounded-xl bg-layer-1 p-4 text-caption text-error">
-							Preview can't render: {(error as Error).message}
+							{t("dashboard.theme.preview_failed", { error: (error as Error).message })}
 						</p>
 					{/snippet}
 				</svelte:boundary>
@@ -262,18 +292,16 @@
 </div>
 
 <Dialog.Root bind:open={importOpen}>
-	<Dialog.Content class="sm:max-w-lg">
+	<Dialog.Content closeLabel={t("common.close")} class="sm:max-w-lg">
 		<form class="flex flex-col gap-4" onsubmit={submitImport}>
 			<Dialog.Header>
-				<Dialog.Title>Import JSON</Dialog.Title>
-				<Dialog.Description
-					>Paste a theme exported with Copy JSON. It replaces the draft.</Dialog.Description
-				>
+				<Dialog.Title>{t("dashboard.theme.import_json")}</Dialog.Title>
+				<Dialog.Description>{t("dashboard.theme.import_text")}</Dialog.Description>
 			</Dialog.Header>
 			<div class="flex flex-col gap-2">
 				<Textarea
 					bind:value={importText}
-					aria-label="Theme JSON"
+					aria-label={t("dashboard.theme.import_field")}
 					aria-invalid={importError ? true : undefined}
 					aria-describedby={importError ? "import-error" : undefined}
 					class="h-48 font-mono text-caption"
@@ -284,8 +312,12 @@
 				{/if}
 			</div>
 			<Dialog.Footer>
-				<Button variant="secondary" onclick={() => (importOpen = false)}>Cancel</Button>
-				<Button type="submit" disabled={importText.trim() === ""}>Import</Button>
+				<Button variant="secondary" onclick={() => (importOpen = false)}
+					>{t("common.cancel")}</Button
+				>
+				<Button type="submit" disabled={importText.trim() === ""}
+					>{t("dashboard.theme.import")}</Button
+				>
 			</Dialog.Footer>
 		</form>
 	</Dialog.Content>

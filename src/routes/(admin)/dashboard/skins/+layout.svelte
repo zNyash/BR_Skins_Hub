@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
@@ -36,7 +37,7 @@
 	const chips = $derived(
 		SKIN_FILTERS.map((f) => ({
 			id: f.id,
-			label: f.label,
+			label: t(f.label),
 			count: data.skins.filter(f.test).length
 		}))
 	);
@@ -77,7 +78,7 @@
 					{#if q.value.trim()}
 						<SearchEmpty noun="skins" query={q.value} onclear={() => (q.value = "")} />
 					{:else}
-						<p class="p-4 text-center text-body text-text-muted">No skins yet.</p>
+						<p class="p-4 text-center text-body text-text-muted">{t("dashboard.skins.empty")}</p>
 					{/if}
 				</li>
 			{/each}
@@ -91,15 +92,19 @@
 {#snippet header()}
 	<div class="flex shrink-0 flex-col gap-3">
 		<div class="flex items-center justify-between gap-3">
-			<h1 class="text-page-title">Skins</h1>
+			<h1 class="text-page-title">{t("dashboard.section.skins")}</h1>
 			<Button onclick={openCreator}>
 				<Icon name="plus" />
-				New
+				{t("dashboard.new")}
 			</Button>
 		</div>
-		<SearchToolbar list={listQuery} placeholder="Search skins" total={data.skins.length}>
+		<SearchToolbar
+			list={listQuery}
+			placeholder={t("dashboard.skins.search")}
+			total={data.skins.length}
+		>
 			<FilterChips
-				label="Filter skins"
+				label={t("dashboard.skins.filter")}
 				{chips}
 				value={chipValue(q.value, "is", chipIds)}
 				total={data.skins.length}

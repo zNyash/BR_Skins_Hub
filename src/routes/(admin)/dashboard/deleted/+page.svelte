@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { locale, t } from "$lib/i18n/t.svelte";
+	import type { TKey } from "$lib/i18n/dict";
 	import { toast } from "svelte-sonner";
 	import { invalidate, invalidateAll } from "$app/navigation";
 	import { request } from "$lib/api";
@@ -11,18 +13,19 @@
 	let { data } = $props();
 
 	type Table = "players" | "skins" | "devices";
-	const GROUPS: { table: Table; title: string; icon: string }[] = [
-		{ table: "players", title: "Players", icon: "users" },
-		{ table: "skins", title: "Skins", icon: "palette" },
-		{ table: "devices", title: "Devices", icon: "cpu" }
+	const GROUPS: { table: Table; title: TKey; icon: string }[] = [
+		{ table: "players", title: "dashboard.section.players", icon: "users" },
+		{ table: "skins", title: "dashboard.section.skins", icon: "palette" },
+		{ table: "devices", title: "dashboard.section.devices", icon: "cpu" }
 	];
 
 	const total = $derived(GROUPS.reduce((n, g) => n + data.deleted[g.table].length, 0));
 	// Who deleted it, by name when they have a player page.
 	const nameOf = (osuId: number | null) =>
 		osuId === null
-			? "someone"
-			: (data.players.find((p) => p.osu_id === osuId)?.name ?? `osu! ${osuId}`);
+			? t("dashboard.deleted.someone")
+			: (data.players.find((p) => p.osu_id === osuId)?.name ??
+				t("dashboard.team.osu_id", { id: String(osuId) }));
 
 	let busy = $state<string | null>(null);
 
@@ -32,7 +35,7 @@
 			await request("/api/deleted/restore", { method: "POST", body: { table, id } });
 			// Restored items come back in every list, so everything reloads.
 			await invalidateAll();
-			toast.success(`${name} is back`);
+			toast.success(t("dashboard.deleted.restored", { name }));
 		} catch (e) {
 			toast.error((e as Error).message);
 		} finally {
@@ -42,11 +45,10 @@
 
 	async function purge(table: Table, id: string, name: string) {
 		const ok = await askConfirm({
-			title: `Delete ${name} for good?`,
-			description:
-				"It's gone from the database, and its files go to the trash. This can't be undone.",
-			confirmLabel: "Delete for good",
-			cancelLabel: "Keep it",
+			title: t("dashboard.deleted.purge_title", { name }),
+			description: t("dashboard.deleted.purge_text"),
+			confirmLabel: t("dashboard.deleted.purge"),
+			cancelLabel: t("dashboard.deleted.keep"),
 			destructive: true
 		});
 		if (!ok) return;
@@ -54,7 +56,7 @@
 		try {
 			await request(`/api/deleted/${table}/${id}`, { method: "DELETE" });
 			await invalidate("app:deleted");
-			toast.success(`${name} was deleted for good`);
+			toast.success(t("dashboard.deleted.purged", { name }));
 		} catch (e) {
 			toast.error((e as Error).message);
 		} finally {
@@ -65,26 +67,28 @@
 
 <div class="h-full overflow-y-auto p-4 md:p-6">
 	<div class="mx-auto flex max-w-3xl flex-col gap-6">
-		<h1 class="text-page-title">Deleted</h1>
+		<h1 class="text-page-title">{t("dashboard.section.deleted")}</h1>
 		<p class="text-body text-text-muted">
-			Only you see these. Anyone who deleted them sees them as gone. Restore brings back everything
-			as it was.
+			{t("dashboard.deleted.intro")}
 		</p>
 
 		{#if total === 0}
-			<EmptyState icon="trash-2" title="Nothing deleted" />
+			<EmptyState icon="trash-2" title={t("dashboard.deleted.empty")} />
 		{/if}
 		{#each GROUPS as group (group.table)}
 			{@const items = data.deleted[group.table]}
 			{#if items.length > 0}
-				<Card title={group.title} icon={group.icon} level={2}>
+				<Card title={t(group.title)} icon={group.icon} level={2}>
 					<ul class="flex flex-col gap-2">
 						{#each items as item (item._id)}
 							<li class="flex flex-wrap items-center gap-3 rounded-md bg-layer-2 p-3">
 								<div class="flex min-w-0 flex-1 flex-col">
 									<span class="truncate text-body-strong">{item.name}</span>
 									<span class="text-caption text-text-muted">
-										Deleted by {nameOf(item.deleted_by)} · {timeAgo(item.deleted_at, Date.now())}
+										{t("dashboard.deleted.by", {
+											name: nameOf(item.deleted_by),
+											ago: timeAgo(item.deleted_at, Date.now(), locale(), t("common.just_now"))
+										})}
 									</span>
 								</div>
 								<Button
@@ -92,7 +96,7 @@
 									disabled={busy === item._id}
 									onclick={() => restore(group.table, item._id, item.name)}
 								>
-									Restore
+									{t("dashboard.deleted.restore")}
 								</Button>
 								<Button
 									size="sm"
@@ -101,7 +105,7 @@
 									disabled={busy === item._id}
 									onclick={() => purge(group.table, item._id, item.name)}
 								>
-									Delete for good
+									{t("dashboard.deleted.purge")}
 								</Button>
 							</li>
 						{/each}

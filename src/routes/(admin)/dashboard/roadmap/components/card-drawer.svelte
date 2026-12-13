@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { STAGE_LABELS } from "../stage-labels";
+	import { intlLocale } from "$lib/i18n/core";
+	import { locale, t } from "$lib/i18n/t.svelte";
 	import { onDestroy, onMount, untrack } from "svelte";
 	import { formatDay } from "@brskins/ui/dates";
 	import { Icon } from "@brskins/ui/icon";
@@ -23,13 +26,6 @@
 	import type { BoardDrag } from "../board-drag.svelte";
 	import type { CardPatch, RoadmapBoard } from "../board.svelte";
 
-	const STAGE_LABEL: Record<Stage, string> = {
-		ideas: "Ideas",
-		backlog: "Backlog",
-		planning: "Planning",
-		building: "Building",
-		shipped: "Shipped"
-	};
 	const label = "text-label text-text-muted";
 
 	let {
@@ -148,7 +144,7 @@
 	}
 
 	const titleOf = (needId: string) =>
-		board.cards.find((c) => c._id === needId)?.title ?? "Deleted card";
+		board.cards.find((c) => c._id === needId)?.title ?? t("dashboard.roadmap.deleted_card");
 	const shippedTop = (needId: string) => {
 		const need = board.cards.find((c) => c._id === needId);
 		return need ? topOf(board.cards, needId).stage === "shipped" : true;
@@ -164,16 +160,21 @@
 					class="flex items-center gap-1 rounded-sm hover:text-text"
 					onclick={() => onOpen(parent._id)}
 				>
-					<Icon name="chevron-left" class="size-4" />Inside {parent.title}
+					<Icon name="chevron-left" class="size-4" />{t("dashboard.roadmap.inside_of", {
+						title: parent.title
+					})}
 				</button>
 			{:else}
 				<Select.Root type="single" value={c.stage} onValueChange={(v) => setStage(v as Stage)}>
-					<Select.Trigger class="h-8 bg-layer-2 hover:bg-layer-3" aria-label="Stage">
-						{STAGE_LABEL[c.stage]}
+					<Select.Trigger
+						class="h-8 bg-layer-2 hover:bg-layer-3"
+						aria-label={t("dashboard.roadmap.stage")}
+					>
+						{t(STAGE_LABELS[c.stage])}
 					</Select.Trigger>
 					<Select.Content>
 						{#each STAGES as stage (stage)}
-							<Select.Item value={stage} label={STAGE_LABEL[stage]} />
+							<Select.Item value={stage} label={t(STAGE_LABELS[stage])} />
 						{/each}
 					</Select.Content>
 				</Select.Root>
@@ -183,19 +184,29 @@
 				value={c.size ?? ""}
 				onValueChange={(v) => save({ size: (v || null) as Size | null })}
 			>
-				<Select.Trigger class="h-8 bg-layer-2 hover:bg-layer-3" aria-label="Size">
-					{c.size ? `Size ${c.size}` : "No size"}
+				<Select.Trigger
+					class="h-8 bg-layer-2 hover:bg-layer-3"
+					aria-label={t("dashboard.roadmap.size")}
+				>
+					{c.size
+						? t("dashboard.roadmap.size_value", { size: c.size })
+						: t("dashboard.roadmap.no_size")}
 				</Select.Trigger>
 				<Select.Content>
-					<Select.Item value="" label="No size" />
+					<Select.Item value="" label={t("dashboard.roadmap.no_size")} />
 					{#each SIZES as size (size)}
 						<Select.Item value={size} label={size} />
 					{/each}
 				</Select.Content>
 			</Select.Root>
 			<span class="tabular-nums">
-				{#if c.created_at}Added {formatDay(c.created_at)}{/if}
-				{#if c.shipped_at}· shipped {formatDay(c.shipped_at)}{/if}
+				{#if c.created_at}{t("dashboard.roadmap.added", {
+						date: formatDay(c.created_at, intlLocale(locale()))
+					})}{/if}
+				{#if c.shipped_at}
+					{t("dashboard.roadmap.shipped_on", {
+						date: formatDay(c.shipped_at, intlLocale(locale()))
+					})}{/if}
 			</span>
 		</div>
 
@@ -204,7 +215,7 @@
 			<textarea
 				bind:value={text.title}
 				rows="1"
-				aria-label="Title"
+				aria-label={t("dashboard.roadmap.card_title")}
 				class="field-sizing-content resize-none rounded-md bg-transparent px-2 py-1 text-section-title outline-none hover:bg-layer-2 focus:bg-layer-2"
 				{...field("title")}
 				onkeydown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())}
@@ -212,11 +223,11 @@
 		</div>
 
 		<label class="flex flex-col gap-1">
-			<span class={label}>Summary</span>
+			<span class={label}>{t("dashboard.roadmap.summary")}</span>
 			<Textarea
 				bind:value={text.summary}
 				rows={2}
-				placeholder="One or two lines, shown on the card"
+				placeholder={t("dashboard.roadmap.summary_placeholder")}
 				class="field-sizing-content min-h-16"
 				{...field("summary")}
 			/>
@@ -224,22 +235,22 @@
 
 		<div class="grid grid-cols-[1fr_1fr_96px] gap-2">
 			<label class="flex min-w-0 flex-col gap-1">
-				<span class={label}>Spec</span>
+				<span class={label}>{t("dashboard.roadmap.spec")}</span>
 				<Input bind:value={text.spec} placeholder="docs/…" {...field("spec")} />
 			</label>
 			<label class="flex min-w-0 flex-col gap-1">
-				<span class={label}>Plan</span>
+				<span class={label}>{t("dashboard.roadmap.plan")}</span>
 				<Input bind:value={text.plan} placeholder="docs/…" {...field("plan")} />
 			</label>
 			<label class="flex min-w-0 flex-col gap-1">
-				<span class={label}>PR</span>
+				<span class={label}>{t("dashboard.roadmap.pr")}</span>
 				<Input bind:value={text.pr} placeholder="#" inputmode="numeric" {...field("pr")} />
 			</label>
 		</div>
 
 		{#if !c.parent_id}
 			<div class="flex flex-col gap-1">
-				<span class={label}>Needs</span>
+				<span class={label}>{t("dashboard.roadmap.needs_label")}</span>
 				<div class="flex flex-wrap items-center gap-1">
 					{#each c.needs ?? [] as need (need)}
 						<span
@@ -251,7 +262,7 @@
 							{titleOf(need)}
 							<button
 								type="button"
-								aria-label="Stop waiting on {titleOf(need)}"
+								aria-label={t("dashboard.roadmap.stop_waiting", { title: titleOf(need) })}
 								class="rounded-xs p-0.5 hover:bg-layer-3"
 								onclick={() => save({ needs: (c.needs ?? []).filter((n) => n !== need) })}
 							>
@@ -267,9 +278,9 @@
 						>
 							<Select.Trigger
 								class="h-7 bg-layer-2 text-caption hover:bg-layer-3"
-								aria-label="Add a card this waits on"
+								aria-label={t("dashboard.roadmap.add_need")}
 							>
-								<Icon name="plus" class="size-3" />Waits on…
+								<Icon name="plus" class="size-3" />{t("dashboard.roadmap.waits_on_menu")}
 							</Select.Trigger>
 							<Select.Content>
 								{#each needOptions as option (option._id)}
@@ -284,18 +295,18 @@
 
 		<div class="flex flex-col gap-1">
 			<span class={label}>
-				Inside{#if counts && counts.total}<span class="tabular-nums">
-						· {counts.done}/{counts.total} done</span
+				{t("dashboard.roadmap.inside")}{#if counts && counts.total}<span class="tabular-nums">
+						{t("dashboard.roadmap.done_count", { done: counts.done, total: counts.total })}</span
 					>{/if}
 			</span>
 			<InsideList {board} {drag} parent={c} items={children} {onOpen} />
 		</div>
 
 		<label class="flex flex-col gap-1">
-			<span class={label}>Notes</span>
+			<span class={label}>{t("dashboard.roadmap.notes")}</span>
 			<Textarea
 				bind:value={text.notes}
-				placeholder="Files, decisions, what done looks like"
+				placeholder={t("dashboard.roadmap.notes_placeholder")}
 				class="field-sizing-content min-h-32"
 				{...field("notes")}
 			/>
@@ -305,7 +316,7 @@
 
 {#if layout.isDesktop}
 	<Sheet.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
-		<Sheet.Content side="right" class="gap-0 pt-4">
+		<Sheet.Content closeLabel={t("common.close")} side="right" class="gap-0 pt-4">
 			{#if card}
 				<Sheet.Title class="sr-only">{card.title}</Sheet.Title>
 				{@render body(card)}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getDevicesList } from "../context";
@@ -8,11 +9,11 @@
 </script>
 
 <div class="flex h-full items-center justify-center rounded-xl bg-layer-1">
-	<EmptyState icon="cpu" title="Select a device">
+	<EmptyState icon="cpu" title={t("dashboard.devices.select")}>
 		{#snippet action()}
 			<Button onclick={ctx.openCreator}>
 				<Icon name="plus" />
-				New
+				{t("dashboard.new")}
 			</Button>
 		{/snippet}
 	</EmptyState>

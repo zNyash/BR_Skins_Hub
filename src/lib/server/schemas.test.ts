@@ -221,7 +221,7 @@ describe("deviceType", () => {
 		expect(v.safeParse(deviceType, "mouse").success).toBe(true);
 		const result = v.safeParse(deviceType, "pen");
 		expect(result.success).toBe(false);
-		expect(result.issues?.[0].message).toBe("must be tablet, keyboard, mouse or monitor");
+		expect(result.issues?.[0].message).toBe("must be one of: tablet, keyboard, mouse, monitor");
 	});
 });
 

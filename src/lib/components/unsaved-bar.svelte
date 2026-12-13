@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Progress } from "@brskins/ui/primitives/progress";
@@ -59,7 +60,9 @@
 			{@const status = unsaved.status}
 			<div class="flex min-w-0 flex-1 flex-col gap-2">
 				<div class="flex items-center gap-2 text-body">
-					<span class="truncate">{status?.label ?? "Saving"}…</span>
+					<span class="truncate"
+						>{status ? t(status.label, status.params) : t("profile.unsaved.saving")}…</span
+					>
 					{#if status?.percent != null}
 						<span class="ml-auto text-text-muted tabular-nums">{status.percent}%</span>
 					{/if}
@@ -69,15 +72,17 @@
 				{/if}
 			</div>
 		{:else}
-			<p class="flex-1 text-body">Careful — you have unsaved changes!</p>
+			<p class="flex-1 text-body">{t("profile.unsaved.message")}</p>
 		{/if}
-		<Button variant="ghost" disabled={unsaved.saving} onclick={() => unsaved.reset()}>Reset</Button>
+		<Button variant="ghost" disabled={unsaved.saving} onclick={() => unsaved.reset()}>
+			{t("profile.unsaved.reset")}
+		</Button>
 		<Button disabled={unsaved.saving} onclick={() => unsaved.save()}>
 			{#if unsaved.saving}
 				<Icon name="loader-circle" class="animate-spin" />
-				Saving
+				{t("profile.unsaved.saving")}
 			{:else}
-				Save changes
+				{t("profile.unsaved.save")}
 			{/if}
 		</Button>
 	</div>

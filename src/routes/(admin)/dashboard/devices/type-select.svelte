@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { DEVICE_TYPES, type DeviceType } from "$convex/validators";
 	import { cn } from "@brskins/ui/utils";
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
@@ -20,14 +21,14 @@
 	>
 		<span class="flex items-center gap-2">
 			<Icon name={DEVICE_ICONS[value]} class="size-4" />
-			{DEVICE_LABELS[value].one}
+			{t(DEVICE_LABELS[value].one)}
 		</span>
 	</Select.Trigger>
 	<Select.Content>
 		{#each DEVICE_TYPES as type (type)}
 			<Select.Item value={type}>
 				<Icon name={DEVICE_ICONS[type]} class="size-4" />
-				{DEVICE_LABELS[type].one}
+				{t(DEVICE_LABELS[type].one)}
 			</Select.Item>
 		{/each}
 	</Select.Content>

@@ -3,6 +3,11 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 
+	let {
+		confirmLabel = "Confirm",
+		cancelLabel = "Cancel"
+	}: { confirmLabel?: string; cancelLabel?: string } = $props();
+
 	const pending = $derived(confirmState.pending);
 </script>
 
@@ -25,13 +30,13 @@
 			</Dialog.Header>
 			<Dialog.Footer>
 				<Button variant="secondary" onclick={() => answerConfirm(false)}>
-					{pending.cancelLabel ?? "Cancel"}
+					{pending.cancelLabel ?? cancelLabel}
 				</Button>
 				<Button
 					variant={pending.destructive ? "destructive" : "default"}
 					onclick={() => answerConfirm(true)}
 				>
-					{pending.confirmLabel ?? "Confirm"}
+					{pending.confirmLabel ?? confirmLabel}
 				</Button>
 			</Dialog.Footer>
 		</Dialog.Content>

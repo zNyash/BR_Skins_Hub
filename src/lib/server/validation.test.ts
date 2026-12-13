@@ -1,8 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { isHttpError } from "@sveltejs/kit";
 import * as v from "valibot";
+import { mergeDictionary } from "$lib/i18n/core";
 import { hue, httpUrl, tags, trimmedString } from "./schemas";
 import { parseBody } from "./validation";
+
+// Outside a request the messages are English; a test can put the request in Portuguese.
+const request = vi.hoisted(() => ({ event: null as { locals: Partial<App.Locals> } | null }));
+vi.mock("$app/server", () => ({
+	getRequestEvent: () => {
+		if (!request.event) throw new Error("no request");
+		return request.event;
+	}
+}));
 
 const post = (body: string) => new Request("http://localhost", { method: "POST", body });
 
@@ -17,6 +27,8 @@ async function rejection(promise: Promise<unknown>) {
 }
 
 describe("parseBody", () => {
+	afterEach(() => (request.event = null));
+
 	it("rejects a body that isn't JSON", async () => {
 		expect(await rejection(parseBody(post("{"), v.object({})))).toEqual({
 			status: 400,
@@ -36,6 +48,15 @@ describe("parseBody", () => {
 		const schema = v.object({ name: trimmedString });
 		const body = await parseBody(post('{"name":" a ","_id":"x","download_count":9}'), schema);
 		expect(body).toEqual({ name: "a" });
+	});
+
+	it("words the problem in the visitor's language", async () => {
+		request.event = { locals: { locale: "pt", dict: mergeDictionary("pt", []) } };
+		const schema = v.object({ download_url: httpUrl });
+		expect(await rejection(parseBody(post('{"download_url":"nope"}'), schema))).toEqual({
+			status: 400,
+			message: "download_url precisa ser uma URL válida"
+		});
 	});
 
 	it("reports a missing required field", async () => {

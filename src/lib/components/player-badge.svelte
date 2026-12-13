@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Role } from "$convex/lib/roles";
 	import { BADGES, STAFF, tierLabel, type PlayerBadge } from "$lib/badges";
+	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
 	import { cn } from "@brskins/ui/utils";
@@ -12,7 +13,8 @@
 
 	const info = $derived("staff" in badge ? { ...STAFF[badge.staff], hue: null } : BADGES[badge.id]);
 	const tier = $derived("staff" in badge ? "" : tierLabel(badge.tier));
-	const name = $derived(tier ? `${info.label} ${tier}` : info.label);
+	const label = $derived(t(info.labelKey));
+	const name = $derived(tier ? `${label} ${tier}` : label);
 	// Earned badges wear their own hue; staff stays neutral, apart from them.
 	const style = $derived(
 		info.hue === null
@@ -45,6 +47,6 @@
 			</button>
 		{/snippet}
 		<p class="text-body-strong">{name}</p>
-		<p class="text-caption text-text-muted">{info.description}</p>
+		<p class="text-caption text-text-muted">{t(info.descriptionKey)}</p>
 	</Popover>
 {/if}

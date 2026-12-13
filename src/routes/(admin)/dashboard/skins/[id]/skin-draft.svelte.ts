@@ -1,5 +1,6 @@
 import { invalidate } from "$app/navigation";
 import { request } from "$lib/api";
+import { t } from "$lib/i18n/t.svelte";
 import { uploadOsk, type OskStatus } from "$lib/osk/drive-upload";
 import type { SkinWithPlayers } from "$lib/types";
 import { createDraft, type Report } from "$lib/unsaved/draft.svelte";
@@ -45,15 +46,15 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 	async function uploadPendingImages(draft: SkinDraft, report: Report): Promise<string[]> {
 		const files = draft.images.flatMap((item) => (item.kind === "file" ? [item.file] : []));
 		if (files.length === 0) return resolveImageUrls(draft.images, []);
-		report({ label: "Uploading images", percent: 0 });
-		onProgress = (percent) => report({ label: "Uploading images", percent });
+		report({ label: "dashboard.upload.images", percent: 0 });
+		onProgress = (percent) => report({ label: "dashboard.upload.images", percent });
 		let uploaded;
 		try {
 			uploaded = await startUpload(files);
 		} finally {
 			onProgress = null;
 		}
-		if (!uploaded) throw new Error("Image upload failed");
+		if (!uploaded) throw new Error(t("dashboard.upload.images_failed"));
 		const urls = resolveImageUrls(
 			draft.images,
 			uploaded.map((file) => file.ufsUrl)
@@ -67,18 +68,20 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 	const editor = createDraft<SkinDraft>({
 		loaded: () => snapshotFromSkin(skin()),
 		isChanged: draftChanged,
-		problem: draftError,
+		problem: (draft) => draftError(draft, t),
 		send: async (draft, _base, report) => {
 			await uploadPendingOsk(draft, report);
 			const preview_images = await uploadPendingImages(draft, report);
-			report({ label: "Saving", percent: null });
+			report({ label: "profile.unsaved.saving", percent: null });
 			await request(`/api/skins/${skin()._id}`, {
 				method: "PATCH",
 				body: skinBody($state.snapshot(draft) as SkinDraft, preview_images)
 			});
 		},
 		reload: () => Promise.all([invalidate("app:skins"), invalidate("app:players")]),
-		savedMessage: "Skin saved",
+		get savedMessage() {
+			return t("dashboard.skins.saved");
+		},
 		release: (draft) => revokePreviews(draft.images)
 	});
 

@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { applyQuery } from "./apply";
 import { parseQuery } from "./parse";
 import type { ListConfig } from "./types";
+import type { TKey } from "$lib/i18n/dict";
+
+// Plain words stand in for keys: a missing key reads as itself.
+const k = (text: string) => text as TKey;
 
 type Item = {
 	name: string;
@@ -16,7 +20,7 @@ type Ctx = { hidden: Set<string> };
 
 const day = (m: number, d: number) => new Date(2026, m - 1, d, 12).getTime();
 
-const card = { description: "", example: "" };
+const card = { description: k(""), example: "" };
 const config: ListConfig<Item, Ctx> = {
 	keys: ["name", "previous_usernames"],
 	fields: [
@@ -33,7 +37,7 @@ const config: ListConfig<Item, Ctx> = {
 		{
 			key: "is",
 			kind: "enum",
-			values: [{ value: "hidden", label: "Hidden", test: (i, ctx) => ctx.hidden.has(i.name) }],
+			values: [{ value: "hidden", label: k("Hidden"), test: (i, ctx) => ctx.hidden.has(i.name) }],
 			...card
 		},
 		{
@@ -42,18 +46,23 @@ const config: ListConfig<Item, Ctx> = {
 			things: [
 				{
 					value: "tags",
-					label: "Tags",
+					label: k("Tags"),
 					test: (i) => i.tags.length > 0,
-					kinds: [{ value: "std", label: "std", test: (i) => i.tags.includes("std") }]
+					kinds: [{ value: "std", label: k("std"), test: (i) => i.tags.includes("std") }]
 				},
-				{ value: "players", label: "Players", test: (i) => i.players > 0, count: (i) => i.players }
+				{
+					value: "players",
+					label: k("Players"),
+					test: (i) => i.players > 0,
+					count: (i) => i.players
+				}
 			],
 			...card
 		}
 	],
 	sorts: [
-		{ key: "name", label: "Name", dir: "asc", compare: (a, b) => a.name.localeCompare(b.name) },
-		{ key: "updated", label: "Updated", dir: "desc", compare: (a, b) => a.updated - b.updated }
+		{ key: "name", label: k("Name"), dir: "asc", compare: (a, b) => a.name.localeCompare(b.name) },
+		{ key: "updated", label: k("Updated"), dir: "desc", compare: (a, b) => a.updated - b.updated }
 	],
 	defaultSort: "name"
 };

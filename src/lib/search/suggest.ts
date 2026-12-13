@@ -1,5 +1,11 @@
+import { english } from "$lib/i18n/english";
 import { tokenAt } from "./parse";
-import type { Dir, ListConfig, Sort } from "./types";
+import type { Dir, ListConfig, Sort, Text, Translate } from "./types";
+
+/** A config's `Text` in the visitor's language. */
+export function say(t: Translate, text: Text): string {
+	return typeof text === "string" ? t(text) : t(text.key, text.params);
+}
 
 /**
  * A row in the search panel. A card inserts `insert` in place of the token under the caret, then
@@ -20,16 +26,17 @@ export type Suggestion =
 
 const MAX_VALUES = 8;
 
-const NUMBER_HINT: Suggestion = { kind: "hint", label: "A number", examples: ["100", "5"] };
-const DATE_HINT: Suggestion = {
+const numberHint = (t: Translate): Suggestion => ({
 	kind: "hint",
-	label: "A date: a year, month or day",
-	examples: ["2026", "2026-10", "2026-10-05"]
-};
+	label: t("public.search.number_hint"),
+	examples: ["100", "5"]
+});
 
-function sortCaption<T>(s: Sort<T>, dir: Dir, isDefault: boolean): string {
-	const word = s.words?.[dir] ?? (dir === "asc" ? "ascending" : "descending");
-	return isDefault ? `${word} · default` : word;
+function sortCaption<T>(t: Translate, s: Sort<T>, dir: Dir, isDefault: boolean): string {
+	const word = s.words
+		? say(t, s.words[dir])
+		: t(dir === "asc" ? "public.search.ascending" : "public.search.descending");
+	return isDefault ? t("public.search.default_sort", { order: word }) : word;
 }
 
 function quote(value: string): string {
@@ -53,7 +60,8 @@ export function suggest<T, C>(
 	text: string,
 	caret: number,
 	config: ListConfig<T, C>,
-	items: readonly T[]
+	items: readonly T[],
+	t: Translate = english
 ): Suggestion[] {
 	const at = tokenAt(text, caret);
 	const neg = /^[-!]/.test(at.raw) ? at.raw[0] : "";
@@ -68,7 +76,7 @@ export function suggest<T, C>(
 			out.push({
 				kind: "card",
 				label: "sort:",
-				description: "Order the list",
+				description: t("public.search.sort_description"),
 				example: `sort:${other.key}`,
 				insert: "sort:"
 			});
@@ -78,7 +86,7 @@ export function suggest<T, C>(
 			out.push({
 				kind: "card",
 				label: `${f.key}:`,
-				description: f.description,
+				description: say(t, f.description),
 				example: f.example,
 				insert: `${neg}${f.key}:`
 			});
@@ -91,14 +99,22 @@ export function suggest<T, C>(
 
 	// A text value is literal, so a `(` in it is part of the value, not the start of an argument.
 	if (at.part === "arg" && field?.kind !== "text") {
-		if (field?.kind === "date") return [DATE_HINT];
-		if (field?.kind === "number") return [NUMBER_HINT];
+		if (field?.kind === "date") {
+			return [
+				{
+					kind: "hint",
+					label: t("public.search.date_hint"),
+					examples: ["2026", "2026-10", "2026-10-05"]
+				}
+			];
+		}
+		if (field?.kind === "number") return [numberHint(t)];
 		if (field?.kind === "has") {
 			const thing = raw
 				.slice(raw.indexOf(":") + 1)
 				.split(/[:(]/)[0]
 				.toLowerCase();
-			return field.things.find((t) => t.value === thing)?.count ? [NUMBER_HINT] : [];
+			return field.things.find((h) => h.value === thing)?.count ? [numberHint(t)] : [];
 		}
 		return [];
 	}
@@ -118,14 +134,14 @@ export function suggest<T, C>(
 			out.push({
 				kind: "card",
 				label: s.key,
-				description: sortCaption(s, s.dir, s.key === config.defaultSort),
+				description: sortCaption(t, s, s.dir, s.key === config.defaultSort),
 				insert: `sort:${s.key}`,
 				final: true
 			});
 			out.push({
 				kind: "card",
 				label: `${s.key}-${opposite}`,
-				description: sortCaption(s, opposite, false),
+				description: sortCaption(t, s, opposite, false),
 				insert: `sort:${s.key}-${opposite}`,
 				final: true
 			});
@@ -139,43 +155,43 @@ export function suggest<T, C>(
 		// swap it for a word card.
 		return [
 			...[
-				wordCard(prefix, "before", "Before this date", `${field.key}:before(2026-10)`),
-				wordCard(prefix, "after", "After this date", `${field.key}:after(2026-10)`)
+				wordCard(prefix, "before", t("public.search.before"), `${field.key}:before(2026-10)`),
+				wordCard(prefix, "after", t("public.search.after"), `${field.key}:after(2026-10)`)
 			].filter((c) => c.label.startsWith(value)),
 			{
 				kind: "hint",
-				label: "Or a date: a year, month or day",
+				label: t("public.search.or_date_hint"),
 				examples: ["2026-10", "2026-10-05"]
 			}
 		];
 	}
 	if (field.kind === "number") {
 		return [
-			wordCard(prefix, "over", "More than this", `${field.key}:over(100)`),
-			wordCard(prefix, "under", "Fewer than this", `${field.key}:under(10)`)
+			wordCard(prefix, "over", t("public.search.over"), `${field.key}:over(100)`),
+			wordCard(prefix, "under", t("public.search.under"), `${field.key}:under(10)`)
 		].filter((c) => c.label.startsWith(value));
 	}
 	if (field.kind === "has") {
 		const [thingKey, kindKey] = value.split(":");
 		if (kindKey === undefined) {
 			return field.things
-				.filter((t) => t.value.startsWith(thingKey))
-				.map((t) => ({
+				.filter((h) => h.value.startsWith(thingKey))
+				.map((h) => ({
 					kind: "card",
-					label: t.value,
-					description: t.label,
-					insert: `${prefix}${t.value}`,
+					label: h.value,
+					description: say(t, h.label),
+					insert: `${prefix}${h.value}`,
 					// Things with kinds or a count lead on, so no space after them.
-					final: !t.kinds && !t.count
+					final: !h.kinds && !h.count
 				}));
 		}
-		const thing = field.things.find((t) => t.value === thingKey);
+		const thing = field.things.find((h) => h.value === thingKey);
 		return (thing?.kinds ?? [])
 			.filter((k) => k.value.startsWith(kindKey))
 			.map((k) => ({
 				kind: "card",
 				label: k.value,
-				description: k.label,
+				description: say(t, k.label),
 				insert: `${prefix}${thing!.value}:${k.value}`,
 				final: true
 			}));
@@ -186,7 +202,7 @@ export function suggest<T, C>(
 			.map((v) => ({
 				kind: "card",
 				label: v.value,
-				description: v.label,
+				description: say(t, v.label),
 				insert: `${prefix}${v.value}`,
 				final: true
 			}));

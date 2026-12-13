@@ -7,6 +7,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import { expoOut } from "svelte/easing";
 	import type { TransitionConfig } from "svelte/transition";
+	import { t } from "$lib/i18n/t.svelte";
 	import { humanize, type OtdFilter } from "../otd";
 	import { KNOWN_FILTERS, knownFilter, type KnownFilter } from "$lib/setup/known-filters";
 
@@ -40,7 +41,8 @@
 	let openIndex = $state<number | null>(null);
 
 	const nameOf = (f: OtdFilter) => knownFilter(f.path)?.name ?? (f.path ? humanize(f.path) : "");
-	const valueText = (v: string) => (v === "true" ? "On" : v === "false" ? "Off" : v);
+	const valueText = (v: string) =>
+		v === "true" ? t("public.setup.on") : v === "false" ? t("public.setup.off") : v;
 
 	function summary(f: OtdFilter): string {
 		const known = knownFilter(f.path);
@@ -51,7 +53,7 @@
 				const label = field?.label ?? humanize(s.property);
 				return `${label} ${valueText(s.value)}${field?.unit ? ` ${field.unit}` : ""}`;
 			});
-		if (!parts.length) return "No settings";
+		if (!parts.length) return t("public.setup.no_settings");
 		return parts.slice(0, 3).join(" · ") + (parts.length > 3 ? ` · +${parts.length - 3}` : "");
 	}
 
@@ -82,7 +84,7 @@
 		<p
 			class="rounded-md border border-dashed border-layer-4 px-3 py-4 text-center text-body text-text-muted"
 		>
-			No filters. Most players use one smoothing filter, or none.
+			{t("profile.filters.empty")}
 		</p>
 	{/if}
 
@@ -106,7 +108,7 @@
 				>
 					<span class="flex min-w-0 flex-1 flex-col">
 						<span class="truncate text-body-strong">
-							{nameOf(filter) || "Untitled filter"}
+							{nameOf(filter) || t("profile.filters.untitled")}
 						</span>
 						<span aria-hidden={open} class="summary-fold">
 							<!-- The padding sits inside the folding box, so the fold closes to 0px. -->
@@ -122,7 +124,9 @@
 				<Button
 					variant="ghost"
 					size="icon-sm"
-					aria-label="Remove {nameOf(filter) || 'filter'}"
+					aria-label={nameOf(filter)
+						? t("profile.filters.remove", { name: nameOf(filter) })
+						: t("profile.filters.remove_untitled")}
 					onclick={() => remove(i)}
 				>
 					<Icon name="trash-2" class="size-4" />
@@ -133,7 +137,7 @@
 				<div>
 					<div class="filter-body flex flex-col gap-3 px-3 pt-1 pb-3">
 						{#if known}
-							<p class="text-caption text-text-muted">{known.blurb}</p>
+							<p class="text-caption text-text-muted">{t(known.blurb)}</p>
 							<div class="grid grid-cols-2 gap-3 @lg:grid-cols-3">
 								{#each filter.settings as setting (setting.property)}
 									{@const field = known.fields.find((k) => k.property === setting.property)}
@@ -169,10 +173,10 @@
 							</div>
 						{:else}
 							<div class="flex flex-col gap-2">
-								<label for="f{i}-name" class="text-label">Filter name</label>
+								<label for="f{i}-name" class="text-label">{t("profile.filters.name")}</label>
 								<Input
 									id="f{i}-name"
-									placeholder="e.g. Radial Follow"
+									placeholder={t("profile.filters.name_placeholder")}
 									maxlength={100}
 									class="bg-layer-1"
 									bind:value={filter.path}
@@ -180,19 +184,19 @@
 							</div>
 							<div class="flex flex-col gap-2">
 								<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
-									<span class="text-label">Setting</span>
-									<span class="text-label">Value</span>
+									<span class="text-label">{t("profile.filters.setting")}</span>
+									<span class="text-label">{t("profile.filters.value")}</span>
 									<span class="w-8"></span>
 									{#each filter.settings as setting, j (j)}
 										<Input
-											aria-label="Setting {j + 1} name"
+											aria-label={t("profile.filters.setting_name", { n: j + 1 })}
 											placeholder="Latency"
 											maxlength={60}
 											class="bg-layer-1"
 											bind:value={setting.property}
 										/>
 										<Input
-											aria-label="Setting {j + 1} value"
+											aria-label={t("profile.filters.setting_value", { n: j + 1 })}
 											placeholder="2"
 											maxlength={60}
 											class="bg-layer-1"
@@ -202,7 +206,7 @@
 											variant="ghost"
 											size="icon-sm"
 											class="self-center"
-											aria-label="Remove setting {j + 1}"
+											aria-label={t("profile.filters.setting_remove", { n: j + 1 })}
 											onclick={() => filter.settings.splice(j, 1)}
 										>
 											<Icon name="x" class="size-4" />
@@ -216,7 +220,7 @@
 									onclick={() => filter.settings.push({ property: "", value: "" })}
 								>
 									<Icon name="plus" class="size-4" />
-									Add setting
+									{t("profile.filters.add_setting")}
 								</Button>
 							</div>
 						{/if}
@@ -231,7 +235,7 @@
 			{#snippet child({ props })}
 				<Button {...props} variant="secondary" class="self-start">
 					<Icon name="plus" class="size-4" />
-					Add filter
+					{t("profile.filters.add")}
 				</Button>
 			{/snippet}
 		</DropdownMenu.Trigger>
@@ -240,14 +244,14 @@
 				<DropdownMenu.Item disabled={used.has(k.path)} onSelect={() => addKnown(k)}>
 					<span class="flex min-w-0 flex-col gap-1">
 						<span class="text-body-strong">{k.name}</span>
-						<span class="truncate text-caption text-text-muted">{k.blurb}</span>
+						<span class="truncate text-caption text-text-muted">{t(k.blurb)}</span>
 					</span>
 				</DropdownMenu.Item>
 			{/each}
 			<DropdownMenu.Separator />
 			<DropdownMenu.Item onSelect={addCustom}>
 				<Icon name="pencil-line" class="size-4" />
-				Custom filter
+				{t("profile.filters.custom")}
 			</DropdownMenu.Item>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>

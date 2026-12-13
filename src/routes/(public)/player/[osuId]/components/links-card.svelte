@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { hasBlankLink } from "$lib/links";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor } from "$lib/unsaved/context.svelte";
@@ -15,7 +16,7 @@
 	const links = createDraft<Links>({
 		loaded: () => player.links ?? [],
 		isChanged: (draft, base) => JSON.stringify(draft) !== JSON.stringify(base),
-		problem: (draft) => (hasBlankLink(draft) ? "Fill in or remove the blank link" : null),
+		problem: (draft) => (hasBlankLink(draft) ? t("profile.links.blank") : null),
 		// links_base is what this page loaded: the save fails if someone (an admin) changed the links
 		// since, instead of quietly overwriting their edit.
 		send: (draft) => sendProfile({ links: draft, links_base: player.links ?? [] })
@@ -24,6 +25,6 @@
 	registerEditor(links);
 </script>
 
-<Card title="Links" level={2}>
+<Card title={t("public.profile.links")} level={2}>
 	<LinksEditor bind:links={links.draft} />
 </Card>

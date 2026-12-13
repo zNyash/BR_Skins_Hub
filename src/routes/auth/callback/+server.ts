@@ -33,7 +33,8 @@ export async function GET(event: RequestEvent) {
 
 	await mutateAsServer(api.auth.upsertUser, {
 		osu_id: profile.id,
-		username: profile.username
+		username: profile.username,
+		locale: event.locals.locale
 	});
 
 	// Logging in is a free, fresh osu! profile, so fully sync the player if they have a page.

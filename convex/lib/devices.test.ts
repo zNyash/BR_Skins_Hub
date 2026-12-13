@@ -44,25 +44,26 @@ describe("deviceEditError", () => {
 	it("requires a name", () => {
 		expect(deviceEditError({ name: "  ", type: "mouse" }, null, [])).toEqual({
 			status: 400,
-			message: "Name is required"
+			key: "errors.device.name_required"
 		});
 	});
 
 	it("rejects sizes that aren't positive", () => {
 		expect(deviceEditError({ name: "T", type: "tablet", full_w: 0 }, null, [])).toEqual({
 			status: 400,
-			message: "Width must be a positive number"
+			key: "errors.device.width_positive"
 		});
 		expect(deviceEditError({ name: "T", type: "tablet", full_h: -3 }, null, [])).toEqual({
 			status: 400,
-			message: "Height must be a positive number"
+			key: "errors.device.height_positive"
 		});
 	});
 
 	it("rejects a new device whose name differs only in case and spacing", () => {
 		expect(deviceEditError({ name: "wacom ctl-472 ", type: "tablet" }, null, [ctl])).toEqual({
 			status: 409,
-			message: 'A tablet named "Wacom CTL-472" already exists'
+			key: "errors.device.duplicate_tablet",
+			params: { name: "Wacom CTL-472" }
 		});
 	});
 
@@ -84,7 +85,7 @@ describe("deviceEditError", () => {
 	it("keeps imported tablets as tablets", () => {
 		expect(deviceEditError({ name: ctl.name, type: "mouse" }, ctl, [ctl])).toEqual({
 			status: 409,
-			message: "Imported tablets stay tablets"
+			key: "errors.device.imported_type"
 		});
 	});
 });
@@ -93,7 +94,7 @@ describe("deleteError", () => {
 	it("refuses imported tablets", () => {
 		expect(deleteError(ctl)).toEqual({
 			status: 409,
-			message: "Imported tablets can't be deleted; the next sync would bring them back"
+			key: "errors.device.imported_delete"
 		});
 	});
 

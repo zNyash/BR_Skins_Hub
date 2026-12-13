@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
@@ -41,7 +42,7 @@
 		const ctx = { skinCounts, now: Date.now() };
 		return PLAYER_FILTERS.map((f) => ({
 			id: f.id,
-			label: f.label,
+			label: t(f.label),
 			count: data.players.filter((p) => f.test(p, ctx)).length
 		}));
 	});
@@ -91,7 +92,7 @@
 					{#if q.value.trim()}
 						<SearchEmpty noun="players" query={q.value} onclear={() => (q.value = "")} />
 					{:else}
-						<p class="p-4 text-center text-body text-text-muted">No players yet.</p>
+						<p class="p-4 text-center text-body text-text-muted">{t("dashboard.players.empty")}</p>
 					{/if}
 				</li>
 			{/each}
@@ -105,15 +106,19 @@
 {#snippet header()}
 	<div class="flex shrink-0 flex-col gap-3">
 		<div class="flex items-center justify-between gap-3">
-			<h1 class="text-page-title">Players</h1>
+			<h1 class="text-page-title">{t("dashboard.section.players")}</h1>
 			<Button onclick={openCreator}>
 				<Icon name="plus" />
-				New
+				{t("dashboard.new")}
 			</Button>
 		</div>
-		<SearchToolbar list={listQuery} placeholder="Search players" total={data.players.length}>
+		<SearchToolbar
+			list={listQuery}
+			placeholder={t("dashboard.players.search")}
+			total={data.players.length}
+		>
 			<FilterChips
-				label="Filter players"
+				label={t("dashboard.players.filter")}
 				{chips}
 				value={chipValue(q.value, "is", chipIds)}
 				total={data.players.length}

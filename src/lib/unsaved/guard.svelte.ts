@@ -19,6 +19,8 @@ export type GuardOptions = {
 	tabSwitchKeepsDrafts: boolean;
 	reload?: () => Promise<unknown>;
 	savedMessage?: string;
+	/** The error toast when a save fails without a message of its own. */
+	failedMessage?: string;
 	/** After a save where every editor succeeded (e.g. the profile switches Edit off). */
 	onSaved?: () => void;
 };
@@ -27,10 +29,11 @@ export type UnsavedGuard = ReturnType<typeof createUnsavedGuard>;
 
 const SHAKE_MS = 600;
 
-const message = (reason: unknown) =>
-	reason instanceof Error ? reason.message : "Couldn't save your changes";
-
 export function createUnsavedGuard(options: GuardOptions) {
+	const message = (reason: unknown) =>
+		reason instanceof Error
+			? reason.message
+			: (options.failedMessage ?? "Couldn't save your changes");
 	let editors = $state.raw<Editor[]>([]);
 	let saving = $state(false);
 	let shaking = $state(false);

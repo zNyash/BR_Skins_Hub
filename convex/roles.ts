@@ -1,12 +1,29 @@
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { serverQuery, staffMutation, staffQuery } from "./lib/functions";
+import { isTranslator } from "./lib/translator";
 import { ownerOsuId, roleOf, type Role } from "./lib/roles";
 
 /** The signed-in person's role, for SvelteKit's checks (Convex checks again on every write). */
 export const roleFor = serverQuery({
 	args: { osu_id: v.number() },
 	handler: (ctx, { osu_id }) => roleOf(ctx, osu_id)
+});
+
+/** Role, Translator badge and saved language of the signed-in person, in one call per request. */
+export const viewer = serverQuery({
+	args: { osu_id: v.number() },
+	handler: async (ctx, { osu_id }) => {
+		const [role, translator, user] = await Promise.all([
+			roleOf(ctx, osu_id),
+			isTranslator(ctx, osu_id),
+			ctx.db
+				.query("authUsers")
+				.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
+				.unique()
+		]);
+		return { role, translator, locale: user?.locale ?? null };
+	}
 });
 
 /** Everyone with a role, the Owner included: what the staff badges read. */

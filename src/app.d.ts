@@ -6,6 +6,8 @@ declare global {
 		}
 		interface Locals {
 			user: import("$lib/server/auth").LocalUser | null;
+			locale: import("$lib/i18n/core").Locale;
+			dict: Record<string, string>;
 		}
 		interface PageState {
 			/** The roadmap card whose drawer is open (null: closed), set by shallow routing. */
@@ -15,6 +17,8 @@ declare global {
 		}
 		interface PageData {
 			user: import("$lib/types").AuthUser | null;
+			locale: import("$lib/i18n/core").Locale;
+			dict: Record<string, string>;
 		}
 	}
 }

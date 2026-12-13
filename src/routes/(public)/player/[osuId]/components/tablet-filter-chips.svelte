@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Attachment } from "svelte/attachments";
 	import { visibleChips, type Setup } from "$lib/setup/setup";
+	import { t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
@@ -20,7 +21,7 @@
 	const hidden = $derived(filters.slice(count));
 
 	const settingText = (value: string) =>
-		value === "true" ? "On" : value === "false" ? "Off" : value;
+		value === "true" ? t("public.setup.on") : value === "false" ? t("public.setup.off") : value;
 
 	// Chip widths come from an invisible copy of the row that always shows every chip (plus "+N"),
 	// so chips that are currently collapsed can still be measured.
@@ -69,13 +70,13 @@
 			{/each}
 		</dl>
 	{:else}
-		<p class="text-body text-text-muted">No settings</p>
+		<p class="text-body text-text-muted">{t("public.setup.no_settings")}</p>
 	{/if}
 {/snippet}
 
 {#if filters.length === 0}
 	<div class="flex h-7 items-center">
-		<span class="text-body trim text-text-muted">No filters</span>
+		<span class="text-body trim text-text-muted">{t("public.setup.no_filters")}</span>
 	</div>
 {:else}
 	<!-- No overflow clip on the row: it would cut the chips' popover-trigger outline. Only the
@@ -121,7 +122,7 @@
 						{...props}
 						type="button"
 						class={cn(CHIP, "text-text-muted hover:bg-layer-3")}
-						aria-label="{hidden.length} more filters"
+						aria-label={t("public.setup.more_filters", { count: hidden.length })}
 					>
 						+{hidden.length}
 					</button>

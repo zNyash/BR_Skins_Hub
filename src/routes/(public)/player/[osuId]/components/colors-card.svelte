@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { huePreview } from "$lib/hue-preview.svelte";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor } from "$lib/unsaved/context.svelte";
@@ -30,9 +31,15 @@
 	const preview = (hue: number) => (huePreview.value = hue);
 </script>
 
-<Card title="Colors" level={2}>
-	<HuePicker value={shown} onPreview={preview} onPick={preview} />
+<Card title={t("profile.colors.title")} level={2}>
+	<HuePicker
+		hueLabel={t("common.hue")}
+		hueValueLabel={t("common.hue_value")}
+		value={shown}
+		onPreview={preview}
+		onPick={preview}
+	/>
 	<p class="text-caption text-text-muted">
-		Visitors see your page in this color. Save it from the bar below.
+		{t("profile.colors.hint")}
 	</p>
 </Card>

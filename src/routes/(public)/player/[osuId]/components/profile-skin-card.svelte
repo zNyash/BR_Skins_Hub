@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
+	import { fmtNumber, locale, t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
 	import type { PlayerSkin } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
@@ -42,7 +43,7 @@
 		{#if skin.hidden}
 			<Badge
 				variant="image"
-				title="Hidden from the page"
+				title={t("public.profile.skin_hidden")}
 				class="pointer-events-none absolute right-2 bottom-3"
 			>
 				<Icon name="eye-off" />
@@ -65,26 +66,31 @@
 				{skin.name}
 			</a>
 			{#if skin.main}
-				<Badge class="h-5 shrink-0 rounded-sm"><Icon name="star" />Main</Badge>
+				<Badge class="h-5 shrink-0 rounded-sm"
+					><Icon name="star" />{t("public.profile.skin_main")}</Badge
+				>
 			{/if}
 		</div>
 		<div class="flex items-center gap-3 text-caption text-text-muted">
-			<span class="min-w-0 flex-1 truncate">{skinMeta(skin)}</span>
+			<span class="min-w-0 flex-1 truncate">{skinMeta(skin, locale())}</span>
 			{#if skin.others.length > 0}
 				<span
 					class="relative z-10 flex shrink-0 items-center gap-1 tabular-nums"
-					title={othersTitle(skin.others.map((p) => p.name))}
+					title={othersTitle(
+						skin.others.map((p) => p.name),
+						t
+					)}
 				>
 					<Icon name="users" class="size-4" />+{skin.others.length}
-					<span class="sr-only"
-						>other {skin.others.length === 1 ? "player uses" : "players use"} it</span
-					>
+					<span class="sr-only">
+						{t("public.profile.skin_others", { count: skin.others.length })}
+					</span>
 				</span>
 			{/if}
 			<span class="flex shrink-0 items-center gap-1 tabular-nums">
 				<Icon name="arrow-down-to-line" class="size-4" />
-				{skin.download_count.toLocaleString("en-US")}
-				<span class="sr-only">downloads</span>
+				{fmtNumber(skin.download_count)}
+				<span class="sr-only">{t("public.skin.downloads_suffix")}</span>
 			</span>
 		</div>
 	</div>

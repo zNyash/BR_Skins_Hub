@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
 	import type { ListConfig } from "$lib/search/types";
+	import type { TKey } from "$lib/i18n/dict";
+
+	// Plain words stand in for keys: a missing key reads as itself.
+	const k = (text: string) => text as TKey;
 	import SearchToolbar from "../search-toolbar.svelte";
 
 	type Item = { name: string; hidden: boolean; updated: number; downloads: number; tags: string[] };
@@ -31,33 +35,33 @@
 				key: "updated",
 				kind: "date",
 				get: (i) => i.updated,
-				description: "When it last changed",
+				description: k("When it last changed"),
 				example: "updated:after(2026-10)"
 			},
 			{
 				key: "downloads",
 				kind: "number",
 				get: (i) => i.downloads,
-				description: "How many times it was downloaded",
+				description: k("How many times it was downloaded"),
 				example: "downloads:over(100)"
 			},
 			{
 				key: "tag",
 				kind: "text",
 				get: (i) => i.tags,
-				description: "Has this tag",
+				description: k("Has this tag"),
 				example: "tag:anime"
 			},
 			{
 				key: "is",
 				kind: "enum",
-				values: [{ value: "hidden", label: "Hidden", test: (i) => i.hidden }],
-				description: "Needs attention",
+				values: [{ value: "hidden", label: k("Hidden"), test: (i) => i.hidden }],
+				description: k("Needs attention"),
 				example: "is:hidden"
 			}
 		],
 		sorts: [
-			{ key: "name", label: "Name", dir: "asc", compare: (a, b) => a.name.localeCompare(b.name) }
+			{ key: "name", label: k("Name"), dir: "asc", compare: (a, b) => a.name.localeCompare(b.name) }
 		],
 		defaultSort: "name",
 		href: noHref ? undefined : (i) => `/items/${i.name}`

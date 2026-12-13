@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import * as ToggleGroup from "@brskins/ui/primitives/toggle-group";
 
 	let {
@@ -16,7 +17,7 @@
 		label: string;
 	} = $props();
 
-	const items = $derived([{ id: "all", label: "All", count: total }, ...chips]);
+	const items = $derived([{ id: "all", label: t("public.search.all"), count: total }, ...chips]);
 
 	// Bound through a getter so the group always shows the parent's value, even when a click
 	// doesn't change it. Deselecting the current item gives "", which (like "All") means no filter.

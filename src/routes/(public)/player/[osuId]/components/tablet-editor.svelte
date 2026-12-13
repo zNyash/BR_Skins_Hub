@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
+	import { t } from "$lib/i18n/t.svelte";
+	import type { TKey } from "$lib/i18n/dict";
 	import DevicePicker from "$comp/device-picker.svelte";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
 	import type { Setup } from "$lib/setup/setup";
@@ -86,11 +88,11 @@
 		// The file is in: the popover's job is done, whether it came from the picker or a drop.
 		if (importPopover?.matches(":popover-open")) importPopover.hidePopover();
 		try {
-			const found = parseOtdSettings(await file.text());
+			const found = parseOtdSettings(await file.text(), t);
 			if (found.length === 1) applyProfile(found[0]);
 			else profiles = found;
 		} catch (err) {
-			toast.error(err instanceof Error ? err.message : "Couldn't read that file");
+			toast.error(err instanceof Error ? err.message : t("profile.import.read_failed"));
 		}
 	}
 
@@ -101,15 +103,16 @@
 		const device = applyImport(tablet.draft, profile, devices);
 		profiles = [];
 		const n = profile.filters.length;
-		toast.success(`Filled in from ${device?.name ?? profile.tablet}`, {
-			description: `${device ? "Linked to the catalog. " : ""}Area and ${n} ${n === 1 ? "filter" : "filters"} imported.`,
-			action: { label: "Undo", onClick: () => (tablet.draft = before) }
+		const summary = t("profile.import.summary", { count: n });
+		toast.success(t("profile.import.filled", { name: device?.name ?? profile.tablet }), {
+			description: device ? `${t("profile.import.linked")} ${summary}` : summary,
+			action: { label: t("profile.import.undo"), onClick: () => (tablet.draft = before) }
 		});
 	}
 
 	async function copyPath() {
 		await navigator.clipboard.writeText(hint.path);
-		toast.success("Path copied");
+		toast.success(t("profile.import.path_copied"));
 	}
 
 	const num = (key: keyof Draft) => ({
@@ -118,27 +121,26 @@
 	});
 </script>
 
-{#snippet numberField(key: keyof Draft, label: string, unit: string)}
+{#snippet numberField(key: keyof Draft, label: TKey, unit: string)}
 	{@const b = num(key)}
 	<div class="flex min-w-0 flex-col gap-2">
 		<label for="te-{key}" class="text-label">
-			{label} <span class="text-text-muted">({unit})</span>
+			{t(label)} <span class="text-text-muted">({unit})</span>
 		</label>
 		<Input id="te-{key}" type="number" step="any" class="bg-layer-2" bind:value={b.get, b.set} />
 	</div>
 {/snippet}
 
-{#snippet pairRow(a: keyof Draft, b: keyof Draft, sep: string, label: string)}
+{#snippet pairRow(a: keyof Draft, b: keyof Draft, sep: string, label: TKey, labels: [TKey, TKey])}
 	{@const x = num(a)}
 	{@const y = num(b)}
-	{@const size = sep === "×"}
 	<div class="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3">
-		<span class="text-label">{label}</span>
+		<span class="text-label">{t(label)}</span>
 		<div class="flex items-center gap-2">
 			<Input
 				type="number"
 				step="any"
-				aria-label="{label} {size ? 'width' : 'X'} (mm)"
+				aria-label="{t(labels[0])} (mm)"
 				class="area-num bg-layer-2"
 				bind:value={x.get, x.set}
 			/>
@@ -146,7 +148,7 @@
 			<Input
 				type="number"
 				step="any"
-				aria-label="{label} {size ? 'height' : 'Y'} (mm)"
+				aria-label="{t(labels[1])} (mm)"
 				class="area-num bg-layer-2"
 				bind:value={y.get, y.set}
 			/>
@@ -158,7 +160,7 @@
 {#snippet rotationRow()}
 	{@const rot = num("rotation")}
 	<div class="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3">
-		<label for="te-rotation" class="text-label">Rotation</label>
+		<label for="te-rotation" class="text-label">{t("public.setup.rotation")}</label>
 		<div class="flex items-center gap-2">
 			<Input
 				id="te-rotation"
@@ -193,37 +195,37 @@
 	<header class="editor-header flex items-center justify-between gap-3">
 		<h3 id="te-title" class="flex items-center gap-2 text-card-title text-accent-color">
 			<Icon name="tablet" class="size-5" />
-			Tablet
+			{t("profile.card.tablet")}
 		</h3>
 		<div class="flex items-center gap-2">
 			<Popover bind:ref={importPopover} motion="fade" hover={false} class="w-80 p-3">
 				{#snippet trigger(props)}
 					<Button {...props} variant="secondary" size="sm" class="popover-trigger">
 						<Icon name="file-json" class="size-4" />
-						Import
+						{t("profile.import.button")}
 					</Button>
 				{/snippet}
 				<div class="flex flex-col gap-3">
-					<p class="text-body-strong">Fill in from OpenTabletDriver</p>
-					<p class="text-caption text-text-muted">
-						Pick your settings.json, or drop it anywhere on this window. It's read on your device;
-						only turned-on filters come in.
-					</p>
+					<p class="text-body-strong">{t("profile.import.title")}</p>
+					<p class="text-caption text-text-muted">{t("profile.import.intro")}</p>
 					<Button onclick={() => fileInput?.click()}>
 						<Icon name="upload" class="size-4" />
-						Choose settings.json
+						{t("profile.import.choose")}
 					</Button>
 					<div class="flex flex-col gap-2">
-						<span class="text-label text-text-muted">Where the file is</span>
+						<span class="text-label text-text-muted">{t("profile.import.where")}</span>
 						<div class="flex items-center gap-2 rounded-md bg-layer-2 py-1 pr-1 pl-3">
 							<code class="min-w-0 flex-1 text-caption break-all">{hint.path}</code>
-							<Button variant="ghost" size="icon-sm" aria-label="Copy path" onclick={copyPath}>
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label={t("profile.import.copy_path")}
+								onclick={copyPath}
+							>
 								<Icon name="copy" class="size-4" />
 							</Button>
 						</div>
-						<p class="text-caption text-text-muted">
-							Copy the path, then {hint.howTo.charAt(0).toLowerCase() + hint.howTo.slice(1)}
-						</p>
+						<p class="text-caption text-text-muted">{t(hint.howTo)}</p>
 					</div>
 				</div>
 			</Popover>
@@ -243,7 +245,7 @@
 
 	{#if profiles.length > 1}
 		<div class="flex flex-col gap-2 rounded-md bg-layer-2 p-3">
-			<span class="text-body">This file has several tablets. Which one is yours?</span>
+			<span class="text-body">{t("profile.import.pick_profile")}</span>
 			<div class="flex flex-wrap gap-2">
 				{#each profiles as profile, i (i)}
 					<Button
@@ -267,7 +269,10 @@
 			guard.save();
 		}}
 	>
-		<section class="device-section flex flex-col gap-3" aria-label="Tablet model">
+		<section
+			class="device-section flex flex-col gap-3"
+			aria-label={t("profile.tablet.model_section")}
+		>
 			<!-- Linked to a device that was since deleted: the typed model shows, as on the card. -->
 			{#if draft.device_id && linked}
 				<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
@@ -283,7 +288,8 @@
 					<div class="flex min-w-0 flex-1 flex-col gap-1">
 						<span class="truncate text-body-strong">{linked?.name ?? draft.model}</span>
 						<span class="text-caption text-text-muted">
-							From the catalog{#if lockedSize}&nbsp;· {lockedSize.w} × {lockedSize.h} mm{/if}
+							{t("profile.editor.from_catalog")}{#if lockedSize}&nbsp;· {lockedSize.w} × {lockedSize.h}
+								mm{/if}
 						</span>
 					</div>
 					<Button
@@ -292,12 +298,12 @@
 						class="hover:bg-layer-3"
 						onclick={() => unlinkDevice(tablet.draft)}
 					>
-						Change
+						{t("profile.editor.change")}
 					</Button>
 				</div>
 			{:else}
 				<div class="flex flex-col gap-2">
-					<label for="te-model" class="text-label">Model</label>
+					<label for="te-model" class="text-label">{t("profile.field.model")}</label>
 					<DevicePicker
 						type="tablet"
 						devices={catalog}
@@ -311,13 +317,13 @@
 				</div>
 			{/if}
 			<label class="flex items-center justify-between gap-3 text-body">
-				This is my main input
+				{t("profile.editor.main_input")}
 				<Switch bind:checked={() => main.is("tablet"), (on) => main.set("tablet", on)} />
 			</label>
 		</section>
 
 		<section class="area-section flex flex-col gap-3" aria-labelledby="te-area">
-			<h3 id="te-area" class="text-body-strong">Area</h3>
+			<h3 id="te-area" class="text-body-strong">{t("public.setup.area")}</h3>
 			<div class="grid grid-cols-1 items-stretch gap-4 @xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
 				{#if hasArea}
 					<TabletDiagram tablet={preview} class="h-full min-h-40" />
@@ -326,12 +332,18 @@
 						class="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-md border border-dashed border-layer-4 p-3 text-center text-caption text-text-muted"
 					>
 						<Icon name="square-dashed" class="size-5" />
-						Enter your area to see it on the tablet
+						{t("profile.tablet.no_area")}
 					</div>
 				{/if}
 				<div class="flex flex-col justify-center gap-3">
-					{@render pairRow("area_w", "area_h", "×", "Size")}
-					{@render pairRow("center_x", "center_y", ",", "Centre")}
+					{@render pairRow("area_w", "area_h", "×", "profile.tablet.size", [
+						"profile.field.area_w",
+						"profile.field.area_h"
+					])}
+					{@render pairRow("center_x", "center_y", ",", "profile.tablet.centre", [
+						"profile.field.center_x",
+						"profile.field.center_y"
+					])}
 					{@render rotationRow()}
 				</div>
 			</div>
@@ -344,16 +356,16 @@
 							name="chevron-right"
 							class="size-4 transition-transform duration-fast group-open:rotate-90"
 						/>
-						Tablet size
+						{t("profile.tablet.full_size")}
 						<span class="ml-auto text-caption">
 							{draft.full_w && draft.full_h
 								? `${draft.full_w} × ${draft.full_h} mm`
-								: "For the diagram"}
+								: t("profile.tablet.full_size_hint")}
 						</span>
 					</summary>
 					<div class="grid grid-cols-2 gap-3 px-3 pt-1 pb-3">
-						{@render numberField("full_w", "Full width", "mm")}
-						{@render numberField("full_h", "Full height", "mm")}
+						{@render numberField("full_w", "profile.tablet.full_width", "mm")}
+						{@render numberField("full_h", "profile.tablet.full_height", "mm")}
 					</div>
 				</details>
 			{/if}
@@ -361,7 +373,8 @@
 
 		<section class="filters-section flex flex-col gap-3" aria-labelledby="te-filters">
 			<h3 id="te-filters" class="text-body-strong">
-				Filters {#if filterCount}<span class="text-text-muted">{filterCount}</span>{/if}
+				{t("profile.tablet.filters")}
+				{#if filterCount}<span class="text-text-muted">{filterCount}</span>{/if}
 			</h3>
 			{#if draft.filters}
 				<FilterList bind:filters={draft.filters} />
@@ -374,7 +387,7 @@
 			class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-[inherit] border-2 border-dashed border-accent-color bg-surface/90 text-body-strong"
 		>
 			<Icon name="file-json" class="size-8 text-accent-color" />
-			Drop settings.json to fill this in
+			{t("profile.import.drop")}
 		</div>
 	{/if}
 </div>

@@ -1,3 +1,5 @@
+import { page as appPage } from "$app/state";
+import { mergeDictionary } from "$lib/i18n/core";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
@@ -7,6 +9,9 @@ import Harness from "./__tests__/drawer-harness.svelte";
 import type { Card } from "$convex/lib/roadmap";
 
 vi.mock("$app/navigation", () => ({ invalidate: vi.fn() }));
+
+// Rendered without the root layout, so the page carries no dictionary.
+Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
 const card = (fields: Partial<Card> = {}): Card => ({
 	_id: "a",

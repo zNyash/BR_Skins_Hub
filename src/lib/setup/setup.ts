@@ -2,16 +2,19 @@ import { normalizeModel } from "$convex/lib/deviceMatch";
 import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
 import type { Id } from "$convex/_generated/dataModel";
 import type { Setup } from "$convex/lib/setup";
+import type { TKey } from "$lib/i18n/dict";
+import { english, type Translate } from "$lib/i18n/english";
 
 export type CardId = "keyboard" | "tablet" | "mouse" | "monitor" | "in_game" | "pc";
 
-export const CARD_INFO: Record<CardId, { title: string; icon: string }> = {
-	keyboard: { title: "Keyboard", icon: "keyboard" },
-	tablet: { title: "Tablet", icon: "tablet" },
-	mouse: { title: "Mouse", icon: "mouse" },
-	monitor: { title: "Monitor", icon: "monitor" },
-	in_game: { title: "In-game", icon: "gamepad-2" },
-	pc: { title: "PC", icon: "cpu" }
+/** `title` and `add` (the editor's "Add …" prompt) are dictionary keys. */
+export const CARD_INFO: Record<CardId, { title: TKey; add: TKey; icon: string }> = {
+	keyboard: { title: "profile.card.keyboard", add: "profile.add.keyboard", icon: "keyboard" },
+	tablet: { title: "profile.card.tablet", add: "profile.add.tablet", icon: "tablet" },
+	mouse: { title: "profile.card.mouse", add: "profile.add.mouse", icon: "mouse" },
+	monitor: { title: "profile.card.monitor", add: "profile.add.monitor", icon: "monitor" },
+	in_game: { title: "profile.card.in_game", add: "profile.add.in_game", icon: "gamepad-2" },
+	pc: { title: "profile.card.pc", add: "profile.add.pc", icon: "cpu" }
 };
 export type Shape = "full" | "half" | "tall";
 type MainInput = "tablet" | "mouse";
@@ -162,13 +165,18 @@ export function rtSingle(keyboard: Setup["keyboard"]): number | undefined {
 }
 
 /** The diagram's caption. A missing centre value is centred on that axis, so it's named as such. */
-export function centreCaption(tablet: NonNullable<Setup["tablet"]>): string {
-	const size = `${tablet.full_w} × ${tablet.full_h} mm`;
+export function centreCaption(
+	tablet: NonNullable<Setup["tablet"]>,
+	t: Translate = english
+): string {
+	const size = { w: tablet.full_w ?? "", h: tablet.full_h ?? "" };
 	const { center_x: x, center_y: y } = tablet;
-	if (x === undefined && y === undefined) return `Centred on a ${size} tablet`;
-	const at = (axis: string, v?: number) =>
-		v === undefined ? `${axis} centred` : `${axis} ${v} mm`;
-	return `Centre at ${at("X", x)} · ${at("Y", y)}, on a ${size} tablet`;
+	if (x === undefined && y === undefined) return t("profile.diagram.centred", size);
+	const at = (axis: string, value?: number) =>
+		value === undefined
+			? t("profile.diagram.axis_centred", { axis })
+			: t("profile.diagram.axis_at", { axis, value });
+	return t("profile.diagram.centre_at", { ...size, x: at("X", x), y: at("Y", y) });
 }
 
 /**

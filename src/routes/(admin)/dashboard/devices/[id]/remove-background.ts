@@ -1,3 +1,13 @@
+import type { TKey } from "$lib/i18n/dict";
+import { english } from "$lib/i18n/english";
+
+/** A failure the editor can show in the visitor's language; the message is the English. */
+export class CleanError extends Error {
+	constructor(readonly key: TKey) {
+		super(english(key));
+	}
+}
+
 export type Pixels = { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number };
 export type CleanOptions = { tol?: number; pad?: number; edge?: number; keepLargest?: boolean };
 export type Crop = { x: number; y: number; width: number; height: number };
@@ -124,7 +134,7 @@ export function removeWhiteBackground(
 			data[i * 4 + 3] = 0;
 		}
 	}
-	if (xMax < 0) throw new Error("The image looks all white");
+	if (xMax < 0) throw new CleanError("dashboard.devices.all_white");
 
 	const x0 = Math.max(0, xMin - pad);
 	const y0 = Math.max(0, yMin - pad);
@@ -163,7 +173,7 @@ export async function encodeWithinLimit(encode: Encode, maxBytes = MAX_IMAGE_BYT
 		const webp = await encode("image/webp", quality);
 		if (webp.size <= maxBytes) return webp;
 	}
-	throw new Error("The cleaned image is over 8MB even compressed");
+	throw new CleanError("dashboard.devices.too_big");
 }
 
 export function withExtension(name: string, ext: string) {
@@ -176,7 +186,7 @@ export async function cleanImageFile(file: File, options?: CleanOptions): Promis
 	try {
 		bitmap = await createImageBitmap(file);
 	} catch {
-		throw new Error("Couldn't read that image");
+		throw new CleanError("dashboard.devices.unreadable");
 	}
 	const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
 	const context = canvas.getContext("2d")!;

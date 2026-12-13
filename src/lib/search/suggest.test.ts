@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { suggest, type Suggestion } from "./suggest";
 import type { ListConfig } from "./types";
+import type { TKey } from "$lib/i18n/dict";
+
+// Plain words stand in for keys: a missing key reads as itself.
+const k = (text: string) => text as TKey;
 
 type Item = { name: string; tags: string[] };
 
@@ -11,31 +15,31 @@ const base: ListConfig<Item> = {
 			key: "updated",
 			kind: "date",
 			get: () => 0,
-			description: "When it last changed",
+			description: k("When it last changed"),
 			example: "updated:after(2026-10)"
 		},
 		{
 			key: "downloads",
 			kind: "number",
 			get: () => 0,
-			description: "How many times it was downloaded",
+			description: k("How many times it was downloaded"),
 			example: "downloads:over(100)"
 		},
 		{
 			key: "tag",
 			kind: "text",
 			get: (i) => i.tags,
-			description: "Has this tag",
+			description: k("Has this tag"),
 			example: "tag:anime"
 		},
 		{
 			key: "is",
 			kind: "enum",
 			values: [
-				{ value: "no-skins", label: "No skins", test: () => true },
-				{ value: "hidden", label: "Hidden", test: () => true }
+				{ value: "no-skins", label: k("No skins"), test: () => true },
+				{ value: "hidden", label: k("Hidden"), test: () => true }
 			],
-			description: "Needs attention",
+			description: k("Needs attention"),
 			example: "is:no-skins"
 		},
 		{
@@ -44,28 +48,28 @@ const base: ListConfig<Item> = {
 			things: [
 				{
 					value: "setup",
-					label: "Setup",
+					label: k("Setup"),
 					test: () => true,
 					kinds: [
-						{ value: "mouse", label: "mouse", test: () => true },
-						{ value: "keyboard", label: "keyboard", test: () => true }
+						{ value: "mouse", label: k("mouse"), test: () => true },
+						{ value: "keyboard", label: k("keyboard"), test: () => true }
 					]
 				},
-				{ value: "players", label: "Players", test: () => true, count: () => 0 }
+				{ value: "players", label: k("Players"), test: () => true, count: () => 0 }
 			],
-			description: "Has a setup",
+			description: k("Has a setup"),
 			example: "has:setup:mouse"
 		}
 	],
 	sorts: [
 		{
 			key: "name",
-			label: "Name",
+			label: k("Name"),
 			dir: "asc",
-			words: { asc: "A–Z", desc: "Z–A" },
+			words: { asc: k("A–Z"), desc: k("Z–A") },
 			compare: (a, b) => a.name.localeCompare(b.name)
 		},
-		{ key: "updated", label: "Updated", dir: "desc", compare: () => 0 }
+		{ key: "updated", label: k("Updated"), dir: "desc", compare: () => 0 }
 	],
 	defaultSort: "name"
 };

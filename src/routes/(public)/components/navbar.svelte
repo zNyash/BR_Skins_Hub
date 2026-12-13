@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { can } from "$convex/lib/roles";
+	import { visibleSections } from "../../(admin)/dashboard/sections";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
+	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
+	import LanguageSwitch from "$comp/language-switch.svelte";
 	import UserIcon from "./user-icon.svelte";
 
 	let { isFloating }: { isFloating: boolean } = $props();
@@ -32,7 +34,7 @@
 		     It rests in greyscale; each hover spins it one more turn forward while its colour fades in. -->
 		<a
 			href={resolve("/")}
-			aria-label="BR Skins Hub, home"
+			aria-label={t("public.nav.home_label")}
 			onpointerenter={spin}
 			class="group flex items-center gap-2 justify-self-start rounded-sm text-text outline-offset-4 focus-visible:outline-2 focus-visible:outline-accent-color"
 		>
@@ -188,20 +190,21 @@
 		<div class="flex">
 			<Button variant="ghost" href="/">
 				<Icon name="user-round" />
-				Players
+				{t("public.nav.players")}
 			</Button>
 			<Button variant="ghost" href="/skins">
 				<Icon name="brush" />
-				Skins
+				{t("public.nav.skins")}
 			</Button>
-			{#if can(user?.role, "dashboard.home")}
+			{#if user && visibleSections(user.role, user.translator).length > 0}
 				<Button variant="ghost" href="/dashboard">
 					<Icon name="layout-dashboard" />
-					Dashboard
+					{t("public.nav.dashboard")}
 				</Button>
 			{/if}
 		</div>
-		<div class="justify-self-end">
+		<div class="flex items-center gap-2 justify-self-end">
+			<LanguageSwitch />
 			<UserIcon />
 		</div>
 	</div>

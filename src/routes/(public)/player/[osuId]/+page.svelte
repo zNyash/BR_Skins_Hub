@@ -1,5 +1,6 @@
 <script lang="ts">
 	import StaffMenu from "$comp/staff-menu.svelte";
+	import { t } from "$lib/i18n/t.svelte";
 	import { can } from "$convex/lib/roles";
 	import PlayerBadge from "$comp/player-badge.svelte";
 	import { sortedBadges } from "$lib/badges";
@@ -26,7 +27,12 @@
 	provideGuard({
 		tabSwitchKeepsDrafts: false,
 		reload: () => invalidate(`app:player:${data.player.osu_id}`),
-		savedMessage: "Profile saved",
+		get savedMessage() {
+			return t("profile.saved");
+		},
+		get failedMessage() {
+			return t("profile.save_failed");
+		},
 		// Saved: back to the visitor view, so the player sees the result (and stays there next visit).
 		onSaved: () => {
 			editing = false;
@@ -54,7 +60,7 @@
 			(player.links?.length ?? 0) > 0 ||
 			ownerEditing
 	);
-	const views = $derived(viewsLabel(player.views));
+	const views = $derived(viewsLabel(player.views, t));
 	const showCover = $derived(Boolean(player.cover_url) && player.cover_url !== failedCover);
 
 	// Re-runs when navigating to another player (same component, new data). The owner check
@@ -95,7 +101,7 @@
 					class="flex size-full items-center justify-center bg-linear-120 from-accent-color/15 to-transparent to-60%"
 				>
 					{#if ownerEditing}
-						<p class="text-body">Log in again to update your banner.</p>
+						<p class="text-body">{t("profile.banner_relogin")}</p>
 					{/if}
 				</div>
 			{/if}
@@ -111,7 +117,11 @@
 				data-morph="avatar"
 				class="shrink-0"
 			>
-				<Avatar osuId={player.osu_id} size="lg" alt="{player.name} Profile Picture" />
+				<Avatar
+					osuId={player.osu_id}
+					size="lg"
+					alt={t("public.profile.avatar_alt", { name: player.name })}
+				/>
 			</a>
 			<!-- Name on the left, the view count on the right; stacked on phones so the name keeps room. -->
 			<div
@@ -126,14 +136,14 @@
 								<button
 									{...props}
 									type="button"
-									aria-label="Old names"
-									title="Old names"
+									aria-label={t("public.profile.old_names")}
+									title={t("public.profile.old_names")}
 									class="flex size-8 shrink-0 press items-center justify-center rounded-md text-text-muted hover:bg-layer-2 hover:text-text"
 								>
 									<Icon name="history" class="size-4" />
 								</button>
 							{/snippet}
-							<p class="text-label text-text-muted">Also known as</p>
+							<p class="text-label text-text-muted">{t("public.profile.also_known_as")}</p>
 							<ul class="flex flex-col gap-1 text-body">
 								{#each player.previous_usernames as name (name)}
 									<li>{name}</li>
@@ -154,7 +164,7 @@
 			     with the name from sm up (avatar 8rem + the row's gap), under it on phones. -->
 			<ul
 				class="flex flex-wrap gap-2 px-4 pt-3 sm:pr-10 sm:pl-[calc(2.5rem+8rem+1rem)]"
-				aria-label="Badges"
+				aria-label={t("public.profile.badges")}
 			>
 				{#if data.staff}
 					<li><PlayerBadge badge={{ staff: data.staff }} /></li>

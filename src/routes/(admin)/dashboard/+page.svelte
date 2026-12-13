@@ -4,6 +4,8 @@
 	import { toast } from "svelte-sonner";
 	import { request } from "$lib/api";
 	import { cn } from "@brskins/ui/utils";
+	import { locale, t } from "$lib/i18n/t.svelte";
+	import type { TKey } from "$lib/i18n/dict";
 	import { DEVICE_ICONS } from "$lib/setup/devices";
 	import Avatar from "$comp/avatar.svelte";
 	import { Card } from "@brskins/ui/card";
@@ -32,14 +34,14 @@
 	const ROW =
 		"flex flex-col gap-3 rounded-md bg-layer-2 p-3 min-[900px]:flex-row min-[900px]:items-center";
 
-	const PLAYER_LABELS: Record<PlayerFilter, string> = {
-		"no-skins": "Players with no skins",
-		"no-setup": "Players with no setup",
-		"not-synced": "Not synced with osu! in 30 days"
+	const PLAYER_LABELS: Record<PlayerFilter, TKey> = {
+		"no-skins": "dashboard.home.attention.no_skins",
+		"no-setup": "dashboard.home.attention.no_setup",
+		"not-synced": "dashboard.home.attention.not_synced"
 	};
-	const SKIN_LABELS: Record<SkinFilter, string> = {
-		"no-players": "Skins with no players",
-		"no-images": "Skins with no images"
+	const SKIN_LABELS: Record<SkinFilter, TKey> = {
+		"no-players": "dashboard.home.attention.no_players",
+		"no-images": "dashboard.home.attention.no_images"
 	};
 
 	let { data } = $props();
@@ -67,12 +69,12 @@
 		const now = Date.now();
 		const rows = [
 			...PLAYER_FILTERS.map((f) => ({
-				label: PLAYER_LABELS[f.id],
+				label: t(PLAYER_LABELS[f.id]),
 				href: `${resolve("/dashboard/players")}?q=is:${f.id}`,
 				count: data.players.filter((p) => f.test(p, { skinCounts, now })).length
 			})),
 			...SKIN_FILTERS.map((f) => ({
-				label: SKIN_LABELS[f.id],
+				label: t(SKIN_LABELS[f.id]),
 				href: `${resolve("/dashboard/skins")}?q=is:${f.id}`,
 				count: data.skins.filter((s) => f.test(s)).length
 			}))
@@ -81,13 +83,13 @@
 	});
 
 	function groupCaption(g: LinkGroup) {
-		const n = g.cards.length;
-		const count = `${n} ${n === 1 ? "setup" : "setups"}`;
-		if (g.ignored === "forever") return `${count} · ignored forever`;
-		if (g.ignored) return `${count} · ignored until the player saves it again`;
-		if (g.allKept) return `${count} · the player removed the link, kept as typed`;
-		if (!g.closest) return `${count} · not in the catalog`;
-		return `${count} · typed as ${g.variants.map((v) => `“${v}”`).join(", ")}`;
+		const setups = t("dashboard.setups", { count: g.cards.length });
+		if (g.ignored === "forever") return t("dashboard.home.caption.ignored_forever", { setups });
+		if (g.ignored) return t("dashboard.home.caption.ignored", { setups });
+		if (g.allKept) return t("dashboard.home.caption.kept", { setups });
+		if (!g.closest) return t("dashboard.home.caption.not_in_catalog", { setups });
+		const variants = g.variants.map((v) => `“${v}”`).join(", ");
+		return t("dashboard.home.caption.typed_as", { setups, variants });
 	}
 
 	// "Ignore" flags the group's cards (a player's next save of the card clears it); "Ignore forever"
@@ -104,7 +106,11 @@
 				await request("/api/setup-links/ignore", { method: "POST", body: { cards: g.cards } });
 				await invalidate("app:players");
 			}
-			toast.success(`Ignored ${g.label}${forever ? " forever" : ""}`);
+			toast.success(
+				t(forever ? "dashboard.home.ignored_forever_toast" : "dashboard.home.ignored_toast", {
+					name: g.label
+				})
+			);
 		} catch (e) {
 			toast.error((e as Error).message);
 		}
@@ -122,7 +128,7 @@
 				await request("/api/setup-links/ignore", { method: "DELETE", body: { cards: g.cards } });
 				await invalidate("app:players");
 			}
-			toast.success(`${g.label} is back in the list`);
+			toast.success(t("dashboard.home.unignored_toast", { name: g.label }));
 		} catch (e) {
 			toast.error((e as Error).message);
 		}
@@ -146,7 +152,7 @@
 			<span class="text-caption text-text-muted">{groupCaption(group)}</span>
 			{#if group.closest}
 				<span class="flex min-w-0 items-center gap-2 text-caption text-text-muted">
-					Closest:
+					{t("dashboard.home.closest")}
 					<span
 						class="flex h-5 w-8 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-layer-4"
 					>
@@ -168,7 +174,7 @@
 
 <div class="h-full overflow-y-auto p-4 md:p-6">
 	<div class="mx-auto flex max-w-3xl flex-col gap-6">
-		<h1 class="text-page-title">Home</h1>
+		<h1 class="text-page-title">{t("dashboard.section.home")}</h1>
 
 		{#if data.reports.open}
 			<ReportsCard reports={data.reports.open} review />
@@ -185,7 +191,7 @@
 					onclick={() => (playerDialogOpen = true)}
 				>
 					<Icon name="user-plus" />
-					New player
+					{t("dashboard.home.new_player")}
 				</button>
 				<button
 					type="button"
@@ -193,13 +199,13 @@
 					onclick={() => (skinDialogOpen = true)}
 				>
 					<Icon name="plus" />
-					New skin
+					{t("dashboard.home.new_skin")}
 				</button>
 			</div>
 
-			<Card title="Recently edited" icon="history" level={2}>
+			<Card title={t("dashboard.home.recent")} icon="history" level={2}>
 				{#if recent.length === 0}
-					<EmptyState icon="history" title="Nothing edited yet" />
+					<EmptyState icon="history" title={t("dashboard.home.recent_empty")} />
 				{:else}
 					<ul class="flex flex-col gap-2">
 						{#each recent as item (item.kind + item.doc._id)}
@@ -225,9 +231,11 @@
 									{/if}
 									<span class="min-w-0 flex-1 truncate text-body-strong">{item.doc.name}</span>
 									<span class="shrink-0 text-caption text-text-muted">
-										{item.kind === "player" ? "Player" : "Skin"}
+										{item.kind === "player"
+											? t("dashboard.home.kind_player")
+											: t("dashboard.home.kind_skin")}
 										{#if item.doc.updated_at !== undefined}
-											· {timeAgo(item.doc.updated_at, Date.now())}
+											· {timeAgo(item.doc.updated_at, Date.now(), locale(), t("common.just_now"))}
 										{/if}
 									</span>
 								</a>
@@ -239,12 +247,12 @@
 		{/if}
 
 		{#if groups.length > 0 || ignoredGroups.length > 0}
-			<Card title="Setups to link" icon="link" level={2}>
+			<Card title={t("dashboard.home.to_link")} icon="link" level={2}>
 				{#snippet trailing()}
 					<span class="text-caption text-text-muted">
-						{groups.length}
-						{groups.length === 1 ? "group" : "groups"} · {groupSetups}
-						{groupSetups === 1 ? "setup" : "setups"}
+						{t("dashboard.home.groups", { count: groups.length })} · {t("dashboard.setups", {
+							count: groupSetups
+						})}
 					</span>
 					{#if ignoredGroups.length > 0}
 						<Button
@@ -256,12 +264,12 @@
 							onclick={() => (showIgnored = !showIgnored)}
 						>
 							<Icon name="eye-off" />
-							{ignoredGroups.length} ignored
+							{t("dashboard.home.ignored_count", { count: ignoredGroups.length })}
 						</Button>
 					{/if}
 				{/snippet}
 				{#if groups.length === 0}
-					<p class="text-caption text-text-muted">Nothing left to link.</p>
+					<p class="text-caption text-text-muted">{t("dashboard.home.nothing_to_link")}</p>
 				{:else}
 					<ul class="flex flex-col gap-2">
 						{#each groups as group (group.type + group.key)}
@@ -277,7 +285,7 @@
 										onclick={() => createFor(group)}
 									>
 										<Icon name="plus" />
-										Create device
+										{t("dashboard.home.create_device")}
 									</Button>
 									<Button
 										type="button"
@@ -285,7 +293,7 @@
 										class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
 										onclick={() => (linking = group)}
 									>
-										Choose…
+										{t("dashboard.home.choose")}
 									</Button>
 									<DropdownMenu.Root>
 										<DropdownMenu.Trigger>
@@ -294,7 +302,7 @@
 													{...props}
 													type="button"
 													variant="secondary"
-													aria-label="More actions for {group.label}"
+													aria-label={t("dashboard.home.more_for", { name: group.label })}
 													class="size-11 bg-layer-3 p-0 hover:bg-layer-4 min-[900px]:size-8"
 												>
 													<Icon name="ellipsis" />
@@ -304,11 +312,11 @@
 										<DropdownMenu.Content align="end">
 											<DropdownMenu.Item onSelect={() => ignore(group, false)}>
 												<Icon name="eye-off" class="size-4" />
-												Ignore
+												{t("dashboard.home.ignore")}
 											</DropdownMenu.Item>
 											<DropdownMenu.Item onSelect={() => ignore(group, true)}>
 												<Icon name="ban" class="size-4" />
-												Ignore forever
+												{t("dashboard.home.ignore_forever")}
 											</DropdownMenu.Item>
 										</DropdownMenu.Content>
 									</DropdownMenu.Root>
@@ -330,7 +338,7 @@
 										onclick={() => unignore(group)}
 									>
 										<Icon name="undo-2" />
-										Unignore
+										{t("dashboard.home.unignore")}
 									</Button>
 								</div>
 							</li>
@@ -340,9 +348,9 @@
 			</Card>
 		{/if}
 
-		<Card title="Needs attention" icon="circle-alert" level={2}>
+		<Card title={t("dashboard.home.attention")} icon="circle-alert" level={2}>
 			{#if attention.length === 0}
-				<EmptyState icon="circle-check" title="All good" />
+				<EmptyState icon="circle-check" title={t("dashboard.home.all_good")} />
 			{:else if layoutCtx.isDesktop}
 				<ul class="flex flex-col gap-2">
 					{#each attention as row (row.href)}

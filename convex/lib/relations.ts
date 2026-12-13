@@ -107,7 +107,7 @@ export async function reorderSkins(
 		new Set(skinIds).size === skinIds.length &&
 		skinIds.length === current.length &&
 		skinIds.every((id) => currentIds.has(id));
-	if (!isSameSet) fail(409, "Your skins changed since the page loaded. Reload and try again");
+	if (!isSameSet) fail(409, "errors.skin.list_changed");
 
 	const bySkin = new Map(current.map((r) => [r.skin_id, r]));
 	await Promise.all(
@@ -128,7 +128,7 @@ export async function setSkinHidden(
 		.query("playerSkins")
 		.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skinId))
 		.unique();
-	if (!row) fail(404, "Player doesn't use this skin");
+	if (!row) fail(404, "errors.skin.not_used");
 
 	await db.patch(row._id, { hidden });
 }

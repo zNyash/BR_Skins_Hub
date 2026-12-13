@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { Dialog as DialogPrimitive } from "bits-ui";
+	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { wrapIndex } from "./viewer";
@@ -129,7 +130,9 @@
 						>{skin.name}</DialogPrimitive.Title
 					>
 					{#if skin.author}
-						<p class="truncate text-caption text-text-muted">by {skin.author}</p>
+						<p class="truncate text-caption text-text-muted">
+							{t("public.skin.by", { author: skin.author })}
+						</p>
 					{/if}
 				</div>
 				{#if total > 1}
@@ -146,7 +149,7 @@
 								bind:ref={closeButton}
 								variant="ghost"
 								size="icon"
-								aria-label="Close"
+								aria-label={t("common.close")}
 							>
 								<Icon name="x" class="size-5" />
 							</Button>
@@ -172,7 +175,7 @@
 						>
 							<img
 								{src}
-								alt="Preview {i + 1} of {skin.name}"
+								alt={t("public.viewer.image_alt", { n: i + 1, name: skin.name })}
 								loading={Math.abs(i - index) <= 1 ? "eager" : "lazy"}
 								decoding="async"
 								class="max-h-full max-w-full rounded-md object-contain"
@@ -181,7 +184,7 @@
 					{/each}
 				</div>
 				{#if total > 1}
-					{#each [{ side: "left-3", icon: "chevron-left", label: "Previous image", to: -1 }, { side: "right-3", icon: "chevron-right", label: "Next image", to: 1 }] as arrow (arrow.side)}
+					{#each [{ side: "left-3", icon: "chevron-left", label: t("public.viewer.previous"), to: -1 }, { side: "right-3", icon: "chevron-right", label: t("public.viewer.next"), to: 1 }] as arrow (arrow.side)}
 						<span class="absolute top-1/2 {arrow.side} -translate-y-1/2 pointer-coarse:hidden">
 							<Button
 								variant="secondary"
@@ -209,7 +212,7 @@
 							bind:this={thumbs[i]}
 							type="button"
 							tabindex={i === index ? 0 : -1}
-							aria-label="Preview {i + 1}"
+							aria-label={t("public.viewer.thumbnail", { n: i + 1 })}
 							aria-current={i === index}
 							onclick={() => (index = i)}
 							class="h-12 shrink-0 overflow-hidden rounded-md outline-2 outline-offset-2 transition-opacity duration-fast sm:h-14 {i ===

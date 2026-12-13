@@ -1,4 +1,11 @@
 import type { IFuseOptions } from "fuse.js";
+import type { TKey } from "$lib/i18n/dict";
+import type { Translate } from "$lib/i18n/english";
+
+export type { Translate };
+
+/** Words the search panel shows: a dictionary key, or a key with its params. */
+export type Text = TKey | { key: TKey; params: Record<string, string | number> };
 
 /** `eq` = `key:value`; the rest are `key:word(value)`. */
 export type Compare = "eq" | "before" | "after" | "over" | "under";
@@ -21,9 +28,9 @@ export type Token =
 	  };
 
 /** What a filter card says about a field. */
-export type CardInfo = { description: string; example: string };
+export type CardInfo = { description: Text; example: string };
 
-export type HasKind<T> = { value: string; label: string; test: (item: T) => boolean };
+export type HasKind<T> = { value: string; label: Text; test: (item: T) => boolean };
 
 /** One `has:` value, e.g. `setup` (with kinds `setup:mouse`) or `players` (with a count). */
 export type HasThing<T> = HasKind<T> & {
@@ -39,16 +46,16 @@ export type Field<T, C = void> = CardInfo &
 		| {
 				key: string;
 				kind: "enum";
-				values: readonly { value: string; label: string; test: (item: T, ctx: C) => boolean }[];
+				values: readonly { value: string; label: Text; test: (item: T, ctx: C) => boolean }[];
 		  }
 		| { key: string; kind: "has"; things: readonly HasThing<T>[] }
 	);
 
 export type Sort<T> = {
 	key: string;
-	label: string;
+	label: Text;
 	dir: Dir;
-	words?: { asc: string; desc: string };
+	words?: { asc: Text; desc: Text };
 	compare: (a: T, b: T) => number;
 };
 
@@ -61,7 +68,7 @@ export type ListConfig<T, C = void> = {
 	/** The item's page, for Ctrl/Cmd+Enter on the first result. */
 	href?: (item: T) => string;
 	/** A list row's caption line; `text` is the query's free text, e.g. to say which old username matched. */
-	caption?: (item: T, text: string) => string | undefined;
+	caption?: (item: T, text: string, t: Translate) => string | undefined;
 };
 
 /** For `has:`, `value` is `thing` or `thing:kind`, and `count` the `(n)` when given. */

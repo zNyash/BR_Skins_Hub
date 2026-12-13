@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import { request } from "$lib/api";
@@ -34,11 +35,15 @@
 	const draft = $derived(editor.draft);
 
 	const imported = $derived(device.otd_path !== undefined);
+	// Split around the path, so it can be code wherever the language puts it.
+	const importedNote = $derived(
+		t("dashboard.devices.imported", { path: "\u0000" }).split("\u0000")
+	);
 
 	async function remove() {
 		// Rejections are shown by the dialog, which then stays open.
 		await request(`/api/devices/${device._id}`, { method: "DELETE" });
-		toast.success("Device deleted");
+		toast.success(t("dashboard.devices.deleted"));
 		editor.reset();
 		// listHref is built with resolve() in the list layout.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
@@ -50,17 +55,21 @@
 
 <EditorFrame
 	title={device.name}
-	subtitle={(device.type === "tablet" && formatArea(device)) || DEVICE_LABELS[device.type].one}
+	subtitle={(device.type === "tablet" && formatArea(device)) || t(DEVICE_LABELS[device.type].one)}
 	menu={[
 		imported
 			? {
-					label: "Delete…",
+					label: t("dashboard.delete_menu"),
 					onSelect: () => {},
 					destructive: true,
 					disabled: true,
-					hint: "Imported tablets can't be deleted; the next sync would bring them back"
+					hint: t("errors.device.imported_delete")
 				}
-			: { label: "Delete…", onSelect: () => (deleteOpen = true), destructive: true }
+			: {
+					label: t("dashboard.delete_menu"),
+					onSelect: () => (deleteOpen = true),
+					destructive: true
+				}
 	]}
 >
 	{#snippet avatar()}
@@ -77,25 +86,25 @@
 
 	<div class="form-grid">
 		<div class="full flex flex-col gap-2">
-			<label for="device-name" class="text-label">Name</label>
+			<label for="device-name" class="text-label">{t("dashboard.name")}</label>
 			<Input id="device-name" class={field} bind:value={draft.name} />
 		</div>
 
 		<div class="full flex flex-col gap-2">
-			<label for="device-type" class="text-label">Type</label>
+			<label for="device-type" class="text-label">{t("dashboard.type")}</label>
 			<TypeSelect id="device-type" class={field} bind:value={draft.type} disabled={imported} />
 			{#if imported}
-				<p class="text-caption text-text-muted">Imported tablets stay tablets.</p>
+				<p class="text-caption text-text-muted">{t("errors.device.imported_type")}.</p>
 			{/if}
 		</div>
 
 		{#if draft.type === "tablet"}
 			<div class="flex flex-col gap-2">
-				<label for="device-width" class="text-label">Width (mm)</label>
+				<label for="device-width" class="text-label">{t("dashboard.devices.width")}</label>
 				<Input id="device-width" inputmode="decimal" class={field} bind:value={draft.full_w} />
 			</div>
 			<div class="flex flex-col gap-2">
-				<label for="device-height" class="text-label">Height (mm)</label>
+				<label for="device-height" class="text-label">{t("dashboard.devices.height")}</label>
 				<Input id="device-height" inputmode="decimal" class={field} bind:value={draft.full_h} />
 			</div>
 		{/if}
@@ -106,8 +115,7 @@
 
 		{#if imported}
 			<p class="full text-caption text-text-muted">
-				Imported from OpenTabletDriver (<code>{device.otd_path}</code>). Edits stay until OTD
-				changes this file.
+				{importedNote[0]}<code>{device.otd_path}</code>{importedNote[1]}
 			</p>
 		{/if}
 	</div>
