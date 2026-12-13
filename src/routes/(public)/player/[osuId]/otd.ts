@@ -1,3 +1,6 @@
+import type { TKey } from "$lib/i18n/dict";
+import { english, type Translate } from "$lib/i18n/english";
+
 export type OtdFilter = { path: string; settings: { property: string; value: string }[] };
 
 export type OtdProfile = {
@@ -9,7 +12,6 @@ export type OtdProfile = {
 
 type Json = Record<string, unknown>;
 
-const NOT_OTD = "That doesn't look like an OpenTabletDriver settings.json";
 const isObject = (value: unknown): value is Json =>
 	typeof value === "object" && value !== null && !Array.isArray(value);
 const round = (n: number, digits: number) => Number(n.toFixed(digits));
@@ -51,19 +53,20 @@ function readFilters(profile: Json): OtdFilter[] {
 	});
 }
 
-export function parseOtdSettings(text: string): OtdProfile[] {
+export function parseOtdSettings(text: string, t: Translate = english): OtdProfile[] {
 	let root: unknown;
 	try {
 		root = JSON.parse(text);
 	} catch {
-		throw new Error(NOT_OTD);
+		throw new Error(t("profile.import.not_otd"));
 	}
 	const profiles =
 		isObject(root) && Array.isArray(root.Profiles) ? root.Profiles.filter(isObject) : [];
-	if (profiles.length === 0) throw new Error(NOT_OTD);
+	if (profiles.length === 0) throw new Error(t("profile.import.not_otd"));
 
 	return profiles.map((profile) => ({
-		tablet: typeof profile.Tablet === "string" ? profile.Tablet : "Unknown tablet",
+		tablet:
+			typeof profile.Tablet === "string" ? profile.Tablet : t("profile.import.unknown_tablet"),
 		area: readArea(profile),
 		filters: readFilters(profile)
 	}));
@@ -79,21 +82,21 @@ export function humanize(name: string): string {
 		.trim();
 }
 
-export function otdSettingsHint(userAgent: string): { path: string; howTo: string } {
+export function otdSettingsHint(userAgent: string): { path: string; howTo: TKey } {
 	if (/Windows/i.test(userAgent)) {
 		return {
 			path: "%localappdata%\\OpenTabletDriver\\settings.json",
-			howTo: "Paste it into the file name box of the file picker."
+			howTo: "profile.import.howto_windows"
 		};
 	}
 	if (/Mac OS X|Macintosh/i.test(userAgent)) {
 		return {
 			path: "~/Library/Application Support/OpenTabletDriver/settings.json",
-			howTo: "In the file picker, press Cmd+Shift+G and paste it."
+			howTo: "profile.import.howto_mac"
 		};
 	}
 	return {
 		path: "~/.config/OpenTabletDriver/settings.json",
-		howTo: "In the file picker, press Ctrl+L and paste it."
+		howTo: "profile.import.howto_linux"
 	};
 }

@@ -27,7 +27,12 @@
 	provideGuard({
 		tabSwitchKeepsDrafts: false,
 		reload: () => invalidate(`app:player:${data.player.osu_id}`),
-		savedMessage: "Profile saved",
+		get savedMessage() {
+			return t("profile.saved");
+		},
+		get failedMessage() {
+			return t("profile.save_failed");
+		},
 		// Saved: back to the visitor view, so the player sees the result (and stays there next visit).
 		onSaved: () => {
 			editing = false;
@@ -96,7 +101,7 @@
 					class="flex size-full items-center justify-center bg-linear-120 from-accent-color/15 to-transparent to-60%"
 				>
 					{#if ownerEditing}
-						<p class="text-body">Log in again to update your banner.</p>
+						<p class="text-body">{t("profile.banner_relogin")}</p>
 					{/if}
 				</div>
 			{/if}

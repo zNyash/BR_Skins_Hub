@@ -179,7 +179,7 @@
 							<Tabs.Trigger
 								value={tab}
 								data-sortable-handle={ownerEditing || undefined}
-								title={ownerEditing ? "Drag to reorder" : undefined}
+								title={ownerEditing ? t("profile.drag.title") : undefined}
 								class={cn(ownerEditing && "cursor-grab touch-manipulation")}
 							>
 								{t(LABELS[tab])}
@@ -195,17 +195,21 @@
 						<!-- A toggle, not a tab: it never changes the open tab, only shows the edit controls. -->
 						<Toggle
 							bind:pressed={() => editing, setEditing}
-							title="Show the edit controls on this page"
+							title={t("profile.edit.title")}
 							class="h-11 gap-2 px-3 text-body-strong text-text-muted hover:bg-layer-1 hover:text-text aria-pressed:bg-accent-color/15 aria-pressed:text-accent-color min-[900px]:h-8"
 						>
 							<Icon name="pencil" />
-							{editing ? "Editing" : "Edit"}
+							{t(editing ? "profile.edit.on" : "profile.edit.off")}
 							{#if editing}<span class="size-2 rounded-full bg-accent-color"></span>{/if}
 						</Toggle>
 						{#if isOwner}
-							<Tabs.Trigger value="settings" title="Only you can see this tab" class="flex-none">
+							<Tabs.Trigger
+								value="settings"
+								title={t("profile.tab.settings_title")}
+								class="flex-none"
+							>
 								<Icon name="settings" />
-								Settings
+								{t("profile.tab.settings")}
 							</Tabs.Trigger>
 						{/if}
 					</div>
@@ -224,7 +228,7 @@
 				{#snippet countAction()}
 					{#if ownerEditing && !customOrder}
 						<span class="text-caption text-text-muted">
-							Sort by Custom, first to last, with no search to drag skins
+							{t("profile.drag.skins_hint")}
 						</span>
 					{/if}
 					{#if hiddenCount > 0}
@@ -258,8 +262,8 @@
 							<button
 								type="button"
 								data-sortable-handle
-								aria-label="Drag {skin.name} to reorder"
-								title="Drag to reorder"
+								aria-label={t("profile.drag.skin", { name: skin.name })}
+								title={t("profile.drag.title")}
 								class="absolute top-2 right-12 z-20 flex size-8 cursor-grab touch-none items-center justify-center rounded-md bg-layer-2 text-text shadow-float"
 							>
 								<Icon name="grip-vertical" />

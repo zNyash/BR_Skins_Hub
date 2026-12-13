@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
+	import { t } from "$lib/i18n/t.svelte";
 	import { detectLink, hasBlankLink, isBlankLink, normalizeLink, type LinkType } from "$lib/links";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -28,6 +29,9 @@
 		if (detected && detected.type !== "custom") link.type = detected.type;
 	}
 
+	// Platforms keep their own names (shown capitalized); only "custom" is a word to translate.
+	const typeName = (type: LinkType) => (type === "custom" ? t("profile.links.custom") : type);
+
 	// On leaving the field, a platform URL is cut down to its handle (what gets saved anyway).
 	function tidy(link: { type: LinkType; value: string }) {
 		Object.assign(link, normalizeLink(link));
@@ -39,42 +43,42 @@
 		<Select.Root type="single" bind:value={link.type}>
 			<Select.Trigger
 				class="w-28 bg-layer-2 capitalize hover:bg-layer-3 data-[state=open]:bg-layer-3"
-				aria-label="Link type">{link.type}</Select.Trigger
+				aria-label={t("profile.links.type")}>{typeName(link.type)}</Select.Trigger
 			>
 			<Select.Content>
 				{#each LINK_TYPES as type (type)}
-					<Select.Item value={type} class="capitalize">{type}</Select.Item>
+					<Select.Item value={type} class="capitalize">{typeName(type)}</Select.Item>
 				{/each}
 			</Select.Content>
 		</Select.Root>
 		<Input
-			aria-label="Link"
+			aria-label={t("profile.links.link")}
 			aria-invalid={isBlankLink(link) || undefined}
 			bind:value={link.value}
 			oninput={(event) => follow(link, event.currentTarget.value)}
 			onchange={() => tidy(link)}
-			placeholder="URL or username"
+			placeholder={t("profile.links.placeholder")}
 			class="bg-layer-2"
 		/>
 		<Button
 			variant="secondary"
 			size="icon"
-			aria-label="Remove link"
+			aria-label={t("profile.links.remove")}
 			onclick={() => links.splice(i, 1)}
 		>
 			<Icon name="trash" />
 		</Button>
 	</div>
 {:else}
-	<p class="text-body text-text-muted">No links yet.</p>
+	<p class="text-body text-text-muted">{t("profile.links.empty")}</p>
 {/each}
 {#if hasBlankLink(links)}
-	<p class="text-caption text-error">Fill in or remove the empty link before saving.</p>
+	<p class="text-caption text-error">{t("profile.links.blank_hint")}</p>
 {/if}
 <div class="mt-auto flex items-center justify-between gap-2 pt-1">
 	<Button variant="secondary" onclick={() => links.push({ type: "custom", value: "" })}>
 		<Icon name="plus" />
-		Add link
+		{t("profile.links.add")}
 	</Button>
 	{@render children?.()}
 </div>

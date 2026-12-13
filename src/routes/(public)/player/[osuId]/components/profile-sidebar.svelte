@@ -25,7 +25,7 @@
 	const bio = createDraft<string>({
 		loaded: () => player.bio ?? "",
 		isChanged: (draft, base) => draft !== base,
-		problem: (draft) => (draft.trim().length > BIO_MAX ? "Your bio is too long" : null),
+		problem: (draft) => (draft.trim().length > BIO_MAX ? t("profile.bio.too_long") : null),
 		send: (draft) => sendProfile({ bio: draft })
 	});
 
@@ -48,7 +48,12 @@
 	{#if player.bio || hasDescription(player.description) || editable}
 		<Card title={t("public.profile.bio")} level={2}>
 			{#if editable}
-				<Textarea aria-label="Bio" rows={4} class="bg-layer-2" bind:value={bio.draft} />
+				<Textarea
+					aria-label={t("public.profile.bio")}
+					rows={4}
+					class="bg-layer-2"
+					bind:value={bio.draft}
+				/>
 				<span class="text-caption {length > BIO_MAX ? 'text-error' : 'text-text-muted'}">
 					{length}/{BIO_MAX}
 				</span>

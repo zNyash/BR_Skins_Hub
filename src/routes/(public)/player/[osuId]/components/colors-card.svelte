@@ -31,7 +31,7 @@
 	const preview = (hue: number) => (huePreview.value = hue);
 </script>
 
-<Card title="Colors" level={2}>
+<Card title={t("profile.colors.title")} level={2}>
 	<HuePicker
 		hueLabel={t("common.hue")}
 		hueValueLabel={t("common.hue_value")}
@@ -40,6 +40,6 @@
 		onPick={preview}
 	/>
 	<p class="text-caption text-text-muted">
-		Visitors see your page in this color. Save it from the bar below.
+		{t("profile.colors.hint")}
 	</p>
 </Card>
