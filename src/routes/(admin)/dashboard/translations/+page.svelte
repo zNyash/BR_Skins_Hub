@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -17,6 +18,7 @@
 	import EmptyState from "../components/empty-state.svelte";
 	import { resetFix } from "./actions";
 	import LineRow from "./line-row.svelte";
+	import { readSaved, topVisibleKey, writeSaved } from "./scroll-memory";
 
 	let { data } = $props();
 
@@ -54,6 +56,42 @@
 	const groups = $derived(groupByArea(shown));
 	const shownUnused = $derived(searchRows(unused, query));
 
+	// Remembers the line at the top of the scroll area, by key, so the spot survives fixes, filters
+	// and new lines. Restored once per visit.
+	let scroller = $state<HTMLElement>();
+	let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function save() {
+		clearTimeout(saveTimer);
+		if (!scroller || filter === "unused") return;
+		const top = scroller.getBoundingClientRect().top;
+		const rows = [...scroller.querySelectorAll<HTMLElement>("[data-key]")].map((el) => ({
+			key: el.dataset.key!,
+			top: el.getBoundingClientRect().top - top
+		}));
+		writeSaved(topVisibleKey(rows, 0));
+	}
+
+	function onscroll() {
+		clearTimeout(saveTimer);
+		saveTimer = setTimeout(save, 200);
+	}
+
+	onMount(() => {
+		const key = readSaved();
+		const el = key ? scroller?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`) : null;
+		if (scroller && el) {
+			scroller.scrollTo({
+				top:
+					el.getBoundingClientRect().top -
+					scroller.getBoundingClientRect().top +
+					scroller.scrollTop,
+				behavior: "instant"
+			});
+		}
+		return () => clearTimeout(saveTimer);
+	});
+
 	let deleting = $state<string | null>(null);
 	async function deleteUnused(key: string, locale: "en" | "pt") {
 		deleting = `${key}:${locale}`;
@@ -68,7 +106,9 @@
 	}
 </script>
 
-<div class="h-full overflow-y-auto p-4 md:p-6">
+<svelte:window onpagehide={save} />
+
+<div bind:this={scroller} {onscroll} class="h-full overflow-y-auto p-4 md:p-6">
 	<div class="mx-auto flex max-w-5xl flex-col gap-6">
 		<div class="flex flex-col gap-2">
 			<h1 class="text-page-title">{t("translations.title")}</h1>

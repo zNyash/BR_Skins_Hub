@@ -20,7 +20,7 @@
 	const badge = $derived(line.status === "plain" ? null : BADGE[line.status]);
 </script>
 
-<article class="flex flex-col gap-3 rounded-lg bg-layer-1 p-4">
+<article class="flex flex-col gap-3 rounded-lg bg-layer-1 p-4" data-key={line.key}>
 	<header class="flex flex-wrap items-center gap-2">
 		<code class="min-w-0 font-mono text-caption break-all text-text-muted">{line.key}</code>
 		{#if badge}
