@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
 	import { flip } from "svelte/animate";
 	import { Icon } from "@brskins/ui/icon";
 	import { SORTABLE_GHOST_CLASS, SORTABLE_OVER_CLASS, sortable } from "@brskins/ui/sortable";
@@ -78,7 +79,7 @@
 				<input
 					type="checkbox"
 					checked={!!item.done}
-					aria-label="Done: {item.title}"
+					aria-label={t("dashboard.roadmap.done_item", { title: item.title })}
 					class="size-4 shrink-0 accent-[var(--success)]"
 					onchange={(e) =>
 						board.save({
@@ -105,8 +106,8 @@
 {#if canAdd}
 	<input
 		bind:value={draft}
-		placeholder="Add an idea"
-		aria-label="Add an idea to {parent.title}"
+		placeholder={t("dashboard.roadmap.add_idea")}
+		aria-label={t("dashboard.roadmap.add_idea_to", { title: parent.title })}
 		class="w-full rounded-md bg-transparent px-2 py-2 text-body placeholder:text-text-muted hover:bg-layer-2 focus:bg-layer-2 focus:outline-none"
 		onkeydown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
 		onblur={add}

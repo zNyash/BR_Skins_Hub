@@ -1053,5 +1053,272 @@ export default {
 	"dashboard.devices.unreadable": {
 		text: "Couldn't read that image",
 		note: "Why the background removal failed: the file isn't an image the browser can open."
+	},
+
+	// --- Roadmap (card titles, summaries and notes are the Owner's own text, never keys) ---
+	"dashboard.roadmap.stage.ideas": {
+		text: "Ideas",
+		note: "Roadmap column: things that might be done someday."
+	},
+	"dashboard.roadmap.stage.backlog": {
+		text: "Backlog",
+		note: "Roadmap column: decided, waiting for their turn."
+	},
+	"dashboard.roadmap.stage.planning": {
+		text: "Planning",
+		note: "Roadmap column: being designed."
+	},
+	"dashboard.roadmap.stage.building": {
+		text: "Building",
+		note: "Roadmap column: being built."
+	},
+	"dashboard.roadmap.stage.shipped": {
+		text: "Shipped",
+		note: "Roadmap column: done and live on the site."
+	},
+	"dashboard.roadmap.search": {
+		text: "Search cards",
+		note: "Search box over the roadmap; cards that don't match fade."
+	},
+	"dashboard.roadmap.idea": {
+		text: "Idea",
+		note: "Button over the roadmap that adds a new idea card."
+	},
+	"dashboard.roadmap.stages": {
+		text: "Stages",
+		note: "Screen-reader name of the column tabs on phones."
+	},
+	"dashboard.roadmap.new_idea": {
+		text: "New idea",
+		note: "Screen-reader name of the field that adds an idea card."
+	},
+	"dashboard.roadmap.new_idea_placeholder": {
+		text: "New idea, Enter to add",
+		note: "Placeholder of the field that adds an idea card."
+	},
+	"dashboard.roadmap.open": {
+		text: "Open {title}",
+		note: "Screen-reader name of a card on the board; {title} is the card's title."
+	},
+	"dashboard.roadmap.done": {
+		text: "Done",
+		note: "Screen-reader name of the check mark on a finished card."
+	},
+	"dashboard.roadmap.done_item": {
+		text: "Done: {title}",
+		note: "Screen-reader name of the checkbox of a card inside a feature."
+	},
+	"dashboard.roadmap.needs": {
+		text: "needs {title}",
+		note: "Chip on a card waiting on another card; {title} is that card."
+	},
+	"dashboard.roadmap.parts.one": {
+		text: "{count} part · {done}/{total}",
+		note: "Chip on a feature: how many sub-features it has, then finished/all cards. Singular."
+	},
+	"dashboard.roadmap.parts.other": {
+		text: "{count} parts · {done}/{total}",
+		note: "Chip on a feature: how many sub-features it has, then finished/all cards. Plural."
+	},
+	"dashboard.roadmap.fold_shipped": {
+		text: "Fold Shipped",
+		note: "Screen-reader name of the button that folds the Shipped column into a strip."
+	},
+	"dashboard.roadmap.show_shipped.one": {
+		text: "Show {count} shipped card",
+		note: "Screen-reader name of the folded Shipped strip, singular."
+	},
+	"dashboard.roadmap.show_shipped.other": {
+		text: "Show {count} shipped cards",
+		note: "Screen-reader name of the folded Shipped strip, plural."
+	},
+	"dashboard.roadmap.shipped_count": {
+		text: "Shipped · {count}",
+		note: "The folded Shipped strip, written sideways."
+	},
+
+	// --- Roadmap: card drawer ---
+	"dashboard.roadmap.inside_of": {
+		text: "Inside {title}",
+		note: "Top of an open card that sits inside a feature; goes back to the feature."
+	},
+	"dashboard.roadmap.stage": {
+		text: "Stage",
+		note: "Screen-reader name of the stage menu of an open card."
+	},
+	"dashboard.roadmap.size": {
+		text: "Size",
+		note: "Screen-reader name of the size menu (S, M, L…) of an open card."
+	},
+	"dashboard.roadmap.size_value": {
+		text: "Size {size}",
+		note: "The size menu showing the card's size, e.g. 'Size M'."
+	},
+	"dashboard.roadmap.no_size": {
+		text: "No size",
+		note: "The size menu when the card has none, and its first option."
+	},
+	"dashboard.roadmap.added": {
+		text: "Added {date}",
+		note: "When the card was made, e.g. 'Added Dec (12) 3, 2026'."
+	},
+	"dashboard.roadmap.shipped_on": {
+		text: "· shipped {date}",
+		note: "After 'Added …' on a shipped card."
+	},
+	"dashboard.roadmap.card_title": {
+		text: "Title",
+		note: "Screen-reader name of the open card's title field."
+	},
+	"dashboard.roadmap.summary": {
+		text: "Summary",
+		note: "Open card: short text shown on the card."
+	},
+	"dashboard.roadmap.summary_placeholder": {
+		text: "One or two lines, shown on the card",
+		note: "Placeholder of the Summary field."
+	},
+	"dashboard.roadmap.spec": {
+		text: "Spec",
+		note: "Open card: path to the design document (docs/…)."
+	},
+	"dashboard.roadmap.plan": {
+		text: "Plan",
+		note: "Open card: path to the implementation plan (docs/…)."
+	},
+	"dashboard.roadmap.pr": {
+		text: "PR",
+		note: "Open card: the GitHub pull request number. Usually kept as 'PR'."
+	},
+	"dashboard.roadmap.needs_label": {
+		text: "Needs",
+		note: "Open card: the cards it waits on."
+	},
+	"dashboard.roadmap.stop_waiting": {
+		text: "Stop waiting on {title}",
+		note: "Screen-reader name of the × on a card it waits on."
+	},
+	"dashboard.roadmap.add_need": {
+		text: "Add a card this waits on",
+		note: "Screen-reader name of the 'Waits on…' menu."
+	},
+	"dashboard.roadmap.waits_on_menu": {
+		text: "Waits on…",
+		note: "Menu in an open card that picks a card it waits on."
+	},
+	"dashboard.roadmap.inside": {
+		text: "Inside",
+		note: "Open card: heading over the cards inside it."
+	},
+	"dashboard.roadmap.done_count": {
+		text: "· {done}/{total} done",
+		note: "After 'Inside': how many of the cards inside are finished."
+	},
+	"dashboard.roadmap.notes": { text: "Notes", note: "Open card: longer notes." },
+	"dashboard.roadmap.notes_placeholder": {
+		text: "Files, decisions, what done looks like",
+		note: "Placeholder of the Notes field."
+	},
+	"dashboard.roadmap.deleted_card": {
+		text: "Deleted card",
+		note: "Stands in for a card it waits on that was deleted."
+	},
+	"dashboard.roadmap.add_idea": {
+		text: "Add an idea",
+		note: "Field at the end of a feature's cards that adds one."
+	},
+	"dashboard.roadmap.add_idea_to": {
+		text: "Add an idea to {title}",
+		note: "Screen-reader name of that field; {title} is the feature."
+	},
+
+	// --- Roadmap: card menu, grouping, icons ---
+	"dashboard.roadmap.actions_for": {
+		text: "Actions for {title}",
+		note: "Screen-reader name of a card's ⋯ menu."
+	},
+	"dashboard.roadmap.move_to": {
+		text: "Move to",
+		note: "Card menu: submenu of stages to move it to."
+	},
+	"dashboard.roadmap.add_to_feature": {
+		text: "Add to feature",
+		note: "Card menu: submenu of features to put it inside."
+	},
+	"dashboard.roadmap.group_with": {
+		text: "Group with",
+		note: "Card menu: submenu of cards to make a new feature with."
+	},
+	"dashboard.roadmap.waits_on": {
+		text: "Waits on",
+		note: "Card menu: submenu of cards it waits on."
+	},
+	"dashboard.roadmap.show_inside": {
+		text: "Show inside on the card",
+		note: "Card menu: list the cards inside a feature on the board."
+	},
+	"dashboard.roadmap.ungroup": {
+		text: "Ungroup",
+		note: "Card menu: breaks a feature up, its cards go back on the board."
+	},
+	"dashboard.roadmap.delete_title.one": {
+		text: "Delete {title} and its {count} card?",
+		note: "Confirmation before deleting a feature, singular."
+	},
+	"dashboard.roadmap.delete_title.other": {
+		text: "Delete {title} and its {count} cards?",
+		note: "Confirmation before deleting a feature, plural."
+	},
+	"dashboard.roadmap.delete_text": {
+		text: "This can't be undone. To keep the cards, ungroup it first.",
+		note: "Under the feature delete confirmation."
+	},
+	"dashboard.roadmap.new_feature": {
+		text: "New feature",
+		note: "Title of the dialog that names a feature made from two cards."
+	},
+	"dashboard.roadmap.ship_together": {
+		text: "“{first}” and “{second}” ship together.",
+		note: "Under 'New feature'; the two card titles."
+	},
+	"dashboard.roadmap.feature_name": {
+		text: "Feature name",
+		note: "Field in the New feature dialog."
+	},
+	"dashboard.roadmap.group_them": {
+		text: "Group them",
+		note: "Submit button of the New feature dialog."
+	},
+	"dashboard.roadmap.icon_change": {
+		text: "Icon: {icon}. Change it",
+		note: "Screen-reader name of a card's icon button; {icon} is the icon's name."
+	},
+	"dashboard.roadmap.add_icon": {
+		text: "Add an icon",
+		note: "Screen-reader name of the icon button of a card with none."
+	},
+	"dashboard.roadmap.search_icons": {
+		text: "Search icons",
+		note: "Screen-reader name of the icon search box."
+	},
+	"dashboard.roadmap.search_icons_placeholder": {
+		text: "Search Lucide icons",
+		note: "Placeholder of the icon search box. Lucide is the icon set's name."
+	},
+	"dashboard.roadmap.loading_icons": {
+		text: "Loading icons…",
+		note: "Icon picker while the icon list loads."
+	},
+	"dashboard.roadmap.no_icon": {
+		text: "No icon matches “{query}”",
+		note: "Icon picker when the search finds nothing."
+	},
+	"dashboard.roadmap.use_icon": {
+		text: "Use {name}",
+		note: "Screen-reader name of an icon in the picker; {name} is the icon's name."
+	},
+	"dashboard.roadmap.remove_icon": {
+		text: "Remove icon",
+		note: "Icon picker button that clears the card's icon."
 	}
 } as const satisfies Record<string, Entry>;

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
+	import { STAGE_LABELS } from "./stage-labels";
 	import { invalidate, pushState, replaceState } from "$app/navigation";
 	import { page } from "$app/state";
 	import { Icon } from "@brskins/ui/icon";
@@ -17,11 +19,11 @@
 	import { getDashboardLayout } from "../context";
 	import type { Stage } from "$convex/lib/roadmap";
 
-	const COLUMNS: { stage: Exclude<Stage, "shipped">; label: string; icon: string }[] = [
-		{ stage: "ideas", label: "Ideas", icon: "lightbulb" },
-		{ stage: "backlog", label: "Backlog", icon: "inbox" },
-		{ stage: "planning", label: "Planning", icon: "pencil-ruler" },
-		{ stage: "building", label: "Building", icon: "hammer" }
+	const COLUMNS: { stage: Exclude<Stage, "shipped">; icon: string }[] = [
+		{ stage: "ideas", icon: "lightbulb" },
+		{ stage: "backlog", icon: "inbox" },
+		{ stage: "planning", icon: "pencil-ruler" },
+		{ stage: "building", icon: "hammer" }
 	];
 
 	let { data } = $props();
@@ -128,7 +130,7 @@
 
 <div class="flex h-full flex-col gap-4 p-4">
 	<header class="flex flex-wrap items-center gap-3">
-		<h1 class="text-page-title">Roadmap</h1>
+		<h1 class="text-page-title">{t("dashboard.section.roadmap")}</h1>
 		<div
 			class="relative order-last w-full min-[900px]:order-none min-[900px]:ml-auto min-[900px]:w-64"
 		>
@@ -139,19 +141,22 @@
 			<!-- 16px on touch, or iOS zooms into the field. -->
 			<Input
 				bind:value={query}
-				placeholder="Search cards"
-				aria-label="Search cards"
+				placeholder={t("dashboard.roadmap.search")}
+				aria-label={t("dashboard.roadmap.search")}
 				class="pl-9 [@media(pointer:coarse)]:text-base"
 			/>
 		</div>
 		<Button class="ml-auto min-[900px]:ml-0" onclick={() => (drafting = true)}>
 			<Icon name="plus" class="size-4" />
-			Idea
+			{t("dashboard.roadmap.idea")}
 		</Button>
 	</header>
 
 	{#if !layout.isDesktop}
-		<nav aria-label="Stages" class="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+		<nav
+			aria-label={t("dashboard.roadmap.stages")}
+			class="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]"
+		>
 			{#each PAGES as stage, i (stage)}
 				{@const count = board.columns[stage].length}
 				<button
@@ -165,7 +170,7 @@
 					)}
 					onclick={() => showPage(i)}
 				>
-					{stage === "shipped" ? "Shipped" : COLUMNS[i].label}
+					{t(STAGE_LABELS[stage])}
 					<span class="tabular-nums opacity-70">{count}</span>
 				</button>
 			{/each}
@@ -189,7 +194,7 @@
 				)}
 			>
 				<BoardColumn
-					label={column.label}
+					label={t(STAGE_LABELS[column.stage])}
 					icon={column.icon}
 					list={column.stage}
 					{board}
@@ -207,8 +212,8 @@
 							<input
 								bind:value={draft}
 								{@attach (el) => el.focus()}
-								placeholder="New idea, Enter to add"
-								aria-label="New idea"
+								placeholder={t("dashboard.roadmap.new_idea_placeholder")}
+								aria-label={t("dashboard.roadmap.new_idea")}
 								class="rounded-md bg-layer-2 px-3 py-2 text-body outline-2 -outline-offset-2 outline-accent-color placeholder:text-text-muted [@media(pointer:coarse)]:text-base"
 								onkeydown={onDraftKeydown}
 								onblur={() => {

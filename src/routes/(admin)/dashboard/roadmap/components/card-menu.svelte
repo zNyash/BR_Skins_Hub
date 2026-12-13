@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { t } from "$lib/i18n/t.svelte";
+	import { STAGE_LABELS } from "../stage-labels";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
@@ -8,13 +10,6 @@
 	import type { BoardDrag } from "../board-drag.svelte";
 	import type { RoadmapBoard } from "../board.svelte";
 
-	const STAGE_LABEL: Record<Stage, string> = {
-		ideas: "Ideas",
-		backlog: "Backlog",
-		planning: "Planning",
-		building: "Building",
-		shipped: "Shipped"
-	};
 	const entry = "max-w-64 truncate";
 
 	let {
@@ -49,9 +44,10 @@
 		const inside = progress(board.cards, card._id).total + progress(board.cards, card._id).parts;
 		if (inside) {
 			const ok = await askConfirm({
-				title: `Delete ${card.title} and its ${inside} cards?`,
-				description: "This can't be undone. To keep the cards, ungroup it first.",
-				confirmLabel: "Delete",
+				title: t("dashboard.roadmap.delete_title", { title: card.title, count: inside }),
+				description: t("dashboard.roadmap.delete_text"),
+				confirmLabel: t("dashboard.delete"),
+				cancelLabel: t("common.cancel"),
 				destructive: true
 			});
 			if (!ok) return;
@@ -62,7 +58,7 @@
 
 <DropdownMenu.Root {open} onOpenChange={(next) => (drag.menuFor = next ? card._id : null)}>
 	<DropdownMenu.Trigger
-		aria-label="Actions for {card.title}"
+		aria-label={t("dashboard.roadmap.actions_for", { title: card.title })}
 		class={cn(
 			"grid size-7 place-items-center rounded-sm text-text-muted hover:bg-layer-4 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color data-[state=open]:bg-layer-4",
 			className
@@ -75,12 +71,14 @@
 		{#if choices}
 			<DropdownMenu.Sub>
 				<DropdownMenu.SubTrigger
-					><Icon name="arrow-right" class="size-4" />Move to</DropdownMenu.SubTrigger
+					><Icon name="arrow-right" class="size-4" />{t(
+						"dashboard.roadmap.move_to"
+					)}</DropdownMenu.SubTrigger
 				>
 				<DropdownMenu.SubContent>
 					{#each choices.stages as stage (stage)}
 						<DropdownMenu.Item onSelect={() => moveTo(stage)}
-							>{STAGE_LABEL[stage]}</DropdownMenu.Item
+							>{t(STAGE_LABELS[stage])}</DropdownMenu.Item
 						>
 					{/each}
 				</DropdownMenu.SubContent>
@@ -88,7 +86,9 @@
 			{#if choices.addTo.length}
 				<DropdownMenu.Sub>
 					<DropdownMenu.SubTrigger
-						><Icon name="layers" class="size-4" />Add to feature</DropdownMenu.SubTrigger
+						><Icon name="layers" class="size-4" />{t(
+							"dashboard.roadmap.add_to_feature"
+						)}</DropdownMenu.SubTrigger
 					>
 					<DropdownMenu.SubContent class="max-h-80 overflow-y-auto">
 						{#each choices.addTo as target (target)}
@@ -110,7 +110,9 @@
 			{#if choices.groupWith.length}
 				<DropdownMenu.Sub>
 					<DropdownMenu.SubTrigger
-						><Icon name="combine" class="size-4" />Group with</DropdownMenu.SubTrigger
+						><Icon name="combine" class="size-4" />{t(
+							"dashboard.roadmap.group_with"
+						)}</DropdownMenu.SubTrigger
 					>
 					<DropdownMenu.SubContent class="max-h-80 overflow-y-auto">
 						{#each choices.groupWith as target (target)}
@@ -124,7 +126,9 @@
 			{#if choices.needs.length}
 				<DropdownMenu.Sub>
 					<DropdownMenu.SubTrigger
-						><Icon name="hourglass" class="size-4" />Waits on</DropdownMenu.SubTrigger
+						><Icon name="hourglass" class="size-4" />{t(
+							"dashboard.roadmap.waits_on"
+						)}</DropdownMenu.SubTrigger
 					>
 					<DropdownMenu.SubContent class="max-h-80 overflow-y-auto">
 						{#each choices.needs as need (need)}
@@ -145,17 +149,17 @@
 					onCheckedChange={(on) =>
 						board.save({ kind: "update", id: card._id, patch: { show_inside: on } })}
 				>
-					Show inside on the card
+					{t("dashboard.roadmap.show_inside")}
 				</DropdownMenu.CheckboxItem>
 			{/if}
 			<DropdownMenu.Separator />
 			{#if choices.canUngroup}
 				<DropdownMenu.Item onSelect={() => board.save({ kind: "ungroup", id: card._id })}>
-					<Icon name="ungroup" class="size-4" />Ungroup
+					<Icon name="ungroup" class="size-4" />{t("dashboard.roadmap.ungroup")}
 				</DropdownMenu.Item>
 			{/if}
 			<DropdownMenu.Item variant="destructive" onSelect={remove}>
-				<Icon name="trash" class="size-4" />Delete
+				<Icon name="trash" class="size-4" />{t("dashboard.delete")}
 			</DropdownMenu.Item>
 		{/if}
 	</DropdownMenu.Content>
