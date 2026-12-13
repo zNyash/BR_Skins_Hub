@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
-import { adminMutation, fail, isAdmin, serverMutation } from "./lib/functions";
+import { fail, serverMutation, staffMutation } from "./lib/functions";
+import { can, roleOf } from "./lib/roles";
 import { deleteRelations, setPlayerSkins } from "./lib/relations";
 import { isSameSet, sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
@@ -128,7 +129,7 @@ export const syncFromOsu = serverMutation({
 	}
 });
 
-export const update = adminMutation({
+export const update = staffMutation("content.edit")({
 	args: {
 		id: v.string(),
 		...playerFields,
@@ -136,7 +137,12 @@ export const update = adminMutation({
 	},
 	handler: async (ctx, { id, skins, hue, ...fields }) => {
 		const playerId = normalizePlayerId(ctx, id);
-		if (!(await ctx.db.get(playerId))) fail(404, "Player not found");
+		const current = await ctx.db.get(playerId);
+		if (!current) fail(404, "Player not found");
+		// Giving or taking badges is the Owner's call, even for Admins who may edit the rest.
+		if (fields.badges !== undefined && !sameValue(fields.badges, current.badges ?? [])) {
+			if (!can(ctx.role, "badges.give")) fail(403, "You don't have access");
+		}
 
 		await ctx.db.patch(playerId, {
 			...fields,
@@ -231,7 +237,7 @@ export const updateSetup = serverMutation({
 		const player = await ctx.db.get(playerId);
 		if (!player) fail(404, "Player not found");
 
-		if (!isAdmin(actor_osu_id)) {
+		if (!can(await roleOf(ctx, actor_osu_id), "content.edit")) {
 			const authUser = await ctx.db
 				.query("authUsers")
 				.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
@@ -266,7 +272,7 @@ export const updateSkin = serverMutation({
 		const playerId = normalizePlayerId(ctx, id);
 		const skinId = ctx.db.normalizeId("skins", skin_id) ?? fail(404, "Skin not found");
 
-		if (!isAdmin(actor_osu_id)) {
+		if (!can(await roleOf(ctx, actor_osu_id), "content.edit")) {
 			const authUser = await ctx.db
 				.query("authUsers")
 				.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
@@ -295,7 +301,7 @@ export const incrementViews = serverMutation({
 	}
 });
 
-export const remove = adminMutation({
+export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
 		const playerId = normalizePlayerId(ctx, id);

@@ -8,7 +8,8 @@ import {
 	type QueryCtx
 } from "./_generated/server";
 import { cleanDevice, deleteError, deviceEditError, relinkNeeded } from "./lib/devices";
-import { adminMutation, fail } from "./lib/functions";
+import { fail, staffMutation } from "./lib/functions";
+import { can } from "./lib/roles";
 import { clearDeviceLinks } from "./lib/setupLinks";
 import {
 	OTD_BRANCH,
@@ -48,9 +49,11 @@ export const lastSync = query({
 	handler: async (ctx) => (await ctx.db.query("deviceSync").order("desc").first()) ?? null
 });
 
-export const upsert = adminMutation({
+// Creating is part of the request queue (a device for a model players typed); editing is not.
+export const upsert = staffMutation("requests.handle")({
 	args: { id: v.optional(v.string()), ...deviceFields },
 	handler: async (ctx, { id, ...input }) => {
+		if (id !== undefined && !can(ctx.role, "content.edit")) fail(403, "You don't have access");
 		const current = id === undefined ? null : await ctx.db.get(normalizeDeviceId(ctx, id));
 		if (id !== undefined && !current) fail(404, "Device not found");
 
@@ -78,7 +81,7 @@ export const upsert = adminMutation({
 	}
 });
 
-export const remove = adminMutation({
+export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
 		const device = await ctx.db.get(normalizeDeviceId(ctx, id));
@@ -92,7 +95,7 @@ export const remove = adminMutation({
 	}
 });
 
-export const requestSync = adminMutation({
+export const requestSync = staffMutation("content.edit")({
 	args: {},
 	handler: async (ctx) => {
 		await ctx.scheduler.runAfter(0, internal.devices.syncOtd, {});

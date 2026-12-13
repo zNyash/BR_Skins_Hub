@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
 import { directDriveLink } from "./lib/links";
-import { adminMutation, fail, serverMutation } from "./lib/functions";
+import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { deleteRelations, setSkinPlayers } from "./lib/relations";
 import { skinFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -63,7 +63,7 @@ export const get = query({
 	}
 });
 
-export const upsert = adminMutation({
+export const upsert = staffMutation("content.edit")({
 	args: {
 		id: v.optional(v.string()),
 		...skinFields,
@@ -108,7 +108,7 @@ export const incrementDownloads = serverMutation({
 	}
 });
 
-export const remove = adminMutation({
+export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
 		const skinId = normalizeSkinId(ctx, id);

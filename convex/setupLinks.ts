@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { normalizeModel } from "./lib/deviceMatch";
-import { adminMutation, fail, serverQuery } from "./lib/functions";
+import { fail, serverQuery, staffMutation } from "./lib/functions";
 import { relinkSetup, type LinkableCard } from "./lib/setupLinks";
 import { deviceType } from "./validators";
 import type { MutationCtx } from "./_generated/server";
@@ -25,7 +25,7 @@ export const relinkAll = internalMutation({
 	}
 });
 
-export const link = adminMutation({
+export const link = staffMutation("requests.handle")({
 	args: {
 		device_id: v.string(),
 		cards: cardRefs
@@ -73,12 +73,12 @@ async function setIgnored(
 	}
 }
 
-export const ignoreCards = adminMutation({
+export const ignoreCards = staffMutation("requests.handle")({
 	args: { cards: cardRefs },
 	handler: (ctx, { cards }) => setIgnored(ctx, cards, true)
 });
 
-export const unignoreCards = adminMutation({
+export const unignoreCards = staffMutation("requests.handle")({
 	args: { cards: cardRefs },
 	handler: (ctx, { cards }) => setIgnored(ctx, cards, false)
 });
@@ -88,7 +88,7 @@ export const ignoredModels = serverQuery({
 	handler: (ctx) => ctx.db.query("ignoredModels").collect()
 });
 
-export const ignoreModel = adminMutation({
+export const ignoreModel = staffMutation("requests.handle")({
 	args: { type: deviceType, model: v.string() },
 	handler: async (ctx, { type, model }) => {
 		const key = normalizeModel(model);
@@ -107,7 +107,7 @@ export const ignoreModel = adminMutation({
 	}
 });
 
-export const unignoreModel = adminMutation({
+export const unignoreModel = staffMutation("requests.handle")({
 	args: { type: deviceType, key: v.string() },
 	handler: async (ctx, { type, key }) => {
 		const existing = await ctx.db
