@@ -1,5 +1,8 @@
 import { createUploadthing, UploadThingError, UTApi, type FileRouter } from "uploadthing/server";
-import { devUser, readSessionFromRequest, isAdmin } from "./auth";
+import { api } from "$convex/_generated/api";
+import { can } from "$convex/lib/roles";
+import { devUser, readSessionFromRequest } from "./auth";
+import { queryAsServer } from "./convex";
 
 export type OurFileRouter = typeof ourFileRouter;
 
@@ -10,7 +13,8 @@ export const ourFileRouter = {
 	imageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 10 } })
 		.middleware(async ({ req }) => {
 			const user = (await readSessionFromRequest(req)) ?? devUser();
-			if (!user || !isAdmin(user.osu_id)) throw new UploadThingError("Only admins can do this");
+			const role = user && (await queryAsServer(api.roles.roleFor, { osu_id: user.osu_id }));
+			if (!can(role, "content.edit")) throw new UploadThingError("You don't have access");
 			return {};
 		})
 		.onUploadComplete(({ file }) => ({ url: file.ufsUrl }))

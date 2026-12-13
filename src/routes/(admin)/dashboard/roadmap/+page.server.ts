@@ -1,12 +1,12 @@
 import { api } from "$convex/_generated/api";
-import { assertAdminPage } from "$lib/server/auth";
+import { assertPermissionPage } from "$lib/server/auth";
 import { lucideIconData } from "@brskins/ui/lucide-icon";
 import { queryAsServer } from "$lib/server/convex";
 import type { Card } from "$convex/lib/roadmap";
 
 export async function load({ locals, depends }) {
 	// Checked here too: a page's own load can run without the layout's.
-	assertAdminPage(locals);
+	assertPermissionPage(locals, "roadmap.view");
 	depends("app:roadmap");
 	const cards = (await queryAsServer(api.roadmap.board, {})) as Card[];
 	// The icons the cards use, so they're in the server-rendered page without the whole set.

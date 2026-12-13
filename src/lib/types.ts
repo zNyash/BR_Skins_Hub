@@ -4,7 +4,7 @@ import type { Doc, Id } from "$convex/_generated/dataModel";
 
 export type AuthUser = {
 	osu_id: number;
-	is_admin: boolean;
+	role: import("$convex/lib/roles").Role | null;
 	username: string | null;
 	player_id: Id<"players"> | null;
 	avatar_url: string;

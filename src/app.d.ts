@@ -5,7 +5,7 @@ declare global {
 			errorId?: string;
 		}
 		interface Locals {
-			user: { osu_id: number } | null;
+			user: import("$lib/server/auth").LocalUser | null;
 		}
 		interface PageState {
 			/** The roadmap card whose drawer is open (null: closed), set by shallow routing. */

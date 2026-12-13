@@ -1,10 +1,10 @@
 import { api } from "$convex/_generated/api";
-import { assertAdminPage } from "$lib/server/auth";
+import { assertPermissionPage } from "$lib/server/auth";
 import { convex, queryAsServer } from "$lib/server/convex";
 import { parseLayout, LAYOUT_COOKIE } from "./dashboard-layout";
 
 export async function load({ locals, cookies, depends }) {
-	assertAdminPage(locals);
+	assertPermissionPage(locals, "dashboard.home");
 	depends("app:skins");
 	depends("app:players");
 	depends("app:ignored-models");

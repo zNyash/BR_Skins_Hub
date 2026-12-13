@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { can } from "$convex/lib/roles";
 	import PlayerBadge from "$comp/player-badge.svelte";
 	import { sortedBadges } from "$lib/badges";
 	import Avatar from "$comp/avatar.svelte";
@@ -43,7 +44,7 @@
 	const badges = $derived(sortedBadges(player.badges));
 	const isOwner = $derived(data.user?.player_id === player._id);
 	// Admins can fill in anyone's Setup tab, e.g. for players who never log in.
-	const canEdit = $derived(isOwner || Boolean(data.user?.is_admin));
+	const canEdit = $derived(isOwner || can(data.user?.role, "content.edit"));
 	const ownerEditing = $derived(isOwner && editing);
 	// No bio, description or links: skip the sidebar so the skins take the full width.
 	const hasSidebar = $derived(

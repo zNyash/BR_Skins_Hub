@@ -1,5 +1,5 @@
 import { api } from "$convex/_generated/api";
-import { requireAdmin } from "$lib/server/auth";
+import { requirePermission } from "$lib/server/auth";
 import { convex, mutateAsServer } from "$lib/server/convex";
 import { deleteUploadThingImages } from "$lib/server/uploadthing";
 import { parseBody } from "$lib/server/validation";
@@ -7,7 +7,7 @@ import { DeviceBody } from "../body";
 import type { RequestHandler } from "./$types";
 
 export const PATCH: RequestHandler = async (event) => {
-	const admin = requireAdmin(event);
+	const admin = requirePermission(event, "content.edit");
 	const body = await parseBody(event.request, DeviceBody);
 
 	const devices = await convex.query(api.devices.list, {});
@@ -25,7 +25,7 @@ export const PATCH: RequestHandler = async (event) => {
 };
 
 export const DELETE: RequestHandler = async (event) => {
-	const admin = requireAdmin(event);
+	const admin = requirePermission(event, "content.delete");
 	const { image_url } = await mutateAsServer(api.devices.remove, {
 		actor_osu_id: admin.osu_id,
 		id: event.params.id
