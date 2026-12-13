@@ -113,6 +113,16 @@ export default defineSchema({
 		site_hue_off: v.optional(v.boolean())
 	}).index("by_osu_id", ["osu_id"]),
 
+	/* ----- */
+	/* Roles */
+	/* ----- */
+	/** Admins and Moderators, given by the Owner (who comes from OWNER_OSU_ID, not this table). */
+	roles: defineTable({
+		osu_id: v.number(),
+		role: v.union(v.literal("admin"), v.literal("moderator")),
+		added_by: v.number()
+	}).index("by_osu_id", ["osu_id"]),
+
 	/* ------- */
 	/* Roadmap */
 	/* ------- */
