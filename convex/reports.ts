@@ -31,7 +31,7 @@ export const file = staffMutation("reports.file")({
 	},
 	handler: async (ctx, args) => {
 		if (!(await targetOf(ctx, { ...args, status: "open" } as Doc<"reports">))) {
-			fail(404, "That isn't on the site anymore");
+			fail(404, "errors.report.target_gone");
 		}
 		await ctx.db.insert("reports", {
 			...args,
@@ -73,10 +73,10 @@ export const decide = staffMutation("reports.review")({
 		note: v.optional(v.string())
 	},
 	handler: async (ctx, { id, status, note }) => {
-		const reportId = ctx.db.normalizeId("reports", id) ?? fail(404, "Report not found");
+		const reportId = ctx.db.normalizeId("reports", id) ?? fail(404, "errors.report.not_found");
 		const report = await ctx.db.get(reportId);
-		if (!report) fail(404, "Report not found");
-		if (report.status !== "open") fail(409, "That report was already handled");
+		if (!report) fail(404, "errors.report.not_found");
+		if (report.status !== "open") fail(409, "errors.report.handled");
 		await ctx.db.patch(reportId, {
 			status,
 			...(note && { resolution_note: note }),

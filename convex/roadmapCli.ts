@@ -24,7 +24,7 @@ export const remove = internalMutation({ args: ops.idArgs, handler: ops.remove }
 export const importArtifact = internalMutation({
 	args: { features: v.record(v.string(), v.any()), items: v.record(v.string(), v.any()) },
 	handler: async (ctx, { features, items }) => {
-		if (await ctx.db.query("roadmapCards").first()) fail(409, "The roadmap already has cards");
+		if (await ctx.db.query("roadmapCards").first()) fail(409, "errors.roadmap.not_empty");
 		const ids: Record<string, Id<"roadmapCards">> = {};
 		// Features come first in the rows, so a card's parent is always inserted before it.
 		for (const row of mapArtifact(features, items)) {

@@ -40,12 +40,12 @@ describe("linkPatch", () => {
 	it("400 when the picked device is gone", () =>
 		expect(linkPatch({ tablet: { device_id: id("gone") } }, undefined, devices)).toEqual({
 			status: 400,
-			message: "That device no longer exists"
+			key: "errors.device.gone"
 		}));
 	it("400 when the picked device is another type", () =>
 		expect(linkPatch({ tablet: { device_id: id("m1") } }, undefined, devices)).toEqual({
 			status: 400,
-			message: "That device isn't a tablet"
+			key: "errors.device.not_tablet"
 		}));
 	it("manual flag stays while the model is unchanged", () =>
 		expect(

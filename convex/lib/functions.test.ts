@@ -3,14 +3,28 @@ import { ConvexError } from "convex/values";
 import { fail, secretsMatch } from "./functions";
 
 describe("fail", () => {
-	it("throws a ConvexError carrying the status and message", () => {
+	function thrown(fn: () => void): unknown {
 		try {
-			fail(404, "Skin not found");
-			expect.unreachable();
+			fn();
 		} catch (e) {
-			expect(e).toBeInstanceOf(ConvexError);
-			expect((e as ConvexError<unknown>).data).toEqual({ status: 404, message: "Skin not found" });
+			return e;
 		}
+		throw new Error("expected fail to throw");
+	}
+
+	it("throws a ConvexError carrying the status and the dictionary key", () => {
+		const e = thrown(() => fail(404, "errors.skin.not_found"));
+		expect(e).toBeInstanceOf(ConvexError);
+		expect((e as ConvexError<unknown>).data).toEqual({ status: 404, key: "errors.skin.not_found" });
+	});
+
+	it("carries the key's params", () => {
+		const e = thrown(() => fail(409, "errors.device.duplicate_mouse", { name: "G Pro" }));
+		expect((e as ConvexError<unknown>).data).toEqual({
+			status: 409,
+			key: "errors.device.duplicate_mouse",
+			params: { name: "G Pro" }
+		});
 	});
 });
 

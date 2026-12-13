@@ -1,0 +1,111 @@
+import type enErrors from "../en/errors";
+
+export default {
+	// --- General ---
+	"errors.unexpected": "Algo deu errado (ref {ref})",
+	"errors.not_found": "Não encontrado",
+	"errors.request_failed": "A requisição falhou ({status})",
+	"errors.rate_limited": "Muitas requisições, tenta de novo em {seconds}s",
+
+	// --- Access ---
+	"errors.access.login": "Você precisa entrar primeiro",
+	"errors.access.denied": "Você não tem acesso",
+	"errors.access.server_secret": "Segredo do servidor inválido",
+	"errors.access.own_profile": "Você só pode editar o seu próprio perfil",
+	"errors.access.own_setup": "Você só pode editar o seu próprio setup",
+	"errors.access.own_skins": "Você só pode editar as suas próprias skins",
+	"errors.access.own_skins_order": "Você só pode reordenar as suas próprias skins",
+
+	// --- Players and skins ---
+	"errors.player.not_found": "Jogador não encontrado",
+	"errors.player.deleted": "Esse jogador foi excluído. O Owner pode restaurar ele em Deleted.",
+	"errors.player.links_changed":
+		"Seus links foram alterados em outro lugar. Recarrega a página pra ver eles e edita de novo.",
+	"errors.skin.not_found": "Skin não encontrada",
+	"errors.skin.not_used": "Esse jogador não usa essa skin",
+	"errors.skin.list_changed":
+		"Suas skins mudaram desde que a página carregou. Recarrega e tenta de novo",
+	"errors.user.not_found": "Usuário não encontrado",
+
+	// --- osu! and files ---
+	"errors.osu.no_user": "Nenhum usuário do osu! com o ID {id}",
+	"errors.osu.unreachable": "Não deu pra falar com o osu!, tenta de novo daqui a pouco",
+	"errors.drive.not_configured": "O Google Drive não está configurado",
+
+	// --- Devices ---
+	"errors.device.not_found": "Dispositivo não encontrado",
+	"errors.device.gone": "Esse dispositivo não existe mais",
+	"errors.device.not_tablet": "Esse dispositivo não é um tablet",
+	"errors.device.not_keyboard": "Esse dispositivo não é um teclado",
+	"errors.device.not_mouse": "Esse dispositivo não é um mouse",
+	"errors.device.not_monitor": "Esse dispositivo não é um monitor",
+	"errors.device.name_required": "O nome é obrigatório",
+	"errors.device.width_positive": "A largura precisa ser um número positivo",
+	"errors.device.height_positive": "A altura precisa ser um número positivo",
+	"errors.device.imported_type": "Tablets importados continuam sendo tablets",
+	"errors.device.imported_delete":
+		"Tablets importados não podem ser excluídos; a próxima sincronização traria eles de volta",
+	"errors.device.duplicate_tablet": 'Já existe um tablet chamado "{name}"',
+	"errors.device.duplicate_keyboard": 'Já existe um teclado chamado "{name}"',
+	"errors.device.duplicate_mouse": 'Já existe um mouse chamado "{name}"',
+	"errors.device.duplicate_monitor": 'Já existe um monitor chamado "{name}"',
+	"errors.device.model_empty": "O modelo está vazio",
+
+	// --- Deleted page ---
+	"errors.deleted.not_deleted": "Isso não está excluído",
+
+	// --- Reports ---
+	"errors.report.not_found": "Denúncia não encontrada",
+	"errors.report.handled": "Essa denúncia já foi resolvida",
+	"errors.report.target_gone": "Isso não está mais no site",
+
+	// --- Roadmap ---
+	"errors.roadmap.not_empty": "O roadmap já tem cards",
+	"errors.roadmap.card_not_found": "Card não encontrado",
+	"errors.roadmap.title_required": "O título é obrigatório",
+	"errors.roadmap.too_deep": "Isso deixaria o card aninhado fundo demais",
+	"errors.roadmap.bad_icon": "O ícone precisa ser um nome de ícone do Lucide",
+	"errors.roadmap.needs_itself": "Um card não pode depender de si mesmo",
+	"errors.roadmap.cant_group": "Esses cards não podem ser agrupados desse jeito",
+
+	// --- Request validation ---
+	"errors.bad_json": "O corpo da requisição precisa ser um JSON válido",
+	"errors.invalid_field": "{field} {problem}",
+	"errors.field.required": "é obrigatório",
+	"errors.field.empty": "não pode ficar vazio",
+	"errors.field.url": "precisa ser uma URL válida",
+	"errors.field.osu_id": "precisa ser um ID do osu! válido",
+	"errors.field.between": "precisa estar entre {min} e {max}",
+	"errors.field.whole_number": "precisa ser um número inteiro",
+	"errors.field.number": "precisa ser um número",
+	"errors.field.positive": "precisa ser um número positivo",
+	"errors.field.string": "precisa ser texto",
+	"errors.field.list": "precisa ser uma lista",
+	"errors.field.max_chars": "pode ter no máximo {max} caracteres",
+	"errors.field.max_items": "pode ter no máximo {max} itens",
+	"errors.field.max_mb": "pode ter no máximo {max} MB",
+	"errors.field.bytes": "precisa ser um tamanho em bytes",
+	"errors.field.one_of": "precisa ser um destes: {options}",
+	"errors.field.known_badge": "precisa ser uma badge que existe",
+	"errors.field.known_reason": "precisa ser um motivo que existe",
+	"errors.field.badge_twice": "tem a mesma badge duas vezes",
+	"errors.field.skin_twice": "não pode ter a mesma skin duas vezes",
+	"errors.field.tabs_once": "precisa listar cada aba uma vez só",
+
+	// --- Report dialog ---
+	"errors.report_form.menu": "Ações da staff pra {name}",
+	"errors.report_form.open": "Denunciar",
+	"errors.report_form.title": "Denunciar {name}",
+	"errors.report_form.description": "Um admin vai dar uma olhada e decidir o que fazer.",
+	"errors.report_form.reason": "Motivo",
+	"errors.report_form.pick_reason": "Escolha um motivo",
+	"errors.report_form.note": "Observação (opcional)",
+	"errors.report_form.note_placeholder": "O que está errado, pro admin não ter que adivinhar",
+	"errors.report_form.send": "Enviar denúncia",
+	"errors.report_form.sent": "Denúncia enviada",
+	"errors.report_reason.wrong_info": "Informação errada",
+	"errors.report_reason.inappropriate": "Inapropriado",
+	"errors.report_reason.broken_download": "Download quebrado",
+	"errors.report_reason.duplicate": "Duplicado",
+	"errors.report_reason.other": "Outra coisa"
+} satisfies Partial<Record<keyof typeof enErrors, string>>;

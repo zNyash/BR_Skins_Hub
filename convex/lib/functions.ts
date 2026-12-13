@@ -4,10 +4,12 @@ import { mutation, query } from "../_generated/server";
 import { can, roleOf, type Permission } from "./roles";
 import { isTranslator } from "./translator";
 
-export type ErrorData = { status: number; message: string };
+export type ErrorParams = Record<string, string | number>;
+/** `key` is a dictionary key ("errors.…"); SvelteKit turns it into the visitor's language. */
+export type ErrorData = { status: number; key: string; params?: ErrorParams };
 
-export function fail(status: number, message: string): never {
-	throw new ConvexError<ErrorData>({ status, message });
+export function fail(status: number, key: string, params?: ErrorParams): never {
+	throw new ConvexError<ErrorData>(params ? { status, key, params } : { status, key });
 }
 
 /** Compares every character even after a mismatch, so response time doesn't hint at how much matched. */
@@ -22,7 +24,7 @@ export function secretsMatch(given: string, expected: string): boolean {
 
 function checkSecret(secret: string) {
 	if (!secretsMatch(secret, process.env.CONVEX_SERVER_SECRET ?? "")) {
-		fail(401, "Invalid server secret");
+		fail(401, "errors.access.server_secret");
 	}
 }
 
@@ -52,7 +54,7 @@ function staffOnly(permission: Permission) {
 			checkSecret(secret);
 			const role = await roleOf(ctx, actor_osu_id);
 			const translator = await isTranslator(ctx, actor_osu_id);
-			if (!can(role, permission, translator)) fail(403, "You don't have access");
+			if (!can(role, permission, translator)) fail(403, "errors.access.denied");
 			// `role` is null only for a translator on translations.edit
 			return { ctx: { role, translator, actorOsuId: actor_osu_id }, args: {} };
 		}

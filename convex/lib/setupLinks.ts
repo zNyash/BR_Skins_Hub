@@ -12,6 +12,14 @@ type LinkFields = { model?: string; device_id?: Id<"devices">; link?: "manual"; 
 
 export const LINKABLE_CARDS = ["keyboard", "tablet", "mouse", "monitor"] as const;
 
+/** The error key for a device linked to a card of another type. */
+export const NOT_A_KEY = {
+	keyboard: "errors.device.not_keyboard",
+	tablet: "errors.device.not_tablet",
+	mouse: "errors.device.not_mouse",
+	monitor: "errors.device.not_monitor"
+} as const satisfies Record<(typeof LINKABLE_CARDS)[number], string>;
+
 /**
  * Applies the link rules to the cards of a setup change:
  * 1. a picked device must exist and be of the card's type; a stray manual flag is dropped;
@@ -26,7 +34,7 @@ export function linkPatch(
 	patch: SetupPatch,
 	current: Setup | undefined,
 	devices: LinkDevice[]
-): { patch: SetupPatch } | { status: 400; message: string } {
+): { patch: SetupPatch } | { status: 400; key: string } {
 	const next: SetupPatch = { ...patch };
 	for (const card of LINKABLE_CARDS) {
 		const raw = patch[card] as LinkFields | null | undefined;
@@ -44,8 +52,8 @@ export function linkPatch(
 				next[card] = rest;
 				continue;
 			}
-			if (!device) return { status: 400, message: "That device no longer exists" };
-			if (device.type !== card) return { status: 400, message: `That device isn't a ${card}` };
+			if (!device) return { status: 400, key: "errors.device.gone" };
+			if (device.type !== card) return { status: 400, key: NOT_A_KEY[card] };
 			next[card] = rest;
 			continue;
 		}

@@ -50,7 +50,7 @@ export const setUseMyColor = serverMutation({
 			.query("authUsers")
 			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
 			.unique();
-		if (!user) fail(404, "User not found");
+		if (!user) fail(404, "errors.user.not_found");
 
 		await ctx.db.patch(user._id, { site_hue_off: !use_my_color });
 	}
@@ -63,7 +63,7 @@ export const setLocale = serverMutation({
 			.query("authUsers")
 			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
 			.unique();
-		if (!user) fail(404, "User not found");
+		if (!user) fail(404, "errors.user.not_found");
 
 		await ctx.db.patch(user._id, { locale });
 	}

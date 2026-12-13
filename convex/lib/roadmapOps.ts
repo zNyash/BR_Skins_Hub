@@ -64,7 +64,7 @@ async function allCards(ctx: QueryCtx): Promise<Card[]> {
 }
 
 async function getCard(ctx: QueryCtx, id: Id<"roadmapCards">): Promise<Doc<"roadmapCards">> {
-	return (await ctx.db.get(id)) ?? fail(404, "Card not found");
+	return (await ctx.db.get(id)) ?? fail(404, "errors.roadmap.card_not_found");
 }
 
 const asId = (id: string) => id as Id<"roadmapCards">;
@@ -83,13 +83,13 @@ export async function create(
 	ctx: MutationCtx,
 	{ first, ...input }: ObjectType<typeof createArgs>
 ): Promise<Id<"roadmapCards">> {
-	const title = input.title.trim() || fail(400, "Title is required");
+	const title = input.title.trim() || fail(400, "errors.roadmap.title_required");
 	const cards = await allCards(ctx);
 	if (input.parent_id) await getCard(ctx, input.parent_id);
 	// A new card has nothing under it, so it fits anywhere a loose card would.
 	const probe = { _id: "new", title, stage: "ideas" as const, rank: 0 };
 	if (input.parent_id && !canPlace([...cards, probe], "new", input.parent_id)) {
-		fail(400, "That would nest the card too deep");
+		fail(400, "errors.roadmap.too_deep");
 	}
 	const stage = input.stage ?? "ideas";
 	return ctx.db.insert("roadmapCards", {
@@ -104,10 +104,10 @@ export async function create(
 
 export async function update(ctx: MutationCtx, { id, patch }: ObjectType<typeof updateArgs>) {
 	await getCard(ctx, id);
-	if (patch.title !== undefined && !patch.title.trim()) fail(400, "Title is required");
-	if (patch.icon && !isIconName(patch.icon)) fail(400, "Icon must be a Lucide icon name");
+	if (patch.title !== undefined && !patch.title.trim()) fail(400, "errors.roadmap.title_required");
+	if (patch.icon && !isIconName(patch.icon)) fail(400, "errors.roadmap.bad_icon");
 	if (patch.needs) {
-		if (patch.needs.includes(id)) fail(400, "A card can't need itself");
+		if (patch.needs.includes(id)) fail(400, "errors.roadmap.needs_itself");
 		for (const need of patch.needs) await getCard(ctx, need);
 	}
 	const fields = Object.fromEntries(
@@ -123,7 +123,7 @@ export async function move(
 ) {
 	const card = await getCard(ctx, id);
 	if (parent_id) await getCard(ctx, parent_id);
-	if (!canPlace(await allCards(ctx), id, parent_id)) fail(400, "That would nest the card too deep");
+	if (!canPlace(await allCards(ctx), id, parent_id)) fail(400, "errors.roadmap.too_deep");
 
 	if (parent_id) {
 		// A card inside a feature has no stage of its own, so it isn't shipped by itself.
@@ -141,7 +141,7 @@ export async function group(
 ): Promise<Id<"roadmapCards">> {
 	const cards = await allCards(ctx);
 	const plan = groupPlan(cards, dragged, target);
-	if (!plan) fail(400, "Those cards can't be grouped that way");
+	if (!plan) fail(400, "errors.roadmap.cant_group");
 
 	if (plan.kind === "append") {
 		const rank = edgeRank(cards, plan.parent, "", false);

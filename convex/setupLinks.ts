@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { normalizeModel } from "./lib/deviceMatch";
 import { fail, serverQuery, staffMutation } from "./lib/functions";
-import { relinkSetup, type LinkableCard } from "./lib/setupLinks";
+import { NOT_A_KEY, relinkSetup, type LinkableCard } from "./lib/setupLinks";
 import { isLive, live } from "./lib/live";
 import { deviceType } from "./validators";
 import type { MutationCtx } from "./_generated/server";
@@ -34,13 +34,13 @@ export const link = staffMutation("requests.handle")({
 	handler: async (ctx, { device_id, cards }) => {
 		const device = ctx.db.normalizeId("devices", device_id);
 		const found = device && (await ctx.db.get(device));
-		if (!isLive(found)) fail(404, "Device not found");
+		if (!isLive(found)) fail(404, "errors.device.not_found");
 
 		for (const { player_id, card } of cards) {
-			if (found.type !== card) fail(400, `That device isn't a ${card}`);
-			const id = ctx.db.normalizeId("players", player_id) ?? fail(404, "Player not found");
+			if (found.type !== card) fail(400, NOT_A_KEY[card]);
+			const id = ctx.db.normalizeId("players", player_id) ?? fail(404, "errors.player.not_found");
 			const player = await ctx.db.get(id);
-			if (!player) fail(404, "Player not found");
+			if (!player) fail(404, "errors.player.not_found");
 			const current = player.setup?.[card];
 			if (!current) continue;
 
@@ -61,9 +61,9 @@ async function setIgnored(
 	ignored: boolean
 ) {
 	for (const { player_id, card } of cards) {
-		const id = ctx.db.normalizeId("players", player_id) ?? fail(404, "Player not found");
+		const id = ctx.db.normalizeId("players", player_id) ?? fail(404, "errors.player.not_found");
 		const player = await ctx.db.get(id);
-		if (!player) fail(404, "Player not found");
+		if (!player) fail(404, "errors.player.not_found");
 		const current = player.setup?.[card];
 		if (!current) continue;
 
@@ -93,7 +93,7 @@ export const ignoreModel = staffMutation("requests.handle")({
 	args: { type: deviceType, model: v.string() },
 	handler: async (ctx, { type, model }) => {
 		const key = normalizeModel(model);
-		if (key === "") fail(400, "The model is empty");
+		if (key === "") fail(400, "errors.device.model_empty");
 		const existing = await ctx.db
 			.query("ignoredModels")
 			.withIndex("by_type_key", (q) => q.eq("type", type).eq("key", key))

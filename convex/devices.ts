@@ -24,7 +24,7 @@ import { deviceFields, deviceType } from "./validators";
 import type { Id } from "./_generated/dataModel";
 
 function normalizeDeviceId(ctx: QueryCtx, id: string): Id<"devices"> {
-	return ctx.db.normalizeId("devices", id) ?? fail(404, "Device not found");
+	return ctx.db.normalizeId("devices", id) ?? fail(404, "errors.device.not_found");
 }
 
 export const list = query({
@@ -54,13 +54,13 @@ export const lastSync = query({
 export const upsert = staffMutation("requests.handle")({
 	args: { id: v.optional(v.string()), ...deviceFields },
 	handler: async (ctx, { id, ...input }) => {
-		if (id !== undefined && !can(ctx.role, "content.edit")) fail(403, "You don't have access");
+		if (id !== undefined && !can(ctx.role, "content.edit")) fail(403, "errors.access.denied");
 		const current = id === undefined ? null : await ctx.db.get(normalizeDeviceId(ctx, id));
-		if (id !== undefined && !current) fail(404, "Device not found");
+		if (id !== undefined && !current) fail(404, "errors.device.not_found");
 
 		const all = live(await ctx.db.query("devices").collect());
 		const problem = deviceEditError(input, current, all);
-		if (problem) fail(problem.status, problem.message);
+		if (problem) fail(problem.status, problem.key, problem.params);
 
 		const device = { ...cleanDevice(input), updated_at: Date.now() };
 		let deviceId: Id<"devices">;
@@ -86,9 +86,9 @@ export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
 		const device = await ctx.db.get(normalizeDeviceId(ctx, id));
-		if (!isLive(device)) fail(404, "Device not found");
+		if (!isLive(device)) fail(404, "errors.device.not_found");
 		const problem = deleteError(device);
-		if (problem) fail(problem.status, problem.message);
+		if (problem) fail(problem.status, problem.key, problem.params);
 		// Soft: setups keep their link (shown unlinked) and get it back on restore.
 		await ctx.db.patch(device._id, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
 	}
