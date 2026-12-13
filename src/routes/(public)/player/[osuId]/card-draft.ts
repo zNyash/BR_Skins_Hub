@@ -1,0 +1,68 @@
+import type { SetupPatch } from "$convex/lib/setup";
+import { keyboardBody, type CardId, type Setup } from "$lib/setup/setup";
+import { draftFromCard, type Draft } from "./setup-fields";
+
+export type PlainCard = Exclude<CardId, "tablet">;
+
+/**
+ * A card other than the tablet while it's being edited. Selects work on strings, so rapid trigger
+ * and raw input live beside the card and are converted when it's sent.
+ */
+export type CardDraft = {
+	card: Draft;
+	rt: string;
+	splitRelease: boolean;
+	rawInput: "" | "on" | "off";
+};
+
+export function cardDraftFrom(id: PlainCard, setup: Setup): CardDraft {
+	const card = draftFromCard(setup[id] as Draft | undefined);
+	if (id !== "pc") delete card.storage;
+	delete card.filters;
+	const raw = setup.in_game?.raw_input;
+	return {
+		card,
+		rt: setup.keyboard?.rapid_trigger ?? "",
+		splitRelease: setup.keyboard?.rt_release !== undefined,
+		rawInput: raw === undefined ? "" : raw ? "on" : "off"
+	};
+}
+
+/** Empties the card; saving it then removes the card, and the bar's Reset brings it back. */
+export function clearCard(d: CardDraft) {
+	d.card = d.card.storage ? { storage: [] } : {};
+	d.rt = "";
+	d.splitRelease = false;
+	d.rawInput = "";
+}
+
+function body(id: PlainCard, d: CardDraft): Draft {
+	if (id === "keyboard") return keyboardBody(d.card, d.rt, d.splitRelease) as Draft;
+	if (id === "in_game")
+		return { ...d.card, raw_input: d.rawInput === "" ? null : d.rawInput === "on" };
+	return d.card;
+}
+
+// Emptied inputs give null or "", which mean "not set": they're left out, and a drive needs a name.
+function clean(card: Draft): Draft | null {
+	const entries = Object.entries(card)
+		.map(([key, value]) =>
+			key === "storage" && Array.isArray(value)
+				? [key, (value as { name: string }[]).filter((drive) => drive.name.trim() !== "")]
+				: [key, value]
+		)
+		.filter(
+			([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0)
+		)
+		.sort(([a], [b]) => String(a).localeCompare(String(b)));
+	return entries.length ? (Object.fromEntries(entries) as Draft) : null;
+}
+
+export function cardPatch(id: PlainCard, d: CardDraft): SetupPatch {
+	return { [id]: clean(body(id, d)) } as SetupPatch;
+}
+
+export function cardChanged(a: CardDraft, b: CardDraft): boolean {
+	const key = (d: CardDraft) => JSON.stringify([clean(d.card), d.rt, d.splitRelease, d.rawInput]);
+	return key(a) !== key(b);
+}
