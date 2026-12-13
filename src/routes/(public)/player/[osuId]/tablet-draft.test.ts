@@ -110,4 +110,21 @@ describe("tablet draft", () => {
 		pickDevice(b, ctl);
 		expect(tabletChanged(a, b)).toBe(true);
 	});
+
+	it("an untitled filter and blank settings are left out", () => {
+		const d = tabletDraftFrom({ model: "x" }, null);
+		d.card.filters = [
+			{ path: "", settings: [{ property: "", value: "" }] },
+			{
+				path: "My.Filter",
+				settings: [
+					{ property: "Strength", value: "2" },
+					{ property: " ", value: "" }
+				]
+			}
+		];
+		expect(tabletPatch(d).tablet?.filters).toEqual([
+			{ path: "My.Filter", settings: [{ property: "Strength", value: "2" }] }
+		]);
+	});
 });

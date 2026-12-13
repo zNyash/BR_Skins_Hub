@@ -144,7 +144,16 @@
 		</div>
 		<h3 id="ce-{id}" class="min-w-0 flex-1 text-card-title text-accent-color">{info.title}</h3>
 		<!-- Empties the card; the bar's Reset brings it back, so it asks nothing. -->
-		<Button variant="ghost" size="sm" class="text-text-muted" onclick={() => clearCard(card.draft)}>
+		<Button
+			variant="ghost"
+			size="sm"
+			class="text-text-muted"
+			onclick={() => {
+				clearCard(card.draft);
+				// A main input with no card would come back as "Main input" on the next mouse added.
+				if (id === "mouse") main.set("mouse", false);
+			}}
+		>
 			Clear
 		</Button>
 	</header>

@@ -7,7 +7,7 @@
 	import { SORTABLE_GHOST_CLASS, moveVisible, sortable } from "@brskins/ui/sortable";
 	import { request } from "$lib/api";
 	import { cn } from "@brskins/ui/utils";
-	import { keepInPlace, topmostCard } from "$lib/scroll-anchor";
+	import { firstField, keepInPlace, topmostCard } from "$lib/scroll-anchor";
 	import { hasSetup, type CardId } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
@@ -122,7 +122,8 @@
 	async function editCard(card: CardId) {
 		const find = () => document.querySelector<HTMLElement>(`[data-card="${card}"]`);
 		if (!(await setEditing(true, find))) return;
-		find()?.querySelector<HTMLElement>("input, button[role=combobox]")?.focus();
+		const editor = find();
+		if (editor) firstField(editor)?.focus();
 	}
 
 	// The bar shows only the visible tabs, but the stored order has all of them.

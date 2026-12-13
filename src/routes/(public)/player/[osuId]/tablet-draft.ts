@@ -96,6 +96,15 @@ export function tabletChanged(a: TabletDraft, b: TabletDraft): boolean {
 	return key(a) !== key(b);
 }
 
+// A custom filter left untitled, or a setting row left blank, isn't data: it's left out, so it
+// can't block the save (the server requires a filter path).
+const filled = (filters: Draft["filters"]) =>
+	filters
+		?.filter((f) => f.path.trim() !== "")
+		.map((f) => ({ ...f, settings: f.settings.filter((s) => s.property.trim() !== "") }));
+
 export function tabletPatch(d: TabletDraft): SetupPatch {
-	return { tablet: clean(d.card) as SetupPatch["tablet"] };
+	const card = clean(d.card) as Draft;
+	if (card.filters) card.filters = filled(card.filters);
+	return { tablet: card as SetupPatch["tablet"] };
 }

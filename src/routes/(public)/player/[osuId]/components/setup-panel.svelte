@@ -159,7 +159,7 @@
 				image={imageOf(id)}
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}
-				{canEdit}
+				canEdit={canEdit && !editing}
 				onEdit={() => onPencil(id)}
 				badge={id === "keyboard" ? rtBadge : undefined}
 				class="flex-1"

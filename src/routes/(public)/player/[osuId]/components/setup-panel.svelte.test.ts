@@ -64,4 +64,33 @@ describe("SetupPanel in place", () => {
 		await expect.element(page.getByRole("heading", { name: "Keyboard" })).not.toBeInTheDocument();
 		await expect.element(page.getByLabelText("DPI")).not.toBeInTheDocument();
 	});
+
+	it("an empty card has no pencil while Edit is on", async () => {
+		mount(true);
+		await expect.element(page.getByRole("button", { name: "Add keyboard…" })).toBeVisible();
+		await expect
+			.element(page.getByRole("button", { name: "Edit keyboard" }))
+			.not.toBeInTheDocument();
+	});
+
+	it("clearing the main-input mouse also clears main input", async () => {
+		request.mockClear();
+		const main = { ...player, setup: { ...player.setup, main_input: "mouse" } } as PlayerWithSkins;
+		const guard = createUnsavedGuard({
+			tabSwitchKeepsDrafts: false,
+			confirm: async () => true,
+			redo: async () => {}
+		});
+		render(SetupPanel, {
+			props: { player: main, canEdit: true, editing: true, onPencil: () => {} },
+			context: new Map([[UNSAVED_GUARD, guard]])
+		});
+		await page.getByRole("button", { name: "Clear" }).click();
+		await guard.save();
+		const bodies = request.mock.calls.map(
+			(call) => ((call as unknown[])[1] as { body: unknown }).body
+		);
+		expect(bodies).toContainEqual({ mouse: null });
+		expect(bodies).toContainEqual({ main_input: null });
+	});
 });

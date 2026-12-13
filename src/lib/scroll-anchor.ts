@@ -15,11 +15,15 @@ function layoutTop(el: HTMLElement): number {
  */
 export async function keepInPlace(find: () => HTMLElement | null, change: () => void) {
 	const before = find();
-	const from = before ? layoutTop(before) : null;
+	if (!before) return change();
+	const from = layoutTop(before);
+	// The same card afterwards, by name: `find` might pick a different one once heights change, and
+	// the card itself may have been re-rendered.
+	const id = before.dataset.card;
 	change();
 	await tick();
-	const after = find();
-	if (from === null || !after) return;
+	const after = id ? document.querySelector<HTMLElement>(`[data-card="${id}"]`) : before;
+	if (!after?.isConnected) return;
 	const moved = layoutTop(after) - from;
 	if (moved) window.scrollBy({ top: moved, behavior: "instant" });
 }
@@ -28,4 +32,11 @@ export async function keepInPlace(find: () => HTMLElement | null, change: () => 
 export function topmostCard(): HTMLElement | null {
 	const cards = document.querySelectorAll<HTMLElement>("[data-card]");
 	return [...cards].find((card) => card.getBoundingClientRect().bottom > 0) ?? null;
+}
+
+/** The first thing to type in inside an editor: skips the hidden file input and buttons. */
+export function firstField(el: HTMLElement): HTMLElement | null {
+	return el.querySelector<HTMLElement>(
+		'input:not([type="file"]):not([type="hidden"]), [role="combobox"]'
+	);
 }
