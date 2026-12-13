@@ -78,7 +78,7 @@
 	// A direct link to a section this role can't use shows "no access" instead of the page.
 	const allowed = $derived.by(() => {
 		const section = sectionAt(page.url.pathname);
-		return !section || can(data.user?.role, section.permission);
+		return !section || can(data.user?.role, section.permission, data.user?.translator);
 	});
 </script>
 

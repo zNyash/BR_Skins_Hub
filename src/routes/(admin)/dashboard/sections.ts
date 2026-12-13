@@ -1,7 +1,15 @@
 import { can, type Permission, type Role } from "$convex/lib/roles";
 
 export type SectionId =
-	"home" | "players" | "skins" | "devices" | "roadmap" | "theme" | "team" | "deleted";
+	| "home"
+	| "players"
+	| "skins"
+	| "devices"
+	| "roadmap"
+	| "translations"
+	| "theme"
+	| "team"
+	| "deleted";
 
 export type Section = {
 	id: SectionId;
@@ -43,6 +51,13 @@ export const SECTIONS: readonly Section[] = [
 		permission: "roadmap.view"
 	},
 	{
+		id: "translations",
+		path: "/dashboard/translations",
+		label: "Translations",
+		icon: "languages",
+		permission: "translations.edit"
+	},
+	{
 		id: "theme",
 		path: "/dashboard/theme",
 		label: "Theme",
@@ -59,8 +74,9 @@ export const SECTIONS: readonly Section[] = [
 	}
 ];
 
-export function visibleSections(role: Role | null | undefined): Section[] {
-	return SECTIONS.filter((s) => can(role, s.permission));
+/** The sections this person can use; `translator` is the Translator badge (Translations only). */
+export function visibleSections(role: Role | null | undefined, translator = false): Section[] {
+	return SECTIONS.filter((s) => can(role, s.permission, translator));
 }
 
 /** The section a dashboard path belongs to (Home only for /dashboard itself). */

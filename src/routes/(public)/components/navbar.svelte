@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { can } from "$convex/lib/roles";
+	import { visibleSections } from "../../(admin)/dashboard/sections";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { t } from "$lib/i18n/t.svelte";
@@ -196,7 +196,7 @@
 				<Icon name="brush" />
 				{t("public.nav.skins")}
 			</Button>
-			{#if can(user?.role, "dashboard.home")}
+			{#if user && visibleSections(user.role, user.translator).length > 0}
 				<Button variant="ghost" href="/dashboard">
 					<Icon name="layout-dashboard" />
 					{t("public.nav.dashboard")}

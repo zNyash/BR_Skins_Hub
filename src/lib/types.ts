@@ -5,6 +5,8 @@ import type { Doc, Id } from "$convex/_generated/dataModel";
 export type AuthUser = {
 	osu_id: number;
 	role: import("$convex/lib/roles").Role | null;
+	/** Has the Translator badge, so can use the dashboard's Translations page. */
+	translator: boolean;
 	username: string | null;
 	player_id: Id<"players"> | null;
 	avatar_url: string;

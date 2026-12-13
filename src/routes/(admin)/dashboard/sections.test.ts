@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { sectionAt, visibleSections } from "./sections";
 
-const ids = (role: Parameters<typeof visibleSections>[0]) => visibleSections(role).map((s) => s.id);
+const ids = (role: Parameters<typeof visibleSections>[0], translator = false) =>
+	visibleSections(role, translator).map((s) => s.id);
 
 describe("dashboard sections", () => {
 	it("shows a moderator only Home", () => {
@@ -16,6 +17,14 @@ describe("dashboard sections", () => {
 		expect(ids("owner")).toContain("team");
 		expect(ids("owner")).toContain("deleted");
 		expect(ids("owner")).toContain("theme");
+	});
+
+	it("shows a Translator with no role only Translations", () => {
+		expect(ids(null, true)).toEqual(["translations"]);
+	});
+
+	it("shows nothing to someone with no role and no badge", () => {
+		expect(ids(null)).toEqual([]);
 	});
 
 	it("finds the section of a nested path", () => {

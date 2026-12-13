@@ -14,6 +14,7 @@ export async function load({ locals, depends }) {
 		user: {
 			osu_id: locals.user.osu_id,
 			role: locals.user.role,
+			translator: locals.user.translator,
 			username: authUser?.username ?? null,
 			player_id: authUser?.player_id ?? null,
 			avatar_url: osuAvatar(locals.user.osu_id),

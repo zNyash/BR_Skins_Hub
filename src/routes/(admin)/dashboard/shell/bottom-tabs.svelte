@@ -7,7 +7,7 @@
 
 	// Only the sections this person's role can use.
 	const tabs = $derived(
-		visibleSections(page.data.user?.role).map((s) => ({
+		visibleSections(page.data.user?.role, page.data.user?.translator).map((s) => ({
 			href: resolve(s.path as "/dashboard"),
 			label: s.label,
 			icon: s.icon,
