@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { en, pt } from "./dict";
-import { buildLines, groupByArea, lineStatus, searchLines, unusedRows } from "./review";
+import { buildLines, groupByArea, lineStatus, searchLines, searchRows, unusedRows } from "./review";
 
 const key = "errors.not_found";
 const row = (over: Partial<{ base_en: string; base_pt: string }> = {}) => ({
@@ -73,5 +73,37 @@ describe("groupByArea", () => {
 			...new Set(Object.keys(en).map((k) => k.split(".")[0]))
 		]);
 		expect(groups.flatMap(([, lines]) => lines)).toHaveLength(Object.keys(en).length);
+	});
+});
+
+describe("buildLines status", () => {
+	it("keeps a line with only an English fix and no repo Portuguese as not translated", () => {
+		const saved = pt[key];
+		delete pt[key];
+		try {
+			const enFix = { ...row(), locale: "en" as const, base_pt: "" };
+			const line = buildLines([enFix]).find((l) => l.key === key)!;
+			expect(line.status).toBe("untranslated");
+			expect(line.fixedEn).toBe("Sumiu");
+		} finally {
+			pt[key] = saved;
+		}
+	});
+
+	it("flags which fix is out of date", () => {
+		const line = buildLines([row({ base_en: "Old" })]).find((l) => l.key === key)!;
+		expect(line.outOfDate).toEqual({ pt: true, en: false });
+	});
+});
+
+describe("searchRows", () => {
+	it("filters unused fixes by key or text", () => {
+		const rows = [
+			{ key: "gone.key", text: "Velho" },
+			{ key: "old.thing", text: "Outro" }
+		];
+		expect(searchRows(rows, "velho")).toEqual([rows[0]]);
+		expect(searchRows(rows, "old.")).toEqual([rows[1]]);
+		expect(searchRows(rows, "")).toEqual(rows);
 	});
 });

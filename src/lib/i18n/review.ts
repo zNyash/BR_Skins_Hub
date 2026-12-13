@@ -55,6 +55,8 @@ export type Line = {
 	by?: number;
 	at?: number;
 	status: LineStatus;
+	/** Per fix: the repo text changed since it was made. */
+	outOfDate: Record<Locale, boolean>;
 	history: Record<Locale, HistoryEntry[]>;
 };
 
@@ -70,9 +72,10 @@ export function buildLines(rows: FixRow[]): Line[] {
 		const fixed = [fixes.pt, fixes.en].filter((r) => r !== undefined);
 		const latest = fixed.toSorted((a, b) => b.updated_at - a.updated_at)[0];
 		// The line's status is the one that most needs a look across its two fixes.
-		const statuses = fixed.length
-			? fixed.map((r) => lineStatus(key, r))
-			: [lineStatus(key, undefined)];
+		// An English fix alone doesn't translate the line, so without a Portuguese fix it can still
+		// be "not translated".
+		const statuses = fixed.map((r) => lineStatus(key, r));
+		if (!fixes.pt) statuses.push(lineStatus(key, undefined));
 		const status = statuses.reduce((a, b) => (RANK[b] > RANK[a] ? b : a));
 		return {
 			key,
@@ -85,6 +88,10 @@ export function buildLines(rows: FixRow[]): Line[] {
 			by: latest?.updated_by,
 			at: latest?.updated_at,
 			status,
+			outOfDate: {
+				pt: !!fixes.pt && lineStatus(key, fixes.pt) === "out_of_date",
+				en: !!fixes.en && lineStatus(key, fixes.en) === "out_of_date"
+			},
 			history: { pt: fixes.pt?.history ?? [], en: fixes.en?.history ?? [] }
 		};
 	});
@@ -97,14 +104,25 @@ const fold = (s: string) =>
 		.replace(/\p{Diacritic}/gu, "")
 		.toLowerCase();
 
+const matches = (fields: string[], words: string[]) => {
+	const haystack = fold(fields.join("\n"));
+	return words.every((w) => haystack.includes(w));
+};
+const words = (query: string) => fold(query).split(/\s+/).filter(Boolean);
+
 /** The lines whose key, English, Portuguese (repo or fixed) or note contain every word of `query`. */
 export function searchLines(lines: Line[], query: string): Line[] {
-	const words = fold(query).split(/\s+/).filter(Boolean);
-	if (!words.length) return lines;
-	return lines.filter((l) => {
-		const haystack = fold([l.key, l.en, l.pt, l.fixedEn ?? "", l.fixedPt ?? "", l.note].join("\n"));
-		return words.every((w) => haystack.includes(w));
-	});
+	const w = words(query);
+	if (!w.length) return lines;
+	return lines.filter((l) =>
+		matches([l.key, l.en, l.pt, l.fixedEn ?? "", l.fixedPt ?? "", l.note], w)
+	);
+}
+
+/** Unused fixes whose key or text contain every word of `query`. */
+export function searchRows<R extends { key: string; text: string }>(rows: R[], query: string): R[] {
+	const w = words(query);
+	return w.length ? rows.filter((r) => matches([r.key, r.text], w)) : rows;
 }
 
 /** [area, lines] pairs, areas in the order they first appear. */

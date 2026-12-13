@@ -66,6 +66,10 @@ export default {
 		text: "Not translated yet",
 		note: "Placeholder of an empty Portuguese box on the Translations page."
 	},
+	"translations.still_fits": {
+		text: "Still fits",
+		note: "Button on an out-of-date line of the Translations page: keeps the fix as it is and marks it checked against the new original."
+	},
 	"translations.undo": {
 		text: "Undo",
 		note: "Button on the Translations page that throws away unsaved typing in a line."

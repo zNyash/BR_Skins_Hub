@@ -19,6 +19,7 @@
 		fixed,
 		history,
 		editable,
+		stale,
 		nameOf
 	}: {
 		lineKey: string;
@@ -30,6 +31,8 @@
 		fixed: string | undefined;
 		history: HistoryEntry[];
 		editable: boolean;
+		/** The repo text changed since this fix was made. */
+		stale: boolean;
 		nameOf: (osuId: number) => string;
 	} = $props();
 
@@ -72,6 +75,8 @@
 		}
 		if (event.key === "Escape" && dirty) {
 			event.preventDefault();
+			// Undoing the typing shouldn't also close a drawer or dialog around the page.
+			event.stopPropagation();
 			draft = current;
 		}
 	}
@@ -99,12 +104,18 @@
 			{t("translations.original", { text: repo || "—" })}
 		</p>
 	{/if}
-	{#if dirty || fixed !== undefined || history.length}
+	{#if dirty || stale || fixed !== undefined || history.length}
 		<div class="flex flex-wrap items-center gap-2">
 			{#if dirty}
 				<Button size="sm" onclick={save} disabled={busy}>{t("common.save")}</Button>
 				<Button size="sm" variant="ghost" onclick={() => (draft = current)} disabled={busy}>
 					{t("translations.undo")}
+				</Button>
+			{:else if stale && fixed !== undefined}
+				<!-- Saving the same text re-bases the fix on the new original, so it's no longer out of date. -->
+				<Button size="sm" onclick={save} disabled={busy}>
+					<Icon name="check" />
+					{t("translations.still_fits")}
 				</Button>
 			{/if}
 			{#if fixed !== undefined && !dirty}

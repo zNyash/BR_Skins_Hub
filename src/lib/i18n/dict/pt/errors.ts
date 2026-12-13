@@ -5,7 +5,7 @@ export default {
 	"errors.unexpected": "Algo deu errado (ref {ref})",
 	"errors.not_found": "Não encontrado",
 	"errors.request_failed": "A requisição falhou ({status})",
-	"errors.rate_limited": "Muitas requisições, tenta de novo em {seconds}s",
+	"errors.rate_limited": "Muitas requisições, tente de novo em {seconds}s",
 
 	// --- Access ---
 	"errors.access.login": "Você precisa entrar primeiro",
@@ -24,12 +24,12 @@ export default {
 	"errors.skin.not_found": "Skin não encontrada",
 	"errors.skin.not_used": "Esse jogador não usa essa skin",
 	"errors.skin.list_changed":
-		"Suas skins mudaram desde que a página carregou. Recarrega e tenta de novo",
+		"Suas skins mudaram desde que a página carregou. Recarregue e tente de novo",
 	"errors.user.not_found": "Usuário não encontrado",
 
 	// --- osu! and files ---
 	"errors.osu.no_user": "Nenhum usuário do osu! com o ID {id}",
-	"errors.osu.unreachable": "Não deu pra falar com o osu!, tenta de novo daqui a pouco",
+	"errors.osu.unreachable": "Não deu pra falar com o osu!, tente de novo daqui a pouco",
 	"errors.drive.not_configured": "O Google Drive não está configurado",
 
 	// --- Devices ---
@@ -70,7 +70,8 @@ export default {
 
 	// --- Translations page ---
 	"errors.translation_empty": "A tradução não pode ficar vazia",
-	"errors.translation_placeholders": "Mantém as mesmas palavras entre {braces} da linha em inglês",
+	"errors.translation_placeholders":
+		"Mantenha as mesmas palavras entre {braces} da linha em inglês",
 	"errors.translation_unknown_key": "Essa linha não existe mais",
 	"errors.translation_no_version": "Essa versão não está mais no histórico",
 

@@ -5,7 +5,14 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import FilterChips from "$comp/search/filter-chips.svelte";
-	import { buildLines, groupByArea, searchLines, unusedRows, type Line } from "$lib/i18n/review";
+	import {
+		buildLines,
+		groupByArea,
+		searchLines,
+		searchRows,
+		unusedRows,
+		type Line
+	} from "$lib/i18n/review";
 	import { t } from "$lib/i18n/t.svelte";
 	import EmptyState from "../components/empty-state.svelte";
 	import { resetFix } from "./actions";
@@ -45,6 +52,7 @@
 
 	// Grouped by area (the key's first segment), in dictionary order.
 	const groups = $derived(groupByArea(shown));
+	const shownUnused = $derived(searchRows(unused, query));
 
 	let deleting = $state<string | null>(null);
 	async function deleteUnused(key: string, locale: "en" | "pt") {
@@ -97,10 +105,10 @@
 		</div>
 
 		{#if filter === "unused"}
-			{#if unused.length}
+			{#if shownUnused.length}
 				<p class="text-body text-text-muted">{t("translations.unused_intro")}</p>
 				<ul class="flex flex-col gap-2">
-					{#each unused as row (`${row.key}:${row.locale}`)}
+					{#each shownUnused as row (`${row.key}:${row.locale}`)}
 						<li class="flex flex-wrap items-center gap-3 rounded-lg bg-layer-1 p-4">
 							<div class="flex min-w-0 flex-1 flex-col gap-1">
 								<code class="font-mono text-caption break-all text-text-muted">

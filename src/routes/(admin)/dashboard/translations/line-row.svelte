@@ -49,7 +49,8 @@
 			repo={line.en}
 			fixed={line.fixedEn}
 			history={line.history.en}
-			editable={editEnglish}
+			editable={editEnglish || line.outOfDate.en}
+			stale={line.outOfDate.en}
 			{nameOf}
 		/>
 		<FixField
@@ -60,6 +61,7 @@
 			fixed={line.fixedPt}
 			history={line.history.pt}
 			editable
+			stale={line.outOfDate.pt}
 			{nameOf}
 		/>
 	</div>

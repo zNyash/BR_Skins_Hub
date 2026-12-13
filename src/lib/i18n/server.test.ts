@@ -15,7 +15,7 @@ describe("tRequest", () => {
 		request.event = { locals: { locale: "pt", dict: mergeDictionary("pt", []) } };
 		expect(tRequest()("errors.skin.not_found")).toBe("Skin não encontrada");
 		expect(tRequest()("errors.rate_limited", { seconds: 42 })).toBe(
-			"Muitas requisições, tenta de novo em 42s"
+			"Muitas requisições, tente de novo em 42s"
 		);
 	});
 
