@@ -42,9 +42,7 @@ function show(props: Record<string, unknown>) {
 
 beforeEach(() => {
 	guard = createUnsavedGuard({
-		tabSwitchKeepsDrafts: false,
-		confirm: async () => true,
-		redo: async () => {}
+		tabSwitchKeepsDrafts: false
 	});
 	fakePage.url.searchParams.set("tab", "skins");
 	navigation.cancelled = false;

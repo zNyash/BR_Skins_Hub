@@ -21,8 +21,6 @@ const nav = (from: string | null, to: string | null, type = "link") => ({
 function guard(options: Partial<GuardOptions> = {}) {
 	return createUnsavedGuard({
 		tabSwitchKeepsDrafts: false,
-		confirm: vi.fn(async () => true),
-		redo: vi.fn(async () => {}),
 		...options
 	});
 }
@@ -115,14 +113,6 @@ describe("navigation", () => {
 		expect(g.shakes).toBe(0);
 	});
 
-	it("leave cancels for asking editors too", () => {
-		const g = guard();
-		g.addAsking({ isDirty: () => true, discard: vi.fn() });
-		const n = nav("/p", null, "leave");
-		g.handle(n);
-		expect(n.cancel).toHaveBeenCalled();
-	});
-
 	it("blocks while saving even when clean", async () => {
 		const g = guard();
 		const save = pending();
@@ -137,33 +127,16 @@ describe("navigation", () => {
 		await saving;
 		expect(g.saving).toBe(false);
 	});
+});
 
-	it("an asking editor asks, discards and redoes the navigation", async () => {
-		const confirm = vi.fn(async () => true);
-		const redo = vi.fn(async () => {});
-		const g = guard({ confirm, redo });
-		const discard = vi.fn();
-		g.addAsking({ isDirty: () => true, discard });
-		const n = nav("/p", "/q");
-		g.handle(n);
-		expect(n.cancel).toHaveBeenCalled();
-		await vi.waitFor(() => expect(redo).toHaveBeenCalledWith(url("/q"), false));
-		expect(confirm).toHaveBeenCalledTimes(1);
-		expect(discard).toHaveBeenCalled();
-		expect(g.shakes).toBe(0);
-	});
-
-	it("an asking editor that is kept stays put", async () => {
-		const confirm = vi.fn(async () => false);
-		const redo = vi.fn(async () => {});
-		const g = guard({ confirm, redo });
-		const discard = vi.fn();
-		g.addAsking({ isDirty: () => true, discard });
-		g.handle(nav("/p", "/q"));
-		await vi.waitFor(() => expect(confirm).toHaveBeenCalled());
-		await Promise.resolve();
-		expect(discard).not.toHaveBeenCalled();
-		expect(redo).not.toHaveBeenCalled();
+describe("shake", () => {
+	it("stops on the next page instead of carrying over", () => {
+		const g = guard();
+		g.add(editor());
+		g.handle(nav("/a", "/b"));
+		expect(g.shaking).toBe(true);
+		g.stopShake();
+		expect(g.shaking).toBe(false);
 	});
 });
 

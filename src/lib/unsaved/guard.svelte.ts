@@ -13,9 +13,6 @@ export type Editor = {
 	status?: () => SaveStatus | null;
 };
 
-// An editor that covers the bar (a modal), so it asks with the discard dialog instead.
-export type AskingEditor = { isDirty: () => boolean; discard: () => void };
-
 export type Nav = { type: string; from: URL | null; to: URL | null; cancel: () => void };
 
 export type GuardOptions = {
@@ -24,8 +21,6 @@ export type GuardOptions = {
 	savedMessage?: string;
 	/** After a save where every editor succeeded (e.g. the profile switches Edit off). */
 	onSaved?: () => void;
-	confirm: () => Promise<boolean>;
-	redo: (to: URL, tabSwitch: boolean) => Promise<void>;
 };
 
 export type UnsavedGuard = ReturnType<typeof createUnsavedGuard>;
@@ -37,45 +32,18 @@ const message = (reason: unknown) =>
 
 export function createUnsavedGuard(options: GuardOptions) {
 	let editors = $state.raw<Editor[]>([]);
-	let asking = $state.raw<AskingEditor[]>([]);
 	let saving = $state(false);
 	let shaking = $state(false);
 	let shakes = $state(0);
 	let shakeTimer: ReturnType<typeof setTimeout> | undefined;
-	let prompting = false;
-	// Set while redoing a navigation the user agreed to, so the guard lets it through.
-	let bypass = false;
 
 	const dirty = () => editors.some((e) => e.isDirty());
-	const askingDirty = () => asking.some((e) => e.isDirty());
 
 	function shake() {
 		clearTimeout(shakeTimer);
 		shaking = true;
 		shakes++;
 		shakeTimer = setTimeout(() => (shaking = false), SHAKE_MS);
-	}
-
-	async function askDiscard(): Promise<boolean> {
-		const confirmed = await options.confirm();
-		if (confirmed) asking.filter((e) => e.isDirty()).forEach((e) => e.discard());
-		return confirmed;
-	}
-
-	// The dialog is async, so the navigation was already cancelled; it's redone if the user agrees.
-	async function askThenRedo(to: URL, tabSwitch: boolean) {
-		if (prompting) return;
-		prompting = true;
-		const confirmed = await askDiscard();
-		prompting = false;
-		if (!confirmed) return;
-		if (dirty() || saving) return shake();
-		bypass = true;
-		try {
-			await options.redo(to, tabSwitch);
-		} finally {
-			bypass = false;
-		}
 	}
 
 	return {
@@ -102,12 +70,12 @@ export function createUnsavedGuard(options: GuardOptions) {
 			editors = [...editors, editor];
 			return () => (editors = editors.filter((e) => e !== editor));
 		},
-		addAsking(editor: AskingEditor) {
-			asking = [...asking, editor];
-			return () => (asking = asking.filter((e) => e !== editor));
-		},
 		shake,
-		askDiscard,
+		/** A new page: a shake from the last one doesn't carry over onto this one's bar. */
+		stopShake() {
+			clearTimeout(shakeTimer);
+			shaking = false;
+		},
 		allow() {
 			if (!dirty() && !saving) return true;
 			shake();
@@ -144,14 +112,13 @@ export function createUnsavedGuard(options: GuardOptions) {
 			}
 		},
 		handle(nav: Nav) {
-			if (bypass || (!dirty() && !saving && !askingDirty())) return;
+			if (!dirty() && !saving) return;
 			if (nav.type === "leave") return nav.cancel(); // the browser shows its own warning
 			const tabSwitch = Boolean(nav.from && nav.to && onlyTabChanged(nav.from, nav.to));
 			const same = Boolean(nav.from && nav.to && sameTab(nav.from, nav.to));
 			if (tabSwitch && (options.tabSwitchKeepsDrafts || same)) return;
 			nav.cancel();
-			if (askingDirty() && nav.to) void askThenRedo(nav.to, tabSwitch);
-			else shake();
+			shake();
 		}
 	};
 }

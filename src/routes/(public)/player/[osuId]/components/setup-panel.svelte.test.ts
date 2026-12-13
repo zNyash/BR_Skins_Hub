@@ -20,9 +20,7 @@ const player = {
 
 function mount(editing: boolean) {
 	const guard = createUnsavedGuard({
-		tabSwitchKeepsDrafts: false,
-		confirm: async () => true,
-		redo: async () => {}
+		tabSwitchKeepsDrafts: false
 	});
 	const screen = render(SetupPanel, {
 		props: { player, editing },
@@ -69,9 +67,7 @@ describe("SetupPanel in place", () => {
 		request.mockClear();
 		const main = { ...player, setup: { ...player.setup, main_input: "mouse" } } as PlayerWithSkins;
 		const guard = createUnsavedGuard({
-			tabSwitchKeepsDrafts: false,
-			confirm: async () => true,
-			redo: async () => {}
+			tabSwitchKeepsDrafts: false
 		});
 		render(SetupPanel, {
 			props: { player: main, editing: true },

@@ -154,8 +154,6 @@ describe("createDraft", () => {
 		const h = setup({ reload: undefined, savedMessage: undefined });
 		const g = createUnsavedGuard({
 			tabSwitchKeepsDrafts: false,
-			confirm: async () => true,
-			redo: async () => {},
 			reload: async () => h.load({ name: "tidied" }),
 			savedMessage: "Profile saved"
 		});

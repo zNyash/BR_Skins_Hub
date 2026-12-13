@@ -1,6 +1,5 @@
 import { getContext, setContext, untrack } from "svelte";
-import { beforeNavigate, goto } from "$app/navigation";
-import { askConfirm } from "@brskins/ui/confirm-dialog";
+import { afterNavigate, beforeNavigate } from "$app/navigation";
 import {
 	createUnsavedGuard,
 	type Editor,
@@ -11,24 +10,8 @@ import {
 export const UNSAVED_GUARD = Symbol("unsaved-guard");
 
 // Call while the page's component initializes; its editors and bar find the guard below it.
-export function provideGuard(
-	options: Pick<GuardOptions, "tabSwitchKeepsDrafts" | "reload" | "savedMessage" | "onSaved">
-): UnsavedGuard {
-	const guard = createUnsavedGuard({
-		...options,
-		confirm: () =>
-			askConfirm({
-				title: "Discard your unsaved changes?",
-				description: "What you typed hasn't been saved yet.",
-				confirmLabel: "Discard",
-				cancelLabel: "Keep editing",
-				destructive: true
-			}),
-		// The target comes from SvelteKit's own navigation, so there's nothing to resolve().
-		redo: (to, tabSwitch) =>
-			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			goto(to, tabSwitch ? { replaceState: true, noScroll: true, keepFocus: true } : {})
-	});
+export function provideGuard(options: GuardOptions): UnsavedGuard {
+	const guard = createUnsavedGuard(options);
 	setContext(UNSAVED_GUARD, guard);
 	beforeNavigate((n) =>
 		guard.handle({
@@ -38,6 +21,7 @@ export function provideGuard(
 			cancel: () => n.cancel()
 		})
 	);
+	afterNavigate(() => guard.stopShake());
 	return guard;
 }
 
