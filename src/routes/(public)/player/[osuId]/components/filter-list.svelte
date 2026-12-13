@@ -1,0 +1,343 @@
+<script lang="ts">
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import { Input } from "@brskins/ui/primitives/input";
+	import { Switch } from "@brskins/ui/primitives/switch";
+	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
+	import { cn } from "@brskins/ui/utils";
+	import { expoOut } from "svelte/easing";
+	import type { TransitionConfig } from "svelte/transition";
+	import { humanize, type OtdFilter } from "../otd";
+	import { KNOWN_FILTERS, knownFilter, type KnownFilter } from "$lib/setup/known-filters";
+
+	let { filters = $bindable([]) }: { filters: OtdFilter[] } = $props();
+
+	// Motion reads the site's tokens, so it follows the theme generator's speeds.
+	function token(name: string, fallback: number): number {
+		const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+		const n = parseFloat(value);
+		if (Number.isNaN(n)) return fallback;
+		return value.endsWith("ms") ? n : n * 1000;
+	}
+	const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	// A row opens up its own height (and the list gap before it), so everything below glides
+	// instead of jumping. `expoOut` is the site curve, cubic-bezier(0.16, 1, 0.3, 1).
+	function fold(node: HTMLElement, { out = false } = {}): TransitionConfig {
+		const height = node.offsetHeight;
+		const gap = parseFloat(getComputedStyle(node.parentElement!).rowGap) || 0;
+		const duration = token(out ? "--duration-base" : "--duration-slow", 200);
+		if (reduced()) return { duration, css: (t) => `opacity: ${t}` };
+		return {
+			duration,
+			easing: expoOut,
+			css: (t, u) =>
+				`overflow: hidden; height: ${t * height}px; margin-block-start: ${-u * gap}px;` +
+				`opacity: ${Math.min(1, t * 1.6)};`
+		};
+	}
+
+	let openIndex = $state<number | null>(null);
+
+	const nameOf = (f: OtdFilter) => knownFilter(f.path)?.name ?? (f.path ? humanize(f.path) : "");
+	const valueText = (v: string) => (v === "true" ? "On" : v === "false" ? "Off" : v);
+
+	function summary(f: OtdFilter): string {
+		const known = knownFilter(f.path);
+		const parts = f.settings
+			.filter((s) => s.property)
+			.map((s) => {
+				const field = known?.fields.find((k) => k.property === s.property);
+				const label = field?.label ?? humanize(s.property);
+				return `${label} ${valueText(s.value)}${field?.unit ? ` ${field.unit}` : ""}`;
+			});
+		if (!parts.length) return "No settings";
+		return parts.slice(0, 3).join(" · ") + (parts.length > 3 ? ` · +${parts.length - 3}` : "");
+	}
+
+	function addKnown(k: KnownFilter) {
+		filters.push({
+			path: k.path,
+			settings: k.fields.map((f) => ({ property: f.property, value: f.default }))
+		});
+		openIndex = filters.length - 1;
+	}
+
+	function addCustom() {
+		filters.push({ path: "", settings: [{ property: "", value: "" }] });
+		openIndex = filters.length - 1;
+	}
+
+	function remove(i: number) {
+		filters.splice(i, 1);
+		if (openIndex === i) openIndex = null;
+		else if (openIndex !== null && openIndex > i) openIndex--;
+	}
+
+	const used = $derived(new Set(filters.map((f) => f.path)));
+</script>
+
+<div class="flex flex-col gap-2">
+	{#if filters.length === 0}
+		<p
+			class="rounded-md border border-dashed border-layer-4 px-3 py-4 text-center text-body text-text-muted"
+		>
+			No filters. Most players use one smoothing filter, or none.
+		</p>
+	{/if}
+
+	{#each filters as filter, i (filter)}
+		{@const known = knownFilter(filter.path)}
+		{@const open = openIndex === i}
+		<div
+			in:fold
+			out:fold={{ out: true }}
+			class={cn(
+				"rounded-md bg-layer-2 transition-shadow duration-slow",
+				open && "ring-1 ring-layer-4"
+			)}
+		>
+			<div class="flex items-center gap-1 py-1 pr-1 pl-3">
+				<button
+					type="button"
+					class="flex min-w-0 flex-1 items-center gap-3 py-1 text-start"
+					aria-expanded={open}
+					onclick={() => (openIndex = open ? null : i)}
+				>
+					<span class="flex min-w-0 flex-1 flex-col">
+						<span class="truncate text-body-strong">
+							{nameOf(filter) || "Untitled filter"}
+						</span>
+						<span aria-hidden={open} class="summary-fold">
+							<!-- The padding sits inside the folding box, so the fold closes to 0px. -->
+							<span>
+								<span class="block truncate pt-1 text-caption text-text-muted">
+									{summary(filter)}
+								</span>
+							</span>
+						</span>
+					</span>
+					<Icon name="chevron-down" class="chevron size-4 shrink-0 text-text-muted" />
+				</button>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label="Remove {nameOf(filter) || 'filter'}"
+					onclick={() => remove(i)}
+				>
+					<Icon name="trash-2" class="size-4" />
+				</Button>
+			</div>
+
+			<div class="filter-fold" data-open={open || undefined} inert={!open}>
+				<div>
+					<div class="filter-body flex flex-col gap-3 px-3 pt-1 pb-3">
+						{#if known}
+							<p class="text-caption text-text-muted">{known.blurb}</p>
+							<div class="grid grid-cols-2 gap-3 @lg:grid-cols-3">
+								{#each filter.settings as setting (setting.property)}
+									{@const field = known.fields.find((k) => k.property === setting.property)}
+									{@const id = `f${i}-${setting.property}`}
+									{#if field?.kind === "bool"}
+										<label for={id} class="flex flex-col gap-2">
+											<span class="text-label">{field.label}</span>
+											<span class="flex h-11 items-center min-[900px]:h-9">
+												<Switch
+													{id}
+													bind:checked={
+														() => setting.value === "true",
+														(on) => (setting.value = on ? "true" : "false")
+													}
+												/>
+											</span>
+										</label>
+									{:else}
+										<div class="flex flex-col gap-2">
+											<label for={id} class="text-label">
+												{field?.label ?? humanize(setting.property)}
+												{#if field?.unit}<span class="text-text-muted">({field.unit})</span>{/if}
+											</label>
+											<Input
+												{id}
+												inputmode="decimal"
+												class="bg-layer-1"
+												bind:value={setting.value}
+											/>
+										</div>
+									{/if}
+								{/each}
+							</div>
+						{:else}
+							<div class="flex flex-col gap-2">
+								<label for="f{i}-name" class="text-label">Filter name</label>
+								<Input
+									id="f{i}-name"
+									placeholder="e.g. Radial Follow"
+									maxlength={100}
+									class="bg-layer-1"
+									bind:value={filter.path}
+								/>
+							</div>
+							<div class="flex flex-col gap-2">
+								<div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
+									<span class="text-label">Setting</span>
+									<span class="text-label">Value</span>
+									<span class="w-8"></span>
+									{#each filter.settings as setting, j (j)}
+										<Input
+											aria-label="Setting {j + 1} name"
+											placeholder="Latency"
+											maxlength={60}
+											class="bg-layer-1"
+											bind:value={setting.property}
+										/>
+										<Input
+											aria-label="Setting {j + 1} value"
+											placeholder="2"
+											maxlength={60}
+											class="bg-layer-1"
+											bind:value={setting.value}
+										/>
+										<Button
+											variant="ghost"
+											size="icon-sm"
+											class="self-center"
+											aria-label="Remove setting {j + 1}"
+											onclick={() => filter.settings.splice(j, 1)}
+										>
+											<Icon name="x" class="size-4" />
+										</Button>
+									{/each}
+								</div>
+								<Button
+									variant="ghost"
+									size="sm"
+									class="self-start"
+									onclick={() => filter.settings.push({ property: "", value: "" })}
+								>
+									<Icon name="plus" class="size-4" />
+									Add setting
+								</Button>
+							</div>
+						{/if}
+					</div>
+				</div>
+			</div>
+		</div>
+	{/each}
+
+	<DropdownMenu.Root>
+		<DropdownMenu.Trigger>
+			{#snippet child({ props })}
+				<Button {...props} variant="secondary" class="self-start">
+					<Icon name="plus" class="size-4" />
+					Add filter
+				</Button>
+			{/snippet}
+		</DropdownMenu.Trigger>
+		<DropdownMenu.Content align="start" class="w-80">
+			{#each KNOWN_FILTERS as k (k.path)}
+				<DropdownMenu.Item disabled={used.has(k.path)} onSelect={() => addKnown(k)}>
+					<span class="flex min-w-0 flex-col gap-1">
+						<span class="text-body-strong">{k.name}</span>
+						<span class="truncate text-caption text-text-muted">{k.blurb}</span>
+					</span>
+				</DropdownMenu.Item>
+			{/each}
+			<DropdownMenu.Separator />
+			<DropdownMenu.Item onSelect={addCustom}>
+				<Icon name="pencil-line" class="size-4" />
+				Custom filter
+			</DropdownMenu.Item>
+		</DropdownMenu.Content>
+	</DropdownMenu.Root>
+</div>
+
+<style>
+	/* Opening a filter, like the profile's Links card: the panel grows from 0fr to 1fr rows (the
+	   height animates without measuring it) while its fields settle in reading order, 20ms apart,
+	   capped at 120ms. Closing is quicker and has no stagger. Site speed and curve tokens. */
+	.filter-fold {
+		display: grid;
+		grid-template-rows: 0fr;
+		transition: grid-template-rows var(--duration-base) var(--ease-out);
+	}
+	.filter-fold[data-open] {
+		grid-template-rows: 1fr;
+		transition-duration: var(--duration-slow);
+	}
+	.filter-fold > div {
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.filter-body > :global(*),
+	.filter-body > .grid > :global(*) {
+		opacity: 0;
+		translate: 0 -4px;
+		transition:
+			opacity var(--duration-fast) var(--ease-out),
+			translate var(--duration-fast) var(--ease-out);
+	}
+	[data-open] .filter-body > :global(*),
+	[data-open] .filter-body > .grid > :global(*) {
+		opacity: 1;
+		translate: 0 0;
+		transition-duration: var(--duration-slow);
+		transition-delay: 40ms;
+	}
+	[data-open] .filter-body > .grid > :global(:nth-child(2)) {
+		transition-delay: 60ms;
+	}
+	[data-open] .filter-body > .grid > :global(:nth-child(3)) {
+		transition-delay: 80ms;
+	}
+	[data-open] .filter-body > .grid > :global(:nth-child(4)) {
+		transition-delay: 100ms;
+	}
+	[data-open] .filter-body > .grid > :global(:nth-child(5)) {
+		transition-delay: 120ms;
+	}
+	[data-open] .filter-body > .grid > :global(:nth-child(n + 6)) {
+		transition-delay: 140ms;
+	}
+
+	/* The header tightens as the panel opens: the summary line folds away with it, and the chevron
+	   turns to point up (like the profile's Links card). */
+	.summary-fold {
+		display: grid;
+		grid-template-rows: 1fr;
+		transition:
+			grid-template-rows var(--duration-slow) var(--ease-out),
+			opacity var(--duration-fast) var(--ease-out);
+	}
+	.summary-fold > span {
+		min-height: 0;
+		overflow: hidden;
+	}
+	[aria-expanded="true"] .summary-fold {
+		grid-template-rows: 0fr;
+		opacity: 0;
+	}
+	button :global(.chevron) {
+		transition: rotate var(--duration-slow) var(--ease-out);
+	}
+	[aria-expanded="true"] :global(.chevron) {
+		rotate: 180deg;
+	}
+
+	/* Reduced motion: no growing or sliding; the panel opens at once and its fields just fade. */
+	@media (prefers-reduced-motion: reduce) {
+		.filter-fold,
+		.summary-fold,
+		button :global(.chevron) {
+			transition: none;
+		}
+		.filter-body > :global(*),
+		.filter-body > .grid > :global(*) {
+			translate: none;
+			transition-property: opacity;
+			transition-delay: 0s;
+		}
+	}
+</style>
