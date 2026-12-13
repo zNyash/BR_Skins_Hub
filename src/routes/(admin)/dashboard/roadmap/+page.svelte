@@ -13,6 +13,7 @@
 	import { BoardDrag } from "./board-drag.svelte";
 	import { RoadmapBoard } from "./board.svelte";
 	import { openCardId } from "./open-card";
+	import { currentUrl } from "$lib/page-url.svelte";
 	import { getDashboardLayout } from "../context";
 	import type { Stage } from "$convex/lib/roadmap";
 
@@ -39,7 +40,7 @@
 
 	// The open card lives in ?card=, set with shallow routing: a link opens it directly, Back
 	// closes it (the phone's back gesture too) and the board never remounts.
-	const openId = $derived(openCardId(page.state, page.url));
+	const openId = $derived(openCardId(page.state, currentUrl()));
 
 	function cardUrl(id: string | null) {
 		const url = new URL(page.url);
@@ -202,10 +203,10 @@
 				>
 					{#snippet top()}
 						{#if column.stage === "ideas" && drafting}
-							<!-- svelte-ignore a11y_autofocus -->
+							<!-- Not autofocus: Svelte skips it while the Idea button still has focus. -->
 							<input
 								bind:value={draft}
-								autofocus
+								{@attach (el) => el.focus()}
 								placeholder="New idea, Enter to add"
 								aria-label="New idea"
 								class="rounded-md bg-layer-2 px-3 py-2 text-body outline-2 -outline-offset-2 outline-accent-color placeholder:text-text-muted [@media(pointer:coarse)]:text-base"

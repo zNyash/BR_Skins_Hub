@@ -13,4 +13,10 @@ describe("openCardId", () => {
 		expect(openCardId({}, url("?card=a"))).toBe("a");
 		expect(openCardId({}, url())).toBeNull();
 	});
+
+	it("keeps a closed card closed after invalidate() wipes the state", () => {
+		// Loaded from ?card=a, then closed: the address bar lost ?card=, page.url still has it.
+		const addressBar = url();
+		expect(openCardId({}, addressBar)).toBeNull();
+	});
 });
