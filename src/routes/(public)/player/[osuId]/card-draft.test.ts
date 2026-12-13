@@ -29,6 +29,20 @@ describe("card draft", () => {
 		expect(cardPatch("keyboard", d).keyboard).not.toHaveProperty("rt_release");
 	});
 
+	it("keyboard saves filled key slots and drops keybinds when both are empty", () => {
+		const d = cardDraftFrom("keyboard", setup);
+		expect(d.osuKeys).toEqual([null, null]);
+		const before = cardDraftFrom("keyboard", setup);
+		d.osuKeys[1] = { kind: "mouse", label: "Mouse 2" };
+		expect(cardChanged(before, d)).toBe(true);
+		expect(cardPatch("keyboard", d).keyboard?.keybinds).toEqual({
+			osu: [{ kind: "mouse", label: "Mouse 2" }]
+		});
+		d.osuKeys[1] = null;
+		expect(cardChanged(before, d)).toBe(false);
+		expect(cardPatch("keyboard", d).keyboard).not.toHaveProperty("keybinds");
+	});
+
 	it('raw input "" is omitted, "on"/"off" are booleans', () => {
 		const d = cardDraftFrom("in_game", setup);
 		expect(d.rawInput).toBe("on");

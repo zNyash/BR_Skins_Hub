@@ -63,6 +63,12 @@ export const deviceFields = {
 /* ------------ */
 // Lengths are in mm. Every field is optional: empty fields are dropped, and a card with
 // nothing left is removed (see applySetupPatch).
+/** One key a player presses: a recorded key, a mouse button or a typed name ("Pen tap"). */
+export const keybind = v.object({
+	kind: v.union(v.literal("key"), v.literal("mouse"), v.literal("text")),
+	label: v.string()
+});
+
 export const keyboardCard = v.object({
 	model: v.optional(v.string()),
 	device_id: v.optional(v.id("devices")),
@@ -76,7 +82,9 @@ export const keyboardCard = v.object({
 	/** Only shown when rapid_trigger is "enabled", but kept so toggling RT doesn't lose it. */
 	rt_press: v.optional(v.number()),
 	/** Set = press and release are shown separately. */
-	rt_release: v.optional(v.number())
+	rt_release: v.optional(v.number()),
+	/** Keyed by game mode so taiko/mania sets can join later. osu! has up to 2 keys. */
+	keybinds: v.optional(v.object({ osu: v.optional(v.array(keybind)) }))
 });
 
 export const tabletCard = v.object({

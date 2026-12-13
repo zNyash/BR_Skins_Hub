@@ -1,5 +1,6 @@
 import type { SetupPatch } from "$convex/lib/setup";
 import type { PickerDevice } from "$lib/setup/device-catalog";
+import { keybindsFromSlots, osuSlots, type Keybind } from "$lib/setup/keybinds";
 import { keyboardBody, type CardId, type LinkedDevice, type Setup } from "$lib/setup/setup";
 import { draftFromCard, type Draft } from "./setup-fields";
 
@@ -17,6 +18,8 @@ export type CardDraft = {
 	rt: string;
 	splitRelease: boolean;
 	rawInput: "" | "on" | "off";
+	/** The keyboard's two osu! key slots; empty ones are null. */
+	osuKeys: (Keybind | null)[];
 };
 
 export function cardDraftFrom(
@@ -27,6 +30,7 @@ export function cardDraftFrom(
 	const card = draftFromCard(setup[id] as Draft | undefined);
 	if (id !== "pc") delete card.storage;
 	delete card.filters;
+	delete card.keybinds;
 	const raw = setup.in_game?.raw_input;
 	const saved = setup[id] as { model?: string; link?: string } | undefined;
 	return {
@@ -35,7 +39,8 @@ export function cardDraftFrom(
 		keptModel: saved?.link === "manual" ? (saved.model ?? "") : null,
 		rt: setup.keyboard?.rapid_trigger ?? "",
 		splitRelease: setup.keyboard?.rt_release !== undefined,
-		rawInput: raw === undefined ? "" : raw ? "on" : "off"
+		rawInput: raw === undefined ? "" : raw ? "on" : "off",
+		osuKeys: osuSlots(setup.keyboard?.keybinds?.osu)
 	};
 }
 
@@ -47,10 +52,15 @@ export function clearCard(d: CardDraft) {
 	d.rt = "";
 	d.splitRelease = false;
 	d.rawInput = "";
+	d.osuKeys = osuSlots(undefined);
 }
 
 function body(id: PlainCard, d: CardDraft): Draft {
-	if (id === "keyboard") return keyboardBody(d.card, d.rt, d.splitRelease) as Draft;
+	if (id === "keyboard")
+		return {
+			...(keyboardBody(d.card, d.rt, d.splitRelease) as Draft),
+			keybinds: keybindsFromSlots(d.osuKeys)
+		};
 	if (id === "in_game")
 		return { ...d.card, raw_input: d.rawInput === "" ? null : d.rawInput === "on" };
 	return d.card;
@@ -77,6 +87,13 @@ export function cardPatch(id: PlainCard, d: CardDraft): SetupPatch {
 
 export function cardChanged(a: CardDraft, b: CardDraft): boolean {
 	const key = (d: CardDraft) =>
-		JSON.stringify([clean(d.card), d.linked?._id ?? null, d.rt, d.splitRelease, d.rawInput]);
+		JSON.stringify([
+			clean(d.card),
+			d.linked?._id ?? null,
+			d.rt,
+			d.splitRelease,
+			d.rawInput,
+			keybindsFromSlots(d.osuKeys)
+		]);
 	return key(a) !== key(b);
 }
