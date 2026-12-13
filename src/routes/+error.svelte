@@ -20,7 +20,8 @@
 <PageMeta
 	meta={staticMeta(
 		isNotFound ? "public.error.not_found_title" : "public.error.title",
-		detail ?? "",
+		// The detail is in the visitor's language; the embed stays English, so it has none.
+		"",
 		page.url,
 		t
 	)}

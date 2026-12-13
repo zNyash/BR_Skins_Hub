@@ -49,7 +49,7 @@ export function mergeDictionary(locale: Locale, overrides: Override[]): Record<s
 	const dict: Record<string, string> = {};
 	for (const [key, entry] of Object.entries(en)) dict[key] = entry.text;
 	const fix = (l: Locale) => {
-		for (const o of overrides) if (o.locale === l && o.key in en) dict[o.key] = o.text;
+		for (const o of overrides) if (o.locale === l && Object.hasOwn(en, o.key)) dict[o.key] = o.text;
 	};
 	fix("en");
 	if (locale === "pt") {
@@ -78,12 +78,14 @@ export function translate(
 	params?: Record<string, string | number>
 ): string {
 	let k: string = key;
-	if (typeof params?.count === "number" && `${key}.one` in dict) {
-		const form = new Intl.PluralRules(intlLocale(locale)).select(params.count);
+	if (typeof params?.count === "number" && Object.hasOwn(dict, `${key}.one`)) {
+		// Zero reads as plural in both languages ("0 skins"), though pt-BR's rules call it "one".
+		const form =
+			params.count === 0 ? "other" : new Intl.PluralRules(intlLocale(locale)).select(params.count);
 		k = form === "one" ? `${key}.one` : `${key}.other`;
-		if (!(k in dict)) k = `${key}.other`;
+		if (!Object.hasOwn(dict, k)) k = `${key}.other`;
 	}
-	const text = dict[k];
+	const text = Object.hasOwn(dict, k) ? dict[k] : undefined;
 	if (text === undefined) return k;
 	if (!params) return text;
 	return text.replace(/\{(\w+)\}/g, (whole, name: string) => {

@@ -57,7 +57,7 @@ export default {
 	"public.skin.used_by.other": "Usada por {count} jogadores",
 
 	// --- Image carousel and viewer ---
-	"public.carousel.view_full": "Ver a prévia {n} em tamanho cheio",
+	"public.carousel.view_full": "Ver a prévia {n} ampliada",
 	"public.carousel.previous": "Prévia anterior",
 	"public.carousel.next": "Próxima prévia",
 	"public.viewer.image_alt": "Prévia {n} de {name}",
@@ -75,9 +75,10 @@ export default {
 	"public.search.all": "Tudo",
 	"public.search.heading_sort": "Ordenar por",
 	"public.search.heading_filters": "Filtros",
-	"public.search.keys": "Tab completa · Enter busca · -key:value ou !key:value exclui · Esc fecha",
+	"public.search.keys":
+		"Tab completa a busca · Enter pesquisa · -key:value ou !key:value exclui · Esc fecha",
 	"public.search.keys_with_open":
-		"Tab completa · Enter busca · {open} abre o primeiro · -key:value ou !key:value exclui · Esc fecha",
+		"Tab completa a busca · Enter pesquisa · {open} abre o primeiro · -key:value ou !key:value exclui · Esc fecha",
 	"public.search.sort_description": "Ordena a lista",
 	"public.search.number_hint": "Um número",
 	"public.search.date_hint": "Uma data: ano, mês ou dia",
@@ -119,7 +120,7 @@ export default {
 	"public.badge.maintainer.label": "Mantenedor",
 	"public.badge.maintainer.description": "Escreve código pro site e segue ajudando nele",
 	"public.badge.contributor.label": "Contribuidor",
-	"public.badge.contributor.description": "Sugeriu uma função que foi feita",
+	"public.badge.contributor.description": "Deu uma ideia que virou recurso",
 	"public.badge.bug_hunter.label": "Caçador de Bugs",
 	"public.badge.bug_hunter.description": "Achou um bug que foi corrigido",
 	"public.badge.supporter.label": "Apoiador",
@@ -129,9 +130,9 @@ export default {
 	"public.staff.owner.label": "Dono",
 	"public.staff.owner.description": "Criou e cuida do site",
 	"public.staff.admin.label": "Admin",
-	"public.staff.admin.description": "Cuida do site: pode pedir ajuda",
+	"public.staff.admin.description": "Cuida do site: fale com ele se precisar de ajuda",
 	"public.staff.moderator.label": "Moderador",
-	"public.staff.moderator.description": "Fica de olho no site: pode pedir ajuda",
+	"public.staff.moderator.description": "Fica de olho no site: fale com ele se precisar de ajuda",
 
 	// --- Device picker ---
 	"public.device_picker.loading": "Carregando dispositivos…",

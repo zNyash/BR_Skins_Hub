@@ -89,6 +89,15 @@ describe("translate", () => {
 		expect(translate(pt, "pt", "common.items", { count: 3 })).toBe("3 itens");
 	});
 
+	it("uses the plural for zero in both languages", () => {
+		expect(translate(pt, "pt", "common.items", { count: 0 })).toBe("0 itens");
+		expect(translate(en, "en", "common.items", { count: 0 })).toBe("0 items");
+	});
+
+	it("never matches a key inherited from Object", () => {
+		expect(translate(en, "en", "constructor" as TKey)).toBe("constructor");
+	});
+
 	it("formats number params per locale", () => {
 		expect(translate(pt, "pt", "common.items", { count: 1234 })).toBe("1.234 itens");
 		expect(translate(en, "en", "common.items", { count: 1234 })).toBe("1,234 items");
