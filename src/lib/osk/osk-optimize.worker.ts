@@ -1,7 +1,7 @@
 import { unzipSync, zipSync } from "fflate";
 import optimisePng from "@jsquash/oxipng/optimise";
 import decodePng from "@jsquash/png/decode";
-import { downscaleHalf, isJunk, missingSdFiles } from "./osk-optimize";
+import { downscaleHalf, isJunk, missingSdFiles, stripIccp } from "./osk-optimize";
 import type { OskStatus } from "./drive-upload";
 import type { TKey } from "$lib/i18n/dict";
 
@@ -25,7 +25,7 @@ const counted = (label: TKey, done: number, total: number) =>
 
 async function shrinkPng(bytes: Uint8Array): Promise<Uint8Array> {
 	try {
-		const out = new Uint8Array(await optimisePng(bytes.slice().buffer));
+		const out = new Uint8Array(await optimisePng(stripIccp(bytes).slice().buffer));
 		return out.length < bytes.length ? out : bytes;
 	} catch {
 		return bytes;

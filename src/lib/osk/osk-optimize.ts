@@ -63,3 +63,33 @@ export function downscaleHalf({ data, width, height }: Rgba): Rgba {
 
 	return { data: out, width: outW, height: outH };
 }
+
+/**
+ * Drops the iCCP (color profile) chunk from a PNG. oxipng turns gray-looking images into
+ * grayscale PNGs but keeps their RGB profile, which makes the file invalid, and osu! then
+ * draws garbage instead of the sprite. osu! ignores color profiles, so nothing visible is lost.
+ * Bytes that aren't a well-formed PNG come back unchanged.
+ */
+export function stripIccp(png: Uint8Array): Uint8Array {
+	const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+	const keep: Uint8Array[] = [png.subarray(0, 8)];
+	let offset = 8;
+	let stripped = false;
+	while (offset + 12 <= png.length) {
+		const end = offset + 12 + view.getUint32(offset);
+		if (end > png.length) return png;
+		const type = String.fromCharCode(...png.subarray(offset + 4, offset + 8));
+		if (type === "iCCP") stripped = true;
+		else keep.push(png.subarray(offset, end));
+		offset = end;
+	}
+	if (!stripped || offset !== png.length) return png;
+
+	const out = new Uint8Array(keep.reduce((sum, part) => sum + part.length, 0));
+	let at = 0;
+	for (const part of keep) {
+		out.set(part, at);
+		at += part.length;
+	}
+	return out;
+}
