@@ -1,7 +1,8 @@
 import { unzipSync, zipSync } from "fflate";
 import optimisePng from "@jsquash/oxipng/optimise";
 import decodePng from "@jsquash/png/decode";
-import { downscaleHalf, isJunk, missingSdFiles, stripIccp } from "./osk-optimize";
+import encodePng from "@jsquash/png/encode";
+import { downscaleHalf, isGrayscalePng, isJunk, missingSdFiles } from "./osk-optimize";
 import type { OskStatus } from "./drive-upload";
 import type { TKey } from "$lib/i18n/dict";
 
@@ -25,8 +26,8 @@ const counted = (label: TKey, done: number, total: number) =>
 
 async function shrinkPng(bytes: Uint8Array): Promise<Uint8Array> {
 	try {
-		const out = new Uint8Array(await optimisePng(stripIccp(bytes).slice().buffer));
-		return out.length < bytes.length ? out : bytes;
+		const out = new Uint8Array(await optimisePng(bytes.slice().buffer));
+		return out.length < bytes.length && !isGrayscalePng(out) ? out : bytes;
 	} catch {
 		return bytes;
 	}
@@ -36,7 +37,9 @@ async function makeSd(hd: Uint8Array): Promise<Uint8Array | null> {
 	try {
 		const image = await decodePng(hd.slice().buffer);
 		const small = downscaleHalf(image);
-		return new Uint8Array(await optimisePng(new ImageData(small.data, small.width, small.height)));
+		const pixels = new ImageData(small.data, small.width, small.height);
+		const out = new Uint8Array(await optimisePng(pixels));
+		return isGrayscalePng(out) ? new Uint8Array(await encodePng(pixels)) : out;
 	} catch {
 		return null;
 	}

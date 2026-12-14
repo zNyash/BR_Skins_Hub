@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { downscaleHalf, isJunk, missingSdFiles, sdPathFor, stripIccp } from "./osk-optimize";
+import { downscaleHalf, isGrayscalePng, isJunk, missingSdFiles, sdPathFor } from "./osk-optimize";
 
 describe("isJunk", () => {
 	it("flags OS metadata", () => {
@@ -94,42 +94,21 @@ describe("downscaleHalf", () => {
 	});
 });
 
-describe("stripIccp", () => {
-	const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
-	// Length, type, data and a dummy CRC: stripIccp only walks chunk boundaries.
-	const chunk = (type: string, data: number[]) => [
-		0,
-		0,
-		0,
-		data.length,
-		...[...type].map((c) => c.charCodeAt(0)),
-		...data,
-		0,
-		0,
-		0,
-		0
-	];
-	const png = (...chunks: number[][]) => new Uint8Array([...SIGNATURE, ...chunks.flat()]);
+describe("isGrayscalePng", () => {
+	const withColorType = (type: number) => {
+		const png = new Uint8Array(33);
+		png[25] = type;
+		return png;
+	};
 
-	it("drops the color profile and keeps every other chunk", () => {
-		const input = png(
-			chunk("IHDR", [1, 2, 3]),
-			chunk("iCCP", [9, 9]),
-			chunk("IDAT", [4]),
-			chunk("IEND", [])
-		);
-		expect(stripIccp(input)).toEqual(
-			png(chunk("IHDR", [1, 2, 3]), chunk("IDAT", [4]), chunk("IEND", []))
-		);
+	it("flags gray and gray+alpha PNGs", () => {
+		expect(isGrayscalePng(withColorType(0))).toBe(true);
+		expect(isGrayscalePng(withColorType(4))).toBe(true);
 	});
 
-	it("returns PNGs without a profile untouched", () => {
-		const input = png(chunk("IHDR", [1]), chunk("IEND", []));
-		expect(stripIccp(input)).toBe(input);
-	});
-
-	it("leaves truncated files alone", () => {
-		const input = png(chunk("IHDR", [1]), chunk("iCCP", [9])).subarray(0, 30);
-		expect(stripIccp(input)).toBe(input);
+	it("keeps RGB, palette and RGBA PNGs", () => {
+		expect(isGrayscalePng(withColorType(2))).toBe(false);
+		expect(isGrayscalePng(withColorType(3))).toBe(false);
+		expect(isGrayscalePng(withColorType(6))).toBe(false);
 	});
 });
