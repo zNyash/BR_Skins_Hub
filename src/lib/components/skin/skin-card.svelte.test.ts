@@ -3,7 +3,7 @@ import { mergeDictionary } from "$lib/i18n/core";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import type { Doc } from "$convex/_generated/dataModel";
+import type { Skin } from "$lib/types";
 import SkinCard from "./skin-card.svelte";
 
 // Rendered without the root layout, so the page carries no dictionary.
@@ -19,7 +19,7 @@ const skin = {
 		"data:image/gif;base64,R0lGODlhAQABAAAAACw=",
 		"data:image/gif;base64,R0lGODlhAQABAAAAACwA"
 	]
-} as unknown as Doc<"skins">;
+} as unknown as Skin;
 
 const players = ["A", "B", "C", "D"].map((name, i) => ({ osu_id: i + 1, name }));
 

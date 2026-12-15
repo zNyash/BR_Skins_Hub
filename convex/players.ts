@@ -3,6 +3,7 @@ import { query, type QueryCtx } from "./_generated/server";
 import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { can, roleOf } from "./lib/roles";
 import { isLive, live } from "./lib/live";
+import { addViews, viewsOf } from "./lib/counters";
 import { reorderSkins, setPlayerSkins } from "./lib/relations";
 import { sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
@@ -11,6 +12,8 @@ import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
 import { playerFields, playerLink, profileTab, setupPatchFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 function findByOsuId(ctx: QueryCtx, osuId: number) {
 	return ctx.db
@@ -26,6 +29,40 @@ function normalizePlayerId(ctx: QueryCtx, id: string): Id<"players"> {
 export const list = query({
 	args: {},
 	handler: async (ctx) => live(await ctx.db.query("players").collect())
+});
+
+/** The players list: every live player with how many skins their page shows (hidden ones left
+ * out). One read of each table, where players.list + skins.listWithPlayers read players twice. */
+export const listWithSkinCounts = query({
+	args: {},
+	handler: async (ctx) => {
+		const [players, relations, skins] = await Promise.all([
+			ctx.db.query("players").collect(),
+			ctx.db.query("playerSkins").collect(),
+			ctx.db.query("skins").collect()
+		]);
+		const liveSkins = new Set(live(skins).map((s) => s._id));
+		const counts = new Map<Id<"players">, number>();
+		for (const r of relations) {
+			if (r.hidden || !liveSkins.has(r.skin_id)) continue;
+			counts.set(r.player_id, (counts.get(r.player_id) ?? 0) + 1);
+		}
+		return live(players).map((p) => ({ ...p, skin_count: counts.get(p._id) ?? 0 }));
+	}
+});
+
+/** Every player's view count (new counter rows only; add the legacy `views` field on top).
+ * Its own query so a view only re-runs this small one, not the lists. */
+export const viewCounts = query({
+	args: {},
+	handler: async (ctx) =>
+		(await ctx.db.query("playerViews").collect()).map((r) => ({ id: r.player_id, count: r.count }))
+});
+
+/** One player's view count, like viewCounts. */
+export const viewsFor = query({
+	args: { id: v.id("players") },
+	handler: (ctx, { id }) => viewsOf(ctx, id)
 });
 
 export const get = query({
@@ -109,13 +146,26 @@ export const syncFromOsu = serverMutation({
 		if (existing?.deleted_at !== undefined) return null;
 
 		if (existing) {
-			await ctx.db.patch(existing._id, {
-				name,
-				cover_url,
-				previous_usernames: mergeUsernames(existing.previous_usernames ?? [], previous_usernames),
-				updated_at: now,
-				synced_at: now
-			});
+			const usernames = mergeUsernames(existing.previous_usernames ?? [], previous_usernames);
+			const changed =
+				existing.name !== name ||
+				existing.cover_url !== cover_url ||
+				!sameValue(usernames, existing.previous_usernames ?? []);
+			// Every write here makes the cached whole-table queries read all players again, so a
+			// login that changes nothing only refreshes synced_at, and at most once a day.
+			if (changed) {
+				await ctx.db.patch(existing._id, {
+					name,
+					cover_url,
+					previous_usernames: usernames,
+					updated_at: now,
+					synced_at: now
+				});
+			} else if (existing.synced_at === undefined || now - existing.synced_at > ONE_DAY_MS) {
+				await ctx.db.patch(existing._id, { synced_at: now });
+			} else {
+				return existing;
+			}
 			return await ctx.db.get(existing._id);
 		}
 
@@ -283,9 +333,9 @@ export const updateSkin = serverMutation({
 export const incrementViews = serverMutation({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
-		const player = await ctx.db.get(normalizePlayerId(ctx, id));
-		if (!player) fail(404, "errors.player.not_found");
-		await ctx.db.patch(player._id, { views: (player.views ?? 0) + 1 });
+		const playerId = normalizePlayerId(ctx, id);
+		if (!(await ctx.db.get(playerId))) fail(404, "errors.player.not_found");
+		await addViews(ctx, playerId);
 	}
 });
 

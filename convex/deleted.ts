@@ -5,6 +5,7 @@ import type { MutationCtx } from "./_generated/server";
 import { fail, staffMutation, staffQuery } from "./lib/functions";
 import { deleteRelations } from "./lib/relations";
 import { clearDeviceLinks } from "./lib/setupLinks";
+import { deleteCounter } from "./lib/counters";
 
 // The Owner's Deleted page: everything deleted (by anyone), to restore or delete for good.
 
@@ -55,12 +56,14 @@ export const purge = staffMutation("deleted.manage")({
 		const doc = await deletedDoc(ctx, t, id);
 		if (t === "skins") {
 			await deleteRelations(ctx.db, { skin: doc._id as Id<"skins"> });
+			await deleteCounter(ctx, { skin: doc._id as Id<"skins"> });
 			await ctx.db.delete(doc._id);
 			const skin = doc as { preview_images: string[]; download_url: string };
 			return { images: skin.preview_images, download_url: skin.download_url };
 		}
 		if (t === "players") {
 			await deleteRelations(ctx.db, { player: doc._id as Id<"players"> });
+			await deleteCounter(ctx, { player: doc._id as Id<"players"> });
 			const linkedUsers = await ctx.db
 				.query("authUsers")
 				.filter((q) => q.eq(q.field("player_id"), doc._id))

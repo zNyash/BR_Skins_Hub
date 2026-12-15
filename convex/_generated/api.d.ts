@@ -13,6 +13,7 @@ import type * as crons from "../crons.js";
 import type * as deleted from "../deleted.js";
 import type * as devices from "../devices.js";
 import type * as lib_authors from "../lib/authors.js";
+import type * as lib_counters from "../lib/counters.js";
 import type * as lib_deviceMatch from "../lib/deviceMatch.js";
 import type * as lib_devices from "../lib/devices.js";
 import type * as lib_functions from "../lib/functions.js";
@@ -53,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   deleted: typeof deleted;
   devices: typeof devices;
   "lib/authors": typeof lib_authors;
+  "lib/counters": typeof lib_counters;
   "lib/deviceMatch": typeof lib_deviceMatch;
   "lib/devices": typeof lib_devices;
   "lib/functions": typeof lib_functions;

@@ -14,10 +14,22 @@ export type AuthUser = {
 	use_my_color: boolean;
 };
 
-export type PlayerWithSkins = NonNullable<FunctionReturnType<typeof api.players.get>>;
+/** The counts live in their own tables; pages get them added back (src/lib/server/counts.ts). */
+type WithDownloads = { download_count: number };
+
+/** A skin as pages see it: with its download count. */
+export type Skin = Doc<"skins"> & WithDownloads;
+
+type RawPlayerWithSkins = NonNullable<FunctionReturnType<typeof api.players.get>>;
+
+export type PlayerWithSkins = Omit<RawPlayerWithSkins, "skins"> & {
+	views: number;
+	skins: (RawPlayerWithSkins["skins"][number] & WithDownloads)[];
+};
 
 export type PlayerSkin = PlayerWithSkins["skins"][number];
 
-export type SkinWithPlayers = FunctionReturnType<typeof api.skins.listWithPlayers>[number];
+export type SkinWithPlayers = FunctionReturnType<typeof api.skins.listWithPlayers>[number] &
+	WithDownloads;
 
 export type Device = Doc<"devices">;

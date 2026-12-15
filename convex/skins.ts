@@ -7,6 +7,7 @@ import { skinFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
 import { authorParts } from "./lib/authors";
 import { isLive, live } from "./lib/live";
+import { addDownloads, downloadsOf } from "./lib/counters";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "errors.skin.not_found");
@@ -61,13 +62,43 @@ export const get = query({
 			.withIndex("by_skin", (q) => q.eq("skin_id", skin._id))
 			.collect();
 		const players = await Promise.all(relations.map((r) => ctx.db.get(r.player_id)));
-
-		// The author is free text; names in it that are players on the site link to them.
-		const author_parts = skin.author
-			? authorParts(skin.author, live(await ctx.db.query("players").collect()))
-			: [];
-		return { ...skin, players: players.filter(isLive), author_parts };
+		// The author links come from skins.authorLinks: reading every player here would do it
+		// again for each skin page, each time any player changes.
+		return { ...skin, players: players.filter(isLive) };
 	}
+});
+
+/**
+ * Every live skin's author text cut into names, each linked to the player it names (see
+ * authorParts). One query for all skins, so a player edit re-reads the players once, not once per
+ * skin page.
+ */
+export const authorLinks = query({
+	args: {},
+	handler: async (ctx) => {
+		const [skins, players] = await Promise.all([
+			ctx.db.query("skins").collect(),
+			ctx.db.query("players").collect()
+		]);
+		const livePlayers = live(players);
+		return live(skins).flatMap((s) =>
+			s.author ? [{ id: s._id, parts: authorParts(s.author, livePlayers) }] : []
+		);
+	}
+});
+
+/** Every skin's download count (new counter rows only; add the legacy `download_count` on top).
+ * Its own query so a download only re-runs this small one, not the lists. */
+export const downloadCounts = query({
+	args: {},
+	handler: async (ctx) =>
+		(await ctx.db.query("skinDownloads").collect()).map((r) => ({ id: r.skin_id, count: r.count }))
+});
+
+/** One skin's download count, like downloadCounts. */
+export const downloadsFor = query({
+	args: { id: v.id("skins") },
+	handler: (ctx, { id }) => downloadsOf(ctx, id)
 });
 
 export const upsert = staffMutation("content.edit")({
@@ -82,7 +113,7 @@ export const upsert = staffMutation("content.edit")({
 		let skinId: Id<"skins">;
 
 		if (id === undefined) {
-			skinId = await ctx.db.insert("skins", { ...fields, download_count: 0, updated_at: now });
+			skinId = await ctx.db.insert("skins", { ...fields, updated_at: now });
 		} else {
 			skinId = normalizeSkinId(ctx, id);
 			const current = await ctx.db.get(skinId);
@@ -109,9 +140,9 @@ export const setDownloadSize = serverMutation({
 export const incrementDownloads = serverMutation({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
-		const skin = await ctx.db.get(normalizeSkinId(ctx, id));
-		if (!skin) fail(404, "errors.skin.not_found");
-		await ctx.db.patch(skin._id, { download_count: skin.download_count + 1 });
+		const skinId = normalizeSkinId(ctx, id);
+		if (!(await ctx.db.get(skinId))) fail(404, "errors.skin.not_found");
+		await addDownloads(ctx, skinId);
 	}
 });
 

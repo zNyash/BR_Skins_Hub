@@ -1,21 +1,16 @@
 import { api } from "$convex/_generated/api";
 import { convex } from "$lib/server/convex";
-import { skinCounts } from "./skin-counts";
+import { viewCounts, withViews } from "$lib/server/counts";
 
 export async function load({ depends }) {
 	depends("app:players", "app:skins");
-	const [players, skins, staffRoles] = await Promise.all([
-		convex.query(api.players.list, {}),
-		convex.query(api.skins.listWithPlayers, {}),
+	const [players, views, staffRoles] = await Promise.all([
+		convex.query(api.players.listWithSkinCounts, {}),
+		viewCounts(),
 		convex.query(api.roles.staffRoles, {})
 	]);
 	const staff = new Map(staffRoles.map((r) => [r.osu_id, r.role]));
-	const counts = skinCounts(skins);
 	return {
-		players: players.map((p) => ({
-			...p,
-			skin_count: counts.get(p.osu_id) ?? 0,
-			staff: staff.get(p.osu_id) ?? null
-		}))
+		players: players.map((p) => ({ ...withViews(p, views), staff: staff.get(p.osu_id) ?? null }))
 	};
 }

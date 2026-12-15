@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { fmtNumber, t } from "$lib/i18n/t.svelte";
-	import type { Doc } from "$convex/_generated/dataModel";
+	import type { Skin } from "$lib/types";
 	import { cn } from "@brskins/ui/utils";
 	import Avatar from "$comp/avatar.svelte";
 	import { Icon } from "@brskins/ui/icon";
@@ -16,7 +16,7 @@
 		players = [],
 		hidden = false
 	}: {
-		skin: Doc<"skins">;
+		skin: Skin;
 		/** Who uses the skin, shown as "used by" avatars. Left empty on a player's own page. */
 		players?: CardPlayer[];
 		/** The player hid this skin from their page; shown dimmed when revealed. */

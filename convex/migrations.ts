@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { directDriveLink } from "./lib/links";
+import { addDownloads, addViews } from "./lib/counters";
 
 /**
  * One-off: rewrites Google Drive share links (`/file/d/<id>/view`) as direct downloads. Run with
@@ -18,5 +19,34 @@ export const directDriveLinks = internalMutation({
 			if (!dry) await ctx.db.patch(skin._id, { download_url: next });
 		}
 		return { dry, changed: changes.length, changes };
+	}
+});
+
+/**
+ * One-off: moves the counts still on players (`views`) and skins (`download_count`) into the
+ * playerViews and skinDownloads tables. Safe to run while the site is up: until it runs, the
+ * site adds the old field to the new count, and each move is one transaction.
+ * `bunx convex run migrations:moveCounters '{"dry": true}'` lists what would move.
+ */
+export const moveCounters = internalMutation({
+	args: { dry: v.boolean() },
+	handler: async (ctx, { dry }) => {
+		let views = 0;
+		let downloads = 0;
+		for (const player of await ctx.db.query("players").collect()) {
+			if (player.views === undefined) continue;
+			views += 1;
+			if (dry) continue;
+			if (player.views > 0) await addViews(ctx, player._id, player.views);
+			await ctx.db.patch(player._id, { views: undefined });
+		}
+		for (const skin of await ctx.db.query("skins").collect()) {
+			if (skin.download_count === undefined) continue;
+			downloads += 1;
+			if (dry) continue;
+			if (skin.download_count > 0) await addDownloads(ctx, skin._id, skin.download_count);
+			await ctx.db.patch(skin._id, { download_count: undefined });
+		}
+		return { dry, players: views, skins: downloads };
 	}
 });

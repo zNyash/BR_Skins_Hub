@@ -32,6 +32,7 @@ export default defineSchema({
 		tab_order: v.optional(v.array(profileTab)),
 		links: v.optional(v.array(playerLink)),
 		setup: v.optional(playerSetup),
+		/** Legacy: views now count in playerViews. Left until migrations:moveCounters runs. */
 		views: v.optional(v.number()),
 		tags: v.optional(v.array(v.string())),
 		badges: v.optional(v.array(playerBadge)),
@@ -53,7 +54,8 @@ export default defineSchema({
 		name: v.string(),
 		author: v.optional(v.string()),
 		download_url: v.string(),
-		download_count: v.number(),
+		/** Legacy: downloads now count in skinDownloads. Left until migrations:moveCounters runs. */
+		download_count: v.optional(v.number()),
 		preview_images: v.array(v.string()),
 		tags: v.optional(v.array(v.string())),
 		/** The .osk's size in bytes, looked up on Drive the first time the skin's page is opened, and
@@ -81,6 +83,19 @@ export default defineSchema({
 		.index("by_player", ["player_id"])
 		.index("by_skin", ["skin_id"])
 		.index("by_player_skin", ["player_id", "skin_id"]),
+
+	/* -------- */
+	/* Counters */
+	/* -------- */
+	/** Hit counters, kept apart from the documents they count: a view or a download then doesn't
+	 * change the players or skins tables, so the cached queries that read those whole tables
+	 * (the lists, a skin's author links) stay valid instead of re-reading everything. */
+	playerViews: defineTable({ player_id: v.id("players"), count: v.number() }).index("by_player", [
+		"player_id"
+	]),
+	skinDownloads: defineTable({ skin_id: v.id("skins"), count: v.number() }).index("by_skin", [
+		"skin_id"
+	]),
 
 	/* ------- */
 	/* Devices */

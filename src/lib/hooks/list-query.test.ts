@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Doc } from "$convex/_generated/dataModel";
-import type { PlayerSkin } from "$lib/types";
+import type { PlayerSkin, Skin } from "$lib/types";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
 import { suggest } from "$lib/search/suggest";
@@ -15,7 +15,7 @@ import {
 
 const player = (over: Partial<Doc<"players">>) =>
 	({ _id: "p", _creationTime: 0, name: "p", osu_id: 1, ...over }) as Doc<"players">;
-const skin = (over: Partial<Doc<"skins">>) =>
+const skin = (over: Partial<Skin>) =>
 	({
 		_id: "s",
 		_creationTime: 0,
@@ -24,7 +24,7 @@ const skin = (over: Partial<Doc<"skins">>) =>
 		download_count: 0,
 		preview_images: [],
 		...over
-	}) as Doc<"skins">;
+	}) as Skin;
 
 describe("badge filter", () => {
 	it("finds players by badge, with ids written kebab-style", () => {
@@ -214,7 +214,7 @@ describe("SKIN_LIST", () => {
 	});
 
 	it("links to the skin page", () => {
-		expect(SKIN_LIST.href!(skin({ _id: "abc" as Doc<"skins">["_id"] }))).toBe("/skins/abc");
+		expect(SKIN_LIST.href!(skin({ _id: "abc" as Skin["_id"] }))).toBe("/skins/abc");
 	});
 });
 

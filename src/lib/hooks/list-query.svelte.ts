@@ -12,7 +12,7 @@ import { LINK_ICONS, type LinkType } from "$lib/links";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
 import type { Field, ListConfig, Sort, Text } from "$lib/search/types";
-import type { Device, PlayerSkin } from "$lib/types";
+import type { Device, PlayerSkin, Skin } from "$lib/types";
 
 export type ListQuery<T, C = void> = ReturnType<typeof useListQuery<T, C>>;
 
@@ -83,8 +83,8 @@ const byDownloads = {
 	label: "public.sort.downloads",
 	dir: "desc",
 	words: MOST,
-	compare: (a: Doc<"skins">, b: Doc<"skins">) => a.download_count - b.download_count
-} satisfies Sort<Doc<"skins">>;
+	compare: (a: Skin, b: Skin) => a.download_count - b.download_count
+} satisfies Sort<Skin>;
 
 const byViews = {
 	key: "views",
@@ -245,7 +245,7 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	}
 };
 
-export const SKIN_LIST: ListConfig<Doc<"skins">> = {
+export const SKIN_LIST: ListConfig<Skin> = {
 	keys: ["name", "tags", "author"],
 	fields: [
 		createdField("uploaded", "public.search.field.uploaded", "uploaded:after(2025)"),
@@ -276,7 +276,7 @@ export const SKIN_LIST: ListConfig<Doc<"skins">> = {
 };
 
 /** `/skins`: its skins carry their players, so `has:players` and `sort:players` work there. */
-export const PUBLIC_SKIN_LIST: ListConfig<Doc<"skins"> & { players?: readonly unknown[] }> = {
+export const PUBLIC_SKIN_LIST: ListConfig<Skin & { players?: readonly unknown[] }> = {
 	...SKIN_LIST,
 	fields: [...SKIN_LIST.fields, SKIN_HAS],
 	sorts: [...SKIN_LIST.sorts, byPlayers]
