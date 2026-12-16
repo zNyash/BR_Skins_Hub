@@ -5,6 +5,8 @@ import { api } from "./_generated/api";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
+// The first test loads every Convex module, which can pass 5s while the whole suite runs.
+vi.setConfig({ testTimeout: 30_000 });
 const secret = "test-secret";
 const OWNER = 1;
 const ADMIN = 2;
