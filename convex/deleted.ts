@@ -8,6 +8,7 @@ import { clearDeviceLinks } from "./lib/setupLinks";
 import { deleteCounter } from "./lib/counters";
 import { restoreError } from "./lib/devices";
 import { live } from "./lib/live";
+import { imageUrls } from "./lib/skinRequests";
 
 // The Owner's Deleted page: everything deleted (by anyone), to restore or delete for good.
 
@@ -73,8 +74,17 @@ export const purge = staffMutation("deleted.manage")({
 		if (t === "players") {
 			await deleteRelations(ctx.db, { player: doc._id as Id<"players"> });
 			await deleteCounter(ctx, { player: doc._id as Id<"players"> });
+			const requests = await ctx.db
+				.query("skinRequests")
+				.withIndex("by_player", (q) => q.eq("player_id", doc._id as Id<"players">))
+				.collect();
+			const inbox = await ctx.db
+				.query("inbox")
+				.withIndex("by_recipient", (q) => q.eq("osu_id", (doc as Doc<"players">).osu_id))
+				.collect();
+			for (const row of [...requests, ...inbox]) await ctx.db.delete(row._id);
 			await ctx.db.delete(doc._id);
-			return { images: [], download_url: null };
+			return { images: requests.flatMap((r) => imageUrls(r.images)), download_url: null };
 		}
 		await clearDeviceLinks(ctx.db, doc._id as Id<"devices">);
 		await ctx.db.delete(doc._id);

@@ -58,6 +58,7 @@ export default {
 	"errors.device.model_empty": "O modelo está vazio",
 
 	// --- Deleted page ---
+	"errors.inbox.not_found": "Essa mensagem não existe mais.",
 	"errors.deleted.not_deleted": "Isso não está excluído",
 
 	// --- Reports ---

@@ -181,6 +181,12 @@ export default {
 		note: "Error toast when ignoring a typed model name that is blank (dashboard requests)."
 	},
 
+	// --- Inbox ---
+	"errors.inbox.not_found": {
+		text: "This message is gone.",
+		note: "Error toast when removing an inbox message that was already removed."
+	},
+
 	// --- Deleted page ---
 	"errors.deleted.not_deleted": {
 		text: "That isn't deleted",
