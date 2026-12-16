@@ -17,13 +17,14 @@
 	import ReportsCard from "./components/reports-card.svelte";
 	import { can } from "$convex/lib/roles";
 	import {
-		PLAYER_FILTERS,
-		SKIN_FILTERS,
+		DASHBOARD_PLAYER_LIST,
+		DASHBOARD_SKIN_LIST,
+		PLAYER_CHIPS,
+		SKIN_CHIPS,
+		countMatches,
 		recentlyEdited,
 		skinCountByPlayer,
-		timeAgo,
-		type PlayerFilter,
-		type SkinFilter
+		timeAgo
 	} from "./derive";
 	import DeviceCreatorDialog from "./dialogs/device-creator-dialog.svelte";
 	import LinkDeviceDialog from "./dialogs/link-device-dialog.svelte";
@@ -34,12 +35,13 @@
 	const ROW =
 		"flex flex-col gap-3 rounded-md bg-layer-2 p-3 min-[900px]:flex-row min-[900px]:items-center";
 
-	const PLAYER_LABELS: Record<PlayerFilter, TKey> = {
+	// Each row opens its list with the matching chip on. "Has setup" isn't something to fix.
+	const PLAYER_LABELS: Record<string, TKey> = {
 		"no-skins": "dashboard.home.attention.no_skins",
 		"no-setup": "dashboard.home.attention.no_setup",
 		"not-synced": "dashboard.home.attention.not_synced"
 	};
-	const SKIN_LABELS: Record<SkinFilter, TKey> = {
+	const SKIN_LABELS: Record<string, TKey> = {
 		"no-players": "dashboard.home.attention.no_players",
 		"no-images": "dashboard.home.attention.no_images"
 	};
@@ -66,17 +68,17 @@
 
 	const attention = $derived.by(() => {
 		const skinCounts = skinCountByPlayer(data.skins);
-		const now = Date.now();
+		const ctx = { skinCounts, now: Date.now() };
 		const rows = [
-			...PLAYER_FILTERS.map((f) => ({
-				label: t(PLAYER_LABELS[f.id]),
-				href: `${resolve("/dashboard/players")}?q=is:${f.id}`,
-				count: data.players.filter((p) => f.test(p, { skinCounts, now })).length
+			...PLAYER_CHIPS.filter((c) => c.id in PLAYER_LABELS).map((c) => ({
+				label: t(PLAYER_LABELS[c.id]),
+				href: `${resolve("/dashboard/players")}?q=${encodeURIComponent(c.token)}`,
+				count: countMatches(data.players, c.token, DASHBOARD_PLAYER_LIST, ctx)
 			})),
-			...SKIN_FILTERS.map((f) => ({
-				label: t(SKIN_LABELS[f.id]),
-				href: `${resolve("/dashboard/skins")}?q=is:${f.id}`,
-				count: data.skins.filter((s) => f.test(s)).length
+			...SKIN_CHIPS.filter((c) => c.id in SKIN_LABELS).map((c) => ({
+				label: t(SKIN_LABELS[c.id]),
+				href: `${resolve("/dashboard/skins")}?q=${encodeURIComponent(c.token)}`,
+				count: countMatches(data.skins, c.token, DASHBOARD_SKIN_LIST, undefined)
 			}))
 		];
 		return rows.filter((r) => r.count > 0);

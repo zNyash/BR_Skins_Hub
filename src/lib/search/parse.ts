@@ -101,6 +101,17 @@ export function dateRange(value: string): [start: number, end: number] | null {
 	return [new Date(year, 0, 1).getTime(), new Date(year + 1, 0, 1).getTime()];
 }
 
+const DAY_MS = 86_400_000;
+
+/** `30d` or `2w`: that many days or weeks before `now`; null for anything else. */
+export function relativeDate(value: string, now: number): number | null {
+	const m = /^(\d+)([dw])$/i.exec(value);
+	if (!m) return null;
+	const n = Number(m[1]);
+	if (n < 1) return null;
+	return now - n * (m[2].toLowerCase() === "w" ? 7 : 1) * DAY_MS;
+}
+
 type Pair = Extract<Token, { kind: "pair" }>;
 /** What one pair means for its field: a filter, half-typed, or not understood. */
 type Reading = { op: Compare; value: string; count?: number } | "pending" | "invalid";
@@ -123,7 +134,7 @@ function readCompare(
 	return valid(arg) ? { op: word, value: arg } : "invalid";
 }
 
-function readHas<T>(token: Pair, things: readonly HasThing<T>[]): Reading {
+function readHas<T, C>(token: Pair, things: readonly HasThing<T, C>[]): Reading {
 	const [thingKey, kindKey, ...extra] = token.segments.map((s) => s.toLowerCase());
 	const thing = things.find((t) => t.value === thingKey);
 	if (!thing || extra.length) return "invalid";
@@ -140,7 +151,12 @@ function readHas<T>(token: Pair, things: readonly HasThing<T>[]): Reading {
 }
 
 function read<T, C>(token: Pair, field: Field<T, C>): Reading {
-	if (field.kind === "date") return readCompare(token, DATE_WORDS, (v) => dateRange(v) !== null);
+	if (field.kind === "date")
+		return readCompare(
+			token,
+			DATE_WORDS,
+			(v) => dateRange(v) !== null || relativeDate(v, 0) !== null
+		);
 	if (field.kind === "number") return readCompare(token, NUMBER_WORDS, (v) => NUMBER.test(v));
 	if (field.kind === "has") return readHas(token, field.things);
 	if (field.kind === "enum") {

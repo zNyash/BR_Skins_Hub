@@ -29,42 +29,54 @@ export function finishToken(
 	};
 }
 
-function chipTokens(text: string, key: string) {
-	return tokenize(text).filter(
-		(t) => t.kind === "pair" && !t.negated && t.key.toLowerCase() === key
+type Pair = { negated: boolean; key: string; rest: string };
+
+function samePair(a: Pair, b: Pair): boolean {
+	return (
+		a.negated === b.negated &&
+		a.key.toLowerCase() === b.key.toLowerCase() &&
+		a.rest.toLowerCase() === b.rest.toLowerCase()
 	);
 }
 
-/**
- * Which chip a query selects: the value of its single plain `key:value` token; null when it has no
- * `key:` token (the "All" chip); "" when no single chip stands for it (several tokens, an unknown
- * value or another operator), so no chip shows selected.
- */
-export function chipValue(text: string, key: string, values: readonly string[]): string | null {
-	const tokens = chipTokens(text, key);
-	if (tokens.length === 0) return null;
-	const [token] = tokens;
-	if (tokens.length > 1 || token.kind !== "pair" || token.arg !== undefined) return "";
-	const value = token.rest.toLowerCase();
-	return values.find((v) => v.toLowerCase() === value) ?? "";
+function asPair(token: string): Pair | undefined {
+	const [t] = tokenize(token);
+	return t?.kind === "pair" ? t : undefined;
 }
 
-export function setChip(text: string, key: string, value: string | null): string {
-	const tokens = chipTokens(text, key);
-	if (tokens.length === 0) {
-		if (value === null) return text;
-		return text.trim() ? `${text.trimEnd()} ${key}:${value}` : `${key}:${value}`;
-	}
+/** Spans of the pairs in `text` equal to any of `tokens` (`-` and `!` both negate; case ignored). */
+function spansOf(text: string, tokens: readonly string[]) {
+	const wanted = tokens.map(asPair).filter((p) => p !== undefined);
+	return tokenize(text).filter((t) => t.kind === "pair" && wanted.some((w) => samePair(t, w)));
+}
+
+/** Whether `text` holds the filter `token`, e.g. a chip's `!has:setup`. */
+export function hasToken(text: string, token: string): boolean {
+	return spansOf(text, [token]).length > 0;
+}
+
+function removeSpans(text: string, spans: readonly { start: number; end: number }[]): string {
 	let out = text;
-	for (let i = tokens.length - 1; i >= 0; i--) {
-		let { start, end } = tokens[i];
-		if (i === 0 && value !== null) {
-			out = out.slice(0, start) + `${key}:${value}` + out.slice(end);
-			continue;
-		}
+	for (let i = spans.length - 1; i >= 0; i--) {
+		let { start, end } = spans[i];
 		if (/\s/.test(out[end] ?? "")) end++;
 		else if (start > 0 && /\s/.test(out[start - 1])) start--;
 		out = out.slice(0, start) + out.slice(end);
 	}
 	return out;
+}
+
+/**
+ * A chip click: removes `token` when the query holds it; otherwise removes the `exclusive`
+ * tokens (the chip's rivals) and adds `token` at the end.
+ */
+export function toggleToken(
+	text: string,
+	token: string,
+	exclusive: readonly string[] = []
+): string {
+	const own = spansOf(text, [token]);
+	if (own.length > 0) return removeSpans(text, own);
+	const rest = removeSpans(text, spansOf(text, exclusive)).trimEnd();
+	return rest ? `${rest} ${token}` : token;
 }

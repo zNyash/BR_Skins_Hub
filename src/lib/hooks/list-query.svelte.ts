@@ -171,7 +171,7 @@ const LINK_KINDS = (Object.keys(LINK_ICONS) as LinkType[]).map((type) => ({
 	test: (p: Doc<"players">) => p.links?.some((l) => l.type === type) ?? false
 }));
 
-const playerHas = {
+export const PLAYER_HAS = {
 	key: "has",
 	kind: "has",
 	things: [
@@ -229,7 +229,7 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 		createdField("added", "public.search.field.added", "added:2026"),
 		updatedField,
 		tagField,
-		playerHas,
+		PLAYER_HAS,
 		badgeField
 	],
 	sorts: [byName, byCreated("added", "public.sort.added"), byUpdated, byViews],
@@ -307,6 +307,19 @@ export const DEVICE_LIST: ListConfig<Device> = {
 			})),
 			description: "public.search.field.device_type",
 			example: "type:tablet"
+		},
+		{
+			key: "has",
+			kind: "has",
+			things: [
+				{
+					value: "image",
+					label: "public.search.has.image",
+					test: (d: Device) => Boolean(d.image_url)
+				}
+			],
+			description: "public.search.field.device_has",
+			example: "has:image"
 		},
 		updatedField
 	],

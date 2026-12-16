@@ -7,14 +7,14 @@
 	import { request } from "$lib/api";
 	import { DEVICE_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
-	import { chipValue, setChip } from "$lib/search/edit";
-	import FilterChips from "$comp/search/filter-chips.svelte";
+	import QueryChips from "$comp/search/query-chips.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { setDevicesList } from "../context";
-	import { DEVICE_FILTERS, syncSummary } from "../derive";
+	import { DEVICE_IMAGE_CHIPS, DEVICE_TYPE_CHIPS, countMatches, syncSummary } from "../derive";
+	import type { Chip } from "../derive";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";
@@ -24,7 +24,6 @@
 
 	let creatorOpen = $state(false);
 	let syncing = $state(false);
-	const chipIds = DEVICE_FILTERS.map((f) => f.id);
 
 	const q = useUrlQuery();
 	const listQuery = useListQuery(
@@ -40,13 +39,17 @@
 	const sync = $derived(summary(data.device_sync));
 
 	// The chips count over the whole list, whatever the search says.
-	const chips = $derived(
-		DEVICE_FILTERS.map((f) => ({
-			id: f.id,
-			label: t(f.label),
-			count: data.devices.filter(f.test).length
-		}))
-	);
+	// Type and image are two groups, each one at a time; together they combine.
+	const counted = (list: readonly Chip[]) =>
+		list.map((c) => ({
+			...c,
+			label: t(c.label),
+			count: countMatches(data.devices, c.token, DEVICE_LIST, undefined)
+		}));
+	const chips = $derived([
+		{ chips: counted(DEVICE_TYPE_CHIPS) },
+		{ chips: counted(DEVICE_IMAGE_CHIPS) }
+	]);
 
 	const guard = useGuard();
 
@@ -150,12 +153,11 @@
 			placeholder={t("dashboard.devices.search")}
 			total={data.devices.length}
 		>
-			<FilterChips
+			<QueryChips
 				label={t("dashboard.devices.filter")}
-				{chips}
-				value={chipValue(q.value, "type", chipIds)}
-				total={data.devices.length}
-				onchange={(id) => (q.value = setChip(q.value, "type", id))}
+				groups={chips}
+				query={q.value}
+				onchange={(next) => (q.value = next)}
 			/>
 		</SearchToolbar>
 	</div>

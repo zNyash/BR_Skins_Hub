@@ -1,15 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Doc, Id } from "$convex/_generated/dataModel";
-import type { SkinWithPlayers } from "$lib/types";
+import type { Device, SkinWithPlayers } from "$lib/types";
+import { DEVICE_LIST } from "$lib/hooks/list-query.svelte";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
 import {
 	DASHBOARD_PLAYER_LIST,
 	DASHBOARD_SKIN_LIST,
-	PLAYER_FILTERS,
+	DEVICE_IMAGE_CHIPS,
+	DEVICE_TYPE_CHIPS,
+	PLAYER_CHIPS,
+	SKIN_CHIPS,
+	countMatches,
 	formatArea,
 	syncSummary,
-	SKIN_FILTERS,
 	isStale,
 	parseTab,
 	recentlyEdited,
@@ -76,68 +80,70 @@ describe("isStale", () => {
 	});
 });
 
-describe("filters", () => {
-	const test = (id: string) => PLAYER_FILTERS.find((f) => f.id === id)!.test;
-	const a = player({ _id: "a", synced_at: NOW });
-	const withSkin = new Map([["a" as Id<"players">, 1]]);
+describe("chips", () => {
+	const withSkin = player({ _id: "a", synced_at: NOW });
+	const setup = { keyboard: { name: "k" } } as Doc<"players">["setup"];
+	const withSetup = player({ _id: "b", setup, synced_at: NOW - 40 * DAY });
+	const never = player({ _id: "c" });
+	const players = [withSkin, withSetup, never];
+	const ctx = { skinCounts: new Map([[withSkin._id, 1]]), now: NOW };
+	const chip = <T extends { id: string }>(list: readonly T[], id: string) =>
+		list.find((c) => c.id === id)!;
 
-	it("no-skins", () => {
-		expect(test("no-skins")(a, { skinCounts: new Map(), now: NOW })).toBe(true);
-		expect(test("no-skins")(a, { skinCounts: withSkin, now: NOW })).toBe(false);
+	afterEach(() => vi.useRealTimers());
+
+	it("player chips match what their tokens search for", () => {
+		vi.useFakeTimers();
+		vi.setSystemTime(NOW);
+		const count = (id: string) =>
+			countMatches(players, chip(PLAYER_CHIPS, id).token, DASHBOARD_PLAYER_LIST, ctx);
+		expect(count("no-skins")).toBe(2);
+		expect(count("not-synced")).toBe(2);
+		expect(count("no-setup")).toBe(2);
+		expect(count("has-setup")).toBe(1);
 	});
 
-	it("no-setup", () => {
-		const ctx = { skinCounts: withSkin, now: NOW };
-		const setup = { keyboard: { name: "k" } } as Doc<"players">["setup"];
-		expect(test("no-setup")(a, ctx)).toBe(true);
-		expect(test("no-setup")(player({ _id: "b", setup }), ctx)).toBe(false);
-	});
-
-	it("not-synced", () => {
-		const ctx = { skinCounts: withSkin, now: NOW };
-		expect(test("not-synced")(player({ _id: "b" }), ctx)).toBe(true);
-		expect(test("not-synced")(a, ctx)).toBe(false);
-	});
-
-	it("no-players", () => {
-		const t = SKIN_FILTERS.find((f) => f.id === "no-players")!.test;
-		expect(t(skin({ _id: "s" }))).toBe(true);
-		expect(t(skin({ _id: "s", players: [a] }))).toBe(false);
-	});
-
-	it("no-images", () => {
-		const t = SKIN_FILTERS.find((f) => f.id === "no-images")!.test;
-		expect(t(skin({ _id: "s" }))).toBe(true);
-		expect(t(skin({ _id: "s", preview_images: ["x"] }))).toBe(false);
-	});
-
-	it("has the expected labels", () => {
-		expect(PLAYER_FILTERS.map((f) => f.label)).toEqual([
-			"dashboard.filter.no_skins",
-			"dashboard.filter.no_setup",
-			"dashboard.filter.not_synced"
+	it("player chips write the agreed tokens", () => {
+		expect(PLAYER_CHIPS.map((c) => c.token)).toEqual([
+			"!has:skins",
+			"synced:before(30d)",
+			"!has:setup",
+			"has:setup"
 		]);
-		expect(SKIN_FILTERS.map((f) => f.label)).toEqual([
-			"dashboard.filter.no_players",
-			"dashboard.filter.no_images"
-		]);
+		expect(chip(PLAYER_CHIPS, "no-setup").exclusive).toEqual(["has:setup"]);
+		expect(chip(PLAYER_CHIPS, "has-setup").exclusive).toEqual(["!has:setup"]);
+	});
+
+	it("skin chips", () => {
+		const skins = [
+			skin({ _id: "s1", players: [withSkin], preview_images: ["x"] }),
+			skin({ _id: "s2" })
+		];
+		expect(SKIN_CHIPS.map((c) => c.token)).toEqual(["!has:players", "!has:images"]);
+		for (const c of SKIN_CHIPS) {
+			expect(countMatches(skins, c.token, DASHBOARD_SKIN_LIST, undefined)).toBe(1);
+		}
+	});
+
+	it("device chips", () => {
+		const device = (over: Partial<Device>) =>
+			({ _id: "d", name: "d", type: "tablet", ...over }) as Device;
+		const devices = [device({ image_url: "x" }), device({ type: "mouse" })];
+		expect(DEVICE_IMAGE_CHIPS.map((c) => c.token)).toEqual(["has:image", "!has:image"]);
+		expect(countMatches(devices, "has:image", DEVICE_LIST, undefined)).toBe(1);
+		expect(countMatches(devices, "!has:image", DEVICE_LIST, undefined)).toBe(1);
+		const tablet = chip(DEVICE_TYPE_CHIPS, "tablet");
+		expect(tablet.token).toBe("type:tablet");
+		expect(tablet.exclusive).not.toContain("type:tablet");
+		expect(tablet.exclusive).toContain("type:mouse");
 	});
 });
 
 describe("DASHBOARD_PLAYER_LIST", () => {
-	const a = player({ _id: "a" });
-	const b = player({ _id: "b" });
-	const ctx = { skinCounts: new Map([[b._id, 1]]), now: NOW };
-
-	it("resolves is:no-skins and filters with ctx", () => {
+	it("no longer knows is:, which reads as text", () => {
 		const r = parseQuery("is:no-skins", DASHBOARD_PLAYER_LIST);
-		expect(r.tokens.map((t) => t.status)).toEqual(["filter"]);
-		expect(applyQuery([a, b], r, DASHBOARD_PLAYER_LIST, ctx)).toEqual([a]);
-	});
-
-	it("marks an unknown is: value invalid and defaults to updated", () => {
-		const r = parseQuery("is:bogus", DASHBOARD_PLAYER_LIST);
-		expect(r.tokens[0].status).toBe("invalid");
+		expect(r.filters).toHaveLength(0);
+		expect(r.text).toBe("is:no-skins");
 		expect(r.sort).toEqual({ key: "updated", dir: "desc" });
 	});
 });
@@ -147,10 +153,10 @@ describe("DASHBOARD_SKIN_LIST", () => {
 	const s1 = skin({ _id: "s1", players: [user] });
 	const s2 = skin({ _id: "s2" });
 
-	it("filters by is: and player: (old usernames too)", () => {
+	it("filters by has: and player: (old usernames too)", () => {
 		const q = (text: string) =>
 			applyQuery([s1, s2], parseQuery(text, DASHBOARD_SKIN_LIST), DASHBOARD_SKIN_LIST, undefined);
-		expect(q("is:no-players")).toEqual([s2]);
+		expect(q("!has:players")).toEqual([s2]);
 		expect(q("player:raf")).toEqual([s1]);
 		expect(q("player:oldn")).toEqual([s1]);
 	});

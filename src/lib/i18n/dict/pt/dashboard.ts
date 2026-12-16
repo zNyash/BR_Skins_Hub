@@ -158,13 +158,9 @@ export default {
 	"dashboard.delete_dialog.title.player": "Excluir jogador",
 	"dashboard.delete_dialog.title.skin": "Excluir skin",
 	"dashboard.delete_dialog.title.device": "Excluir dispositivo",
-	"dashboard.delete_dialog.text.player":
-		"Digite {name} pra excluir esse jogador. Isso não pode ser desfeito.",
-	"dashboard.delete_dialog.text.skin":
-		"Digite {name} pra excluir essa skin. Isso não pode ser desfeito.",
-	"dashboard.delete_dialog.text.device":
-		"Digite {name} pra excluir esse dispositivo. Isso não pode ser desfeito.",
-	"dashboard.delete_dialog.confirm_name": "Nome pra confirmar",
+	"dashboard.delete_dialog.text.player": "Excluir {name}?",
+	"dashboard.delete_dialog.text.skin": "Excluir {name}?",
+	"dashboard.delete_dialog.text.device": "Excluir {name}?",
 	"dashboard.delete_dialog.deleting": "Excluindo",
 
 	// --- Dialogs: new player / skin / device, link device ---
@@ -191,7 +187,12 @@ export default {
 	"dashboard.link.linked": "{device} vinculado a {setups}",
 
 	// --- Player list (also the 'is:' search filter's values) ---
-	"dashboard.filter.needs_attention": "Precisa de atenção",
+	"dashboard.filter.player_has": "Tem skins, setup, links ou bio",
+	"dashboard.filter.has.skins": "Usa pelo menos uma skin",
+	"dashboard.filter.has.images": "Tem imagens de prévia",
+	"dashboard.filter.synced": "Última atualização do osu!",
+	"dashboard.filter.has_setup": "Com setup",
+	"dashboard.filter.has_image": "Com imagem",
 	"dashboard.filter.used_by": "Usada por este jogador",
 	"dashboard.filter.no_skins": "Sem skins",
 	"dashboard.filter.no_setup": "Sem setup",

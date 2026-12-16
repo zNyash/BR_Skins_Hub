@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dateRange, parseQuery, tokenAt, tokenize } from "./parse";
+import { dateRange, parseQuery, relativeDate, tokenAt, tokenize } from "./parse";
 import type { ListConfig } from "./types";
 import type { TKey } from "$lib/i18n/dict";
 
@@ -251,5 +251,24 @@ describe("tokenAt", () => {
 			raw: "upd",
 			part: "key"
 		});
+	});
+});
+
+describe("relativeDate", () => {
+	const now = 1_000_000_000_000;
+	const DAY = 86_400_000;
+	it("counts days and weeks back from now", () => {
+		expect(relativeDate("30d", now)).toBe(now - 30 * DAY);
+		expect(relativeDate("2W", now)).toBe(now - 14 * DAY);
+	});
+	it("rejects zero, other units and absolute dates", () => {
+		expect(relativeDate("0d", now)).toBeNull();
+		expect(relativeDate("30m", now)).toBeNull();
+		expect(relativeDate("2026", now)).toBeNull();
+	});
+	it("makes a date filter valid", () => {
+		const r = parseQuery("updated:before(30d)", config);
+		expect(r.tokens[0].status).toBe("filter");
+		expect(r.filters).toHaveLength(1);
 	});
 });

@@ -528,20 +528,16 @@ export default {
 		note: "Title of the confirmation before deleting a device."
 	},
 	"dashboard.delete_dialog.text.player": {
-		text: "Type {name} to delete this player. This can't be undone.",
+		text: "Delete {name}?",
 		note: "In the delete confirmation; {name} is the player's name, shown in bold."
 	},
 	"dashboard.delete_dialog.text.skin": {
-		text: "Type {name} to delete this skin. This can't be undone.",
+		text: "Delete {name}?",
 		note: "In the delete confirmation; {name} is the skin's name, shown in bold."
 	},
 	"dashboard.delete_dialog.text.device": {
-		text: "Type {name} to delete this device. This can't be undone.",
+		text: "Delete {name}?",
 		note: "In the delete confirmation; {name} is the device's name, shown in bold."
-	},
-	"dashboard.delete_dialog.confirm_name": {
-		text: "Name to confirm",
-		note: "Screen-reader name of the field where you type the name to delete."
 	},
 	"dashboard.delete_dialog.deleting": {
 		text: "Deleting",
@@ -615,10 +611,30 @@ export default {
 		note: "Toast after linking; {setups} is e.g. '3 setups', {device} a catalog device."
 	},
 
-	// --- Player list (also the 'is:' search filter's values) ---
-	"dashboard.filter.needs_attention": {
-		text: "Needs attention",
-		note: "Search help: what the 'is:' filter does (is:no-skins…)."
+	// --- List filter chips and dashboard-only search filters ---
+	"dashboard.filter.player_has": {
+		text: "Has skins, setup, links or bio",
+		note: "Search help: what the 'has:' filter matches on the dashboard player list."
+	},
+	"dashboard.filter.has.skins": {
+		text: "Uses at least one skin",
+		note: "Search suggestion for 'has:skins' on the dashboard player list."
+	},
+	"dashboard.filter.has.images": {
+		text: "Has preview images",
+		note: "Search suggestion for 'has:images' on the dashboard skin list."
+	},
+	"dashboard.filter.synced": {
+		text: "Last refreshed from osu!",
+		note: "Search help: what the 'synced:' date filter matches (synced:before(30d))."
+	},
+	"dashboard.filter.has_setup": {
+		text: "Has setup",
+		note: "Filter chip over the player list (has:setup)."
+	},
+	"dashboard.filter.has_image": {
+		text: "Has image",
+		note: "Filter chip over the device list (has:image)."
 	},
 	"dashboard.filter.used_by": {
 		text: "Used by this player",
@@ -626,23 +642,23 @@ export default {
 	},
 	"dashboard.filter.no_skins": {
 		text: "No skins",
-		note: "Filter chip over the player list (is:no-skins)."
+		note: "Filter chip over the player list (!has:skins)."
 	},
 	"dashboard.filter.no_setup": {
 		text: "No setup",
-		note: "Filter chip over the player list (is:no-setup)."
+		note: "Filter chip over the player list (!has:setup)."
 	},
 	"dashboard.filter.not_synced": {
 		text: "Not synced",
-		note: "Filter chip over the player list (is:not-synced): not refreshed from osu! in 30 days."
+		note: "Filter chip over the player list (synced:before(30d)): not refreshed from osu! in 30 days."
 	},
 	"dashboard.filter.no_players": {
 		text: "No players",
-		note: "Filter chip over the skin list (is:no-players)."
+		note: "Filter chip over the skin list (!has:players)."
 	},
 	"dashboard.filter.no_images": {
 		text: "No images",
-		note: "Filter chip over the skin list (is:no-images)."
+		note: "Filter chip over the skin and device lists (!has:images, !has:image)."
 	},
 
 	// --- Devices: OpenTabletDriver sync ---

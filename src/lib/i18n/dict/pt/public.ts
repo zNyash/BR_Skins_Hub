@@ -75,10 +75,9 @@ export default {
 	"public.search.all": "Tudo",
 	"public.search.heading_sort": "Ordenar por",
 	"public.search.heading_filters": "Filtros",
-	"public.search.keys":
-		"Tab completa a busca · Enter pesquisa · -key:value ou !key:value exclui · Esc fecha",
+	"public.search.keys": "Tab completa a busca · Enter pesquisa · !key:value exclui · Esc fecha",
 	"public.search.keys_with_open":
-		"Tab completa a busca · Enter pesquisa · {open} abre o primeiro · -key:value ou !key:value exclui · Esc fecha",
+		"Tab completa a busca · Enter pesquisa · {open} abre o primeiro · !key:value exclui · Esc fecha",
 	"public.search.sort_description": "Ordena a lista",
 	"public.search.number_hint": "Um número",
 	"public.search.date_hint": "Uma data: ano, mês ou dia",
@@ -106,6 +105,7 @@ export default {
 	"public.search.field.author": "Quem fez a skin",
 	"public.search.field.badge": "Tem esse badge",
 	"public.search.field.device_type": "Tipo de dispositivo",
+	"public.search.field.device_has": "Tem foto",
 	"public.search.field.player_has": "Tem setup, links ou bio",
 	"public.search.field.skin_has": "Usada por jogadores",
 	"public.search.has.setup": "Preencheu algum card do setup · use :mouse, :full…",
@@ -115,6 +115,7 @@ export default {
 	"public.search.has.link_to": "Tem link de {site}",
 	"public.search.has.link_other": "Tem link de outro site",
 	"public.search.has.bio": "Escreveu uma bio",
+	"public.search.has.image": "Tem foto",
 	"public.search.has.players": "Usada por pelo menos um jogador · use (3) para pelo menos 3",
 	"public.search.aka": "aka {name}",
 

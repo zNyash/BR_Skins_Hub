@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chipValue, finishToken, replaceToken, setChip } from "./edit";
+import { finishToken, hasToken, replaceToken, toggleToken } from "./edit";
 
 describe("replaceToken", () => {
 	it("replaces the token at the caret", () => {
@@ -21,42 +21,37 @@ describe("replaceToken", () => {
 	});
 });
 
-describe("chipValue", () => {
-	const values = ["no-skins", "no-links"];
-	it("reads a single token", () => {
-		expect(chipValue("x is:no-skins", "is", values)).toBe("no-skins");
+describe("hasToken", () => {
+	it("finds the exact token, either negation sign", () => {
+		expect(hasToken("foo !has:setup", "!has:setup")).toBe(true);
+		expect(hasToken("-has:setup", "!has:setup")).toBe(true);
+		expect(hasToken("HAS:Setup", "has:setup")).toBe(true);
+		expect(hasToken("synced:before(30d)", "synced:before(30d)")).toBe(true);
 	});
-
-	it("ignores negated tokens, ! included", () => {
-		expect(chipValue("!is:no-skins", "is", values)).toBeNull();
-		expect(chipValue("-is:no-skins", "is", values)).toBeNull();
-	});
-	it("is null (All) when there's no token of the key", () => {
-		expect(chipValue("x", "is", values)).toBeNull();
-		expect(chipValue("-is:no-skins", "is", values)).toBeNull();
-	});
-	it("is empty (no chip) for several, unknown or non-`:` tokens", () => {
-		expect(chipValue("is:no-skins is:no-links", "is", values)).toBe("");
-		expect(chipValue("is:other", "is", values)).toBe("");
-		expect(chipValue("is:>no-skins", "is", values)).toBe("");
-	});
-	it("ignores negated tokens, like setChip does", () => {
-		expect(chipValue("is:no-skins -is:no-links", "is", values)).toBe("no-skins");
-		expect(setChip("is:no-skins -is:no-links", "is", null)).toBe("-is:no-links");
+	it("tells negated and plain apart", () => {
+		expect(hasToken("has:setup", "!has:setup")).toBe(false);
+		expect(hasToken("!has:setup", "has:setup")).toBe(false);
+		expect(hasToken("has:setup:mouse", "has:setup")).toBe(false);
 	});
 });
 
-describe("setChip", () => {
-	it("replaces all tokens of the key with one", () => {
-		expect(setChip("x is:a is:b", "is", "c")).toBe("x is:c");
+describe("toggleToken", () => {
+	it("adds to an empty or filled query", () => {
+		expect(toggleToken("", "has:setup")).toBe("has:setup");
+		expect(toggleToken("cosu ", "has:setup")).toBe("cosu has:setup");
 	});
-	it("removes tokens when null", () => {
-		expect(setChip("x is:a is:b", "is", null)).toBe("x");
-		expect(setChip("is:a x", "is", null)).toBe("x");
+	it("removes a present token and its space", () => {
+		expect(toggleToken("a has:setup b", "has:setup")).toBe("a b");
+		expect(toggleToken("-has:image", "!has:image")).toBe("");
 	});
-	it("appends when absent", () => {
-		expect(setChip("x", "is", "c")).toBe("x is:c");
-		expect(setChip("", "is", "c")).toBe("is:c");
+	it("replaces the exclusive ones, whatever their case", () => {
+		expect(toggleToken("HAS:SETUP x", "!has:setup", ["has:setup"])).toBe("x !has:setup");
+		expect(toggleToken("type:mouse", "type:tablet", ["type:mouse", "type:keyboard"])).toBe(
+			"type:tablet"
+		);
+	});
+	it("leaves other tokens alone", () => {
+		expect(toggleToken("!has:skins has:setup", "!has:skins")).toBe("has:setup");
 	});
 });
 

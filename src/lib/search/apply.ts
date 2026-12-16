@@ -1,5 +1,5 @@
 import Fuse from "fuse.js";
-import { dateRange } from "./parse";
+import { dateRange, relativeDate } from "./parse";
 import type { Filter, ListConfig, ParsedQuery } from "./types";
 
 function matches<T, C>({ field, op, value, count }: Filter<T, C>, item: T, ctx: C): boolean {
@@ -11,8 +11,8 @@ function matches<T, C>({ field, op, value, count }: Filter<T, C>, item: T, ctx: 
 		const thing = field.things.find((t) => t.value === thingKey);
 		if (!thing) return false;
 		if (count !== undefined) return (thing.count?.(item) ?? 0) >= count;
-		if (kindKey === undefined) return thing.test(item);
-		return thing.kinds?.find((k) => k.value === kindKey)?.test(item) ?? false;
+		if (kindKey === undefined) return thing.test(item, ctx);
+		return thing.kinds?.find((k) => k.value === kindKey)?.test(item, ctx) ?? false;
 	}
 	if (field.kind === "text") {
 		const got = field.get(item);
@@ -25,6 +25,9 @@ function matches<T, C>({ field, op, value, count }: Filter<T, C>, item: T, ctx: 
 		const n = Number(value);
 		return op === "over" ? actual > n : op === "under" ? actual < n : actual === n;
 	}
+	// `30d`: before means older than that; after and a bare value mean since then.
+	const since = relativeDate(value, Date.now());
+	if (since !== null) return op === "before" ? actual < since : actual >= since;
 	const range = dateRange(value);
 	if (!range) return false;
 	const [start, end] = range;
