@@ -11,6 +11,7 @@ export default {
 	"dashboard.section.home": "Início",
 	"dashboard.section.players": "Jogadores",
 	"dashboard.section.skins": "Skins",
+	"dashboard.section.requests": "Pedidos",
 	"dashboard.section.devices": "Dispositivos",
 	"dashboard.section.roadmap": "Roadmap",
 	"dashboard.section.translations": "Traduções",
@@ -554,5 +555,43 @@ export default {
 	"dashboard.theme.sample.popover_text":
 		"Desenhado dentro da prévia, então pega as variáveis do rascunho.",
 
-	"dashboard.osk.invalid": "Esse arquivo não é um .osk válido"
+	"dashboard.osk.invalid": "Esse arquivo não é um .osk válido",
+
+	// --- Requests: players' skin requests and the review screen ---
+	"dashboard.home.skin_requests": "Pedidos de skin",
+	"dashboard.home.skin_requests_count.one": "{count} pedido esperando",
+	"dashboard.home.skin_requests_count.other": "{count} pedidos esperando",
+	"dashboard.requests.empty": "Nenhum pedido esperando",
+	"dashboard.requests.empty_text": "Quando um jogador pedir uma skin nova, ela aparece aqui.",
+	"dashboard.requests.select": "Escolha um pedido pra revisar",
+	"dashboard.requests.gone": "Esse pedido não está mais esperando",
+	"dashboard.requests.back": "Voltar pros pedidos",
+	"dashboard.requests.by": "{name} · {when}",
+	"dashboard.requests.sent": "Enviado por {name} em {date}",
+	"dashboard.requests.download": "Baixar pelo link do jogador",
+	"dashboard.requests.view_profile": "Ver perfil",
+	"dashboard.requests.duplicate": "Já está no site?",
+	"dashboard.requests.duplicate_text":
+		"Já existe uma skin com esse nome: {name}. Se for a mesma skin, recuse e indique ela pro jogador.",
+	"dashboard.requests.duplicate_reason":
+		"Essa skin já está no site: adicione {name} pela sua aba Skins",
+	"dashboard.requests.screenshots": "Capturas",
+	"dashboard.requests.screenshots_hint":
+		"As capturas mantidas viram as imagens da skin, nessa ordem. Arraste pra reordenar.",
+	"dashboard.requests.keep": "Manter",
+	"dashboard.requests.keep_slot": "Manter {slot}",
+	"dashboard.requests.from_player": "Jogador: {value}",
+	"dashboard.requests.from_file": "Do arquivo: {value}",
+	"dashboard.requests.osk_required":
+		"Solte o .osk pra aprovar. Baixe ele pelo link do jogador antes.",
+	"dashboard.requests.approve": "Aprovar",
+	"dashboard.requests.approving": "Aprovando…",
+	"dashboard.requests.approved": "{name} aprovada",
+	"dashboard.requests.decline": "Recusar",
+	"dashboard.requests.decline_title": "Recusar {name}?",
+	"dashboard.requests.decline_text":
+		"O jogador recebe uma mensagem com o seu motivo, e as capturas são apagadas.",
+	"dashboard.requests.reason": "Motivo",
+	"dashboard.requests.declining": "Recusando…",
+	"dashboard.requests.declined": "{name} recusada"
 } satisfies Partial<Record<keyof typeof enDashboard, string>>;

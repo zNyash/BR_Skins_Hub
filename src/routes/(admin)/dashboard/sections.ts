@@ -5,6 +5,7 @@ export type SectionId =
 	| "home"
 	| "players"
 	| "skins"
+	| "requests"
 	| "devices"
 	| "roadmap"
 	| "translations"
@@ -43,6 +44,13 @@ export const SECTIONS: readonly Section[] = [
 		label: "dashboard.section.skins",
 		icon: "palette",
 		permission: "content.edit"
+	},
+	{
+		id: "requests",
+		path: "/dashboard/requests",
+		label: "dashboard.section.requests",
+		icon: "inbox",
+		permission: "requests.handle"
 	},
 	{
 		id: "devices",

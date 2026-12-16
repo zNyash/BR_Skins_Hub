@@ -4,16 +4,19 @@ import { can } from "$convex/lib/roles";
 import { hasPermission } from "$lib/server/auth";
 import { queryAsServer } from "$lib/server/convex";
 
-// Home's report queues: the open ones for whoever reviews them, and each staff member's own.
+// Home's report queues (the open ones for whoever reviews them, and each staff member's own) and
+// the number of skin requests waiting.
 export async function load({ locals, depends }) {
 	// A Translator with no role has no Home: their dashboard is the Translations page.
 	if (!hasPermission(locals, "dashboard.home")) redirect(302, "/dashboard/translations");
 	depends("app:reports");
+	depends("app:requests");
 	const user = locals.user!;
 	const actor = { actor_osu_id: user.osu_id };
-	const [open, mine] = await Promise.all([
+	const [open, mine, requests] = await Promise.all([
 		can(user.role, "reports.review") ? queryAsServer(api.reports.open, actor) : null,
-		queryAsServer(api.reports.mine, actor)
+		queryAsServer(api.reports.mine, actor),
+		can(user.role, "requests.handle") ? queryAsServer(api.skinRequests.pending, actor) : []
 	]);
-	return { reports: { open, mine } };
+	return { reports: { open, mine }, pendingRequests: requests.length };
 }
