@@ -251,6 +251,7 @@ export default {
 	"dashboard.skins.select": "Escolha uma skin",
 	"dashboard.skins.gone": "Essa skin não existe mais",
 	"dashboard.skins.back": "Voltar pras skins",
+	"dashboard.skins.view_skin": "Ver skin ↗",
 	"dashboard.skins.no_author": "Sem autor",
 	"dashboard.skins.download": "Link de download",
 	"dashboard.skins.invalid_url": "Coloque uma URL válida.",

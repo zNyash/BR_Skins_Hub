@@ -3,6 +3,7 @@
 	import { toast } from "svelte-sonner";
 	import { goto, invalidate } from "$app/navigation";
 	import type { Doc, Id } from "$convex/_generated/dataModel";
+	import { resolve } from "$app/paths";
 	import { request } from "$lib/api";
 	import { readOsk } from "$lib/osk/osk";
 	import type { SkinWithPlayers } from "$lib/types";
@@ -99,6 +100,15 @@
 				<img src={skin.preview_images[0]} alt="" class="size-full object-cover" />
 			{/if}
 		</div>
+	{/snippet}
+	{#snippet actions()}
+		<a
+			href={resolve("/(public)/skins/[skinId]", { skinId: skin._id })}
+			target="_blank"
+			class="shrink-0 text-accent-color hover:underline"
+		>
+			{t("dashboard.skins.view_skin")}
+		</a>
 	{/snippet}
 
 	<div class="form-grid">

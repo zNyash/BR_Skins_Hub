@@ -833,6 +833,10 @@ export default {
 		text: "Back to skins",
 		note: "Link under 'This skin doesn't exist anymore'."
 	},
+	"dashboard.skins.view_skin": {
+		text: "View skin ↗",
+		note: "Link next to the skin's author in the editor, opens its public page in a new tab."
+	},
 	"dashboard.skins.no_author": {
 		text: "No author",
 		note: "Under the skin's name in the editor when its author is empty."
