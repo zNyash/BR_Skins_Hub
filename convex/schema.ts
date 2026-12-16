@@ -57,6 +57,9 @@ export default defineSchema({
 		/** Legacy: downloads now count in skinDownloads. Left until migrations:moveCounters runs. */
 		download_count: v.optional(v.number()),
 		preview_images: v.array(v.string()),
+		/** The ThumbHash of each preview image, by position ("" for none yet): the blurry picture a
+		 * card shows before the image loads. Kept in line with preview_images by alignHashes. */
+		preview_hashes: v.optional(v.array(v.string())),
 		tags: v.optional(v.array(v.string())),
 		/** The .osk's size in bytes, looked up on Drive the first time the skin's page is opened, and
 		 * cleared when the download link changes. Missing for links that aren't on Drive. */

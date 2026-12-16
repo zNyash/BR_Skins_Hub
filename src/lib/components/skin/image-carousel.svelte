@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { dev } from "$app/environment";
 	import { resolve } from "$app/paths";
+	import { optimizedSrcset } from "$lib/images";
+	import { placeholderUrl } from "$lib/thumbhash";
 	import { t } from "$lib/i18n/t.svelte";
 	import { SvelteSet } from "svelte/reactivity";
 	import type { Doc } from "$convex/_generated/dataModel";
@@ -22,6 +25,7 @@
 		linked = true,
 		radius = "top",
 		eager = false,
+		sizes = "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw",
 		onopen
 	}: {
 		skin: Doc<"skins">;
@@ -30,6 +34,8 @@
 		radius?: Radius;
 		/** Load the first image right away (a page's main image). Lists leave it lazy. */
 		eager?: boolean;
+		/** How wide the carousel shows, for picking the image width (the img `sizes`). */
+		sizes?: string;
 		/** Makes each image a button that opens it big (the skin page's image viewer). */
 		onopen?: (index: number, slide: HTMLElement) => void;
 	} = $props();
@@ -43,6 +49,15 @@
 	const wanted = new SvelteSet([0]);
 
 	const total = $derived(skin.preview_images.length);
+
+	// The blurry stand-in behind each image someone may look at, there from the first render.
+	const placeholders = $derived(
+		skin.preview_images.map((_, i) =>
+			wanted.has(i) ? placeholderUrl(skin.preview_hashes?.[i]) : undefined
+		)
+	);
+	// Images the optimizer couldn't serve (say, over the month's limit) fall back to the original.
+	const failed = new SvelteSet<number>();
 	const href = $derived(resolve("/(public)/skins/[skinId]", { skinId: skin._id }));
 
 	function warmUp() {
@@ -95,17 +110,20 @@
 	>
 		<!-- Keyed by position: the same image twice in a skin's previews would break a keyed list. -->
 		{#each skin.preview_images as image, i (i)}
-			{@const img = { src: wanted.has(i) ? image : undefined, alt: wanted.has(i) ? skin.name : "" }}
+			{@const shown = wanted.has(i)}
+			{@const img = {
+				src: shown ? image : undefined,
+				srcset: shown && !failed.has(i) ? optimizedSrcset(image, !dev) : undefined,
+				sizes,
+				loading: (eager && i === 0 ? "eager" : "lazy") as "eager" | "lazy",
+				decoding: "async" as const,
+				onerror: () => failed.add(i),
+				style: placeholders[i] ? `background-image: url("${placeholders[i]}")` : undefined
+			}}
 			{#if linked}
 				<!-- Mouse shortcut only: the card's title link is the keyboard and screen-reader path. -->
 				<a {href} tabindex="-1" aria-hidden="true" class="size-full shrink-0 snap-start">
-					<img
-						src={img.src}
-						alt=""
-						loading="lazy"
-						decoding="async"
-						class="size-full object-cover"
-					/>
+					<img {...img} alt="" class="size-full bg-cover bg-center object-cover" />
 				</a>
 			{:else if onopen}
 				<!-- Only the shown slide is a tab stop; the arrows reach the others. -->
@@ -116,21 +134,13 @@
 					class="size-full shrink-0 cursor-zoom-in snap-start"
 					onclick={(event) => onopen(i, event.currentTarget)}
 				>
-					<img
-						src={img.src}
-						alt=""
-						loading={eager && i === 0 ? "eager" : "lazy"}
-						decoding="async"
-						class="size-full object-cover"
-					/>
+					<img {...img} alt="" class="size-full bg-cover bg-center object-cover" />
 				</button>
 			{:else}
 				<img
-					src={img.src}
-					alt={img.alt}
-					loading={eager && i === 0 ? "eager" : "lazy"}
-					decoding="async"
-					class="size-full shrink-0 snap-start object-cover"
+					{...img}
+					alt={shown ? skin.name : ""}
+					class="size-full shrink-0 snap-start bg-cover bg-center object-cover"
 				/>
 			{/if}
 		{/each}

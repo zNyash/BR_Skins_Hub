@@ -4,7 +4,7 @@ import type { Id } from "$convex/_generated/dataModel";
 import { requirePermission } from "$lib/server/auth";
 import { convex, mutateAsServer, queryAsServer } from "$lib/server/convex";
 import { trashDriveFile } from "$lib/server/drive";
-import { convexId, httpUrl, tags, trimmedString } from "$lib/server/schemas";
+import { convexId, httpUrl, previewHashes, tags, trimmedString } from "$lib/server/schemas";
 import { deleteUploadThingImages } from "$lib/server/uploadthing";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
@@ -14,6 +14,7 @@ const SkinBody = v.object({
 	author: v.optional(v.pipe(v.string(), v.trim())),
 	download_url: httpUrl,
 	preview_images: v.array(httpUrl),
+	preview_hashes: v.optional(previewHashes),
 	tags: v.optional(tags),
 	player_ids: v.optional(v.array(convexId))
 });

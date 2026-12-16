@@ -27,6 +27,11 @@ export const trimmedString = v.pipe(
 
 export const httpUrl = v.pipe(v.string(), v.trim(), v.url(msg("errors.field.url")));
 
+/** A ThumbHash per preview image, in base64 ("" for none). They're about 28 characters. */
+export const previewHashes = v.array(
+	v.pipe(v.string(), v.maxLength(64), v.regex(/^[A-Za-z0-9+/=]*$/))
+);
+
 export const osuId = v.pipe(
 	v.number(msg("errors.field.osu_id")),
 	v.integer(msg("errors.field.osu_id")),

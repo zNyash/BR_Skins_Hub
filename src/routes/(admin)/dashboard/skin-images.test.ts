@@ -48,6 +48,19 @@ describe("uploadPending", () => {
 		expect(items.every((item) => item.kind === "url")).toBe(true);
 	});
 
+	it("keeps each new image's hash, and the hashes of images already there", async () => {
+		const items = [file("a"), { ...url("old"), hash: "hold" }, file("b")];
+		await uploadPending(items, async (files) => files.map((f) => `up-${f.name}`), {
+			...options,
+			hash: async (f) => (f.name === "a" ? "ha" : null)
+		});
+		expect(items).toEqual([
+			{ id: "up-a", kind: "url", url: "up-a", hash: "ha" },
+			{ id: "old", kind: "url", url: "old", hash: "hold" },
+			{ id: "up-b", kind: "url", url: "up-b" }
+		]);
+	});
+
 	it("doesn't call the uploader when nothing is pending", async () => {
 		let called = false;
 		const urls = await uploadPending([url("x")], async () => ((called = true), []), options);

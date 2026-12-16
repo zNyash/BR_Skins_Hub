@@ -77,6 +77,7 @@
 				bind:this={carousel}
 				skin={data.skin}
 				linked={false}
+				sizes="(min-width: 1024px) 900px, 100vw"
 				eager
 				onopen={(i, slide) => {
 					viewerIndex = i;
