@@ -52,6 +52,9 @@
 	const showPanel = $derived(open && suggestions.length > 0);
 	// The first card is highlighted whenever the suggestions change, so Tab picks it.
 	let highlighted = $derived(cards[0] ? `card-${cards[0].insert}` : "");
+	// The cards the user last moved through with the arrow keys. `cards` is a new array whenever
+	// the suggestions change, so typing more drops the choice and Enter goes back to closing.
+	let arrowedCards: typeof cards | null = null;
 	const heading = $derived(
 		t(
 			tokenAt(text, caret).key === "sort"
@@ -118,7 +121,7 @@
 		if (!open) return false;
 		const at = tokenAt(text, caret);
 		if (!at.raw) return false;
-		const chosen = cards.find((s) => highlighted === `card-${s.insert}`) || cards[0];
+		const chosen = highlightedCard();
 		// A card equal to what's typed is nothing to complete (e.g. `sort:name`, `tag:anime`).
 		if (chosen && chosen.insert.toLowerCase() !== at.raw.toLowerCase()) {
 			pickCard(chosen.insert, chosen.caret, chosen.final);
@@ -135,6 +138,19 @@
 			input?.setSelectionRange(next.caret, next.caret);
 			sync();
 		});
+		return true;
+	}
+
+	function highlightedCard() {
+		return cards.find((s) => highlighted === `card-${s.insert}`) || cards[0];
+	}
+
+	/** Enter on a filter the user moved to with the arrow keys picks it, like a click would. */
+	function pickArrowed(): boolean {
+		if (!open || arrowedCards !== cards) return false;
+		const chosen = highlightedCard();
+		if (!chosen) return false;
+		pickCard(chosen.insert, chosen.caret, chosen.final);
 		return true;
 	}
 
@@ -157,7 +173,7 @@
 			event.preventDefault();
 			event.stopPropagation();
 			if (event.ctrlKey || event.metaKey) openFirst();
-			else open = false;
+			else if (!pickArrowed()) open = false;
 		} else if (event.key === "Escape") {
 			// Escape only reaches a dialog around the field once the field is empty and closed.
 			// preventDefault alone isn't enough: the dialog library (bits-ui) would still close.
@@ -175,8 +191,9 @@
 			event.preventDefault();
 			sync();
 			open = true;
-		} else if (!open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
-			open = true;
+		} else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+			if (open) arrowedCards = cards;
+			else open = true;
 		}
 	}
 

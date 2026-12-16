@@ -159,6 +159,31 @@ describe("SearchToolbar", () => {
 		expect(onPick).not.toHaveBeenCalled();
 	});
 
+	it("Enter picks the filter you moved to with the arrows", async () => {
+		const onPick = vi.fn();
+		render(Harness, { total: 3, onPick });
+		const input = page.getByPlaceholder("Search items");
+		await input.click();
+		await userEvent.keyboard("do");
+		await expect.element(page.getByRole("option", { name: /downloads:/ })).toBeVisible();
+		await userEvent.keyboard("{ArrowDown}{ArrowUp}{Enter}");
+		await expect.element(input).toHaveValue("downloads:");
+		await expect.element(input).toHaveFocus();
+		await expect.element(page.getByRole("listbox")).toBeVisible();
+		expect(onPick).not.toHaveBeenCalled();
+	});
+
+	it("Enter after typing more goes back to just closing", async () => {
+		render(Harness, { total: 3 });
+		const input = page.getByPlaceholder("Search items");
+		await input.click();
+		await userEvent.keyboard("d");
+		await expect.element(page.getByRole("listbox")).toBeVisible();
+		await userEvent.keyboard("{ArrowDown}o{Enter}");
+		await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
+		await expect.element(input).toHaveValue("do");
+	});
+
 	it("Ctrl+Enter opens the first result", async () => {
 		const onPick = vi.fn();
 		render(Harness, { total: 3, onPick });
