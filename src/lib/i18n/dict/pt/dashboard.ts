@@ -187,7 +187,12 @@ export default {
 	"dashboard.link.linked": "{device} vinculado a {setups}",
 
 	// --- Player list (also the 'is:' search filter's values) ---
-	"dashboard.filter.needs_attention": "Precisa de atenção",
+	"dashboard.filter.player_has": "Tem skins, setup, links ou bio",
+	"dashboard.filter.has.skins": "Usa pelo menos uma skin",
+	"dashboard.filter.has.images": "Tem imagens de prévia",
+	"dashboard.filter.synced": "Última atualização do osu!",
+	"dashboard.filter.has_setup": "Com setup",
+	"dashboard.filter.has_image": "Com imagem",
 	"dashboard.filter.used_by": "Usada por este jogador",
 	"dashboard.filter.no_skins": "Sem skins",
 	"dashboard.filter.no_setup": "Sem setup",

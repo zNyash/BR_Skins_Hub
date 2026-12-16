@@ -5,14 +5,13 @@
 	import { page } from "$app/state";
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
-	import { chipValue, setChip } from "$lib/search/edit";
-	import FilterChips from "$comp/search/filter-chips.svelte";
+	import QueryChips from "$comp/search/query-chips.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { setSkinsList } from "../context";
-	import { DASHBOARD_SKIN_LIST, SKIN_FILTERS } from "../derive";
+	import { DASHBOARD_SKIN_LIST, SKIN_CHIPS, countMatches } from "../derive";
 	import SkinCreatorDialog from "../dialogs/skin-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";
@@ -21,7 +20,6 @@
 	let { data, children } = $props();
 
 	let creatorOpen = $state(false);
-	const chipIds = SKIN_FILTERS.map((f) => f.id);
 
 	const q = useUrlQuery();
 	const listQuery = useListQuery(
@@ -34,13 +32,15 @@
 	);
 
 	// The chips count over the whole list, whatever the search says.
-	const chips = $derived(
-		SKIN_FILTERS.map((f) => ({
-			id: f.id,
-			label: t(f.label),
-			count: data.skins.filter(f.test).length
-		}))
-	);
+	const chips = $derived([
+		{
+			chips: SKIN_CHIPS.map((c) => ({
+				...c,
+				label: t(c.label),
+				count: countMatches(data.skins, c.token, DASHBOARD_SKIN_LIST, undefined)
+			}))
+		}
+	]);
 
 	const guard = useGuard();
 
@@ -103,12 +103,11 @@
 			placeholder={t("dashboard.skins.search")}
 			total={data.skins.length}
 		>
-			<FilterChips
+			<QueryChips
 				label={t("dashboard.skins.filter")}
-				{chips}
-				value={chipValue(q.value, "is", chipIds)}
-				total={data.skins.length}
-				onchange={(id) => (q.value = setChip(q.value, "is", id))}
+				groups={chips}
+				query={q.value}
+				onchange={(next) => (q.value = next)}
 			/>
 		</SearchToolbar>
 	</div>

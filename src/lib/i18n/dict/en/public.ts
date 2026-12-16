@@ -372,6 +372,10 @@ export default {
 		text: "Has a setup, links or a bio",
 		note: "Search suggestion: what the 'has:' filter matches on the players list."
 	},
+	"public.search.field.device_has": {
+		text: "Has a picture",
+		note: "Search suggestion: what the 'has:' filter matches on the device list."
+	},
 	"public.search.field.skin_has": {
 		text: "Used by players",
 		note: "Search suggestion: what the 'has:' filter matches on the skins list."
@@ -403,6 +407,10 @@ export default {
 	"public.search.has.bio": {
 		text: "Wrote a bio",
 		note: "Search suggestion for 'has:bio'."
+	},
+	"public.search.has.image": {
+		text: "Has a picture",
+		note: "Search suggestion for 'has:image' on the device list."
 	},
 	"public.search.has.players": {
 		text: "Used by at least one player · add (3) for at least 3",

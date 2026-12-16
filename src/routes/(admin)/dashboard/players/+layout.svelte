@@ -5,14 +5,13 @@
 	import { page } from "$app/state";
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
-	import { chipValue, setChip } from "$lib/search/edit";
-	import FilterChips from "$comp/search/filter-chips.svelte";
+	import QueryChips from "$comp/search/query-chips.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { setPlayersList } from "../context";
-	import { DASHBOARD_PLAYER_LIST, PLAYER_FILTERS, skinCountByPlayer } from "../derive";
+	import { DASHBOARD_PLAYER_LIST, PLAYER_CHIPS, countMatches, skinCountByPlayer } from "../derive";
 	import PlayerCreatorDialog from "../dialogs/player-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";
@@ -21,7 +20,6 @@
 	let { data, children } = $props();
 
 	let creatorOpen = $state(false);
-	const chipIds = PLAYER_FILTERS.map((f) => f.id);
 
 	// The tab resets so a new player opens on Profile.
 	const q = useUrlQuery();
@@ -40,11 +38,12 @@
 	// The chips count over the whole list, whatever the search says.
 	const chips = $derived.by(() => {
 		const ctx = { skinCounts, now: Date.now() };
-		return PLAYER_FILTERS.map((f) => ({
-			id: f.id,
-			label: t(f.label),
-			count: data.players.filter((p) => f.test(p, ctx)).length
+		const chips = PLAYER_CHIPS.map((c) => ({
+			...c,
+			label: t(c.label),
+			count: countMatches(data.players, c.token, DASHBOARD_PLAYER_LIST, ctx)
 		}));
+		return [{ chips }];
 	});
 
 	const guard = useGuard();
@@ -117,12 +116,11 @@
 			placeholder={t("dashboard.players.search")}
 			total={data.players.length}
 		>
-			<FilterChips
+			<QueryChips
 				label={t("dashboard.players.filter")}
-				{chips}
-				value={chipValue(q.value, "is", chipIds)}
-				total={data.players.length}
-				onchange={(id) => (q.value = setChip(q.value, "is", id))}
+				groups={chips}
+				query={q.value}
+				onchange={(next) => (q.value = next)}
 			/>
 		</SearchToolbar>
 	</div>
