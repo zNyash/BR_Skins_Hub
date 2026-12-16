@@ -521,6 +521,72 @@ export default {
 		text: "Couldn't save the skin",
 		note: "Error toast when a skin option didn't save."
 	},
+	"profile.skin.remove": {
+		text: "Remove from my profile",
+		note: "Skin options: takes the skin off the player's own page. The skin stays on the site."
+	},
+	"profile.skin.remove_title": {
+		text: "Remove {name} from your profile?",
+		note: "Title of the confirm dialog before removing a skin from your own page; {name} is the skin."
+	},
+	"profile.skin.remove_text": {
+		text: "The skin stays on the site, so you can add it back later.",
+		note: "Text of the confirm dialog before removing a skin from your own page."
+	},
+	"profile.skin.remove_confirm": {
+		text: "Remove",
+		note: "Confirm button of the dialog that removes a skin from your own page."
+	},
+	"profile.skin.removed": {
+		text: "Removed {name} from your profile",
+		note: "Toast after removing a skin from your own page; {name} is the skin."
+	},
+	"profile.skin.remove_failed": {
+		text: "Couldn't remove the skin",
+		note: "Error toast when removing a skin from your own page failed."
+	},
+
+	// --- Add skin (the card at the end of the Skins tab while editing your own page) ---
+	"profile.add_skin.card": {
+		text: "Add skin",
+		note: "Card at the end of your own Skins tab while editing; opens a search of the site's skins."
+	},
+	"profile.add_skin.title": {
+		text: "Add a skin",
+		note: "Title of the dialog that adds one of the site's skins to your own page."
+	},
+	"profile.add_skin.search": {
+		text: "Search skins by name or author",
+		note: "Placeholder of the search in the Add a skin dialog."
+	},
+	"profile.add_skin.added": {
+		text: "Added",
+		note: "Add a skin dialog: badge on skins already on your page, which can't be picked again."
+	},
+	"profile.add_skin.pick": {
+		text: "Add {name}",
+		note: "Add a skin dialog: screen-reader name of a skin you can add; {name} is the skin."
+	},
+	"profile.add_skin.done": {
+		text: "Added {name} to your profile",
+		note: "Toast after adding a skin to your own page; {name} is the skin."
+	},
+	"profile.add_skin.failed": {
+		text: "Couldn't add the skin",
+		note: "Error toast when adding a skin to your own page failed."
+	},
+	"profile.add_skin.none": {
+		text: "No skins match your search",
+		note: "Add a skin dialog: shown when the search finds nothing."
+	},
+	"profile.add_skin.missing": {
+		text: "Your skin isn't here?",
+		note: "Add a skin dialog, below the results; followed by the link profile.add_skin.request."
+	},
+	"profile.add_skin.request": {
+		text: "Make a request",
+		note: "Add a skin dialog: link after 'Your skin isn't here?' that opens the skin request form."
+	},
 
 	// --- About and bio ---
 	"profile.bio.too_long": {

@@ -21,3 +21,27 @@ export const PATCH: RequestHandler = async (event) => {
 	});
 	return new Response(null, { status: 204 });
 };
+
+const SkinBody = v.object({ skin_id: convexId });
+
+export const POST: RequestHandler = async (event) => {
+	const user = requireUser(event);
+	const { skin_id } = await parseBody(event.request, SkinBody);
+
+	await mutateAsServer(api.players.addOwnSkin, {
+		skin_id: skin_id as Id<"skins">,
+		actor_osu_id: user.osu_id
+	});
+	return new Response(null, { status: 204 });
+};
+
+export const DELETE: RequestHandler = async (event) => {
+	const user = requireUser(event);
+	const { skin_id } = await parseBody(event.request, SkinBody);
+
+	await mutateAsServer(api.players.removeOwnSkin, {
+		skin_id: skin_id as Id<"skins">,
+		actor_osu_id: user.osu_id
+	});
+	return new Response(null, { status: 204 });
+};

@@ -13,12 +13,15 @@
 	let {
 		skin,
 		player,
-		editable
+		editable,
+		removable = false
 	}: {
 		skin: PlayerSkin;
 		player: { _id: string; osu_id: number };
 		/** Owner or admin with Edit on: shows the options button. */
 		editable: boolean;
+		/** The player on their own page: the options can take the skin off it. */
+		removable?: boolean;
 	} = $props();
 </script>
 
@@ -51,7 +54,7 @@
 		{/if}
 		{#if editable}
 			<div class="absolute top-2 right-2 z-20">
-				<SkinOptions {skin} {player} />
+				<SkinOptions {skin} {player} {removable} />
 			</div>
 		{/if}
 	</div>

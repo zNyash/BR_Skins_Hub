@@ -10,10 +10,13 @@ export async function load({ params, depends, cookies, locals }) {
 
 	const found = await convex.query(api.players.get, { osu_id: Number(params.osuId) });
 	if (!found) error(404, tFor(locals)("public.error.player_not_found"));
-	const [views, downloads, staffRoles] = await Promise.all([
+	// The player on their own page can add any of the site's skins, so they get the whole list.
+	const isSelf = locals.user?.osu_id === found.osu_id;
+	const [views, downloads, staffRoles, siteSkins] = await Promise.all([
 		convex.query(api.players.viewsFor, { id: found._id }),
 		downloadCounts(),
-		convex.query(api.roles.staffRoles, {})
+		convex.query(api.roles.staffRoles, {}),
+		isSelf ? convex.query(api.skins.list, {}) : null
 	]);
 	const player = {
 		...withViews(found, views),
@@ -25,6 +28,7 @@ export async function load({ params, depends, cookies, locals }) {
 		// The staff badge comes from the person's role, never from the player's data.
 		staff: staffRoles.find((r) => r.osu_id === player.osu_id)?.role ?? null,
 		page_hue: player.hue ?? null,
+		site_skins: siteSkins?.map((s) => withDownloads(s, downloads)) ?? null,
 		edit_mode: cookies.get(EDIT_MODE_COOKIE) === "1"
 	};
 }

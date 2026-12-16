@@ -4,17 +4,23 @@
 	import { invalidate } from "$app/navigation";
 	import { MODS, orderMods, type Mod } from "$convex/lib/playerSkins";
 	import type { PlayerSkin } from "$lib/types";
+	import { request } from "$lib/api";
+	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
 	import * as Popover from "@brskins/ui/primitives/popover";
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import { saveSkin } from "../save-skin";
 
 	let {
 		skin,
-		player
+		player,
+		removable = false
 	}: {
 		skin: PlayerSkin;
 		player: { _id: string; osu_id: number };
+		/** The player on their own page: they can take the skin off it. */
+		removable?: boolean;
 	} = $props();
 
 	type Flags = { main: boolean; hidden: boolean; mods: Mod[] };
@@ -66,6 +72,25 @@
 		if (wanted) flush();
 	}
 
+	async function remove() {
+		open = false;
+		const ok = await askConfirm({
+			title: t("profile.skin.remove_title", { name: skin.name }),
+			description: t("profile.skin.remove_text"),
+			confirmLabel: t("profile.skin.remove_confirm"),
+			cancelLabel: t("common.cancel"),
+			destructive: true
+		});
+		if (!ok) return;
+		try {
+			await request("/api/me/skins", { method: "DELETE", body: { skin_id: skin._id } });
+			await invalidate(`app:player:${player.osu_id}`);
+			toast.success(t("profile.skin.removed", { name: skin.name }));
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : t("profile.skin.remove_failed"));
+		}
+	}
+
 	function toggleMod(mod: Mod) {
 		const mods = flags.mods.includes(mod)
 			? flags.mods.filter((m) => m !== mod)
@@ -111,5 +136,16 @@
 				{/each}
 			</div>
 		</div>
+		{#if removable}
+			<Button
+				type="button"
+				variant="ghost"
+				class="justify-start px-2 text-destructive hover:text-destructive"
+				onclick={remove}
+			>
+				<Icon name="trash-2" class="size-4" />
+				{t("profile.skin.remove")}
+			</Button>
+		{/if}
 	</Popover.Content>
 </Popover.Root>
