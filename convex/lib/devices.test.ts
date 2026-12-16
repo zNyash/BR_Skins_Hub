@@ -5,6 +5,7 @@ import {
 	deviceEditError,
 	nameKey,
 	relinkNeeded,
+	restoreError,
 	type DeviceLike
 } from "./devices";
 
@@ -87,6 +88,23 @@ describe("deviceEditError", () => {
 			status: 409,
 			key: "errors.device.imported_type"
 		});
+	});
+});
+
+describe("restoreError", () => {
+	const deleted: DeviceLike = { _id: "d9", name: "wacom  ctl-472", type: "tablet" };
+
+	it("refuses while a live device of the same type has the name", () => {
+		expect(restoreError(deleted, [ctl, mouse])).toMatchObject({
+			status: 409,
+			key: "errors.device.duplicate_tablet",
+			params: { name: "Wacom CTL-472" }
+		});
+	});
+
+	it("allows a free name, or the same name on another type", () => {
+		expect(restoreError(deleted, [mouse])).toBeNull();
+		expect(restoreError({ ...deleted, type: "mouse", name: "Wacom CTL-472" }, [ctl])).toBeNull();
 	});
 });
 

@@ -14,6 +14,16 @@ const make = (_id: string, fields: Partial<Card> = {}): Card => ({
 });
 
 describe("RoadmapBoard", () => {
+	it("a read-only board saves nothing and has nothing to undo", async () => {
+		const fetchSpy = vi.spyOn(globalThis, "fetch");
+		const board = new RoadmapBoard([make("a"), make("b", { rank: 1 })], true);
+		await board.save({ kind: "move", id: "b", parent_id: null, stage: "ideas", rank: 0 });
+		expect(board.columns.backlog.map((c) => c._id)).toEqual(["a", "b"]);
+		expect(await board.undo()).toBe(false);
+		expect(fetchSpy).not.toHaveBeenCalled();
+		fetchSpy.mockRestore();
+	});
+
 	it("apply move re-ranks between neighbours", () => {
 		const board = new RoadmapBoard([
 			make("a", { rank: 1 }),

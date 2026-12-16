@@ -57,8 +57,12 @@ export class RoadmapBoard {
 	cards = $state<Card[]>([]);
 	columns = $derived(buildBoard(this.cards));
 
-	constructor(cards: Card[]) {
+	/** Without roadmap.edit (Admins) the board only shows: no controls, and nothing is saved. */
+	readonly readOnly: boolean;
+
+	constructor(cards: Card[], readOnly = false) {
 		this.cards = cards;
+		this.readOnly = readOnly;
 	}
 
 	// Moves only, for this page's lifetime: enough to put back something moved by mistake.
@@ -72,6 +76,7 @@ export class RoadmapBoard {
 
 	/** Puts the last move back. False when there's nothing to undo. */
 	async undo(): Promise<boolean> {
+		if (this.readOnly) return false;
 		const entry = this.undoStack.pop();
 		if (!entry) return false;
 		this.redoStack.push(entry);
@@ -81,6 +86,7 @@ export class RoadmapBoard {
 
 	/** Moves again what undo put back. False when there's nothing to redo. */
 	async redo(): Promise<boolean> {
+		if (this.readOnly) return false;
 		const entry = this.redoStack.pop();
 		if (!entry) return false;
 		this.undoStack.push(entry);
@@ -205,6 +211,7 @@ export class RoadmapBoard {
 	 * reorder has already moved the card by the time it's saved.
 	 */
 	async save(op: Op, before?: Position | null) {
+		if (this.readOnly) return;
 		const id = op.kind === "move" ? op.id : op.kind === "group" ? op.dragged : null;
 		const from = id ? (before ?? this.position(id)) : null;
 		const joins =

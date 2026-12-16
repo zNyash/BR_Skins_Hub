@@ -6,7 +6,8 @@ import { h, pngResponse, renderPng } from "$lib/server/og/render";
 import { siteCard } from "$lib/server/og/site-card";
 import { ogPalette } from "$lib/theme-color";
 
-const ONE_DAY = 86400;
+// An hour, not a day: a deleted or edited player or skin shouldn't keep its old card for long.
+const ONE_HOUR = 3600;
 // A screenshot that failed to load is retried in a few minutes rather than a day.
 const FIVE_MINUTES = 300;
 
@@ -21,5 +22,5 @@ export async function GET({ params }) {
 		? h("img", { src: shot, style: { width: "100%", height: "100%", objectFit: "cover" } })
 		: siteCard(ogPalette(null));
 	const fellBack = skin.preview_images.length > 0 && !shot;
-	return pngResponse(await renderPng(card), fellBack ? FIVE_MINUTES : ONE_DAY);
+	return pngResponse(await renderPng(card), fellBack ? FIVE_MINUTES : ONE_HOUR);
 }

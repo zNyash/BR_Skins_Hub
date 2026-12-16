@@ -50,7 +50,8 @@
 	);
 
 	function onKeydown(event: KeyboardEvent) {
-		if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+		const menuKey = event.key === "ContextMenu" || (event.shiftKey && event.key === "F10");
+		if (menuKey && !board.readOnly) {
 			event.preventDefault();
 			drag.menuFor = card._id;
 			return;
@@ -68,6 +69,7 @@
 	onclick={() => onOpen(card._id)}
 	onkeydown={onKeydown}
 	oncontextmenu={(e) => {
+		if (board.readOnly) return;
 		e.preventDefault();
 		drag.menuFor = card._id;
 	}}
@@ -81,12 +83,14 @@
 	)}
 >
 	<!-- Shown on hover with a mouse; always there on touch, where there's no hover. -->
-	<CardMenu
-		{board}
-		{drag}
-		{card}
-		class="absolute top-1 right-1 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:opacity-100"
-	/>
+	{#if !board.readOnly}
+		<CardMenu
+			{board}
+			{drag}
+			{card}
+			class="absolute top-1 right-1 data-[state=open]:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within/card:opacity-100 [@media(hover:hover)]:group-hover/card:opacity-100"
+		/>
+	{/if}
 	<p class={cn("line-clamp-3 pr-6 break-words", feature ? "text-body-strong" : "text-body")}>
 		{#if card.icon}
 			<LucideIcon name={card.icon} class="mr-1 inline size-4 align-[-3px] text-text-muted" />

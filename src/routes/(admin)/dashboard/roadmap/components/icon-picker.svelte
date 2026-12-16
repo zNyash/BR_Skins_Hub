@@ -6,8 +6,15 @@
 	import * as Popover from "@brskins/ui/primitives/popover";
 	import { searchIcons } from "../icon-search";
 
-	let { icon, onPick }: { icon: string | undefined; onPick: (icon: string | null) => void } =
-		$props();
+	let {
+		icon,
+		onPick,
+		disabled = false
+	}: {
+		icon: string | undefined;
+		onPick: (icon: string | null) => void;
+		disabled?: boolean;
+	} = $props();
 
 	let open = $state(false);
 	let query = $state("");
@@ -22,10 +29,11 @@
 
 <Popover.Root bind:open onOpenChange={(o) => o && loadLucide()}>
 	<Popover.Trigger
+		{disabled}
 		aria-label={icon
 			? t("dashboard.roadmap.icon_change", { icon })
 			: t("dashboard.roadmap.add_icon")}
-		class="grid size-9 shrink-0 place-items-center rounded-md text-text-muted hover:bg-layer-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color data-[state=open]:bg-layer-2"
+		class="grid size-9 shrink-0 place-items-center rounded-md text-text-muted hover:bg-layer-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color disabled:pointer-events-none data-[state=open]:bg-layer-2"
 	>
 		{#if icon}
 			<LucideIcon name={icon} class="size-5 text-text" />

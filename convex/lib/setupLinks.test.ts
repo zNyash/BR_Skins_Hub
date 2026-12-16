@@ -114,6 +114,18 @@ describe("relinkSetup", () => {
 		});
 		expect(relinkSetup({ tablet: { model: "ctl472", device_id: id("t1") } }, devices)).toBeNull();
 	});
+
+	it("replaces a link to a deleted device with a live match", () => {
+		expect(relinkSetup({ tablet: { model: "ctl472", device_id: id("gone") } }, devices)).toEqual({
+			tablet: { model: "ctl472", device_id: "t1" }
+		});
+	});
+
+	it("keeps a link to a deleted device when nothing matches", () => {
+		expect(
+			relinkSetup({ tablet: { model: "huion h420", device_id: id("gone") } }, devices)
+		).toBeNull();
+	});
 });
 
 describe("unlinkDevice", () => {

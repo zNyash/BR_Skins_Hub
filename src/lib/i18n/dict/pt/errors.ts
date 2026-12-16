@@ -10,6 +10,8 @@ export default {
 	// --- Access ---
 	"errors.access.login": "Você precisa entrar primeiro",
 	"errors.access.denied": "Você não tem acesso",
+	"errors.access.owner_from_env":
+		"O Owner é definido no ambiente do site, então o cargo dele não muda por aqui",
 	"errors.access.server_secret": "Segredo do servidor inválido",
 	"errors.access.own_profile": "Você só pode editar o seu próprio perfil",
 	"errors.access.own_setup": "Você só pode editar o seu próprio setup",

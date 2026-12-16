@@ -1,11 +1,13 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
 import { fail, staffMutation, staffQuery } from "./lib/functions";
 import { deleteRelations } from "./lib/relations";
 import { clearDeviceLinks } from "./lib/setupLinks";
 import { deleteCounter } from "./lib/counters";
+import { restoreError } from "./lib/devices";
+import { live } from "./lib/live";
 
 // The Owner's Deleted page: everything deleted (by anyone), to restore or delete for good.
 
@@ -44,8 +46,15 @@ export const restore = staffMutation("deleted.manage")({
 	args: { table, id: v.string() },
 	handler: async (ctx, { table: t, id }) => {
 		const doc = await deletedDoc(ctx, t, id);
+		if (t === "devices") {
+			const device = doc as Doc<"devices">;
+			const problem = restoreError(device, live(await ctx.db.query("devices").collect()));
+			if (problem) fail(problem.status, problem.key, problem.params);
+		}
 		// Everything else stayed in place while it was deleted, so this is all a restore needs.
 		await ctx.db.patch(doc._id, { deleted_at: undefined, deleted_by: undefined });
+		// Setup cards that typed this device's model can link to it again.
+		if (t === "devices") await ctx.scheduler.runAfter(0, internal.setupLinks.relinkAll, {});
 	}
 });
 

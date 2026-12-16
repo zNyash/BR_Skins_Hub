@@ -40,7 +40,7 @@ export const link = staffMutation("requests.handle")({
 			if (found.type !== card) fail(400, NOT_A_KEY[card]);
 			const id = ctx.db.normalizeId("players", player_id) ?? fail(404, "errors.player.not_found");
 			const player = await ctx.db.get(id);
-			if (!player) fail(404, "errors.player.not_found");
+			if (!isLive(player)) fail(404, "errors.player.not_found");
 			const current = player.setup?.[card];
 			if (!current) continue;
 
@@ -63,7 +63,7 @@ async function setIgnored(
 	for (const { player_id, card } of cards) {
 		const id = ctx.db.normalizeId("players", player_id) ?? fail(404, "errors.player.not_found");
 		const player = await ctx.db.get(id);
-		if (!player) fail(404, "errors.player.not_found");
+		if (!isLive(player)) fail(404, "errors.player.not_found");
 		const current = player.setup?.[card];
 		if (!current) continue;
 

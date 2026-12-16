@@ -28,6 +28,14 @@ describe("linkGroups", () => {
 		expect(groups[0].allKept).toBe(false);
 	});
 
+	it("lists a card whose device was deleted", () => {
+		const groups = linkGroups(
+			[player("a", { tablet: { model: "huion h420", device_id: "gone" as never } })],
+			[device("d1", "Wacom CTL-4100")]
+		);
+		expect(groups.map((g) => g.cards)).toEqual([[{ player_id: "a", card: "tablet" }]]);
+	});
+
 	it("skips linked cards, confident matches and empty models", () => {
 		const devices = [device("d1", "Wacom CTL-4100")];
 		const groups = linkGroups(

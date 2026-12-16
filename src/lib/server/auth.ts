@@ -59,11 +59,17 @@ export async function readSessionFromRequest(request: Request): Promise<SessionU
 }
 
 // --- Guards ---
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
 /** Under `bun run dev` only, a visitor with no session acts as the Owner, so nothing needs an
- * osu! login. `dev` is false in every build, so production still requires a real session. */
-export function devUser(): SessionUser | null {
+ * osu! login. `dev` is false in every build, so production still requires a real session.
+ * Only on localhost: with `--host` anyone on the network could reach it, unless
+ * DEV_LOGIN_ON_LAN=true says that's wanted (testing on a phone). */
+export function devUser(url: URL): SessionUser | null {
 	const osuId = ownerOsuId(env.OWNER_OSU_ID);
-	return dev && osuId ? { osu_id: osuId } : null;
+	if (!dev || !osuId) return null;
+	if (!LOCAL_HOSTS.has(url.hostname) && env.DEV_LOGIN_ON_LAN !== "true") return null;
+	return { osu_id: osuId };
 }
 
 export function requireUser(event: RequestEvent): LocalUser {

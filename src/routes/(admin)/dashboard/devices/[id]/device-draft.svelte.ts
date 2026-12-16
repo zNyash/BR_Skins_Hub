@@ -14,7 +14,7 @@ import {
 } from "./device-fields";
 
 export function createDeviceDraft(device: () => Device, isImageBusy: () => boolean) {
-	const upload = createImageUploader();
+	const upload = createImageUploader("deviceImageUploader");
 
 	async function uploadPendingImage(draft: DeviceDraft, report: Report) {
 		if (!draft.image) return undefined;

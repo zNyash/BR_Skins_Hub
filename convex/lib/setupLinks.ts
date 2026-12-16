@@ -75,7 +75,10 @@ export function relinkSetup(setup: Setup | undefined, devices: LinkDevice[]): Se
 	const next: Setup = { ...setup };
 	for (const card of LINKABLE_CARDS) {
 		const value = setup[card] as LinkFields | undefined;
-		if (!value || value.device_id || value.link === "manual") continue;
+		if (!value || value.link === "manual") continue;
+		// A link to a deleted device counts as none: a live match replaces it. With no match the
+		// old link stays, so restoring the device still brings it back.
+		if (value.device_id && devices.some((d) => d._id === value.device_id)) continue;
 		const match = confidentMatch(value.model, card, devices);
 		if (!match) continue;
 		next[card] = { ...value, device_id: match._id };

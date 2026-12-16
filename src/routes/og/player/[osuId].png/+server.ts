@@ -8,7 +8,8 @@ import { backgroundCandidates, playerCard } from "$lib/server/og/player-card";
 import { pngResponse, renderPng } from "$lib/server/og/render";
 import { ogPalette } from "$lib/theme-color";
 
-const ONE_DAY = 86400;
+// An hour, not a day: a deleted or edited player or skin shouldn't keep its old card for long.
+const ONE_HOUR = 3600;
 // A fallback drawn because a host was slow or down is only kept a few minutes, so the real image
 // shows up in the next share instead of a day later.
 const FIVE_MINUTES = 300;
@@ -50,5 +51,5 @@ export async function GET({ params }) {
 		palette
 	);
 	const fellBack = (candidates.length > 0 && index !== 0) || avatar === null;
-	return pngResponse(await renderPng(card), fellBack ? FIVE_MINUTES : ONE_DAY);
+	return pngResponse(await renderPng(card), fellBack ? FIVE_MINUTES : ONE_HOUR);
 }

@@ -165,7 +165,12 @@
 					})}
 				</button>
 			{:else}
-				<Select.Root type="single" value={c.stage} onValueChange={(v) => setStage(v as Stage)}>
+				<Select.Root
+					type="single"
+					value={c.stage}
+					disabled={board.readOnly}
+					onValueChange={(v) => setStage(v as Stage)}
+				>
 					<Select.Trigger
 						class="h-8 bg-layer-2 hover:bg-layer-3"
 						aria-label={t("dashboard.roadmap.stage")}
@@ -182,6 +187,7 @@
 			<Select.Root
 				type="single"
 				value={c.size ?? ""}
+				disabled={board.readOnly}
 				onValueChange={(v) => save({ size: (v || null) as Size | null })}
 			>
 				<Select.Trigger
@@ -211,10 +217,11 @@
 		</div>
 
 		<div class="flex items-start gap-2">
-			<IconPicker icon={c.icon} onPick={(icon) => save({ icon })} />
+			<IconPicker icon={c.icon} disabled={board.readOnly} onPick={(icon) => save({ icon })} />
 			<textarea
 				bind:value={text.title}
 				rows="1"
+				readonly={board.readOnly}
 				aria-label={t("dashboard.roadmap.card_title")}
 				class="field-sizing-content resize-none rounded-md bg-transparent px-2 py-1 text-section-title outline-none hover:bg-layer-2 focus:bg-layer-2"
 				{...field("title")}
@@ -227,6 +234,7 @@
 			<Textarea
 				bind:value={text.summary}
 				rows={2}
+				readonly={board.readOnly}
 				placeholder={t("dashboard.roadmap.summary_placeholder")}
 				class="field-sizing-content min-h-16"
 				{...field("summary")}
@@ -236,15 +244,31 @@
 		<div class="grid grid-cols-[1fr_1fr_96px] gap-2">
 			<label class="flex min-w-0 flex-col gap-1">
 				<span class={label}>{t("dashboard.roadmap.spec")}</span>
-				<Input bind:value={text.spec} placeholder="docs/…" {...field("spec")} />
+				<Input
+					bind:value={text.spec}
+					placeholder="docs/…"
+					readonly={board.readOnly}
+					{...field("spec")}
+				/>
 			</label>
 			<label class="flex min-w-0 flex-col gap-1">
 				<span class={label}>{t("dashboard.roadmap.plan")}</span>
-				<Input bind:value={text.plan} placeholder="docs/…" {...field("plan")} />
+				<Input
+					bind:value={text.plan}
+					placeholder="docs/…"
+					readonly={board.readOnly}
+					{...field("plan")}
+				/>
 			</label>
 			<label class="flex min-w-0 flex-col gap-1">
 				<span class={label}>{t("dashboard.roadmap.pr")}</span>
-				<Input bind:value={text.pr} placeholder="#" inputmode="numeric" {...field("pr")} />
+				<Input
+					bind:value={text.pr}
+					placeholder="#"
+					inputmode="numeric"
+					readonly={board.readOnly}
+					{...field("pr")}
+				/>
 			</label>
 		</div>
 
@@ -260,17 +284,19 @@
 							)}
 						>
 							{titleOf(need)}
-							<button
-								type="button"
-								aria-label={t("dashboard.roadmap.stop_waiting", { title: titleOf(need) })}
-								class="rounded-xs p-0.5 hover:bg-layer-3"
-								onclick={() => save({ needs: (c.needs ?? []).filter((n) => n !== need) })}
-							>
-								<Icon name="x" class="size-3" />
-							</button>
+							{#if !board.readOnly}
+								<button
+									type="button"
+									aria-label={t("dashboard.roadmap.stop_waiting", { title: titleOf(need) })}
+									class="rounded-xs p-0.5 hover:bg-layer-3"
+									onclick={() => save({ needs: (c.needs ?? []).filter((n) => n !== need) })}
+								>
+									<Icon name="x" class="size-3" />
+								</button>
+							{/if}
 						</span>
 					{/each}
-					{#if needOptions.length}
+					{#if needOptions.length && !board.readOnly}
 						<Select.Root
 							type="single"
 							value=""
@@ -306,6 +332,7 @@
 			<span class={label}>{t("dashboard.roadmap.notes")}</span>
 			<Textarea
 				bind:value={text.notes}
+				readonly={board.readOnly}
 				placeholder={t("dashboard.roadmap.notes_placeholder")}
 				class="field-sizing-content min-h-32"
 				{...field("notes")}

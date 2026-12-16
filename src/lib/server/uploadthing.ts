@@ -1,6 +1,6 @@
 import { createUploadthing, UploadThingError, UTApi, type FileRouter } from "uploadthing/server";
 import { api } from "$convex/_generated/api";
-import { can } from "$convex/lib/roles";
+import { can, type Permission } from "$convex/lib/roles";
 import { devUser, readSessionFromRequest } from "./auth";
 import { queryAsServer } from "./convex";
 
@@ -9,14 +9,22 @@ export type OurFileRouter = typeof ourFileRouter;
 // --- Upload route ---
 const f = createUploadthing();
 
+function allow(permission: Permission) {
+	return async ({ req }: { req: Request }) => {
+		const user = (await readSessionFromRequest(req)) ?? devUser(new URL(req.url));
+		const role = user && (await queryAsServer(api.roles.roleFor, { osu_id: user.osu_id }));
+		if (!can(role, permission)) throw new UploadThingError("You don't have access");
+		return {};
+	};
+}
+
 export const ourFileRouter = {
 	imageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 10 } })
-		.middleware(async ({ req }) => {
-			const user = (await readSessionFromRequest(req)) ?? devUser();
-			const role = user && (await queryAsServer(api.roles.roleFor, { osu_id: user.osu_id }));
-			if (!can(role, "content.edit")) throw new UploadThingError("You don't have access");
-			return {};
-		})
+		.middleware(allow("content.edit"))
+		.onUploadComplete(({ file }) => ({ url: file.ufsUrl })),
+	// A device's photo: Moderators create devices from the request queue, so they upload it too.
+	deviceImageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 1 } })
+		.middleware(allow("requests.handle"))
 		.onUploadComplete(({ file }) => ({ url: file.ufsUrl }))
 } satisfies FileRouter;
 

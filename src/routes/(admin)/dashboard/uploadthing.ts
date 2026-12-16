@@ -4,11 +4,13 @@ import type { Uploader } from "./skin-images";
 
 const { createUploadThing } = generateSvelteHelpers<OurFileRouter>();
 
-/** The UploadThing image uploader. Call it while a component is being set up. */
-export function createImageUploader(): Uploader {
+/** An UploadThing image uploader. Call it while a component is being set up. */
+export function createImageUploader(
+	endpoint: "imageUploader" | "deviceImageUploader" = "imageUploader"
+): Uploader {
 	// UploadThing takes its progress callback once, up front, so it forwards to the current upload.
 	let onProgress: ((percent: number) => void) | null = null;
-	const { startUpload } = createUploadThing("imageUploader", {
+	const { startUpload } = createUploadThing(endpoint, {
 		onUploadError: (error) => console.error("[uploadthing]", error),
 		onUploadProgress: (percent) => onProgress?.(percent)
 	});

@@ -56,7 +56,8 @@
 			class={item === PLACEHOLDER
 				? "h-10 rounded-md border border-dashed border-layer-5"
 				: cn(
-						"flex cursor-grab items-center gap-2 rounded-md bg-layer-2 px-2 py-1",
+						"flex items-center gap-2 rounded-md bg-layer-2 px-2 py-1",
+						!board.readOnly && "cursor-grab",
 						SORTABLE_GHOST_CLASS,
 						SORTABLE_OVER_CLASS
 					)}
@@ -79,6 +80,7 @@
 				<input
 					type="checkbox"
 					checked={!!item.done}
+					disabled={board.readOnly}
 					aria-label={t("dashboard.roadmap.done_item", { title: item.title })}
 					class="size-4 shrink-0 accent-[var(--success)]"
 					onchange={(e) =>
@@ -103,7 +105,7 @@
 		</li>
 	{/each}
 </ul>
-{#if canAdd}
+{#if canAdd && !board.readOnly}
 	<input
 		bind:value={draft}
 		placeholder={t("dashboard.roadmap.add_idea")}

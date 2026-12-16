@@ -27,14 +27,14 @@ describe("GET /og/skin/[skinId].png", () => {
 		await expect(get()).rejects.toMatchObject({ status: 404 });
 	});
 
-	it("draws the first screenshot and caches it for a day", async () => {
+	it("draws the first screenshot and caches it for an hour", async () => {
 		query.mockResolvedValue({ preview_images: ["a", "b"] });
 		fetchImage.mockResolvedValue(SHOT);
 		const res = await get();
 		expect(fetchImage).toHaveBeenCalledWith("a");
 		expect(JSON.stringify(renderPng.mock.calls[0])).toContain(SHOT);
 		expect(res.headers.get("content-type")).toBe("image/png");
-		expect(res.headers.get("cache-control")).toBe("public, max-age=86400, s-maxage=86400");
+		expect(res.headers.get("cache-control")).toBe("public, max-age=3600, s-maxage=3600");
 	});
 
 	it("falls back to the site image without screenshots", async () => {

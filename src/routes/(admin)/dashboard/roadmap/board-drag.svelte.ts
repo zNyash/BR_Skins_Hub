@@ -32,6 +32,7 @@ export class BoardDrag {
 	): SortableOptions {
 		const board = this.board;
 		return {
+			disabled: board.readOnly,
 			group: "roadmap",
 			list,
 			canNest: (dragged, target) => groupPlan(board.cards, dragged, target) !== null,

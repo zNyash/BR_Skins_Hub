@@ -20,7 +20,7 @@ export type LinkGroup = {
 export type IgnoredModel = { type: string; key: string };
 
 /**
- * Unlinked setup cards with a typed model, grouped by (type, normalized model). A card flagged
+ * Unlinked setup cards (or linked to a deleted device) with a typed model, grouped by (type, normalized model). A card flagged
  * "manual" is listed even when its text confidently matches; an unflagged confident match is not
  * (it is linked, or the re-check will link it).
  *
@@ -33,6 +33,8 @@ export function linkGroups(
 	ignoredModels: IgnoredModel[] = []
 ): LinkGroup[] {
 	const forever = new Set(ignoredModels.map((m) => `${m.type}:${m.key}`));
+	// `devices` are the live ones: a card still linked to a deleted device needs a new link.
+	const liveIds = new Set<string>(devices.map((d) => d._id));
 	type Draft = {
 		type: LinkableCard;
 		key: string;
@@ -51,7 +53,7 @@ export function linkGroups(
 				link?: "manual";
 				ignored?: true;
 			};
-			if (!value || value.device_id) continue;
+			if (!value || (value.device_id && liveIds.has(value.device_id))) continue;
 			const model = value.model?.trim() ?? "";
 			const key = normalizeModel(model);
 			if (key === "") continue;

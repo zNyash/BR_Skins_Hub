@@ -42,6 +42,12 @@ function normalizePlayerId(ctx: QueryCtx, id: string): Id<"players"> {
 	return ctx.db.normalizeId("players", id) ?? fail(404, "errors.player.not_found");
 }
 
+/** The player a write is about; a deleted one is gone for writes too. */
+async function livePlayer(ctx: QueryCtx, id: string) {
+	const player = await ctx.db.get(normalizePlayerId(ctx, id));
+	return isLive(player) ? player : fail(404, "errors.player.not_found");
+}
+
 export const list = query({
 	args: {},
 	handler: async (ctx) => live(await ctx.db.query("players").collect())
@@ -206,9 +212,10 @@ export const update = staffMutation("content.edit")({
 		skins: v.array(v.object({ id: v.id("skins"), hidden: v.boolean() }))
 	},
 	handler: async (ctx, { id, skins, hue, ...fields }) => {
-		const playerId = normalizePlayerId(ctx, id);
-		const current = await ctx.db.get(playerId);
-		if (!current) fail(404, "errors.player.not_found");
+		const current = await livePlayer(ctx, id);
+		const playerId = current._id;
+		const skinDocs = await Promise.all(skins.map((s) => ctx.db.get(s.id)));
+		if (!skinDocs.every(isLive)) fail(404, "errors.skin.not_found");
 		// Giving or taking badges is the Owner's call, even for Admins who may edit the rest.
 		if (fields.badges !== undefined && !sameValue(fields.badges, current.badges ?? [])) {
 			if (!can(ctx.role, "badges.give")) fail(403, "errors.access.denied");
@@ -281,9 +288,8 @@ export const reorderOwnSkins = serverMutation({
 export const updateSetup = serverMutation({
 	args: { actor_osu_id: v.number(), id: v.string(), ...setupPatchFields },
 	handler: async (ctx, { actor_osu_id, id, ...patch }) => {
-		const playerId = normalizePlayerId(ctx, id);
-		const player = await ctx.db.get(playerId);
-		if (!player) fail(404, "errors.player.not_found");
+		const player = await livePlayer(ctx, id);
+		const playerId = player._id;
 
 		await assertMayEditPlayer(ctx, actor_osu_id, playerId, "errors.access.own_setup");
 
@@ -311,8 +317,10 @@ export const updateSkin = serverMutation({
 		mods: v.optional(v.array(modValidator))
 	},
 	handler: async (ctx, { actor_osu_id, id, skin_id, ...flags }) => {
-		const playerId = normalizePlayerId(ctx, id);
-		const skinId = ctx.db.normalizeId("skins", skin_id) ?? fail(404, "errors.skin.not_found");
+		const player = await livePlayer(ctx, id);
+		const playerId = player._id;
+		const skinId = ctx.db.normalizeId("skins", skin_id);
+		if (!skinId || !isLive(await ctx.db.get(skinId))) fail(404, "errors.skin.not_found");
 
 		await assertMayEditPlayer(ctx, actor_osu_id, playerId, "errors.access.own_skins");
 
@@ -323,25 +331,22 @@ export const updateSkin = serverMutation({
 		if (!relation) fail(404, "errors.skin.not_used");
 
 		await ctx.db.patch(relation._id, skinPatch(flags));
-		const player = await ctx.db.get(playerId);
-		if (player?.osu_id === actor_osu_id) await ctx.db.patch(playerId, { edited_at: Date.now() });
+		if (player.osu_id === actor_osu_id) await ctx.db.patch(playerId, { edited_at: Date.now() });
 	}
 });
 
 export const incrementViews = serverMutation({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
-		const playerId = normalizePlayerId(ctx, id);
-		if (!(await ctx.db.get(playerId))) fail(404, "errors.player.not_found");
-		await addViews(ctx, playerId);
+		const player = await livePlayer(ctx, id);
+		await addViews(ctx, player._id);
 	}
 });
 
 export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
-		const playerId = normalizePlayerId(ctx, id);
-		if (!isLive(await ctx.db.get(playerId))) fail(404, "errors.player.not_found");
+		const playerId = (await livePlayer(ctx, id))._id;
 		// Soft: skin links, setup and the login link stay, so the Owner can restore it.
 		await ctx.db.patch(playerId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
 	}

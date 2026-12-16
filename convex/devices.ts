@@ -56,7 +56,7 @@ export const upsert = staffMutation("requests.handle")({
 	handler: async (ctx, { id, ...input }) => {
 		if (id !== undefined && !can(ctx.role, "content.edit")) fail(403, "errors.access.denied");
 		const current = id === undefined ? null : await ctx.db.get(normalizeDeviceId(ctx, id));
-		if (id !== undefined && !current) fail(404, "errors.device.not_found");
+		if (id !== undefined && !isLive(current)) fail(404, "errors.device.not_found");
 
 		const all = live(await ctx.db.query("devices").collect());
 		const problem = deviceEditError(input, current, all);

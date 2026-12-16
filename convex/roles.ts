@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { query } from "./_generated/server";
-import { serverQuery, staffMutation, staffQuery } from "./lib/functions";
+import { fail, serverQuery, staffMutation, staffQuery } from "./lib/functions";
 import { isTranslator } from "./lib/translator";
 import { ownerOsuId, roleOf, type Role } from "./lib/roles";
 
@@ -59,7 +59,8 @@ export const team = staffQuery("team.manage")({
 export const setRole = staffMutation("team.manage")({
 	args: { osu_id: v.number(), role: v.union(v.literal("admin"), v.literal("moderator")) },
 	handler: async (ctx, { osu_id, role }) => {
-		if (osu_id === ownerOsuId()) return; // the Owner's role comes from the environment
+		// The Owner's role comes from the environment, so it can't be set here.
+		if (osu_id === ownerOsuId()) fail(409, "errors.access.owner_from_env");
 		const row = await ctx.db
 			.query("roles")
 			.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))

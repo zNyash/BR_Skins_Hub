@@ -106,6 +106,25 @@ describe("updateSkin", () => {
 	});
 });
 
+describe("writes to a deleted player", () => {
+	it("are refused, staff edits and the player's own setup alike", async () => {
+		const { t, playerId } = await setup();
+		await t.run((ctx) => ctx.db.patch(playerId, { deleted_at: 1, deleted_by: OWNER }));
+		const notFound = expect.objectContaining({ data: expect.objectContaining({ status: 404 }) });
+		await expect(
+			t.mutation(api.players.updateSetup, {
+				secret,
+				actor_osu_id: OWNER,
+				id: playerId,
+				main_input: "tablet"
+			})
+		).rejects.toThrow(notFound);
+		await expect(t.mutation(api.players.incrementViews, { secret, id: playerId })).rejects.toThrow(
+			notFound
+		);
+	});
+});
+
 describe("updateOwnProfile", () => {
 	it("edits the actor's own player", async () => {
 		const { t, player } = await setup();

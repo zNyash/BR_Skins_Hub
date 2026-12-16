@@ -1,3 +1,4 @@
+import { env as privateEnv } from "$env/dynamic/private";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
 import { createSessionToken } from "$lib/server/auth";
@@ -57,11 +58,12 @@ describe("handleError", () => {
 });
 
 describe("handle", () => {
-	async function userFor(cookies: Record<string, string>) {
+	async function userFor(cookies: Record<string, string>, url = "http://localhost:5173/") {
 		const locals = {} as App.Locals;
 		const event = {
 			cookies: { get: (name: string) => cookies[name] },
 			request: { headers: new Headers() },
+			url: new URL(url),
 			locals
 		} as unknown as RequestEvent;
 		await handle({ event, resolve: async () => new Response() });
@@ -84,6 +86,7 @@ describe("handle", () => {
 		const event = {
 			cookies: { get: (name: string) => (name === "lang" ? "pt" : undefined) },
 			request: { headers: new Headers() },
+			url: new URL("http://localhost:5173/"),
 			locals
 		} as unknown as RequestEvent;
 		await handle({ event, resolve: async () => new Response() });
@@ -108,6 +111,16 @@ describe("handle", () => {
 				role: "moderator",
 				translator: false
 			});
+		});
+
+		it("not for a visitor on the network, unless DEV_LOGIN_ON_LAN is on", async () => {
+			env.dev = true;
+			expect(await userFor({}, "http://192.168.0.5:5173/")).toBeNull();
+			privateEnv.DEV_LOGIN_ON_LAN = "true";
+			expect(await userFor({}, "http://192.168.0.5:5173/")).toMatchObject({
+				osu_id: expect.any(Number)
+			});
+			delete privateEnv.DEV_LOGIN_ON_LAN;
 		});
 
 		it("still prefers a real session", async () => {

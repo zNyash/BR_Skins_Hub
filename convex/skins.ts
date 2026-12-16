@@ -14,6 +14,12 @@ function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "errors.skin.not_found");
 }
 
+/** The skin a write is about; a deleted one is gone for writes too. */
+async function liveSkin(ctx: QueryCtx, id: string) {
+	const skin = await ctx.db.get(normalizeSkinId(ctx, id));
+	return isLive(skin) ? skin : fail(404, "errors.skin.not_found");
+}
+
 // Without players, so the public listing stays small.
 export const list = query({
 	args: {},
@@ -117,9 +123,8 @@ export const upsert = staffMutation("content.edit")({
 			const preview_hashes = alignHashes(fields.preview_images, rest);
 			skinId = await ctx.db.insert("skins", { ...fields, preview_hashes, updated_at: now });
 		} else {
-			skinId = normalizeSkinId(ctx, id);
-			const current = await ctx.db.get(skinId);
-			if (!current) fail(404, "errors.skin.not_found");
+			const current = await liveSkin(ctx, id);
+			skinId = current._id;
 			// Hashes the editor sent first, then the stored ones for images that stayed.
 			fields.preview_hashes = alignHashes(fields.preview_images, rest, current);
 			// A new link is a new file: its size is looked up again on the next visit.
@@ -127,7 +132,11 @@ export const upsert = staffMutation("content.edit")({
 			await ctx.db.patch(skinId, { ...fields, ...size, updated_at: now });
 		}
 
-		if (player_ids) await setSkinPlayers(ctx.db, skinId, player_ids);
+		if (player_ids) {
+			const players = await Promise.all(player_ids.map((p) => ctx.db.get(p)));
+			if (!players.every(isLive)) fail(404, "errors.player.not_found");
+			await setSkinPlayers(ctx.db, skinId, player_ids);
+		}
 		return skinId;
 	}
 });
@@ -137,25 +146,23 @@ export const setDownloadSize = serverMutation({
 	args: { id: v.id("skins"), download_url: v.string(), size: v.number() },
 	handler: async (ctx, { id, download_url, size }) => {
 		const skin = await ctx.db.get(id);
-		if (skin?.download_url === download_url) await ctx.db.patch(id, { download_size: size });
+		if (isLive(skin) && skin.download_url === download_url)
+			await ctx.db.patch(id, { download_size: size });
 	}
 });
 
 export const incrementDownloads = serverMutation({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
-		const skinId = normalizeSkinId(ctx, id);
-		if (!(await ctx.db.get(skinId))) fail(404, "errors.skin.not_found");
-		await addDownloads(ctx, skinId);
+		const skin = await liveSkin(ctx, id);
+		await addDownloads(ctx, skin._id);
 	}
 });
 
 export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
-		const skinId = normalizeSkinId(ctx, id);
-		const skin = await ctx.db.get(skinId);
-		if (!isLive(skin)) fail(404, "errors.skin.not_found");
+		const skinId = (await liveSkin(ctx, id))._id;
 		// Soft: the files and player links stay, so the Owner can restore it (convex/deleted.ts).
 		await ctx.db.patch(skinId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
 	}

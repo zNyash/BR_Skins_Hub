@@ -36,12 +36,12 @@ describe("GET /og/player/[osuId].png", () => {
 		await expect(get("1")).rejects.toMatchObject({ status: 404 });
 	});
 
-	it("draws the image and caches it for a day", async () => {
+	it("draws the image and caches it for an hour", async () => {
 		query.mockResolvedValue(player);
 		fetchImage.mockResolvedValue("data:image/png;base64,AA");
 		const res = await get("1");
 		expect(res.headers.get("content-type")).toBe("image/png");
-		expect(res.headers.get("cache-control")).toBe("public, max-age=86400, s-maxage=86400");
+		expect(res.headers.get("cache-control")).toBe("public, max-age=3600, s-maxage=3600");
 		expect(renderPng).toHaveBeenCalledOnce();
 	});
 

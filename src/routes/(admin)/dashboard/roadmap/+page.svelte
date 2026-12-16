@@ -31,7 +31,7 @@
 	const layout = getDashboardLayout();
 
 	// svelte-ignore state_referenced_locally
-	const board = new RoadmapBoard(data.cards);
+	const board = new RoadmapBoard(data.cards, !data.canEdit);
 	// svelte-ignore state_referenced_locally
 	seedLucide(data.icons);
 	const drag = new BoardDrag(board);
@@ -146,10 +146,12 @@
 				class="pl-9 [@media(pointer:coarse)]:text-base"
 			/>
 		</div>
-		<Button class="ml-auto min-[900px]:ml-0" onclick={() => (drafting = true)}>
-			<Icon name="plus" class="size-4" />
-			{t("dashboard.roadmap.idea")}
-		</Button>
+		{#if !board.readOnly}
+			<Button class="ml-auto min-[900px]:ml-0" onclick={() => (drafting = true)}>
+				<Icon name="plus" class="size-4" />
+				{t("dashboard.roadmap.idea")}
+			</Button>
+		{/if}
 	</header>
 
 	{#if !layout.isDesktop}

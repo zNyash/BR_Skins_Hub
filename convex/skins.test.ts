@@ -60,6 +60,32 @@ describe("upsert keeps each hash with its image", () => {
 	});
 });
 
+describe("writes to a deleted skin", () => {
+	it("are refused, and a save can't attach a deleted player", async () => {
+		const { t, id, save } = await setup(["a"]);
+		const notFound = expect.objectContaining({ data: expect.objectContaining({ status: 404 }) });
+		const gone = await t.run((ctx) =>
+			ctx.db.insert("players", { name: "gone", osu_id: 9, deleted_at: 1, deleted_by: OWNER })
+		);
+		await expect(
+			t.mutation(api.skins.upsert, {
+				secret,
+				actor_osu_id: OWNER,
+				id,
+				...base,
+				preview_images: ["a"],
+				player_ids: [gone]
+			})
+		).rejects.toThrow(notFound);
+
+		await t.run((ctx) => ctx.db.patch(id, { deleted_at: 1, deleted_by: OWNER }));
+		await expect(save({ preview_images: ["a"] })).rejects.toThrow(notFound);
+		await expect(t.mutation(api.skins.incrementDownloads, { secret, id })).rejects.toThrow(
+			notFound
+		);
+	});
+});
+
 describe("setPreviewHashes", () => {
 	it("fills hashes without bumping updated_at", async () => {
 		const { t, id, skin } = await setup(["a", "b"]);

@@ -50,11 +50,26 @@ export function deviceEditError(
 	const renamed = !current || nameKey(current.name) !== key || current.type !== next.type;
 	if (!renamed) return null;
 
+	return duplicateError(next, current?._id ?? null, all);
+}
+
+/** Another device of the same type already has this name. */
+function duplicateError(
+	device: { name: string; type: DeviceType },
+	ownId: string | null,
+	all: DeviceLike[]
+): RuleError | null {
+	const key = nameKey(device.name);
 	const twin = all.find(
-		(d) => d._id !== current?._id && d.type === next.type && nameKey(d.name) === key
+		(d) => d._id !== ownId && d.type === device.type && nameKey(d.name) === key
 	);
-	if (twin) return { status: 409, key: DUPLICATE_KEY[next.type], params: { name: twin.name } };
+	if (twin) return { status: 409, key: DUPLICATE_KEY[device.type], params: { name: twin.name } };
 	return null;
+}
+
+/** A deleted device can't come back while a live one of the same type took its name. */
+export function restoreError(device: DeviceLike, live: DeviceLike[]): RuleError | null {
+	return duplicateError(device, device._id, live);
 }
 
 export function deleteError(device: DeviceLike): RuleError | null {

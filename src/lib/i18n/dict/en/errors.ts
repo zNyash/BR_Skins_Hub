@@ -30,6 +30,10 @@ export default {
 		text: "You don't have access",
 		note: "Error toast when someone tries something their role doesn't allow."
 	},
+	"errors.access.owner_from_env": {
+		text: "The Owner is set in the site's environment, so their role can't be changed here",
+		note: "Error toast on the Team page when adding the Owner as an Admin or Moderator."
+	},
 	"errors.access.server_secret": {
 		text: "Invalid server secret",
 		note: "Server misconfiguration: the site and the database disagree on the shared secret. Rarely seen."

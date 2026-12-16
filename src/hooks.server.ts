@@ -26,7 +26,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const token = event.cookies.get(SESSION_COOKIE);
 	event.locals.user = null;
 
-	const session = (token ? await verifySessionToken(token) : null) ?? devUser();
+	const session = (token ? await verifySessionToken(token) : null) ?? devUser(event.url);
 	// Looked up once per request (role, Translator badge, saved language); every Convex write
 	// checks the role again on its own. The dictionary fixes are fetched alongside.
 	const [viewer, overrides] = await Promise.all([
