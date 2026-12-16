@@ -16,16 +16,9 @@
 	import EmptyState from "./components/empty-state.svelte";
 	import ReportsCard from "./components/reports-card.svelte";
 	import { can } from "$convex/lib/roles";
-	import {
-		DASHBOARD_PLAYER_LIST,
-		DASHBOARD_SKIN_LIST,
-		PLAYER_CHIPS,
-		SKIN_CHIPS,
-		countMatches,
-		recentlyEdited,
-		skinCountByPlayer,
-		timeAgo
-	} from "./derive";
+	import { DASHBOARD_PLAYER_LIST, DASHBOARD_SKIN_LIST, skinCountByPlayer } from "./lists";
+	import { PLAYER_CHIPS, SKIN_CHIPS, countMatches } from "./chips";
+	import { recentlyEdited, timeAgo } from "./format";
 	import DeviceCreatorDialog from "./dialogs/device-creator-dialog.svelte";
 	import LinkDeviceDialog from "./dialogs/link-device-dialog.svelte";
 	import PlayerCreatorDialog from "./dialogs/player-creator-dialog.svelte";

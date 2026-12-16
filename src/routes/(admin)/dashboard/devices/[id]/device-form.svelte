@@ -8,7 +8,7 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Input } from "@brskins/ui/primitives/input";
 	import { getDevicesList } from "../../context";
-	import { formatArea } from "../../derive";
+	import { formatArea } from "../../format";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
 	import { registerEditor } from "$lib/unsaved/context.svelte";

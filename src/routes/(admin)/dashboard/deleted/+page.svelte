@@ -8,7 +8,7 @@
 	import { Card } from "@brskins/ui/card";
 	import { Button } from "@brskins/ui/primitives/button";
 	import EmptyState from "../components/empty-state.svelte";
-	import { timeAgo } from "../derive";
+	import { timeAgo } from "../format";
 
 	let { data } = $props();
 

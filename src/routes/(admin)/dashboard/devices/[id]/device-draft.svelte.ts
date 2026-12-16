@@ -3,8 +3,8 @@ import { request } from "$lib/api";
 import { t } from "$lib/i18n/t.svelte";
 import type { Device } from "$lib/types";
 import { createDraft, type Report } from "$lib/unsaved/draft.svelte";
-import { revokePreviews } from "../../skin-images";
-import { createUploadThing } from "../../uploadthing";
+import { revokePreviews, uploadPending } from "../../skin-images";
+import { createImageUploader } from "../../uploadthing";
 import {
 	deviceBody,
 	draftChanged,
@@ -14,33 +14,16 @@ import {
 } from "./device-fields";
 
 export function createDeviceDraft(device: () => Device, isImageBusy: () => boolean) {
-	// Set by the save in progress; UploadThing takes its progress callback once, up front.
-	let onProgress: ((percent: number) => void) | null = null;
-	const { startUpload } = createUploadThing("imageUploader", {
-		onUploadError: (error) => console.error("[uploadthing]", error),
-		onUploadProgress: (percent) => onProgress?.(percent)
-	});
+	const upload = createImageUploader();
 
-	async function uploadPendingImage(
-		draft: DeviceDraft,
-		report: Report
-	): Promise<string | undefined> {
-		const image = draft.image;
-		if (!image) return undefined;
-		if (image.kind === "url") return image.url;
-		report({ label: "dashboard.upload.image", percent: 0 });
-		onProgress = (percent) => report({ label: "dashboard.upload.image", percent });
-		let uploaded;
-		try {
-			uploaded = await startUpload([image.file]);
-		} finally {
-			onProgress = null;
-		}
-		const url = uploaded?.[0]?.ufsUrl;
-		if (!url) throw new Error(t("dashboard.upload.images_failed"));
-		// From here on it's an ordinary uploaded image, so saving again doesn't upload it twice.
-		revokePreviews([image]);
-		draft.image = { id: url, kind: "url", url };
+	async function uploadPendingImage(draft: DeviceDraft, report: Report) {
+		if (!draft.image) return undefined;
+		const images = [draft.image];
+		const [url] = await uploadPending(images, upload, {
+			onProgress: (percent) => report({ label: "dashboard.upload.image", percent }),
+			failed: t("dashboard.upload.images_failed")
+		});
+		draft.image = images[0];
 		return url;
 	}
 

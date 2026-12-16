@@ -11,7 +11,8 @@
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { setSkinsList } from "../context";
-	import { DASHBOARD_SKIN_LIST, SKIN_CHIPS, countMatches } from "../derive";
+	import { DASHBOARD_SKIN_LIST } from "../lists";
+	import { SKIN_CHIPS, countMatches } from "../chips";
 	import SkinCreatorDialog from "../dialogs/skin-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";

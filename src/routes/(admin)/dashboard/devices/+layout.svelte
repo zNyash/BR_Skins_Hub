@@ -13,8 +13,9 @@
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { setDevicesList } from "../context";
-	import { DEVICE_IMAGE_CHIPS, DEVICE_TYPE_CHIPS, countMatches, syncSummary } from "../derive";
-	import type { Chip } from "../derive";
+	import { DEVICE_IMAGE_CHIPS, DEVICE_TYPE_CHIPS, countMatches } from "../chips";
+	import { syncSummary } from "../format";
+	import { type Chip } from "../chips";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
 	import ListPane from "../components/list-pane.svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";

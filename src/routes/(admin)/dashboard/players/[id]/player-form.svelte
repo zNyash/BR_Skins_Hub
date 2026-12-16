@@ -9,12 +9,21 @@
 	import type { SkinWithPlayers } from "$lib/types";
 	import Avatar from "$comp/avatar.svelte";
 	import { getPlayersList } from "../../context";
-	import { parseTab, setupFilled, type EditorTab } from "../../derive";
+	import { parseTab, type EditorTab } from "../../editor-tab";
+	import { setupFilled } from "../../lists";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import LinksTab from "./links-tab.svelte";
-	import { createPlayerDraft } from "./player-draft.svelte";
+	import { createDraft } from "$lib/unsaved/draft.svelte";
+	import { hasBlankLink } from "$lib/links";
+	import {
+		draftChanged,
+		playerPatch,
+		playerSkinItems,
+		snapshotFromPlayer,
+		type PlayerDraft
+	} from "./player-fields";
 	import ProfileTab from "./profile-tab.svelte";
 	import SetupTab from "./setup-tab.svelte";
 	import SkinsTab from "./skins-tab.svelte";
@@ -27,10 +36,23 @@
 
 	const ctx = getPlayersList();
 
-	const editor = createPlayerDraft(
-		() => player,
-		() => skins
-	);
+	const editor = createDraft<PlayerDraft>({
+		loaded: () => ({
+			player: snapshotFromPlayer(player),
+			skins: playerSkinItems(skins, player._id)
+		}),
+		isChanged: (draft, base) => draftChanged($state.snapshot(draft) as PlayerDraft, base),
+		problem: (draft) => (hasBlankLink(draft.player.links) ? t("profile.links.blank") : null),
+		send: (draft, base) =>
+			request(`/api/players/${player._id}`, {
+				method: "PATCH",
+				body: playerPatch($state.snapshot(draft) as PlayerDraft, base)
+			}),
+		reload: () => Promise.all([invalidate("app:players"), invalidate("app:skins")]),
+		get savedMessage() {
+			return t("dashboard.players.saved");
+		}
+	});
 
 	registerEditor(editor);
 	const guard = useGuard();

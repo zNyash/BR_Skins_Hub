@@ -1,6 +1,6 @@
 import { moveVisible } from "@brskins/ui/sortable";
 import { describe, expect, it } from "vitest";
-import { hasDescription, pickTab, resolveTabs, visibleTabs, withSettings } from "./profile-tabs";
+import { hasDescription, profileTabs, resolveTabs } from "./profile-tabs";
 
 describe("resolveTabs", () => {
 	it("defaults when nothing is stored", () => {
@@ -16,22 +16,6 @@ describe("resolveTabs", () => {
 	});
 });
 
-describe("visibleTabs", () => {
-	const content = { skins: true, about: false, setup: false };
-
-	it("shows only tabs with content to visitors", () => {
-		expect(visibleTabs(["about", "skins", "setup"], content, false)).toEqual(["skins"]);
-	});
-
-	it("shows every tab to the owner", () => {
-		expect(visibleTabs(["about", "skins", "setup"], content, true)).toEqual([
-			"about",
-			"skins",
-			"setup"
-		]);
-	});
-});
-
 describe("hasDescription", () => {
 	it.each([
 		[undefined, false],
@@ -43,26 +27,30 @@ describe("hasDescription", () => {
 	});
 });
 
-describe("pickTab", () => {
-	it("uses the requested tab when visible", () => {
-		expect(pickTab("about", ["skins", "about"])).toBe("about");
+describe("profileTabs", () => {
+	const order = ["about", "skins", "setup"] as const;
+	const content = { skins: true, about: false, setup: false };
+	const tabs = (isOwner: boolean, showAll = false) =>
+		profileTabs({ order, content, isOwner, showAll });
+
+	it("shows only tabs with content to visitors", () => {
+		expect(tabs(false).visible).toEqual(["skins"]);
 	});
 
-	it("falls back to the first visible tab", () => {
-		expect(pickTab("about", ["skins"])).toBe("skins");
-		expect(pickTab(null, ["about", "skins"])).toBe("about");
-	});
-});
-
-describe("withSettings", () => {
-	it("appends settings for the owner only", () => {
-		expect(withSettings(["skins", "about"], true)).toEqual(["skins", "about", "settings"]);
-		expect(withSettings(["skins", "about"], false)).toEqual(["skins", "about"]);
+	it("shows every tab when showing all", () => {
+		expect(tabs(true, true).visible).toEqual(["about", "skins", "setup"]);
 	});
 
-	it("lets a visitor's ?tab=settings fall back", () => {
-		expect(pickTab("settings", withSettings(["skins"], false))).toBe("skins");
-		expect(pickTab("settings", withSettings(["skins"], true))).toBe("settings");
+	it("opens the requested tab when it's shown, else the first", () => {
+		expect(tabs(true, true).pick("setup")).toBe("setup");
+		expect(tabs(false).pick("about")).toBe("skins");
+		expect(tabs(false).pick(null)).toBe("skins");
+	});
+
+	it("opens settings for the owner only", () => {
+		expect(tabs(true).pick("settings")).toBe("settings");
+		expect(tabs(false).pick("settings")).toBe("skins");
+		expect(tabs(true).visible).not.toContain("settings");
 	});
 });
 

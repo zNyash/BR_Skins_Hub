@@ -1,0 +1,124 @@
+// @vitest-environment edge-runtime
+import { convexTest } from "convex-test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { api } from "./_generated/api";
+import schema from "./schema";
+
+const modules = import.meta.glob("./**/*.ts");
+// The first test loads every Convex module, which can pass 5s while the whole suite runs.
+vi.setConfig({ testTimeout: 30_000 });
+const secret = "test-secret";
+const OWNER = 1;
+const ADMIN = 2;
+const SELF = 3;
+const STRANGER = 4;
+
+beforeEach(() => {
+	vi.stubEnv("CONVEX_SERVER_SECRET", secret);
+	vi.stubEnv("OWNER_OSU_ID", String(OWNER));
+});
+
+async function setup() {
+	const t = convexTest(schema, modules);
+	const ids = await t.run(async (ctx) => {
+		const playerId = await ctx.db.insert("players", { name: "self", osu_id: SELF });
+		const skinId = await ctx.db.insert("skins", {
+			name: "skin",
+			download_url: "https://example.com/s.osk",
+			preview_images: []
+		});
+		await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: skinId });
+		await ctx.db.insert("authUsers", { osu_id: SELF, username: "self", player_id: playerId });
+		await ctx.db.insert("authUsers", { osu_id: STRANGER, username: "stranger" });
+		await ctx.db.insert("roles", { osu_id: ADMIN, role: "admin", added_by: OWNER });
+		return { playerId, skinId };
+	});
+	const player = () => t.run((ctx) => ctx.db.get(ids.playerId));
+	return { t, ...ids, player };
+}
+
+const forbidden = expect.objectContaining({ data: expect.objectContaining({ status: 403 }) });
+
+describe("updateSetup", () => {
+	it.each([
+		["the player themself", SELF],
+		["an admin", ADMIN],
+		["the owner", OWNER]
+	])("lets %s edit the setup", async (_who, actor) => {
+		const { t, playerId, player } = await setup();
+		await t.mutation(api.players.updateSetup, {
+			secret,
+			actor_osu_id: actor,
+			id: playerId,
+			main_input: "tablet"
+		});
+		expect((await player())?.setup?.main_input).toBe("tablet");
+	});
+
+	it("refuses anyone else", async () => {
+		const { t, playerId, player } = await setup();
+		await expect(
+			t.mutation(api.players.updateSetup, {
+				secret,
+				actor_osu_id: STRANGER,
+				id: playerId,
+				main_input: "tablet"
+			})
+		).rejects.toThrow(forbidden);
+		expect((await player())?.setup).toBeUndefined();
+	});
+
+	it("only bumps edited_at for the player's own edits", async () => {
+		const { t, playerId, player } = await setup();
+		await t.mutation(api.players.updateSetup, {
+			secret,
+			actor_osu_id: ADMIN,
+			id: playerId,
+			main_input: "mouse"
+		});
+		expect((await player())?.edited_at).toBeUndefined();
+		await t.mutation(api.players.updateSetup, {
+			secret,
+			actor_osu_id: SELF,
+			id: playerId,
+			main_input: "tablet"
+		});
+		expect((await player())?.edited_at).toBeTypeOf("number");
+	});
+});
+
+describe("updateSkin", () => {
+	it("lets the player or an admin flag their skin, nobody else", async () => {
+		const { t, playerId, skinId } = await setup();
+		const flag = (actor: number, hidden: boolean) =>
+			t.mutation(api.players.updateSkin, {
+				secret,
+				actor_osu_id: actor,
+				id: playerId,
+				skin_id: skinId,
+				hidden
+			});
+		await flag(SELF, true);
+		await flag(ADMIN, false);
+		await expect(flag(STRANGER, true)).rejects.toThrow(forbidden);
+		const relation = await t.run((ctx) => ctx.db.query("playerSkins").first());
+		expect(relation?.hidden).toBeFalsy();
+	});
+});
+
+describe("updateOwnProfile", () => {
+	it("edits the actor's own player", async () => {
+		const { t, player } = await setup();
+		await t.mutation(api.players.updateOwnProfile, { secret, actor_osu_id: SELF, bio: "hi" });
+		expect((await player())?.bio).toBe("hi");
+	});
+
+	it("refuses an account with no player, even staff", async () => {
+		const { t } = await setup();
+		for (const actor of [STRANGER, ADMIN]) {
+			await expect(
+				t.mutation(api.players.updateOwnProfile, { secret, actor_osu_id: actor, bio: "x" })
+			).rejects.toThrow(forbidden);
+		}
+	});
+});
