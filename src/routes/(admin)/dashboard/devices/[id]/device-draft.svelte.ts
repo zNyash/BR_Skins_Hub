@@ -4,7 +4,7 @@ import { t } from "$lib/i18n/t.svelte";
 import type { Device } from "$lib/types";
 import { createDraft, type Report } from "$lib/unsaved/draft.svelte";
 import { revokePreviews, uploadPending } from "../../skin-images";
-import { createImageUploader } from "../../uploadthing";
+import { createImageUploader } from "$lib/uploadthing";
 import {
 	deviceBody,
 	draftChanged,

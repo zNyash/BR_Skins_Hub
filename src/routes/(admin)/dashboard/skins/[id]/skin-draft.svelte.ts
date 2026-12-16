@@ -6,7 +6,7 @@ import { hashImage } from "$lib/thumbhash";
 import type { SkinWithPlayers } from "$lib/types";
 import { createDraft, type Report } from "$lib/unsaved/draft.svelte";
 import { revokePreviews, uploadPending } from "../../skin-images";
-import { createImageUploader } from "../../uploadthing";
+import { createImageUploader } from "$lib/uploadthing";
 import {
 	draftChanged,
 	draftError,

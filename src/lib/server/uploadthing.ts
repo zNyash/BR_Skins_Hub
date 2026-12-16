@@ -18,6 +18,14 @@ function allow(permission: Permission) {
 	};
 }
 
+// A player with a profile uploads the screenshots of a skin request.
+export async function allowProfile({ req }: { req: Request }) {
+	const user = (await readSessionFromRequest(req)) ?? devUser(new URL(req.url));
+	const account = user && (await queryAsServer(api.auth.getUser, { osu_id: user.osu_id }));
+	if (!account?.player_id) throw new UploadThingError("You don't have access");
+	return {};
+}
+
 export const ourFileRouter = {
 	imageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 10 } })
 		.middleware(allow("content.edit"))
@@ -25,6 +33,9 @@ export const ourFileRouter = {
 	// A device's photo: Moderators create devices from the request queue, so they upload it too.
 	deviceImageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 1 } })
 		.middleware(allow("requests.handle"))
+		.onUploadComplete(({ file }) => ({ url: file.ufsUrl })),
+	requestImageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 6 } })
+		.middleware(allowProfile)
 		.onUploadComplete(({ file }) => ({ url: file.ufsUrl }))
 } satisfies FileRouter;
 

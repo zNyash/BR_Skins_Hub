@@ -14,7 +14,7 @@ const StartBody = v.object({
 
 /** Opens a Google Drive upload for a .osk; the browser then sends the file straight to `upload_url`. */
 export const POST: RequestHandler = async (event) => {
-	requirePermission(event, "content.edit");
+	requirePermission(event, "requests.handle");
 	const body = await parseBody(event.request, StartBody);
 
 	const upload_url = await getDrive().startUpload({
