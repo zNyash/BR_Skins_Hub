@@ -71,7 +71,12 @@
 	<div class="section lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
 		<div class="group relative overflow-hidden rounded-lg">
 			{#if can(data.user?.role, "reports.file")}
-				<StaffMenu target={{ type: "skin", id: data.skin._id, name: data.skin.name }} />
+				<StaffMenu
+					target={{ type: "skin", id: data.skin._id, name: data.skin.name }}
+					dashboardHref={can(data.user?.role, "content.edit")
+						? resolve(`/dashboard/skins/${data.skin._id}`)
+						: undefined}
+				/>
 			{/if}
 			<ImageCarousel
 				bind:this={carousel}

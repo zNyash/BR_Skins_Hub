@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from "$app/paths";
 	import StaffMenu from "$comp/staff-menu.svelte";
 	import { t } from "$lib/i18n/t.svelte";
 	import { can } from "$convex/lib/roles";
@@ -87,7 +88,12 @@
 			class="group relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
 		>
 			{#if can(data.user?.role, "reports.file")}
-				<StaffMenu target={{ type: "player", id: player._id, name: player.name }} />
+				<StaffMenu
+					target={{ type: "player", id: player._id, name: player.name }}
+					dashboardHref={can(data.user?.role, "content.edit")
+						? resolve(`/dashboard/players/${player._id}`)
+						: undefined}
+				/>
 			{/if}
 			{#if showCover}
 				<img

@@ -328,6 +328,10 @@ export default {
 		text: "Report",
 		note: "Item in the staff '…' menu that opens the report dialog."
 	},
+	"errors.report_form.dashboard": {
+		text: "View on dashboard",
+		note: "Item in the staff '…' menu that opens this player or skin in the dashboard editor."
+	},
 	"errors.report_form.title": {
 		text: "Report {name}",
 		note: "Title of the report dialog; {name} is the player or skin being reported."

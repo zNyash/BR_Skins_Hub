@@ -8,7 +8,8 @@
 
 	// Staff's "…" at the top right of a profile banner or a skin preview. The parent is the
 	// positioned `group`; the button shows on its hover (always on touch, where there's no hover).
-	let { target }: { target: ReportTarget } = $props();
+	// `dashboardHref` only for staff who may open the target's dashboard editor.
+	let { target, dashboardHref }: { target: ReportTarget; dashboardHref?: string } = $props();
 
 	let reporting = $state(false);
 </script>
@@ -30,7 +31,19 @@
 				</Button>
 			{/snippet}
 		</DropdownMenu.Trigger>
-		<DropdownMenu.Content align="end">
+		<DropdownMenu.Content align="end" class="w-auto">
+			{#if dashboardHref}
+				<DropdownMenu.Item>
+					{#snippet child({ props })}
+						<!-- The page builds dashboardHref with resolve() already. -->
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+						<a {...props} href={dashboardHref}>
+							<Icon name="layout-dashboard" class="size-4" />
+							<span class="whitespace-nowrap">{t("errors.report_form.dashboard")}</span>
+						</a>
+					{/snippet}
+				</DropdownMenu.Item>
+			{/if}
 			<DropdownMenu.Item onSelect={() => (reporting = true)}>
 				<Icon name="flag" class="size-4" />
 				{t("errors.report_form.open")}
