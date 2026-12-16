@@ -1,8 +1,11 @@
 import { v } from "convex/values";
-import { fail, serverMutation, serverQuery } from "./lib/functions";
+import type { MutationCtx } from "./_generated/server";
+import { fail, serverMutation, serverQuery, staffMutation, staffQuery } from "./lib/functions";
+import { insertSkin } from "./lib/insertSkin";
+import { isLive } from "./lib/live";
 import { ownPlayer } from "./lib/ownPlayer";
-import { imageUrls, MAX_PENDING } from "./lib/skinRequests";
-import { requestImages } from "./validators";
+import { imageUrls, MAX_PENDING, MAX_REASON } from "./lib/skinRequests";
+import { skinFields, requestImages } from "./validators";
 
 /** The signed-in player sends a request for a skin that isn't on the site yet. */
 export const create = serverMutation({
@@ -52,5 +55,86 @@ export const mine = serverQuery({
 			.withIndex("by_player", (q) => q.eq("player_id", player._id))
 			.collect();
 		return rows.sort((a, b) => b.created_at - a.created_at);
+	}
+});
+
+/** The request and its live requester, or 404: a request whose player is gone can't be handled. */
+async function liveRequest(ctx: MutationCtx, id: string) {
+	const requestId = ctx.db.normalizeId("skinRequests", id);
+	const request = requestId && (await ctx.db.get(requestId));
+	if (!request) fail(404, "errors.request.not_found");
+	const player = await ctx.db.get(request.player_id);
+	if (!isLive(player)) fail(404, "errors.request.not_found");
+	return { request, player };
+}
+
+/** Pending requests of live players, oldest first, for the dashboard. */
+export const pending = staffQuery("requests.handle")({
+	args: {},
+	handler: async (ctx) => {
+		const rows = await ctx.db.query("skinRequests").collect();
+		const result = [];
+		for (const row of rows.sort((a, b) => a.created_at - b.created_at)) {
+			const player = await ctx.db.get(row.player_id);
+			if (isLive(player))
+				result.push({
+					...row,
+					player: { _id: player._id, name: player.name, osu_id: player.osu_id }
+				});
+		}
+		return result;
+	}
+});
+
+/**
+ * Creates the skin from the reviewed fields, links it to the requester, tells them and deletes the
+ * request. Returns the request's images that were not kept, for the caller to delete.
+ */
+export const approve = staffMutation("requests.handle")({
+	args: { id: v.string(), ...skinFields },
+	handler: async (ctx, { id, ...fields }) => {
+		const { request, player } = await liveRequest(ctx, id);
+		const skinId = await insertSkin(ctx.db, fields);
+
+		const rows = await ctx.db
+			.query("playerSkins")
+			.withIndex("by_player", (q) => q.eq("player_id", player._id))
+			.collect();
+		if (!rows.some((r) => r.skin_id === skinId)) {
+			const position = Math.max(-1, ...rows.map((r) => r.position ?? -1)) + 1;
+			await ctx.db.insert("playerSkins", { player_id: player._id, skin_id: skinId, position });
+		}
+		await ctx.db.insert("inbox", {
+			osu_id: player.osu_id,
+			kind: "skin_request_approved",
+			skin_name: fields.name,
+			skin_id: skinId,
+			created_at: Date.now()
+		});
+		await ctx.db.delete(request._id);
+		const kept = new Set(fields.preview_images);
+		return {
+			skin_id: skinId,
+			unused_images: imageUrls(request.images).filter((url) => !kept.has(url))
+		};
+	}
+});
+
+/** Tells the requester no, with an optional reason, and deletes the request. Returns its image URLs. */
+export const decline = staffMutation("requests.handle")({
+	args: { id: v.string(), reason: v.optional(v.string()) },
+	handler: async (ctx, { id, reason }) => {
+		const text = reason?.trim() || undefined;
+		if (text && text.length > MAX_REASON) fail(400, "errors.request.reason_too_long");
+		const { request, player } = await liveRequest(ctx, id);
+		await ctx.db.insert("inbox", {
+			osu_id: player.osu_id,
+			kind: "skin_request_declined",
+			skin_name: request.name,
+			...(text && { reason: text }),
+			created_at: Date.now()
+		});
+		await ctx.db.delete(request._id);
+		return imageUrls(request.images);
 	}
 });

@@ -9,6 +9,7 @@ import { authorParts } from "./lib/authors";
 import { isLive, live } from "./lib/live";
 import { addDownloads, downloadsOf } from "./lib/counters";
 import { alignHashes } from "./lib/previews";
+import { insertSkin } from "./lib/insertSkin";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "errors.skin.not_found");
@@ -120,8 +121,7 @@ export const upsert = staffMutation("content.edit")({
 		let skinId: Id<"skins">;
 
 		if (id === undefined) {
-			const preview_hashes = alignHashes(fields.preview_images, rest);
-			skinId = await ctx.db.insert("skins", { ...fields, preview_hashes, updated_at: now });
+			skinId = await insertSkin(ctx.db, rest);
 		} else {
 			const current = await liveSkin(ctx, id);
 			skinId = current._id;
