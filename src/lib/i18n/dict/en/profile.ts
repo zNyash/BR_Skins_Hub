@@ -588,6 +588,140 @@ export default {
 		note: "Add a skin dialog: link after 'Your skin isn't here?' that opens the skin request form."
 	},
 
+	// --- Skin requests (the request form and the pending cards on your own Skins tab) ---
+	"profile.request.title": {
+		text: "Request a skin",
+		note: "Title of the dialog where a player asks for a skin the site doesn't have yet."
+	},
+	"profile.request.intro": {
+		text: "Send us the skin and a few screenshots. Once a moderator approves it, it's added to the site and to your profile.",
+		note: "Request a skin dialog: short text under the title."
+	},
+	"profile.request.name": {
+		text: "Name",
+		note: "Request a skin dialog: label of the skin name field."
+	},
+	"profile.request.author": {
+		text: "Author",
+		note: "Request a skin dialog: label of the optional skin author field."
+	},
+	"profile.request.optional": {
+		text: "optional",
+		note: "Request a skin dialog: small word after an optional field or screenshot label."
+	},
+	"profile.request.link": {
+		text: "Download link",
+		note: "Request a skin dialog: label of the skin's download link field."
+	},
+	"profile.request.link_notice": {
+		text: "Make the link shareable with anyone, or we can't download it.",
+		note: "Request a skin dialog: notice under the download link field (e.g. Google Drive sharing)."
+	},
+	"profile.request.screenshots": {
+		text: "Screenshots",
+		note: "Request a skin dialog: heading of the six labelled screenshot slots."
+	},
+	"profile.request.slot.gameplay_1": {
+		text: "Gameplay 1",
+		note: "Request a skin dialog: screenshot slot label, a first gameplay screenshot (required)."
+	},
+	"profile.request.slot.gameplay_2": {
+		text: "Gameplay 2",
+		note: "Request a skin dialog: screenshot slot label, a second gameplay screenshot."
+	},
+	"profile.request.slot.song_select": {
+		text: "Song select",
+		note: "Request a skin dialog: screenshot slot label, the song select screen (required)."
+	},
+	"profile.request.slot.mods": {
+		text: "Mods",
+		note: "Request a skin dialog: screenshot slot label, the mod select screen."
+	},
+	"profile.request.slot.result_top": {
+		text: "Result (top)",
+		note: "Request a skin dialog: screenshot slot label, the top of the results screen."
+	},
+	"profile.request.slot.result_bottom": {
+		text: "Result (bottom)",
+		note: "Request a skin dialog: screenshot slot label, the bottom of the results screen."
+	},
+	"profile.request.drop": {
+		text: "Drop or pick an image",
+		note: "Request a skin dialog: text inside an empty screenshot slot."
+	},
+	"profile.request.pick": {
+		text: "Pick a screenshot for {slot}",
+		note: "Request a skin dialog: screen-reader name of an empty slot; {slot} is the slot label."
+	},
+	"profile.request.replace": {
+		text: "Replace the screenshot for {slot}",
+		note: "Request a skin dialog: screen-reader name of a filled slot; {slot} is the slot label."
+	},
+	"profile.request.clear": {
+		text: "Remove the screenshot for {slot}",
+		note: "Request a skin dialog: screen-reader name of the remove button on a filled slot; {slot} is the slot label."
+	},
+	"profile.request.bad_image": {
+		text: "{slot}: that file isn't an image we can read",
+		note: "Error toast when a file dropped in a screenshot slot can't be used; {slot} is the slot label. The other slots stay as they were."
+	},
+	"profile.request.limit_note": {
+		text: "Up to 3 requests waiting at a time",
+		note: "Request a skin dialog: note next to the Send button about the pending request limit."
+	},
+	"profile.request.limit_reached": {
+		text: "You have 3 requests waiting. Wait for one to be reviewed, or cancel one.",
+		note: "Request a skin dialog: shown instead of the limit note when the player already has 3 pending requests; Send is off."
+	},
+	"profile.request.send": {
+		text: "Send request",
+		note: "Request a skin dialog: the send button."
+	},
+	"profile.request.sending": {
+		text: "Sending",
+		note: "Request a skin dialog: the send button while screenshots upload and the request is sent."
+	},
+	"profile.request.sent": {
+		text: "Request sent. You'll hear back in your inbox.",
+		note: "Toast after a skin request was sent."
+	},
+	"profile.request.failed": {
+		text: "Couldn't send the request",
+		note: "Error toast when sending a skin request failed without a reason from the server."
+	},
+	"profile.request.upload_failed": {
+		text: "Couldn't upload the screenshots",
+		note: "Error toast when the request's screenshots failed to upload."
+	},
+	"profile.request.pending": {
+		text: "Pending",
+		note: "Badge on a skin request card on your own Skins tab while it waits for review."
+	},
+	"profile.request.cancel": {
+		text: "Cancel request",
+		note: "Button on a pending skin request card on your own Skins tab."
+	},
+	"profile.request.cancel_title": {
+		text: "Cancel this request?",
+		note: "Title of the confirm dialog before cancelling a pending skin request."
+	},
+	"profile.request.cancel_text": {
+		text: "{name} and its screenshots will be removed.",
+		note: "Confirm dialog text before cancelling a skin request; {name} is the requested skin."
+	},
+	"profile.request.keep": {
+		text: "Keep it",
+		note: "Confirm dialog's cancel button when cancelling a skin request (keeps the request)."
+	},
+	"profile.request.cancelled": {
+		text: "Request cancelled",
+		note: "Toast after cancelling a pending skin request."
+	},
+	"profile.request.cancel_failed": {
+		text: "Couldn't cancel the request",
+		note: "Error toast when cancelling a skin request failed without a reason from the server."
+	},
+
 	// --- About and bio ---
 	"profile.bio.too_long": {
 		text: "Your bio is too long",

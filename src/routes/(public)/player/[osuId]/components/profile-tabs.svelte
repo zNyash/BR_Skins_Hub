@@ -12,6 +12,7 @@
 	import { keepInPlace, topmostCard } from "$lib/scroll-anchor";
 	import { hasSetup } from "$lib/setup/setup";
 	import type { PlayerWithSkins, Skin } from "$lib/types";
+	import type { Doc } from "$convex/_generated/dataModel";
 	import { Icon } from "@brskins/ui/icon";
 	import * as Tabs from "@brskins/ui/primitives/tabs";
 	import { Toggle } from "@brskins/ui/primitives/toggle";
@@ -22,6 +23,8 @@
 	import { hasDescription, profileTabs, resolveTabs, type ProfileTab } from "../profile-tabs";
 	import AboutPanel from "./about-panel.svelte";
 	import AddSkinDialog from "./add-skin-dialog.svelte";
+	import PendingRequestCard from "./pending-request-card.svelte";
+	import RequestSkinDialog from "./request-skin-dialog.svelte";
 	import ProfileSkinCard from "./profile-skin-card.svelte";
 	import { canDragSkins } from "../skin-drag";
 	import { sendProfile } from "../save-profile";
@@ -40,6 +43,7 @@
 		isOwner,
 		canEdit,
 		siteSkins,
+		requests = [],
 		editing = $bindable(false)
 	}: {
 		player: PlayerWithSkins;
@@ -47,6 +51,8 @@
 		canEdit: boolean;
 		/** The site's skins, loaded only for the player on their own page. */
 		siteSkins: Skin[] | null;
+		/** The player's own pending skin requests; empty for everyone else. */
+		requests?: Doc<"skinRequests">[];
 		editing?: boolean;
 	} = $props();
 
@@ -113,6 +119,7 @@
 	const guard = useGuard();
 
 	let addingSkin = $state(false);
+	let requestingSkin = $state(false);
 	const ownedSkinIds = $derived(new Set<string>(player.skins.map((s) => s._id)));
 
 	// Edit on/off swaps every Setup card between its view and its editor, so the card nearest the
@@ -274,6 +281,9 @@
 					</div>
 				{/each}
 				{#if ownerEditing && siteSkins}
+					{#each requests as skinRequest (skinRequest._id)}
+						<PendingRequestCard {skinRequest} />
+					{/each}
 					<button
 						type="button"
 						class="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-layer-3 text-body-strong text-text-muted transition-colors duration-fast hover:bg-layer-1 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color"
@@ -290,7 +300,12 @@
 					skins={siteSkins}
 					osuId={player.osu_id}
 					ownedIds={ownedSkinIds}
+					onrequest={() => {
+						addingSkin = false;
+						requestingSkin = true;
+					}}
 				/>
+				<RequestSkinDialog bind:open={requestingSkin} pending={requests.length} />
 			{/if}
 			{#if shownSkins.remaining > 0}
 				<Button variant="secondary" class="self-center" onclick={shownSkins.more}>

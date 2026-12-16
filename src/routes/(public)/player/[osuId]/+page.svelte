@@ -189,7 +189,14 @@
 		{#if hasSidebar}
 			<ProfileSidebar {player} editable={ownerEditing} onReadMore={() => openTab("about")} />
 		{/if}
-		<ProfileTabs {player} {isOwner} {canEdit} siteSkins={data.site_skins} bind:editing />
+		<ProfileTabs
+			{player}
+			{isOwner}
+			{canEdit}
+			siteSkins={data.site_skins}
+			requests={data.requests}
+			bind:editing
+		/>
 	</div>
 </main>
 <UnsavedBar class="fixed" reserve />
