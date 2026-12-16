@@ -54,6 +54,18 @@ export default {
 		text: "You can only reorder your own skins",
 		note: "Error toast when someone reorders the skins of a profile that isn't theirs."
 	},
+	"errors.access.own_requests": {
+		text: "You need a profile to request skins",
+		note: "Error toast when someone without a player profile sends, cancels or lists skin requests."
+	},
+	"errors.request.limit": {
+		text: "You already have 3 requests waiting.",
+		note: "Error toast when a player sends a 4th skin request while 3 are still waiting for review."
+	},
+	"errors.request.not_found": {
+		text: "This request is gone.",
+		note: "Error toast when a skin request was already handled or cancelled."
+	},
 
 	// --- Players and skins ---
 	"errors.player.not_found": {

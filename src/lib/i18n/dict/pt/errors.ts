@@ -17,6 +17,9 @@ export default {
 	"errors.access.own_setup": "Você só pode editar o seu próprio setup",
 	"errors.access.own_skins": "Você só pode editar as suas próprias skins",
 	"errors.access.own_skins_order": "Você só pode reordenar as suas próprias skins",
+	"errors.access.own_requests": "Você precisa de um perfil pra pedir skins",
+	"errors.request.limit": "Você já tem 3 pedidos esperando.",
+	"errors.request.not_found": "Esse pedido não existe mais.",
 
 	// --- Players and skins ---
 	"errors.player.not_found": "Jogador não encontrado",
