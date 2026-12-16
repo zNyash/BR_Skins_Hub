@@ -10,6 +10,7 @@ import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
+import { ownPlayer } from "./lib/ownPlayer";
 import { playerFields, playerLink, profileTab, setupPatchFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
 
@@ -22,13 +23,8 @@ function findByOsuId(ctx: QueryCtx, osuId: number) {
 		.unique();
 }
 
-/** The player linked to the signed-in osu! account, if any. */
 async function ownPlayerId(ctx: QueryCtx, actorOsuId: number) {
-	const authUser = await ctx.db
-		.query("authUsers")
-		.withIndex("by_osu_id", (q) => q.eq("osu_id", actorOsuId))
-		.unique();
-	return authUser?.player_id ?? null;
+	return (await ownPlayer(ctx, actorOsuId))?._id ?? null;
 }
 
 /** Staff with content.edit may edit any player; everyone else only their own. */

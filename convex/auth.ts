@@ -1,45 +1,41 @@
 import { v } from "convex/values";
 import { fail, serverMutation, serverQuery } from "./lib/functions";
+import { ownPlayer } from "./lib/ownPlayer";
 import { locale } from "./validators";
 
 export const getUser = serverQuery({
 	args: { osu_id: v.number() },
 	handler: async (ctx, { osu_id }) => {
-		const user = await ctx.db
-			.query("authUsers")
-			.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
-			.unique();
+		const [user, player] = await Promise.all([
+			ctx.db
+				.query("authUsers")
+				.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
+				.unique(),
+			ownPlayer(ctx, osu_id)
+		]);
 		if (!user) return null;
 
-		const player = user.player_id ? await ctx.db.get(user.player_id) : null;
-		return { ...user, hue: player?.hue ?? null };
+		return { ...user, player_id: player?._id ?? null, hue: player?.hue ?? null };
 	}
 });
 
 export const upsertUser = serverMutation({
 	args: { osu_id: v.number(), username: v.string(), locale: v.optional(locale) },
 	handler: async (ctx, { osu_id, username, locale }) => {
-		const [user, player] = await Promise.all([
-			ctx.db
-				.query("authUsers")
-				.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
-				.unique(),
-			ctx.db
-				.query("players")
-				.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
-				.unique()
-		]);
+		const user = await ctx.db
+			.query("authUsers")
+			.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
+			.unique();
 
 		if (user) {
 			await ctx.db.patch(user._id, {
 				username,
-				player_id: player?._id,
 				// the saved language wins over the one the sign-in carried
 				...(user.locale ? {} : { locale })
 			});
 			return user._id;
 		}
-		return await ctx.db.insert("authUsers", { osu_id, username, player_id: player?._id, locale });
+		return await ctx.db.insert("authUsers", { osu_id, username, locale });
 	}
 });
 

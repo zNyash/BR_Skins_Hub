@@ -139,6 +139,7 @@ export default defineSchema({
 	authUsers: defineTable({
 		osu_id: v.number(),
 		username: v.string(),
+		/** No longer read or written (the player is found by osu_id); left until old rows are cleared. */
 		player_id: v.optional(v.id("players")),
 		/** "Use my color across the site" turned off. Missing = on (the default). */
 		site_hue_off: v.optional(v.boolean()),

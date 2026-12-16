@@ -28,7 +28,7 @@ async function setup() {
 			preview_images: []
 		});
 		await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: skinId });
-		await ctx.db.insert("authUsers", { osu_id: SELF, username: "self", player_id: playerId });
+		await ctx.db.insert("authUsers", { osu_id: SELF, username: "self" });
 		await ctx.db.insert("authUsers", { osu_id: STRANGER, username: "stranger" });
 		await ctx.db.insert("roles", { osu_id: ADMIN, role: "admin", added_by: OWNER });
 		return { playerId, skinId };
@@ -111,6 +111,21 @@ describe("updateOwnProfile", () => {
 		const { t, player } = await setup();
 		await t.mutation(api.players.updateOwnProfile, { secret, actor_osu_id: SELF, bio: "hi" });
 		expect((await player())?.bio).toBe("hi");
+	});
+
+	it("works for a page made after the player logged in", async () => {
+		const { t } = await setup();
+		const id = await t.run((ctx) => ctx.db.insert("players", { name: "new", osu_id: STRANGER }));
+		await t.mutation(api.players.updateOwnProfile, { secret, actor_osu_id: STRANGER, bio: "hi" });
+		expect((await t.run((ctx) => ctx.db.get(id)))?.bio).toBe("hi");
+	});
+
+	it("refuses an account whose player was deleted", async () => {
+		const { t, playerId } = await setup();
+		await t.run((ctx) => ctx.db.patch(playerId, { deleted_at: 1, deleted_by: OWNER }));
+		await expect(
+			t.mutation(api.players.updateOwnProfile, { secret, actor_osu_id: SELF, bio: "x" })
+		).rejects.toThrow(forbidden);
 	});
 
 	it("refuses an account with no player, even staff", async () => {

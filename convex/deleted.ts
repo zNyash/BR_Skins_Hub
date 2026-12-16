@@ -64,11 +64,6 @@ export const purge = staffMutation("deleted.manage")({
 		if (t === "players") {
 			await deleteRelations(ctx.db, { player: doc._id as Id<"players"> });
 			await deleteCounter(ctx, { player: doc._id as Id<"players"> });
-			const linkedUsers = await ctx.db
-				.query("authUsers")
-				.filter((q) => q.eq(q.field("player_id"), doc._id))
-				.collect();
-			await Promise.all(linkedUsers.map((u) => ctx.db.patch(u._id, { player_id: undefined })));
 			await ctx.db.delete(doc._id);
 			return { images: [], download_url: null };
 		}

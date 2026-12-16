@@ -21,6 +21,7 @@ import type * as lib_links from "../lib/links.js";
 import type * as lib_live from "../lib/live.js";
 import type * as lib_order from "../lib/order.js";
 import type * as lib_otd from "../lib/otd.js";
+import type * as lib_ownPlayer from "../lib/ownPlayer.js";
 import type * as lib_playerSkins from "../lib/playerSkins.js";
 import type * as lib_previews from "../lib/previews.js";
 import type * as lib_relations from "../lib/relations.js";
@@ -63,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   "lib/live": typeof lib_live;
   "lib/order": typeof lib_order;
   "lib/otd": typeof lib_otd;
+  "lib/ownPlayer": typeof lib_ownPlayer;
   "lib/playerSkins": typeof lib_playerSkins;
   "lib/previews": typeof lib_previews;
   "lib/relations": typeof lib_relations;
