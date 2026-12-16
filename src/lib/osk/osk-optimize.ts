@@ -73,3 +73,32 @@ export function isGrayscalePng(png: Uint8Array): boolean {
 	// Color type is byte 25: 8 signature bytes, then IHDR's length, type, width, height, bit depth.
 	return png.length > 25 && (png[25] === 0 || png[25] === 4);
 }
+
+/**
+ * How many PNG workers to start: one per core, capped because each holds its own codecs and
+ * decoded images in memory, and never more than there are jobs.
+ */
+export function poolSize(cores: number | undefined, jobs: number): number {
+	return Math.max(1, Math.min(cores || 2, 8, jobs));
+}
+
+/**
+ * Runs `run` over `items` on `lanes` lanes at once, each lane taking the next item when it
+ * finishes one. Results keep the items' order.
+ */
+export async function runPool<T, R>(
+	items: T[],
+	lanes: number,
+	run: (item: T, lane: number) => Promise<R>
+): Promise<R[]> {
+	const results = new Array<R>(items.length);
+	let next = 0;
+	const lane = async (id: number) => {
+		while (next < items.length) {
+			const i = next++;
+			results[i] = await run(items[i], id);
+		}
+	};
+	await Promise.all(Array.from({ length: Math.min(lanes, items.length) }, (_, id) => lane(id)));
+	return results;
+}

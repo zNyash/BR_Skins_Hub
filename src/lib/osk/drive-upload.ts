@@ -11,7 +11,7 @@ export type OskStatus = {
 };
 
 // Optimizing is a bonus: if it fails, the original file is used.
-function optimizeOsk(file: File, onStatus: (status: OskStatus) => void): Promise<File> {
+export function optimizeOsk(file: File, onStatus: (status: OskStatus) => void): Promise<File> {
 	return new Promise((resolve) => {
 		const worker = new Worker(new URL("./osk-optimize.worker.ts", import.meta.url), {
 			type: "module"
