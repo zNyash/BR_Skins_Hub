@@ -27,6 +27,16 @@ export const trimmedString = v.pipe(
 
 export const httpUrl = v.pipe(v.string(), v.trim(), v.url(msg("errors.field.url")));
 
+/** One screenshot URL per slot; the required slots must be there. */
+export const requestImages = v.object({
+	gameplay_1: httpUrl,
+	gameplay_2: v.optional(httpUrl),
+	song_select: httpUrl,
+	mods: v.optional(httpUrl),
+	result_top: v.optional(httpUrl),
+	result_bottom: v.optional(httpUrl)
+});
+
 /** A ThumbHash per preview image, in base64 ("" for none). They're about 28 characters. */
 export const previewHashes = v.array(
 	v.pipe(v.string(), v.maxLength(64), v.regex(/^[A-Za-z0-9+/=]*$/))
