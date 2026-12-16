@@ -187,19 +187,20 @@
 				<span class="font-[750]">BR</span> Skins Hub
 			</span>
 		</a>
+		<!-- Icons only on phones, so the language and the avatar keep their room. -->
 		<div class="flex">
 			<Button variant="ghost" href="/">
 				<Icon name="user-round" />
-				{t("public.nav.players")}
+				<span class="max-sm:sr-only">{t("public.nav.players")}</span>
 			</Button>
 			<Button variant="ghost" href="/skins">
 				<Icon name="brush" />
-				{t("public.nav.skins")}
+				<span class="max-sm:sr-only">{t("public.nav.skins")}</span>
 			</Button>
 			{#if user && visibleSections(user.role, user.translator).length > 0}
 				<Button variant="ghost" href="/dashboard">
 					<Icon name="layout-dashboard" />
-					{t("public.nav.dashboard")}
+					<span class="max-sm:sr-only">{t("public.nav.dashboard")}</span>
 				</Button>
 			{/if}
 		</div>

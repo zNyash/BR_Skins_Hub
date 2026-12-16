@@ -7,7 +7,13 @@
 	import IFlagBr from "$comp/icons/i-flag-br.svelte";
 	import IFlagUs from "$comp/icons/i-flag-us.svelte";
 
-	let { class: className }: { class?: string } = $props();
+	// `rail`: the dashboard rail lays it out like its rows: the flag centred in the 20px icon
+	// column, the code shown or hidden with the other labels (`labelClass`).
+	let {
+		class: className,
+		rail = false,
+		labelClass = ""
+	}: { class?: string; rail?: boolean; labelClass?: string } = $props();
 
 	// Shows the current language (flag + code); clicking switches to the other one.
 	const current = $derived(locale());
@@ -28,6 +34,14 @@
 	}
 </script>
 
+{#snippet flag()}
+	{#if current === "pt"}
+		<IFlagBr class="h-3 w-4 shrink-0" />
+	{:else}
+		<IFlagUs class="h-3 w-4 shrink-0" />
+	{/if}
+{/snippet}
+
 <Button
 	variant="ghost"
 	size="sm"
@@ -37,10 +51,11 @@
 	disabled={busy}
 	onclick={switchTo}
 >
-	{#if current === "pt"}
-		<IFlagBr class="h-3 w-4 shrink-0" />
+	{#if rail}
+		<span class="flex w-5 shrink-0 justify-center">{@render flag()}</span>
+		<span class={labelClass}>{current.toUpperCase()}</span>
 	{:else}
-		<IFlagUs class="h-3 w-4 shrink-0" />
+		{@render flag()}
+		{current.toUpperCase()}
 	{/if}
-	{current.toUpperCase()}
 </Button>

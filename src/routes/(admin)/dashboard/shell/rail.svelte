@@ -107,7 +107,11 @@
 					{pinned ? t("dashboard.rail.unpin") : t("dashboard.rail.pin")}
 				</span>
 			</button>
-			<LanguageSwitch class="h-12 justify-start px-4" />
+			<LanguageSwitch
+				rail
+				class="h-12 justify-start gap-4 px-4 text-body"
+				labelClass="transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
+			/>
 			<a href={resolve("/")} class={row}>
 				<Icon name="arrow-left" class="size-5 shrink-0" />
 				<span
