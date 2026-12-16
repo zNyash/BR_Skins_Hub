@@ -528,20 +528,16 @@ export default {
 		note: "Title of the confirmation before deleting a device."
 	},
 	"dashboard.delete_dialog.text.player": {
-		text: "Type {name} to delete this player. This can't be undone.",
+		text: "Delete {name}?",
 		note: "In the delete confirmation; {name} is the player's name, shown in bold."
 	},
 	"dashboard.delete_dialog.text.skin": {
-		text: "Type {name} to delete this skin. This can't be undone.",
+		text: "Delete {name}?",
 		note: "In the delete confirmation; {name} is the skin's name, shown in bold."
 	},
 	"dashboard.delete_dialog.text.device": {
-		text: "Type {name} to delete this device. This can't be undone.",
+		text: "Delete {name}?",
 		note: "In the delete confirmation; {name} is the device's name, shown in bold."
-	},
-	"dashboard.delete_dialog.confirm_name": {
-		text: "Name to confirm",
-		note: "Screen-reader name of the field where you type the name to delete."
 	},
 	"dashboard.delete_dialog.deleting": {
 		text: "Deleting",

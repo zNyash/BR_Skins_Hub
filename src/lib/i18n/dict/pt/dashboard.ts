@@ -158,13 +158,9 @@ export default {
 	"dashboard.delete_dialog.title.player": "Excluir jogador",
 	"dashboard.delete_dialog.title.skin": "Excluir skin",
 	"dashboard.delete_dialog.title.device": "Excluir dispositivo",
-	"dashboard.delete_dialog.text.player":
-		"Digite {name} pra excluir esse jogador. Isso não pode ser desfeito.",
-	"dashboard.delete_dialog.text.skin":
-		"Digite {name} pra excluir essa skin. Isso não pode ser desfeito.",
-	"dashboard.delete_dialog.text.device":
-		"Digite {name} pra excluir esse dispositivo. Isso não pode ser desfeito.",
-	"dashboard.delete_dialog.confirm_name": "Nome pra confirmar",
+	"dashboard.delete_dialog.text.player": "Excluir {name}?",
+	"dashboard.delete_dialog.text.skin": "Excluir {name}?",
+	"dashboard.delete_dialog.text.device": "Excluir {name}?",
 	"dashboard.delete_dialog.deleting": "Excluindo",
 
 	// --- Dialogs: new player / skin / device, link device ---
