@@ -22,6 +22,26 @@ function findByOsuId(ctx: QueryCtx, osuId: number) {
 		.unique();
 }
 
+/** The player linked to the signed-in osu! account, if any. */
+async function ownPlayerId(ctx: QueryCtx, actorOsuId: number) {
+	const authUser = await ctx.db
+		.query("authUsers")
+		.withIndex("by_osu_id", (q) => q.eq("osu_id", actorOsuId))
+		.unique();
+	return authUser?.player_id ?? null;
+}
+
+/** Staff with content.edit may edit any player; everyone else only their own. */
+async function assertMayEditPlayer(
+	ctx: QueryCtx,
+	actorOsuId: number,
+	playerId: Id<"players">,
+	errorKey: string
+) {
+	if (can(await roleOf(ctx, actorOsuId), "content.edit")) return;
+	if ((await ownPlayerId(ctx, actorOsuId)) !== playerId) fail(403, errorKey);
+}
+
 function normalizePlayerId(ctx: QueryCtx, id: string): Id<"players"> {
 	return ctx.db.normalizeId("players", id) ?? fail(404, "errors.player.not_found");
 }
@@ -220,11 +240,8 @@ export const updateOwnProfile = serverMutation({
 		hue: v.optional(v.union(v.number(), v.null()))
 	},
 	handler: async (ctx, { actor_osu_id, description, bio, links, links_base, tab_order, hue }) => {
-		const authUser = await ctx.db
-			.query("authUsers")
-			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
-			.unique();
-		if (!authUser?.player_id) fail(403, "errors.access.own_profile");
+		const playerId =
+			(await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_profile");
 
 		const changes = {
 			...(description !== undefined && { description }),
@@ -233,7 +250,7 @@ export const updateOwnProfile = serverMutation({
 			...(hue !== undefined && { hue: hue ?? undefined }),
 			...(links !== undefined && { links: links.filter((link) => link.value.trim() !== "") })
 		};
-		const player = await ctx.db.get(authUser.player_id);
+		const player = await ctx.db.get(playerId);
 		if (links_base !== undefined && !sameValue(player?.links ?? [], links_base))
 			fail(409, "errors.player.links_changed");
 		// A save that changes nothing leaves the "updated" date alone.
@@ -242,18 +259,15 @@ export const updateOwnProfile = serverMutation({
 		);
 		if (unchanged) return;
 		const now = Date.now();
-		await ctx.db.patch(authUser.player_id, { ...changes, updated_at: now, edited_at: now });
+		await ctx.db.patch(playerId, { ...changes, updated_at: now, edited_at: now });
 	}
 });
 
 export const reorderOwnSkins = serverMutation({
 	args: { actor_osu_id: v.number(), skin_ids: v.array(v.id("skins")) },
 	handler: async (ctx, { actor_osu_id, skin_ids }) => {
-		const authUser = await ctx.db
-			.query("authUsers")
-			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
-			.unique();
-		const playerId = authUser?.player_id ?? fail(403, "errors.access.own_skins_order");
+		const playerId =
+			(await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_skins_order");
 
 		const before = await ctx.db
 			.query("playerSkins")
@@ -275,13 +289,7 @@ export const updateSetup = serverMutation({
 		const player = await ctx.db.get(playerId);
 		if (!player) fail(404, "errors.player.not_found");
 
-		if (!can(await roleOf(ctx, actor_osu_id), "content.edit")) {
-			const authUser = await ctx.db
-				.query("authUsers")
-				.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
-				.unique();
-			if (authUser?.player_id !== playerId) fail(403, "errors.access.own_setup");
-		}
+		await assertMayEditPlayer(ctx, actor_osu_id, playerId, "errors.access.own_setup");
 
 		const devices = live(await ctx.db.query("devices").collect());
 		const linked = linkPatch(patch, player.setup, devices);
@@ -310,13 +318,7 @@ export const updateSkin = serverMutation({
 		const playerId = normalizePlayerId(ctx, id);
 		const skinId = ctx.db.normalizeId("skins", skin_id) ?? fail(404, "errors.skin.not_found");
 
-		if (!can(await roleOf(ctx, actor_osu_id), "content.edit")) {
-			const authUser = await ctx.db
-				.query("authUsers")
-				.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
-				.unique();
-			if (authUser?.player_id !== playerId) fail(403, "errors.access.own_skins");
-		}
+		await assertMayEditPlayer(ctx, actor_osu_id, playerId, "errors.access.own_skins");
 
 		const relation = await ctx.db
 			.query("playerSkins")
