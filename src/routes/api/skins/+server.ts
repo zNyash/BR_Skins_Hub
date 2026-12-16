@@ -3,7 +3,7 @@ import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import { requirePermission } from "$lib/server/auth";
 import { mutateAsServer } from "$lib/server/convex";
-import { httpUrl, tags, trimmedString } from "$lib/server/schemas";
+import { httpUrl, previewHashes, tags, trimmedString } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 
@@ -12,6 +12,7 @@ const CreateSkinBody = v.object({
 	author: v.optional(v.pipe(v.string(), v.trim())),
 	download_url: httpUrl,
 	preview_images: v.optional(v.array(httpUrl), []),
+	preview_hashes: v.optional(previewHashes),
 	tags: v.optional(tags)
 });
 

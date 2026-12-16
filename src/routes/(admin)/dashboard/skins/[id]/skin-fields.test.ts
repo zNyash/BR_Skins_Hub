@@ -105,8 +105,18 @@ describe("skinBody", () => {
 			download_url: "https://example.com/x",
 			tags: ["hd"],
 			preview_images: ["https://img/z"],
+			preview_hashes: [""],
 			player_ids: ["p1", "p2"]
 		});
+	});
+
+	it("sends each image's hash in the images' order", () => {
+		const d = snapshotFromSkin(
+			skin({ preview_images: ["https://img/a", "https://img/b"], preview_hashes: ["ha", ""] })
+		);
+		d.images.reverse();
+		const body = skinBody(d, ["https://img/b", "https://img/a"]);
+		expect(body.preview_hashes).toEqual(["", "ha"]);
 	});
 });
 

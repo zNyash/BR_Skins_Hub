@@ -1,4 +1,5 @@
 import adapter from "@sveltejs/adapter-vercel";
+import { IMAGE_HOSTS, IMAGE_WIDTHS } from "./src/lib/image-hosts.js";
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -8,7 +9,17 @@ const config = {
 	},
 	kit: {
 		// Vercel runs the server functions on Bun (without `runtime` the adapter picks Node).
-		adapter: adapter({ runtime: "experimental_bun1.x" }),
+		adapter: adapter({
+			runtime: "experimental_bun1.x",
+			// Vercel's image optimizer, used by $lib/images. WebP only: each extra format doubles
+			// what counts toward the monthly limit. A URL never changes its image, so cache 31 days.
+			images: {
+				sizes: IMAGE_WIDTHS,
+				domains: IMAGE_HOSTS,
+				formats: ["image/webp"],
+				minimumCacheTTL: 31 * 24 * 60 * 60
+			}
+		}),
 		// The UI library (packages/ui) is source code too: type-check it with the app.
 		typescript: {
 			config: (config) => {

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { Dialog as DialogPrimitive } from "bits-ui";
+	import { dev } from "$app/environment";
 	import { t } from "$lib/i18n/t.svelte";
+	import { optimizedSrc } from "$lib/images";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { wrapIndex } from "./viewer";
@@ -220,7 +222,18 @@
 								? 'outline-accent-color'
 								: 'opacity-50 outline-transparent hover:opacity-100'}"
 						>
-							<img {src} alt="" loading="lazy" class="aspect-video h-full object-cover" />
+							<!-- The card size is plenty for a thumbnail, and usually cached already. If the
+							     optimizer can't serve it, the original takes its place. -->
+							<img
+								src={optimizedSrc(src, 640, !dev)}
+								alt=""
+								loading="lazy"
+								onerror={({ currentTarget }) => {
+									const img = currentTarget as HTMLImageElement;
+									if (img.getAttribute("src") !== src) img.src = src;
+								}}
+								class="aspect-video h-full object-cover"
+							/>
 						</button>
 					{/each}
 				</div>

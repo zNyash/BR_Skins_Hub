@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { query, type QueryCtx } from "./_generated/server";
+import { internalMutation, query, type QueryCtx } from "./_generated/server";
 import { directDriveLink } from "./lib/links";
 import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
 import { setSkinPlayers } from "./lib/relations";
@@ -8,6 +8,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { authorParts } from "./lib/authors";
 import { isLive, live } from "./lib/live";
 import { addDownloads, downloadsOf } from "./lib/counters";
+import { alignHashes } from "./lib/previews";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "errors.skin.not_found");
@@ -113,11 +114,14 @@ export const upsert = staffMutation("content.edit")({
 		let skinId: Id<"skins">;
 
 		if (id === undefined) {
-			skinId = await ctx.db.insert("skins", { ...fields, updated_at: now });
+			const preview_hashes = alignHashes(fields.preview_images, rest);
+			skinId = await ctx.db.insert("skins", { ...fields, preview_hashes, updated_at: now });
 		} else {
 			skinId = normalizeSkinId(ctx, id);
 			const current = await ctx.db.get(skinId);
 			if (!current) fail(404, "errors.skin.not_found");
+			// Hashes the editor sent first, then the stored ones for images that stayed.
+			fields.preview_hashes = alignHashes(fields.preview_images, rest, current);
 			// A new link is a new file: its size is looked up again on the next visit.
 			const size = current.download_url === fields.download_url ? {} : { download_size: undefined };
 			await ctx.db.patch(skinId, { ...fields, ...size, updated_at: now });
@@ -154,5 +158,34 @@ export const remove = staffMutation("content.delete")({
 		if (!isLive(skin)) fail(404, "errors.skin.not_found");
 		// Soft: the files and player links stay, so the Owner can restore it (convex/deleted.ts).
 		await ctx.db.patch(skinId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
+	}
+});
+
+/**
+ * Saves image hashes made outside the editor (scripts/backfill-preview-hashes.ts), through the
+ * Convex CLI only. A hash only lands on an image the skin still has, so a skin edited meanwhile
+ * keeps its own. Not a content change: updated_at stays.
+ */
+export const setPreviewHashes = internalMutation({
+	args: {
+		skins: v.array(
+			v.object({
+				id: v.id("skins"),
+				preview_images: v.array(v.string()),
+				preview_hashes: v.array(v.string())
+			})
+		)
+	},
+	handler: async (ctx, { skins }) => {
+		let updated = 0;
+		for (const incoming of skins) {
+			const current = await ctx.db.get(incoming.id);
+			if (!current) continue;
+			const preview_hashes = alignHashes(current.preview_images, current, incoming);
+			if (JSON.stringify(preview_hashes) === JSON.stringify(current.preview_hashes)) continue;
+			await ctx.db.patch(incoming.id, { preview_hashes });
+			updated++;
+		}
+		return { updated };
 	}
 });

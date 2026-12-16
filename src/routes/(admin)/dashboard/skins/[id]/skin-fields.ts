@@ -19,7 +19,10 @@ export function snapshotFromSkin(s: SkinWithPlayers): SkinDraft {
 			download_url: s.download_url,
 			tags: s.tags ?? []
 		},
-		images: s.preview_images.map((url) => ({ id: url, kind: "url", url })),
+		images: s.preview_images.map((url, i) => {
+			const hash = s.preview_hashes?.[i];
+			return { id: url, kind: "url", url, ...(hash ? { hash } : {}) };
+		}),
 		player_ids: s.players.map((p) => p._id),
 		osk: null
 	};
@@ -53,12 +56,18 @@ export function draftError(draft: SkinDraft, t: Translate = english): string | n
 
 // The server deletes uploaded images that are no longer in the list.
 export function skinBody(draft: SkinDraft, preview_images: string[]) {
+	const hashes = new Map(
+		draft.images.flatMap((item) =>
+			item.kind === "url" && item.hash ? [[item.url, item.hash]] : []
+		)
+	);
 	return {
 		name: draft.skin.name.trim(),
 		author: draft.skin.author.trim(),
 		download_url: draft.skin.download_url.trim(),
 		tags: draft.skin.tags,
 		preview_images,
+		preview_hashes: preview_images.map((url) => hashes.get(url) ?? ""),
 		player_ids: draft.player_ids
 	};
 }

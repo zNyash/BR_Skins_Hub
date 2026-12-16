@@ -1,5 +1,6 @@
 import { page as appPage } from "$app/state";
 import { mergeDictionary } from "$lib/i18n/core";
+import { hashFromRgba } from "$lib/thumbhash";
 import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
@@ -41,5 +42,47 @@ describe("ImageCarousel", () => {
 		render(ImageCarousel, { skin: single, linked: false });
 		await expect.element(page.getByRole("img")).toBeInTheDocument();
 		expect(page.getByRole("button", { name: "Next preview" }).query()).toBeNull();
+	});
+});
+
+const flat = (r: number, g: number, b: number) => {
+	const rgba = new Uint8Array(16 * 9 * 4);
+	for (let i = 0; i < 16 * 9; i++) rgba.set([r, g, b, 255], i * 4);
+	return hashFromRgba(16, 9, rgba);
+};
+
+const withImages = (over: Partial<Doc<"skins">> = {}) =>
+	({
+		_id: "s1",
+		_creationTime: 0,
+		name: "Skin one",
+		download_url: "",
+		preview_images: ["https://4z8saciasg.ufs.sh/f/a", "https://4z8saciasg.ufs.sh/f/b"],
+		...over
+	}) as Doc<"skins">;
+
+const images = (container: HTMLElement) => [...container.querySelectorAll("img")];
+
+describe("ImageCarousel placeholders", () => {
+	it("puts the first image's placeholder behind it on the first render", () => {
+		const { container } = render(ImageCarousel, {
+			skin: withImages({ preview_hashes: [flat(200, 40, 90), flat(20, 40, 200)] })
+		});
+		const [first, second] = images(container);
+		expect(first.style.backgroundImage).toMatch(/^url\("data:image\/png;base64,/);
+		// Not looked at yet: no image and no placeholder.
+		expect(second.getAttribute("src")).toBeNull();
+		expect(second.style.backgroundImage).toBe("");
+	});
+
+	it("shows no placeholder for an image without a hash", () => {
+		const { container } = render(ImageCarousel, { skin: withImages({ preview_hashes: ["", ""] }) });
+		expect(images(container)[0].style.backgroundImage).toBe("");
+		expect(images(container)[0].getAttribute("src")).toBe("https://4z8saciasg.ufs.sh/f/a");
+	});
+
+	it("uses the original image off Vercel (no srcset in dev)", () => {
+		const { container } = render(ImageCarousel, { skin: withImages() });
+		expect(images(container)[0].getAttribute("srcset")).toBeNull();
 	});
 });

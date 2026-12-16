@@ -22,6 +22,7 @@ import type * as lib_live from "../lib/live.js";
 import type * as lib_order from "../lib/order.js";
 import type * as lib_otd from "../lib/otd.js";
 import type * as lib_playerSkins from "../lib/playerSkins.js";
+import type * as lib_previews from "../lib/previews.js";
 import type * as lib_relations from "../lib/relations.js";
 import type * as lib_roadmap from "../lib/roadmap.js";
 import type * as lib_roadmapOps from "../lib/roadmapOps.js";
@@ -63,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   "lib/order": typeof lib_order;
   "lib/otd": typeof lib_otd;
   "lib/playerSkins": typeof lib_playerSkins;
+  "lib/previews": typeof lib_previews;
   "lib/relations": typeof lib_relations;
   "lib/roadmap": typeof lib_roadmap;
   "lib/roadmapOps": typeof lib_roadmapOps;
