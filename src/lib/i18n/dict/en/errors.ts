@@ -110,6 +110,10 @@ export default {
 		text: "Couldn't reach osu!, try again in a moment",
 		note: "Error toast when the osu! website didn't answer."
 	},
+	"errors.drive.outside_skins": {
+		text: "That file isn't in the skins folder",
+		note: "Error toast when a .osk upload to publish isn't inside the skins folder on Google Drive. Rarely seen."
+	},
 	"errors.drive.not_configured": {
 		text: "Google Drive isn't configured",
 		note: "Server misconfiguration: skin uploads to Google Drive aren't set up. Rarely seen."

@@ -1,6 +1,11 @@
 import { generateSvelteHelpers } from "@uploadthing/svelte";
 import type { OurFileRouter } from "$lib/server/uploadthing";
-import type { Uploader } from "../routes/(admin)/dashboard/skin-images";
+
+/** Sends files somewhere and returns their urls in order, or undefined when the upload fails. */
+export type Uploader = (
+	files: File[],
+	onProgress: (percent: number) => void
+) => Promise<string[] | undefined>;
 
 const { createUploadThing } = generateSvelteHelpers<OurFileRouter>();
 

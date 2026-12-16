@@ -36,6 +36,7 @@ export default {
 	// --- osu! and files ---
 	"errors.osu.no_user": "Nenhum usuário do osu! com o ID {id}",
 	"errors.osu.unreachable": "Não deu pra falar com o osu!, tente de novo daqui a pouco",
+	"errors.drive.outside_skins": "Esse arquivo não está na pasta de skins",
 	"errors.drive.not_configured": "O Google Drive não está configurado",
 
 	// --- Devices ---

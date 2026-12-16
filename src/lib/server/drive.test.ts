@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { createDrive, directDownloadUrl, getDriveFileId, trashDriveFile } from "./drive";
 
+vi.mock("$lib/i18n/server", () => ({ tRequest: () => (key: string) => key }));
+
 const config = { clientId: "cid", clientSecret: "secret", refreshToken: "rt", folderId: "SKINS" };
 
 type Call = { url: string; init: RequestInit };
@@ -76,7 +78,12 @@ describe("directDownloadUrl", () => {
 
 describe("createDrive", () => {
 	it("refreshes the token once and reuses it", async () => {
-		const google = fakeGoogle();
+		const google = fakeGoogle({
+			meta: {
+				f1: { mimeType: "application/octet-stream", parents: ["SKINS"] },
+				f2: { mimeType: "application/octet-stream", parents: ["SKINS"] }
+			}
+		});
 		const drive = createDrive(config, google.fetchFn);
 		await drive.publish("f1");
 		await drive.publish("f2");
@@ -135,12 +142,40 @@ describe("createDrive", () => {
 		expect(headers.get("Origin")).toBe("https://x.dev");
 	});
 
-	it("publishes with anyone/reader and returns the uc link", async () => {
-		const google = fakeGoogle();
+	it("publishes a file inside a letter folder with anyone/reader and returns the uc link", async () => {
+		const google = fakeGoogle({
+			meta: {
+				f1: { mimeType: "application/octet-stream", parents: ["A1"] },
+				A1: { mimeType: "application/vnd.google-apps.folder", parents: ["SKINS"] }
+			}
+		});
 		const link = await createDrive(config, google.fetchFn).publish("f1");
 		expect(link).toBe("https://drive.google.com/uc?export=download&id=f1");
 		const perm = google.find("/files/f1/permissions")[0];
 		expect(JSON.parse(String(perm.init.body))).toEqual({ role: "reader", type: "anyone" });
+	});
+
+	it("refuses to publish a file outside the skins folder", async () => {
+		const google = fakeGoogle({
+			meta: {
+				f1: { mimeType: "application/octet-stream", parents: ["OTHER"] },
+				OTHER: { mimeType: "application/vnd.google-apps.folder", parents: ["ROOT"] }
+			}
+		});
+		await expect(createDrive(config, google.fetchFn).publish("f1")).rejects.toMatchObject({
+			status: 403
+		});
+		expect(google.find("/permissions")).toHaveLength(0);
+	});
+
+	it("refuses to publish a folder", async () => {
+		const google = fakeGoogle({
+			meta: { A1: { mimeType: "application/vnd.google-apps.folder", parents: ["SKINS"] } }
+		});
+		await expect(createDrive(config, google.fetchFn).publish("A1")).rejects.toMatchObject({
+			status: 403
+		});
+		expect(google.find("/permissions")).toHaveLength(0);
 	});
 
 	const OSK = "application/octet-stream";
