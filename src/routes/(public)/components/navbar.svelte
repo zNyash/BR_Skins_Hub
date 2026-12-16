@@ -5,6 +5,7 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
+	import InboxBell from "$comp/inbox-bell.svelte";
 	import LanguageSwitch from "$comp/language-switch.svelte";
 	import UserIcon from "./user-icon.svelte";
 
@@ -206,6 +207,9 @@
 		</div>
 		<div class="flex items-center gap-2 justify-self-end">
 			<LanguageSwitch />
+			<InboxBell
+				class="flex size-9 items-center justify-center rounded-md text-text-muted transition-colors duration-fast hover:bg-layer-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color aria-expanded:bg-layer-2 aria-expanded:text-text"
+			/>
 			<UserIcon />
 		</div>
 	</div>

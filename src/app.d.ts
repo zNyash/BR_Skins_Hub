@@ -17,6 +17,10 @@ declare global {
 		}
 		interface PageData {
 			user: import("$lib/types").AuthUser | null;
+			inbox: {
+				unread: number;
+				messages: import("$convex/_generated/dataModel").Doc<"inbox">[];
+			} | null;
 			locale: import("$lib/i18n/core").Locale;
 			dict: Record<string, string>;
 		}
