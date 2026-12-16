@@ -2,7 +2,7 @@
 	import { osuAvatar } from "$lib/osu";
 	import * as Avatar from "@brskins/ui/primitives/avatar";
 
-	/** xs: skin card "used by" (24px), sm: list rows (40px), md: editor header (56px), lg: profile header (128px). */
+	/** xs: skin card "used by" (24px), sm: list rows (40px), md: editor header (56px), lg: profile header (96px on phones, 128px from sm up). */
 	type Size = "xs" | "sm" | "md" | "lg";
 
 	let { osuId, size, alt = "" }: { osuId: number; size: Size; alt?: string } = $props();
@@ -11,7 +11,7 @@
 		xs: "size-6",
 		sm: "size-10",
 		md: "size-14",
-		lg: "size-32"
+		lg: "size-24 sm:size-32"
 	};
 </script>
 

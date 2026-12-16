@@ -110,12 +110,16 @@
 			></div>
 		</div>
 
-		<div class="relative -mt-16 flex items-end gap-3 px-4 sm:gap-4 sm:px-10">
+		<!-- Avatar on the left; the name, then the badges, line up with its bottom edge. On phones the
+		     badges get their own full-width row under the avatar, where they have room. -->
+		<div
+			class="relative -mt-16 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-x-3 px-4 sm:grid-rows-[1fr_auto] sm:gap-x-4 sm:px-10"
+		>
 			<a
 				href={`https://osu.ppy.sh/users/${player.osu_id}`}
 				target="_blank"
 				data-morph="avatar"
-				class="shrink-0"
+				class="sm:row-span-2"
 			>
 				<Avatar
 					osuId={player.osu_id}
@@ -125,7 +129,7 @@
 			</a>
 			<!-- Name on the left, the view count on the right; stacked on phones so the name keeps room. -->
 			<div
-				class="flex min-w-0 flex-1 items-center justify-between gap-2 pb-1 max-sm:flex-col max-sm:items-start max-sm:gap-0"
+				class="flex min-w-0 items-center justify-between gap-2 pb-1 max-sm:flex-col max-sm:items-start max-sm:gap-0"
 			>
 				<div class="flex max-w-full min-w-0 items-center gap-2">
 					<h1 data-morph="name" class="truncate text-page-title">{player.name}</h1>
@@ -158,22 +162,21 @@
 					</p>
 				{/if}
 			</div>
+			{#if data.staff || badges.length > 0}
+				<!-- What the player is or did for the site; each one opens to say what it means. -->
+				<ul
+					class="flex flex-wrap gap-2 pb-1 max-sm:col-span-2 max-sm:pt-3 sm:pt-1"
+					aria-label={t("public.profile.badges")}
+				>
+					{#if data.staff}
+						<li><PlayerBadge badge={{ staff: data.staff }} /></li>
+					{/if}
+					{#each badges as badge (badge.id)}
+						<li><PlayerBadge {badge} /></li>
+					{/each}
+				</ul>
+			{/if}
 		</div>
-		{#if data.staff || badges.length > 0}
-			<!-- What the player is or did for the site; each one opens to say what it means. Lined up
-			     with the name from sm up (avatar 8rem + the row's gap), under it on phones. -->
-			<ul
-				class="flex flex-wrap gap-2 px-4 pt-3 sm:pr-10 sm:pl-[calc(2.5rem+8rem+1rem)]"
-				aria-label={t("public.profile.badges")}
-			>
-				{#if data.staff}
-					<li><PlayerBadge badge={{ staff: data.staff }} /></li>
-				{/if}
-				{#each badges as badge (badge.id)}
-					<li><PlayerBadge {badge} /></li>
-				{/each}
-			</ul>
-		{/if}
 	</header>
 
 	<div class="mt-4 flex w-full max-w-6xl flex-wrap items-start gap-7 px-2 max-sm:px-4">
