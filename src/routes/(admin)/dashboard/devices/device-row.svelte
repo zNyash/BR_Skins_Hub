@@ -5,7 +5,7 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { ListRow } from "@brskins/ui/list-row";
 	import { Badge } from "@brskins/ui/primitives/badge";
-	import { formatArea } from "../derive";
+	import { formatArea } from "../format";
 
 	let { device, href, current }: { device: Device; href: string; current: boolean } = $props();
 

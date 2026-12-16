@@ -3,7 +3,8 @@
 	import type { Doc } from "$convex/_generated/dataModel";
 	import Avatar from "$comp/avatar.svelte";
 	import { ListRow } from "@brskins/ui/list-row";
-	import { setupFilled, timeAgo } from "../derive";
+	import { setupFilled } from "../lists";
+	import { timeAgo } from "../format";
 
 	let {
 		player,

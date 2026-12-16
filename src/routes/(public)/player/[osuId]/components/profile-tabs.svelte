@@ -19,14 +19,7 @@
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { rememberEditMode } from "../edit-mode";
-	import {
-		hasDescription,
-		pickTab,
-		resolveTabs,
-		visibleTabs,
-		withSettings,
-		type ProfileTab
-	} from "../profile-tabs";
+	import { hasDescription, profileTabs, resolveTabs, type ProfileTab } from "../profile-tabs";
 	import AboutPanel from "./about-panel.svelte";
 	import ProfileSkinCard from "./profile-skin-card.svelte";
 	import { canDragSkins } from "../skin-drag";
@@ -91,19 +84,21 @@
 	const ownerEditing = $derived(isOwner && editing);
 	const editorEditing = $derived(canEdit && editing);
 	// While editing, editors (owner or admin) always see Setup, so they can fill it in.
-	const visible = $derived(
-		visibleTabs(
+	const tabs = $derived(
+		profileTabs({
 			order,
-			{
+			content: {
 				skins: true,
 				about: hasDescription(player.description),
 				setup: editorEditing || hasSetup(player.setup)
 			},
-			ownerEditing
-		)
+			isOwner,
+			showAll: ownerEditing
+		})
 	);
+	const visible = $derived(tabs.visible);
 
-	const tabOf = (url: URL) => pickTab(url.searchParams.get("tab"), withSettings(visible, isOwner));
+	const tabOf = (url: URL) => tabs.pick(url.searchParams.get("tab"));
 	const active = $derived(tabOf(page.url));
 	useTabs(tabOf);
 	const hiddenCount = $derived(player.skins.filter((s) => s.hidden).length);

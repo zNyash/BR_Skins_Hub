@@ -19,25 +19,31 @@ export function resolveTabs(stored?: readonly string[] | null): ProfileTab[] {
 	return [...order];
 }
 
-export function visibleTabs(
-	order: readonly ProfileTab[],
-	content: TabContent,
-	isOwner: boolean
-): ProfileTab[] {
-	return isOwner ? [...order] : order.filter((tab) => content[tab]);
-}
-
 export function hasDescription(description?: string | null): boolean {
 	return Boolean(description?.trim());
 }
 
-export function pickTab(requested: string | null, visible: readonly TabId[]): TabId {
-	return requested !== null && (visible as string[]).includes(requested)
-		? (requested as TabId)
-		: visible[0];
-}
-
-/** Settings is the owner's own tab: always last, never part of the stored order. */
-export function withSettings(visible: readonly ProfileTab[], isOwner: boolean): TabId[] {
-	return isOwner ? [...visible, "settings"] : [...visible];
+/**
+ * The tabs a profile shows and which one a `?tab=` opens. Visitors only see tabs with content;
+ * `showAll` (the owner editing) shows every tab. Settings is the owner's own tab: always last,
+ * never part of the stored order. An unknown or hidden request falls back to the first tab.
+ */
+export function profileTabs({
+	order,
+	content,
+	isOwner,
+	showAll
+}: {
+	order: readonly ProfileTab[];
+	content: TabContent;
+	isOwner: boolean;
+	showAll: boolean;
+}) {
+	const visible = showAll ? [...order] : order.filter((tab) => content[tab]);
+	const all: TabId[] = isOwner ? [...visible, "settings"] : visible;
+	return {
+		visible,
+		pick: (requested: string | null): TabId =>
+			requested !== null && (all as string[]).includes(requested) ? (requested as TabId) : all[0]
+	};
 }

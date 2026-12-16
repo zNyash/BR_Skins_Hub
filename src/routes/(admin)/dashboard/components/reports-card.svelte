@@ -8,7 +8,7 @@
 	import { REPORT_LABELS } from "$lib/reports";
 	import { Card } from "@brskins/ui/card";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { timeAgo } from "../derive";
+	import { timeAgo } from "../format";
 	import EmptyState from "./empty-state.svelte";
 
 	type Report = FunctionReturnType<typeof api.reports.mine>[number];

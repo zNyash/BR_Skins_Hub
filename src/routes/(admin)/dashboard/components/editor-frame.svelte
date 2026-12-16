@@ -6,7 +6,7 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Tabs from "@brskins/ui/primitives/tabs";
 	import { openTab, useTabs } from "$lib/page-url.svelte";
-	import { parseTab, type EditorTab } from "../derive";
+	import { parseTab, type EditorTab } from "../editor-tab";
 
 	let {
 		title,
