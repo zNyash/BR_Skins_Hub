@@ -17,3 +17,29 @@ export function resolveImageUrls(items: readonly ImageItem[], uploadedUrls: read
 export function revokePreviews(items: readonly (ImageItem | null)[]) {
 	for (const item of items) if (item?.kind === "file") URL.revokeObjectURL(item.preview);
 }
+
+/** Sends files somewhere and returns their urls in order, or undefined when the upload fails. */
+export type Uploader = (
+	files: File[],
+	onProgress: (percent: number) => void
+) => Promise<string[] | undefined>;
+
+/**
+ * Uploads the pending files and turns them into ordinary url items in place (freeing their
+ * previews), so saving again doesn't upload them twice. Returns every url, in order.
+ */
+export async function uploadPending(
+	items: ImageItem[],
+	upload: Uploader,
+	{ onProgress, failed }: { onProgress: (percent: number) => void; failed: string }
+): Promise<string[]> {
+	const files = items.flatMap((item) => (item.kind === "file" ? [item.file] : []));
+	if (files.length === 0) return resolveImageUrls(items, []);
+	onProgress(0);
+	const uploaded = await upload(files, onProgress);
+	if (!uploaded) throw new Error(failed);
+	const urls = resolveImageUrls(items, uploaded);
+	revokePreviews(items);
+	items.splice(0, items.length, ...urls.map((url): ImageItem => ({ id: url, kind: "url", url })));
+	return urls;
+}
