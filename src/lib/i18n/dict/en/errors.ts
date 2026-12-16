@@ -66,6 +66,10 @@ export default {
 		text: "The reason can be at most 300 characters.",
 		note: "Error toast when a moderator declines a skin request with a reason over 300 characters."
 	},
+	"errors.request.bad_image": {
+		text: "One of the screenshots wasn't uploaded by you.",
+		note: "Error toast when a skin request carries a screenshot URL the sender didn't upload."
+	},
 	"errors.request.not_found": {
 		text: "This request is gone.",
 		note: "Error toast when a skin request was already handled or cancelled."

@@ -32,7 +32,9 @@ export const POST: RequestHandler = async (event) => {
 		return Response.json({ skin_id }, { status: 201 });
 	} catch (e) {
 		// The reviewer's .osk is already on Drive; a lost race or a refused request must not orphan it.
-		await trashDriveFile(body.download_url, await skinLinks());
+		await skinLinks()
+			.then((links) => trashDriveFile(body.download_url, links))
+			.catch((cleanupError) => console.error("[skin-requests] failed to trash .osk", cleanupError));
 		throw e;
 	}
 };

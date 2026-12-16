@@ -50,14 +50,26 @@ describe("POST /api/me/skin-requests", () => {
 		expect(deleteUploadThingImages).not.toHaveBeenCalled();
 	});
 
-	it("deletes every uploaded image and keeps the status when the mutation fails", async () => {
-		mutateAsServer.mockImplementation(async () => error(409, "too many"));
+	it("deletes only what discardUploads returns and keeps the status when the mutation fails", async () => {
+		mutateAsServer.mockImplementation(async (_fn, args) => {
+			if (args && "urls" in (args as object)) return ["https://u/a"];
+			return error(409, "too many");
+		});
 		await expect(POST(post(body))).rejects.toMatchObject({ status: 409 });
-		expect(deleteUploadThingImages).toHaveBeenCalledWith([
-			"https://u/a",
-			"https://u/b",
-			"https://u/c"
-		]);
+		expect(mutateAsServer).toHaveBeenCalledWith(expect.anything(), {
+			actor_osu_id: 7,
+			urls: ["https://u/a", "https://u/b", "https://u/c"]
+		});
+		expect(deleteUploadThingImages).toHaveBeenCalledWith(["https://u/a"]);
+	});
+
+	it("still rethrows the original error when the cleanup fails", async () => {
+		mutateAsServer.mockImplementation(async (_fn, args) => {
+			if (args && "urls" in (args as object)) throw new Error("boom");
+			return error(409, "too many");
+		});
+		await expect(POST(post(body))).rejects.toMatchObject({ status: 409 });
+		expect(deleteUploadThingImages).not.toHaveBeenCalled();
 	});
 });
 

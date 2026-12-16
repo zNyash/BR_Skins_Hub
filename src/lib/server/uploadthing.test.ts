@@ -21,7 +21,7 @@ describe("allowProfile", () => {
 	it("passes for a user with a player profile", async () => {
 		session.readSessionFromRequest.mockResolvedValue({ osu_id: 7 });
 		convex.queryAsServer.mockResolvedValue({ osu_id: 7, player_id: "p1" });
-		await expect(allowProfile({ req })).resolves.toEqual({});
+		await expect(allowProfile({ req })).resolves.toEqual({ osu_id: 7 });
 		expect(convex.queryAsServer).toHaveBeenCalledWith("getUser", { osu_id: 7 });
 	});
 

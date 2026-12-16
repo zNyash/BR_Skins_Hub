@@ -23,11 +23,51 @@ export const create = serverMutation({
 			.withIndex("by_player", (q) => q.eq("player_id", player._id))
 			.collect();
 		if (pending.length >= MAX_PENDING) fail(409, "errors.request.limit");
+
+		// Every screenshot must be one this player uploaded and hasn't used yet.
+		const claimed = [];
+		for (const url of imageUrls(fields.images)) {
+			const row = await uploadRow(ctx, url, actor_osu_id);
+			if (!row) fail(400, "errors.request.bad_image");
+			claimed.push(row._id);
+		}
+		for (const id of claimed) await ctx.db.delete(id);
 		return await ctx.db.insert("skinRequests", {
 			...fields,
 			player_id: player._id,
 			created_at: Date.now()
 		});
+	}
+});
+
+async function uploadRow(ctx: MutationCtx, url: string, osuId: number) {
+	const rows = await ctx.db
+		.query("requestUploads")
+		.withIndex("by_url", (q) => q.eq("url", url))
+		.collect();
+	return rows.find((row) => row.osu_id === osuId) ?? null;
+}
+
+/** Called by the upload route when a player's screenshot finishes uploading. */
+export const recordUpload = serverMutation({
+	args: { osu_id: v.number(), url: v.string() },
+	handler: async (ctx, { osu_id, url }) => {
+		await ctx.db.insert("requestUploads", { osu_id, url, created_at: Date.now() });
+	}
+});
+
+/** Forgets the player's unclaimed uploads among `urls` and returns exactly those, safe to delete. */
+export const discardUploads = serverMutation({
+	args: { actor_osu_id: v.number(), urls: v.array(v.string()) },
+	handler: async (ctx, { actor_osu_id, urls }) => {
+		const discarded: string[] = [];
+		for (const url of new Set(urls)) {
+			const row = await uploadRow(ctx, url, actor_osu_id);
+			if (!row) continue;
+			await ctx.db.delete(row._id);
+			discarded.push(url);
+		}
+		return discarded;
 	}
 });
 

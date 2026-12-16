@@ -7,7 +7,9 @@ import { deleteUploadThingImages } from "$lib/server/uploadthing";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 
-const DeclineBody = v.object({ reason: v.optional(v.pipe(v.string(), v.maxLength(MAX_REASON))) });
+const DeclineBody = v.object({
+	reason: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(MAX_REASON)))
+});
 
 export const POST: RequestHandler = async (event) => {
 	const staff = requirePermission(event, "requests.handle");

@@ -53,35 +53,65 @@ const request = (actor: number, n = 0) => ({
 	images: images(n)
 });
 
+type T = Awaited<ReturnType<typeof setup>>["t"];
+const upload = (t: T, osu_id: number, url: string) =>
+	t.mutation(api.skinRequests.recordUpload, { secret, osu_id, url });
+/** Records the player's uploads for request n, then sends it. */
+async function make(t: T, actor: number, n = 0) {
+	for (const url of Object.values(images(n))) await upload(t, actor, url);
+	return t.mutation(api.skinRequests.create, request(actor, n));
+}
+
 describe("create", () => {
+	it("refuses a url with no upload row", async () => {
+		const { t } = await setup();
+		await expect(t.mutation(api.skinRequests.create, request(SELF))).rejects.toEqual(
+			expect.objectContaining({ data: expect.objectContaining({ status: 400 }) })
+		);
+	});
+
+	it("refuses a url uploaded by someone else", async () => {
+		const { t } = await setup();
+		for (const url of Object.values(images(0))) await upload(t, STRANGER, url);
+		await expect(t.mutation(api.skinRequests.create, request(SELF))).rejects.toEqual(
+			expect.objectContaining({ data: expect.objectContaining({ status: 400 }) })
+		);
+	});
+
+	it("claims the upload rows", async () => {
+		const { t } = await setup();
+		await make(t, SELF);
+		expect(await t.run((ctx) => ctx.db.query("requestUploads").collect())).toEqual([]);
+	});
+
 	it("stores the request with the player id", async () => {
 		const { t, playerId } = await setup();
-		const id = await t.mutation(api.skinRequests.create, request(SELF));
+		const id = await make(t, SELF);
 		const row = await t.run((ctx) => ctx.db.get(id));
 		expect(row).toMatchObject({ player_id: playerId, name: "Skin 0" });
 	});
 
 	it("rejects a player without a profile", async () => {
 		const { t } = await setup();
-		await expect(t.mutation(api.skinRequests.create, request(STRANGER))).rejects.toEqual(forbidden);
+		await expect(make(t, STRANGER)).rejects.toEqual(forbidden);
 	});
 
 	it("rejects a soft-deleted player", async () => {
 		const { t } = await setup();
-		await expect(t.mutation(api.skinRequests.create, request(GONE))).rejects.toEqual(forbidden);
+		await expect(make(t, GONE)).rejects.toEqual(forbidden);
 	});
 
 	it("rejects the 4th pending request", async () => {
 		const { t } = await setup();
-		for (const n of [1, 2, 3]) await t.mutation(api.skinRequests.create, request(SELF, n));
-		await expect(t.mutation(api.skinRequests.create, request(SELF, 4))).rejects.toEqual(conflict);
+		for (const n of [1, 2, 3]) await make(t, SELF, n);
+		await expect(make(t, SELF, 4)).rejects.toEqual(conflict);
 	});
 });
 
 describe("cancel", () => {
 	it("deletes the row and returns every image url", async () => {
 		const { t } = await setup();
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		const urls = await t.mutation(api.skinRequests.cancel, {
 			secret,
 			actor_osu_id: SELF,
@@ -94,7 +124,7 @@ describe("cancel", () => {
 	it("is 404 for another player's request", async () => {
 		const { t } = await setup();
 		await t.run((ctx) => ctx.db.insert("players", { name: "other", osu_id: STRANGER }));
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		await expect(
 			t.mutation(api.skinRequests.cancel, { secret, actor_osu_id: STRANGER, id })
 		).rejects.toEqual(notFound);
@@ -108,10 +138,10 @@ describe("mine", () => {
 		await t.run((ctx) => ctx.db.insert("players", { name: "other", osu_id: STRANGER }));
 		vi.useFakeTimers();
 		vi.setSystemTime(1000);
-		const first = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const first = await make(t, SELF, 1);
 		vi.setSystemTime(2000);
-		const second = await t.mutation(api.skinRequests.create, request(SELF, 2));
-		await t.mutation(api.skinRequests.create, request(STRANGER, 3));
+		const second = await make(t, SELF, 2);
+		await make(t, STRANGER, 3);
 		vi.useRealTimers();
 		const rows = await t.query(api.skinRequests.mine, { secret, actor_osu_id: SELF });
 		expect(rows.map((r) => r._id)).toEqual([second, first]);
@@ -152,7 +182,7 @@ describe("approve", () => {
 		await t.run((ctx) =>
 			ctx.db.insert("playerSkins", { player_id: playerId, skin_id: existing, position: 4 })
 		);
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		const [g1, ss, m] = [images(1).gameplay_1, images(1).song_select, images(1).mods];
 		const res = await t.mutation(api.skinRequests.approve, approveArgs(id, [g1, ss]));
 		expect(res.unused_images).toEqual([m]);
@@ -191,7 +221,7 @@ describe("approve", () => {
 
 	it("approving twice gives 404 and one skin", async () => {
 		const { t } = await withMod();
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		await t.mutation(api.skinRequests.approve, approveArgs(id, []));
 		await expect(t.mutation(api.skinRequests.approve, approveArgs(id, []))).rejects.toEqual(
 			notFound
@@ -201,7 +231,7 @@ describe("approve", () => {
 
 	it("approving after the requester was soft-deleted gives 404 and keeps the request", async () => {
 		const { t, playerId } = await withMod();
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		await t.run((ctx) => ctx.db.patch(playerId, { deleted_at: Date.now(), deleted_by: OWNER }));
 		await expect(t.mutation(api.skinRequests.approve, approveArgs(id, []))).rejects.toEqual(
 			notFound
@@ -212,7 +242,7 @@ describe("approve", () => {
 
 	it("approving with no kept images", async () => {
 		const { t } = await withMod();
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		const res = await t.mutation(api.skinRequests.approve, approveArgs(id, []));
 		const skin = await t.run((ctx) => ctx.db.get(res.skin_id));
 		expect(skin?.preview_images).toEqual([]);
@@ -221,7 +251,7 @@ describe("approve", () => {
 
 	it("a player can't approve", async () => {
 		const { t } = await setup();
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		await expect(
 			t.mutation(api.skinRequests.approve, { ...approveArgs(id, []), actor_osu_id: SELF })
 		).rejects.toEqual(forbidden);
@@ -231,7 +261,7 @@ describe("approve", () => {
 describe("decline", () => {
 	it("with a reason", async () => {
 		const { t } = await withMod();
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		const urls = await t.mutation(api.skinRequests.decline, {
 			...staff,
 			id,
@@ -247,7 +277,7 @@ describe("decline", () => {
 
 	it("rejects a 301-character reason", async () => {
 		const { t } = await withMod();
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		await expect(
 			t.mutation(api.skinRequests.decline, { ...staff, id, reason: "a".repeat(301) })
 		).rejects.toEqual(badRequest);
@@ -256,7 +286,7 @@ describe("decline", () => {
 
 	it("a blank reason leaves no reason field", async () => {
 		const { t } = await withMod();
-		const id = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const id = await make(t, SELF, 1);
 		await t.mutation(api.skinRequests.decline, { ...staff, id, reason: "   " });
 		const [row] = await t.run((ctx) => ctx.db.query("inbox").collect());
 		expect(row).not.toHaveProperty("reason");
@@ -271,15 +301,31 @@ describe("pending", () => {
 		);
 		vi.useFakeTimers();
 		vi.setSystemTime(1000);
-		const first = await t.mutation(api.skinRequests.create, request(SELF, 1));
+		const first = await make(t, SELF, 1);
 		vi.setSystemTime(2000);
-		await t.mutation(api.skinRequests.create, request(STRANGER, 2));
+		await make(t, STRANGER, 2);
 		vi.setSystemTime(3000);
-		const third = await t.mutation(api.skinRequests.create, request(SELF, 3));
+		const third = await make(t, SELF, 3);
 		vi.useRealTimers();
 		await t.run((ctx) => ctx.db.patch(otherId, { deleted_at: Date.now(), deleted_by: OWNER }));
 		const rows = await t.query(api.skinRequests.pending, staff);
 		expect(rows.map((r) => r._id)).toEqual([first, third]);
 		expect(rows[0].player).toEqual({ _id: playerId, name: "self", osu_id: SELF });
+	});
+});
+
+describe("discardUploads", () => {
+	it("returns only the actor's unclaimed urls and forgets them", async () => {
+		const { t } = await setup();
+		await upload(t, SELF, "https://u.test/mine");
+		await upload(t, STRANGER, "https://u.test/theirs");
+		const out = await t.mutation(api.skinRequests.discardUploads, {
+			secret,
+			actor_osu_id: SELF,
+			urls: ["https://u.test/mine", "https://u.test/theirs", "https://u.test/unknown"]
+		});
+		expect(out).toEqual(["https://u.test/mine"]);
+		const left = await t.run((ctx) => ctx.db.query("requestUploads").collect());
+		expect(left.map((r) => r.url)).toEqual(["https://u.test/theirs"]);
 	});
 });

@@ -205,6 +205,14 @@ export default defineSchema({
 		created_at: v.number()
 	}).index("by_player", ["player_id"]),
 
+	// Screenshots a player uploaded and has not attached to a request yet: only these may be
+	// stored on a request or deleted when a send fails.
+	requestUploads: defineTable({
+		url: v.string(),
+		osu_id: v.number(),
+		created_at: v.number()
+	}).index("by_url", ["url"]),
+
 	inbox: defineTable({
 		osu_id: v.number(), // the recipient
 		kind: v.union(v.literal("skin_request_approved"), v.literal("skin_request_declined")),

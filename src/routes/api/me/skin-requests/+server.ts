@@ -27,7 +27,16 @@ export const POST: RequestHandler = async (event) => {
 		return Response.json({ id }, { status: 201 });
 	} catch (e) {
 		// The screenshots were uploaded before the request; a refused one must not leave them behind.
-		await deleteUploadThingImages(imageUrls(body.images));
+		// Only the sender's own unclaimed uploads are deleted, whatever URLs the body named.
+		try {
+			const own = await mutateAsServer(api.skinRequests.discardUploads, {
+				actor_osu_id: user.osu_id,
+				urls: imageUrls(body.images)
+			});
+			await deleteUploadThingImages(own);
+		} catch (cleanupError) {
+			console.error("[skin-requests] failed to clean up uploads", cleanupError);
+		}
 		throw e;
 	}
 };

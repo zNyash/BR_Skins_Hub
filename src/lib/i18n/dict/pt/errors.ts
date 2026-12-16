@@ -20,6 +20,7 @@ export default {
 	"errors.access.own_requests": "Você precisa de um perfil pra pedir skins",
 	"errors.request.limit": "Você já tem 3 pedidos esperando.",
 	"errors.request.reason_too_long": "O motivo pode ter no máximo 300 caracteres.",
+	"errors.request.bad_image": "Uma das capturas não foi enviada por você.",
 	"errors.request.not_found": "Esse pedido não existe mais.",
 
 	// --- Players and skins ---

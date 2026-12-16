@@ -48,6 +48,12 @@ describe("POST /api/skin-requests/[id]/approve", () => {
 		expect(trashDriveFile).toHaveBeenCalledWith(approveBody.download_url, ["link"]);
 	});
 
+	it("rethrows the original error when the cleanup itself fails", async () => {
+		mutateAsServer.mockImplementation(async () => error(404, "gone"));
+		queryAsServer.mockRejectedValueOnce(new Error("convex down"));
+		await expect(approve(event(approveBody))).rejects.toMatchObject({ status: 404 });
+	});
+
 	it("deletes the unused images and returns the skin id", async () => {
 		mutateAsServer.mockResolvedValue({ skin_id: "s1", unused_images: ["https://u/z"] });
 		const res = await approve(event({ ...approveBody, actor_osu_id: 999 }));
