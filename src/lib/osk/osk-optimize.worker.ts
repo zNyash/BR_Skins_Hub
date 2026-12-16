@@ -1,8 +1,6 @@
 import { unzipSync, zipSync } from "fflate";
-import optimisePng from "@jsquash/oxipng/optimise";
-import decodePng from "@jsquash/png/decode";
-import encodePng from "@jsquash/png/encode";
-import { downscaleHalf, isGrayscalePng, isJunk, missingSdFiles } from "./osk-optimize";
+import { isJunk, missingSdFiles, poolSize, runPool } from "./osk-optimize";
+import { runPngJob, type PngJob } from "./png-jobs";
 import type { OskStatus } from "./drive-upload";
 import type { TKey } from "$lib/i18n/dict";
 
@@ -24,28 +22,41 @@ const counted = (label: TKey, done: number, total: number) =>
 		status: { label, params: { done, total }, percent: Math.round((done / total) * 100) }
 	});
 
-async function shrinkPng(bytes: Uint8Array): Promise<Uint8Array> {
-	try {
-		const out = new Uint8Array(await optimisePng(bytes.slice().buffer));
-		return out.length < bytes.length && !isGrayscalePng(out) ? out : bytes;
-	} catch {
-		return bytes;
-	}
-}
+type Lane = (job: PngJob) => Promise<Uint8Array | null>;
 
-async function makeSd(hd: Uint8Array): Promise<Uint8Array | null> {
-	try {
-		const image = await decodePng(hd.slice().buffer);
-		const small = downscaleHalf(image);
-		const pixels = new ImageData(small.data, small.width, small.height);
-		const out = new Uint8Array(await optimisePng(pixels));
-		return isGrayscalePng(out) ? new Uint8Array(await encodePng(pixels)) : out;
-	} catch {
-		return null;
-	}
+/**
+ * One lane per PNG worker, so the images are optimized on every core at once. A browser that
+ * can't start a worker from a worker gets a single lane that runs the jobs right here, and so
+ * does a lane whose worker fails to load.
+ */
+function startLanes(count: number): { lanes: Lane[]; stop: () => void } {
+	if (typeof Worker === "undefined") return { lanes: [runPngJob], stop: () => {} };
+	const workers = Array.from(
+		{ length: count },
+		() => new Worker(new URL("./png.worker.ts", import.meta.url), { type: "module" })
+	);
+	const lanes = workers.map((worker): Lane => {
+		let broken = false;
+		return (job) => {
+			if (broken) return runPngJob(job);
+			return new Promise((resolve) => {
+				worker.onmessage = ({ data }: MessageEvent<Uint8Array | null>) => resolve(data);
+				worker.onerror = (e) => {
+					e.preventDefault();
+					broken = true;
+					resolve(runPngJob(job));
+				};
+				// A copy to transfer: unzipped files can be views into one shared buffer.
+				const bytes = job.bytes.slice();
+				worker.postMessage({ kind: job.kind, bytes }, [bytes.buffer]);
+			});
+		};
+	});
+	return { lanes, stop: () => workers.forEach((worker) => worker.terminate()) };
 }
 
 self.onmessage = async (event: MessageEvent<File>) => {
+	let stop = () => {};
 	try {
 		status("dashboard.upload.unzipping");
 		const all = unzipSync(new Uint8Array(await event.data.arrayBuffer()));
@@ -57,21 +68,41 @@ self.onmessage = async (event: MessageEvent<File>) => {
 
 		const pngs = [...files.keys()].filter((path) => /\.png$/i.test(path));
 		const missing = missingSdFiles([...files.keys()]);
+		const pool = startLanes(poolSize(navigator.hardwareConcurrency, pngs.length));
+		stop = pool.stop;
 
-		// SDs first, from the untouched HD bytes.
-		let sdAdded = 0;
-		for (const [i, { hd, sd }] of missing.entries()) {
-			counted("dashboard.upload.making_sd", i, missing.length);
-			const bytes = await makeSd(files.get(hd)!);
-			if (bytes) {
-				files.set(sd, bytes);
-				sdAdded++;
-			}
-		}
-		for (const [i, path] of pngs.entries()) {
-			counted("dashboard.upload.compressing", i, pngs.length);
-			files.set(path, await shrinkPng(files.get(path)!));
-		}
+		// One queue, so no core waits for a phase to end: the SDs go first because they read the
+		// untouched HD bytes, then the compressing. Biggest first inside each, so a big image
+		// doesn't run alone at the end.
+		const biggestFirst = (a: PngJob, b: PngJob) => b.bytes.length - a.bytes.length;
+		const sdJobs = missing
+			.map(({ hd, sd }) => ({ kind: "sd" as const, path: sd, bytes: files.get(hd)! }))
+			.sort(biggestFirst);
+		const shrinkJobs = pngs
+			.map((path) => ({ kind: "shrink" as const, path, bytes: files.get(path)! }))
+			.sort(biggestFirst);
+
+		const jobs = [...sdJobs, ...shrinkJobs];
+		let [sdDone, shrinkDone, sdAdded] = [0, 0, 0];
+		const progress = () =>
+			sdDone < sdJobs.length
+				? counted("dashboard.upload.making_sd", sdDone, sdJobs.length)
+				: counted("dashboard.upload.compressing", shrinkDone, shrinkJobs.length);
+		if (jobs.length) progress();
+		const results = await runPool(jobs, pool.lanes.length, async (job, lane) => {
+			const out = await pool.lanes[lane](job);
+			if (job.kind === "sd") sdDone++;
+			else shrinkDone++;
+			progress();
+			return out;
+		});
+		jobs.forEach((job, i) => {
+			if (!results[i]) return;
+			files.set(job.path, results[i]);
+			if (job.kind === "sd") sdAdded++;
+		});
+		// Frees the workers' memory before zipping.
+		stop();
 
 		status("dashboard.upload.packaging");
 		// Max deflate for everything: even PNGs often shrink further, and it's never much bigger.
@@ -79,5 +110,7 @@ self.onmessage = async (event: MessageEvent<File>) => {
 		post({ type: "done", bytes: zipped, sdAdded }, [zipped.buffer]);
 	} catch (e) {
 		post({ type: "error", message: (e as Error).message });
+	} finally {
+		stop();
 	}
 };

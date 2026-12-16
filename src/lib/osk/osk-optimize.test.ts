@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { downscaleHalf, isGrayscalePng, isJunk, missingSdFiles, sdPathFor } from "./osk-optimize";
+import {
+	downscaleHalf,
+	isGrayscalePng,
+	isJunk,
+	missingSdFiles,
+	poolSize,
+	runPool,
+	sdPathFor
+} from "./osk-optimize";
 
 describe("isJunk", () => {
 	it("flags OS metadata", () => {
@@ -110,5 +118,51 @@ describe("isGrayscalePng", () => {
 		expect(isGrayscalePng(withColorType(2))).toBe(false);
 		expect(isGrayscalePng(withColorType(3))).toBe(false);
 		expect(isGrayscalePng(withColorType(6))).toBe(false);
+	});
+});
+
+describe("poolSize", () => {
+	it("uses every core up to 8", () => {
+		expect(poolSize(4, 100)).toBe(4);
+		expect(poolSize(16, 100)).toBe(8);
+	});
+
+	it("never starts more workers than jobs, and at least one", () => {
+		expect(poolSize(8, 3)).toBe(3);
+		expect(poolSize(8, 0)).toBe(1);
+	});
+
+	it("assumes 2 cores when the browser doesn't say", () => {
+		expect(poolSize(undefined, 100)).toBe(2);
+	});
+});
+
+describe("runPool", () => {
+	const tick = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+	it("keeps the items' order whatever finishes first", async () => {
+		const out = await runPool([30, 10, 20], 3, async (ms) => {
+			await tick(ms);
+			return ms * 2;
+		});
+		expect(out).toEqual([60, 20, 40]);
+	});
+
+	it("runs at most `lanes` items at once, and every lane is used", async () => {
+		let running = 0;
+		let peak = 0;
+		const lanes = new Set<number>();
+		await runPool([1, 2, 3, 4, 5, 6, 7], 3, async (_, lane) => {
+			lanes.add(lane);
+			peak = Math.max(peak, ++running);
+			await tick(5);
+			running--;
+		});
+		expect(peak).toBe(3);
+		expect([...lanes].sort()).toEqual([0, 1, 2]);
+	});
+
+	it("handles no items", async () => {
+		expect(await runPool([], 4, async () => 1)).toEqual([]);
 	});
 });
