@@ -75,10 +75,9 @@ export default {
 	"public.search.all": "Tudo",
 	"public.search.heading_sort": "Ordenar por",
 	"public.search.heading_filters": "Filtros",
-	"public.search.keys":
-		"Tab completa a busca · Enter pesquisa · -key:value ou !key:value exclui · Esc fecha",
+	"public.search.keys": "Tab completa a busca · Enter pesquisa · !key:value exclui · Esc fecha",
 	"public.search.keys_with_open":
-		"Tab completa a busca · Enter pesquisa · {open} abre o primeiro · -key:value ou !key:value exclui · Esc fecha",
+		"Tab completa a busca · Enter pesquisa · {open} abre o primeiro · !key:value exclui · Esc fecha",
 	"public.search.sort_description": "Ordena a lista",
 	"public.search.number_hint": "Um número",
 	"public.search.date_hint": "Uma data: ano, mês ou dia",

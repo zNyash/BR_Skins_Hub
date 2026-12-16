@@ -30,11 +30,15 @@ export type Token =
 /** What a filter card says about a field. */
 export type CardInfo = { description: Text; example: string };
 
-export type HasKind<T> = { value: string; label: Text; test: (item: T) => boolean };
+export type HasKind<T, C = void> = {
+	value: string;
+	label: Text;
+	test: (item: T, ctx: C) => boolean;
+};
 
 /** One `has:` value, e.g. `setup` (with kinds `setup:mouse`) or `players` (with a count). */
-export type HasThing<T> = HasKind<T> & {
-	kinds?: readonly HasKind<T>[];
+export type HasThing<T, C = void> = HasKind<T, C> & {
+	kinds?: readonly HasKind<T, C>[];
 	/** Enables `has:thing(n)`: at least n. */
 	count?: (item: T) => number;
 };
@@ -48,7 +52,7 @@ export type Field<T, C = void> = CardInfo &
 				kind: "enum";
 				values: readonly { value: string; label: Text; test: (item: T, ctx: C) => boolean }[];
 		  }
-		| { key: string; kind: "has"; things: readonly HasThing<T>[] }
+		| { key: string; kind: "has"; things: readonly HasThing<T, C>[] }
 	);
 
 export type Sort<T> = {

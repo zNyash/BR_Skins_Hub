@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { applyQuery } from "./apply";
 import { parseQuery } from "./parse";
 import type { ListConfig } from "./types";
@@ -55,7 +55,8 @@ const config: ListConfig<Item, Ctx> = {
 					label: k("Players"),
 					test: (i) => i.players > 0,
 					count: (i) => i.players
-				}
+				},
+				{ value: "secret", label: k("Secret"), test: (i, c) => c.hidden.has(i.name) }
 			],
 			...card
 		}
@@ -173,5 +174,41 @@ describe("applyQuery free text and sort", () => {
 		const items = [make("b"), make("a")];
 		names("", items);
 		expect(items.map((i) => i.name)).toEqual(["b", "a"]);
+	});
+});
+
+describe("relative dates", () => {
+	const DAY = 86_400_000;
+	const now = day(12, 16);
+	afterEach(() => vi.useRealTimers());
+	const items = [
+		make("old", { updated: now - 40 * DAY }),
+		make("new", { updated: now - 2 * DAY }),
+		make("never", { updated: -Infinity })
+	];
+	const at = (text: string) => {
+		vi.useFakeTimers();
+		vi.setSystemTime(now);
+		return names(text, items);
+	};
+
+	it("before(30d) keeps what is older than 30 days, never-set included", () => {
+		expect(at("updated:before(30d)")).toEqual(["never", "old"]);
+	});
+
+	it("after(30d) and 30d keep the last 30 days", () => {
+		expect(at("updated:after(30d)")).toEqual(["new"]);
+		expect(at("updated:30d")).toEqual(["new"]);
+	});
+
+	it("reads weeks", () => {
+		expect(at("updated:after(1w)")).toEqual(["new"]);
+	});
+});
+
+describe("has: with context", () => {
+	it("passes the list context to the thing's test", () => {
+		expect(names("has:secret", [make("a"), make("b")])).toEqual(["b"]);
+		expect(names("!has:secret", [make("a"), make("b")])).toEqual(["a"]);
 	});
 });

@@ -106,7 +106,7 @@ describe("SearchToolbar", () => {
 		render(Harness, { total: 3 });
 		await page.getByPlaceholder("Search items").click();
 		await expect.element(page.getByText(/Enter open first/)).toBeInTheDocument();
-		await expect.element(page.getByText(/-key:value or !key:value excludes/)).toBeInTheDocument();
+		await expect.element(page.getByText(/!key:value excludes/)).toBeInTheDocument();
 	});
 
 	it("leaves the open key hint out for a list without links", async () => {
