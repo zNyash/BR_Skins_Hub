@@ -30,7 +30,7 @@ Two annoyances on the dashboard:
 ### Delete dialog (`dashboard/dialogs/delete-dialog.svelte`)
 
 - No input. Delete is active right away; keeps its spinner while working and the toast-on-error behaviour.
-- Text per kind: "Delete **{name}**? The owner can restore it from Deleted." (en and pt). The `confirm_name` key goes away.
+- Text per kind: "Delete **{name}**?" (en and pt). The `confirm_name` key goes away.
 
 ### Chips
 
