@@ -28,10 +28,12 @@
 </script>
 
 <!-- Each chip toggles its own token in the search, so the query stays the only filter state. -->
-<div role="group" aria-label={label} class="no-scrollbar flex items-center gap-2 overflow-x-auto">
+<!-- Wraps rather than scrolls: a chip past the edge (e.g. the image group on Devices) is a chip
+     nobody finds. -->
+<div role="group" aria-label={label} class="flex flex-wrap items-center gap-2">
 	{#each groups as group, i (i)}
 		{#if i > 0}
-			<span role="separator" aria-orientation="vertical" class="h-5 w-px shrink-0 bg-layer-4"
+			<span role="separator" aria-orientation="vertical" class="h-5 w-px shrink-0 bg-layer-5"
 			></span>
 		{/if}
 		{#each group.chips as chip (chip.token)}
