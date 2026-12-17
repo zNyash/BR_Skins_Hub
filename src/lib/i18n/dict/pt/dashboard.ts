@@ -114,6 +114,14 @@ export default {
 	"dashboard.home.attention.no_images": "Skins sem imagens",
 
 	// --- Reports (Home) ---
+	"dashboard.signups.title": "Cadastros",
+	"dashboard.signups.auto_profiles": "Páginas automáticas",
+	"dashboard.signups.auto_profiles_hint":
+		"Jogadores brasileiros que passam nas verificações ganham uma página ao entrar.",
+	"dashboard.signups.logins": "Novos logins",
+	"dashboard.signups.logins_hint":
+		"Desligado: só a equipe consegue entrar. Quem já entrou continua.",
+	"dashboard.signups.made": "{count} de {max} páginas criadas na última hora",
 	"dashboard.reports.title": "Denúncias",
 	"dashboard.reports.mine": "Suas denúncias",
 	"dashboard.reports.none_open": "Nenhuma denúncia aberta",

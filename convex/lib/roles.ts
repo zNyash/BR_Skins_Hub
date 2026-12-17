@@ -15,6 +15,7 @@ export const PERMISSIONS = {
 	"content.delete": "admin",
 	"roadmap.view": "admin",
 	"deleted.manage": "owner",
+	"signups.manage": "owner",
 	"badges.give": "owner",
 	"roadmap.edit": "owner",
 	"theme.use": "owner",

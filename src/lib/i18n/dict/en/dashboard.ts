@@ -371,6 +371,32 @@ export default {
 		note: "Row in 'Needs attention', followed by a count."
 	},
 
+	// --- Sign-ups (Home, Owner only) ---
+	"dashboard.signups.title": {
+		text: "Sign-ups",
+		note: "Owner-only Home card with the switches for automatic pages and logins."
+	},
+	"dashboard.signups.auto_profiles": {
+		text: "Automatic pages",
+		note: "Switch: Brazilian players who pass the checks get a page on login."
+	},
+	"dashboard.signups.auto_profiles_hint": {
+		text: "Brazilian players who pass the checks get a page when they log in.",
+		note: "Hint under the Automatic pages switch."
+	},
+	"dashboard.signups.logins": {
+		text: "New logins",
+		note: "Switch: anyone may sign in. Off = only staff can, people already signed in stay."
+	},
+	"dashboard.signups.logins_hint": {
+		text: "Off: only staff can sign in. Anyone already signed in stays.",
+		note: "Hint under the New logins switch."
+	},
+	"dashboard.signups.made": {
+		text: "{count} of {max} pages made in the last hour",
+		note: "Under the Sign-ups switches; {max} is the hourly limit."
+	},
+
 	// --- Reports (Home) ---
 	"dashboard.reports.title": {
 		text: "Reports",
