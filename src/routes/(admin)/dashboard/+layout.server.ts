@@ -19,8 +19,8 @@ export async function load({ locals, cookies, depends }) {
 		queryAsServer(api.players.listForStaff, {}),
 		queryAsServer(api.skins.listWithPlayersForStaff, {}),
 		queryAsServer(api.setupLinks.ignoredModels, {}),
-		viewCounts(true),
-		downloadCounts(true)
+		viewCounts(),
+		downloadCounts()
 	]);
 	return {
 		staff,

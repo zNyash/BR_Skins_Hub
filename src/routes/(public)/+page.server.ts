@@ -1,5 +1,6 @@
 import { api } from "$convex/_generated/api";
 import { BROWSER_CACHE_HEADERS, cachedQuery } from "$lib/server/cache";
+import { convex } from "$lib/server/convex";
 import { viewCounts, withViews } from "$lib/server/counts";
 
 export async function load({ depends, locals, setHeaders }) {
@@ -8,7 +9,7 @@ export async function load({ depends, locals, setHeaders }) {
 	const [players, views, staffRoles] = await Promise.all([
 		cachedQuery(api.players.listWithSkinCounts, {}),
 		viewCounts(),
-		cachedQuery(api.roles.staffRoles, {})
+		convex.query(api.roles.staffRoles, {})
 	]);
 	const staff = new Map(staffRoles.map((r) => [r.osu_id, r.role]));
 	return {
