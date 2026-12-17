@@ -1,4 +1,5 @@
 import { normalizeModel } from "$convex/lib/deviceMatch";
+import { nameKey, type DeviceColor } from "$convex/lib/devices";
 import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
 import type { Id } from "$convex/_generated/dataModel";
 import type { Setup } from "$convex/lib/setup";
@@ -29,6 +30,7 @@ export type LinkedDevice = {
 	image_url?: string;
 	full_w?: number;
 	full_h?: number;
+	colors?: DeviceColor[];
 };
 export type LinkedDevices = Partial<Record<LinkableCard, LinkedDevice>>;
 
@@ -239,12 +241,44 @@ export function diagramRatio(tablet: Setup["tablet"]): number {
 	return 1;
 }
 
+type ColorDevice = { image_url?: string; colors?: DeviceColor[] } | null | undefined;
+
+/** A device whose color players pick from a list: two or more colors. */
+export function picksColor(device: ColorDevice): boolean {
+	return (device?.colors?.length ?? 0) >= 2;
+}
+
+/** The device's color with this name (case and spacing aside), if it lists one. */
+export function findColor(device: ColorDevice, color: string | null | undefined) {
+	const key = nameKey(color ?? "");
+	return (key && device?.colors?.find((c) => nameKey(c.name) === key)) || null;
+}
+
+/**
+ * The color a card shows. With a list to pick from, only a listed name counts (shown as the
+ * catalog spells it); a name it doesn't list is ignored. Otherwise the typed color shows.
+ */
+export function shownColor(device: ColorDevice, color: string | undefined): string | undefined {
+	if (!picksColor(device)) return color;
+	return findColor(device, color)?.name;
+}
+
+/** The card's photo: the picked color's when it has one, else the device's own. */
+export function deviceImage(device: ColorDevice, color: string | undefined): string | undefined {
+	return findColor(device, color)?.image_url ?? device?.image_url;
+}
+
 export function displaySetup(setup: Setup, devices: LinkedDevices): Setup {
 	const shown: Setup = { ...setup };
 	for (const card of LINKABLE_CARDS) {
 		const device = devices[card];
 		if (!device || !shown[card]) continue;
-		const next = { ...shown[card], model: device.name };
+		const next: Record<string, unknown> = { ...shown[card], model: device.name };
+		if (card === "mouse" || card === "keyboard") {
+			const color = shownColor(device, shown[card].color);
+			if (color) next.color = color;
+			else delete next.color;
+		}
 		if (card === "tablet" && device.full_w !== undefined && device.full_h !== undefined) {
 			Object.assign(next, { full_w: device.full_w, full_h: device.full_h });
 		}

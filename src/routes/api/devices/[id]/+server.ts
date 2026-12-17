@@ -1,4 +1,5 @@
 import { api } from "$convex/_generated/api";
+import { deviceImages } from "$convex/lib/devices";
 import { requirePermission } from "$lib/server/auth";
 import { convex, mutateAsServer } from "$lib/server/convex";
 import { deleteUploadThingImages } from "$lib/server/uploadthing";
@@ -18,8 +19,11 @@ export const PATCH: RequestHandler = async (event) => {
 		id: event.params.id
 	});
 
-	if (before?.image_url && before.image_url !== body.image_url) {
-		await deleteUploadThingImages([before.image_url]);
+	// Photos the save dropped: a removed or replaced image, a removed color.
+	if (before) {
+		const kept = new Set(deviceImages(body));
+		const dropped = deviceImages(before).filter((url) => !kept.has(url));
+		if (dropped.length) await deleteUploadThingImages(dropped);
 	}
 	return new Response(null, { status: 204 });
 };

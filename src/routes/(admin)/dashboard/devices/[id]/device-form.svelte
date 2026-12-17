@@ -15,15 +15,18 @@
 	import TypeSelect from "../type-select.svelte";
 	import { createDeviceDraft } from "./device-draft.svelte";
 	import ImageField from "./image-field.svelte";
+	import ColorsField from "./colors-field.svelte";
+	import { hasColors } from "./device-fields";
 
 	let { device }: { device: Device } = $props();
 
 	const ctx = getDevicesList();
 
 	let imageBusy = $state(false);
+	let colorsBusy = $state<Record<string, boolean>>({});
 	const editor = createDeviceDraft(
 		() => device,
-		() => imageBusy
+		() => imageBusy || editor.draft.colors.some((c) => colorsBusy[c.key])
 	);
 
 	registerEditor(editor);
@@ -112,6 +115,12 @@
 		<div class="full">
 			<ImageField bind:image={draft.image} bind:processing={imageBusy} deviceName={draft.name} />
 		</div>
+
+		{#if hasColors(draft)}
+			<div class="full">
+				<ColorsField bind:colors={draft.colors} bind:busy={colorsBusy} deviceName={draft.name} />
+			</div>
+		{/if}
 
 		{#if imported}
 			<p class="full text-caption text-text-muted">

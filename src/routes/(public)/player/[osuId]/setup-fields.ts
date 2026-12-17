@@ -22,9 +22,12 @@ export type Field = {
 };
 
 const MODEL: Field = { key: "model", label: "profile.field.model", wide: true };
+/** A select of the linked device's colors when it has two or more, else free text. */
+const COLOR: Field = { key: "color", label: "profile.field.color" };
 export const FIELDS: Record<Exclude<CardId, "pc">, Field[]> = {
 	keyboard: [
 		MODEL,
+		COLOR,
 		{ key: "switch", label: "public.setup.switch" },
 		{ key: "actuation", label: "public.setup.actuation", unit: "mm", number: true }
 	],
@@ -40,6 +43,7 @@ export const FIELDS: Record<Exclude<CardId, "pc">, Field[]> = {
 	],
 	mouse: [
 		MODEL,
+		COLOR,
 		{ key: "dpi", label: "public.setup.dpi", number: true, whole: true },
 		{ key: "polling_hz", label: "public.setup.polling_rate", unit: "Hz", number: true, whole: true }
 	],

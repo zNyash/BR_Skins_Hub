@@ -300,6 +300,19 @@ export default {
 	"dashboard.devices.bad_width": "A largura precisa ser um número positivo.",
 	"dashboard.devices.bad_height": "A altura precisa ser um número positivo.",
 
+	// --- Devices: colors ---
+	"dashboard.devices.colors": "Cores",
+	"dashboard.devices.colors_hint":
+		"Os jogadores escolhem a deles quando tem duas ou mais. Uma cor sem foto usa a imagem principal.",
+	"dashboard.devices.add_color": "Adicionar cor",
+	"dashboard.devices.no_colors": "Nenhuma cor. Os jogadores ainda podem digitar a deles.",
+	"dashboard.devices.color_name": "Nome da cor",
+	"dashboard.devices.color_placeholder": "Preto",
+	"dashboard.devices.color_photo": "Foto",
+	"dashboard.devices.color_n": "Cor {n}",
+	"dashboard.devices.no_color_photo": "Sem foto. A imagem principal aparece pra essa cor.",
+	"dashboard.devices.remove_color": "Remover {name}",
+
 	// --- Devices: image ---
 	"dashboard.devices.image": "Imagem",
 	"dashboard.devices.image_hint": "Solte um arquivo em qualquer lugar pra usar",
