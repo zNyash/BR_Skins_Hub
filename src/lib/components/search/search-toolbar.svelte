@@ -50,11 +50,8 @@
 		suggestions.filter((s): s is Extract<Suggestion, { kind: "card" }> => s.kind === "card")
 	);
 	const showPanel = $derived(open && suggestions.length > 0);
-	// The first card is highlighted whenever the suggestions change, so Tab picks it.
+	// The first card is highlighted whenever the suggestions change, so Tab and Enter pick it.
 	let highlighted = $derived(cards[0] ? `card-${cards[0].insert}` : "");
-	// The cards the user last moved through with the arrow keys. `cards` is a new array whenever
-	// the suggestions change, so typing more drops the choice and Enter goes back to closing.
-	let arrowedCards: typeof cards | null = null;
 	const heading = $derived(
 		t(
 			tokenAt(text, caret).key === "sort"
@@ -118,16 +115,8 @@
 	 * while the suggestions are open: tabbing through a field the user didn't touch moves focus on.
 	 */
 	function complete(): boolean {
-		if (!open) return false;
-		const at = tokenAt(text, caret);
-		if (!at.raw) return false;
-		const chosen = highlightedCard();
-		// A card equal to what's typed is nothing to complete (e.g. `sort:name`, `tag:anime`).
-		if (chosen && chosen.insert.toLowerCase() !== at.raw.toLowerCase()) {
-			pickCard(chosen.insert, chosen.caret, chosen.final);
-			open = true;
-			return true;
-		}
+		if (pickHighlighted()) return true;
+		if (!open || !tokenAt(text, caret).raw) return false;
 		const token = list.parsed.tokens.find((t) => t.start < caret && caret <= t.end);
 		if (token?.status !== "filter") return false;
 		const next = finishToken(text, token.start, token.end);
@@ -141,15 +130,14 @@
 		return true;
 	}
 
-	function highlightedCard() {
-		return cards.find((s) => highlighted === `card-${s.insert}`) || cards[0];
-	}
-
-	/** Enter on a filter the user moved to with the arrow keys picks it, like a click would. */
-	function pickArrowed(): boolean {
-		if (!open || arrowedCards !== cards) return false;
-		const chosen = highlightedCard();
-		if (!chosen) return false;
+	/** Tab and Enter: the highlighted (else first) filter suggestion, like a click would. */
+	function pickHighlighted(): boolean {
+		if (!open) return false;
+		const at = tokenAt(text, caret);
+		if (!at.raw) return false;
+		const chosen = cards.find((s) => highlighted === `card-${s.insert}`) || cards[0];
+		// A card equal to what's typed is nothing to complete (e.g. `sort:name`, `tag:anime`).
+		if (!chosen || chosen.insert.toLowerCase() === at.raw.toLowerCase()) return false;
 		pickCard(chosen.insert, chosen.caret, chosen.final);
 		return true;
 	}
@@ -169,11 +157,12 @@
 		if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.altKey) {
 			if (complete()) event.preventDefault();
 		} else if (event.key === "Enter") {
-			// Keep the Command from picking the row: Enter only shows the (already live) results.
+			// The Command's own Enter would pick the row without our caret and spacing rules.
 			event.preventDefault();
 			event.stopPropagation();
 			if (event.ctrlKey || event.metaKey) openFirst();
-			else if (!pickArrowed()) open = false;
+			// With nothing to pick, Enter only shows the (already live) results.
+			else if (!pickHighlighted()) open = false;
 		} else if (event.key === "Escape") {
 			// Escape only reaches a dialog around the field once the field is empty and closed.
 			// preventDefault alone isn't enough: the dialog library (bits-ui) would still close.
@@ -192,8 +181,7 @@
 			sync();
 			open = true;
 		} else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-			if (open) arrowedCards = cards;
-			else open = true;
+			open = true;
 		}
 	}
 
@@ -206,8 +194,16 @@
 		const el = panel;
 		const field = root.querySelector("[data-slot=input-group]");
 		if (!field) return;
+		let frame = 0;
+		let last = "";
+		// Every frame while open: the field moves without telling us (fewer results shorten the page
+		// and the browser pulls the scroll up with no scroll event; layout above it shifts).
 		const place = () => {
+			frame = requestAnimationFrame(place);
 			const r = field.getBoundingClientRect();
+			const key = `${r.left} ${r.width} ${r.bottom} ${window.innerHeight}`;
+			if (key === last) return;
+			last = key;
 			el.style.left = `${r.left}px`;
 			el.style.width = `${r.width}px`;
 			el.style.top = `${r.bottom + 4}px`;
@@ -215,11 +211,8 @@
 		};
 		el.showPopover();
 		place();
-		window.addEventListener("scroll", place, true);
-		window.addEventListener("resize", place);
 		return () => {
-			window.removeEventListener("scroll", place, true);
-			window.removeEventListener("resize", place);
+			cancelAnimationFrame(frame);
 			if (el.matches(":popover-open")) el.hidePopover();
 		};
 	});

@@ -44,16 +44,41 @@ describe("SearchToolbar", () => {
 		await expect.element(input).toHaveFocus();
 	});
 
-	it("Enter closes the suggestions without opening anything", async () => {
+	it("Enter completes the highlighted key", async () => {
+		render(Harness, { total: 3 });
+		const input = page.getByPlaceholder("Search items");
+		await input.click();
+		await userEvent.keyboard("do");
+		await expect.element(page.getByRole("option", { name: /downloads:/ })).toBeVisible();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(input).toHaveValue("downloads:");
+		await expect.element(input).toHaveFocus();
+	});
+
+	it("Enter completes a value typed after leaving and coming back", async () => {
+		render(Harness, { total: 3 });
+		const input = page.getByPlaceholder("Search items");
+		await input.click();
+		await userEvent.keyboard("is");
+		(input.element() as HTMLInputElement).blur();
+		await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
+		await input.click();
+		await userEvent.keyboard("{End}:");
+		await expect.element(page.getByRole("option", { name: /hidden/i })).toBeVisible();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(input).toHaveValue("is:hidden ");
+	});
+
+	it("Enter with nothing to pick closes the suggestions without opening anything", async () => {
 		const onPick = vi.fn();
 		render(Harness, { total: 3, onPick });
 		const input = page.getByPlaceholder("Search items");
 		await input.click();
-		await userEvent.keyboard("do");
+		await userEvent.keyboard("updated:after(");
 		await expect.element(page.getByRole("listbox")).toBeVisible();
 		await userEvent.keyboard("{Enter}");
 		await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
-		await expect.element(input).toHaveValue("do");
+		await expect.element(input).toHaveValue("updated:after(");
 		expect(onPick).not.toHaveBeenCalled();
 	});
 
