@@ -999,43 +999,55 @@ export default {
 	// --- Devices: colors ---
 	"dashboard.devices.colors": {
 		text: "Colors",
-		note: "Device editor: heading of the colors a mouse or keyboard comes in."
+		note: "Device editor for a mouse or keyboard: heading of its photos, one per color."
 	},
 	"dashboard.devices.colors_hint": {
-		text: "Players pick theirs when there are two or more. A color without a photo uses the main image.",
+		text: "One photo per color. The first is the default, and players pick theirs when there are two or more.",
 		note: "Under the Colors heading."
 	},
 	"dashboard.devices.add_color": {
 		text: "Add color",
-		note: "Button that adds a color row to the device editor."
+		note: "Tile at the end of the color tiles that adds a color."
 	},
-	"dashboard.devices.no_colors": {
-		text: "No colors. Players can still type theirs.",
-		note: "Shown in the Colors section while the device has none."
+	"dashboard.devices.only_photo": {
+		text: "Photo",
+		note: "A color tile's caption while the device has one unnamed photo."
+	},
+	"dashboard.devices.default_color": {
+		text: "Default",
+		note: "Tooltip and screen-reader text of the star on the first color: its photo is the device's default."
 	},
 	"dashboard.devices.color_name": {
 		text: "Color name",
-		note: "Label of a color's name field; players see this name in their color select."
+		note: "Label of the selected color's name field; players see this name in their color select."
 	},
 	"dashboard.devices.color_placeholder": {
 		text: "Black",
 		note: "Placeholder of the color name field: an example color."
 	},
+	"dashboard.devices.name_optional": {
+		text: "Optional while there's only one color.",
+		note: "Under the color name field while the device has a single color."
+	},
+	"dashboard.devices.make_default": {
+		text: "Make default",
+		note: "Button that moves the selected color first, so its photo becomes the default."
+	},
+	"dashboard.devices.remove_color": {
+		text: "Remove color",
+		note: "Button that removes the selected color and its photo."
+	},
 	"dashboard.devices.color_photo": {
 		text: "Photo",
-		note: "Heading of one color's photo in the device editor."
+		note: "Heading of the selected color's photo in the device editor."
 	},
 	"dashboard.devices.color_n": {
 		text: "Color {n}",
-		note: "Stands in for an unnamed color in the remove button's label; {n} is its position."
+		note: "Caption of an unnamed color tile; {n} is its position."
 	},
 	"dashboard.devices.no_color_photo": {
-		text: "No photo. The main image is shown for this color.",
-		note: "Shown in a color row while the color has no photo of its own."
-	},
-	"dashboard.devices.remove_color": {
-		text: "Remove {name}",
-		note: "Screen-reader label of the trash button on a color row; {name} is the color."
+		text: "No photo. The default color's photo is shown for this color.",
+		note: "Shown in place of the photo while a color other than the first has none."
 	},
 
 	// --- Devices: image ---

@@ -1,5 +1,6 @@
 import { createUploadthing, UploadThingError, UTApi, type FileRouter } from "uploadthing/server";
 import { api } from "$convex/_generated/api";
+import { MAX_COLORS } from "$convex/lib/devices";
 import { can, type Permission } from "$convex/lib/roles";
 import { devUser, readSessionFromRequest } from "./auth";
 import { mutateAsServer, queryAsServer } from "./convex";
@@ -31,7 +32,8 @@ export const ourFileRouter = {
 		.middleware(allow("content.edit"))
 		.onUploadComplete(({ file }) => ({ url: file.ufsUrl })),
 	// A device's photo: Moderators create devices from the request queue, so they upload it too.
-	deviceImageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 1 } })
+	// A save uploads every new color photo at once.
+	deviceImageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: MAX_COLORS } })
 		.middleware(allow("requests.handle"))
 		.onUploadComplete(({ file }) => ({ url: file.ufsUrl })),
 	requestImageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 6 } })

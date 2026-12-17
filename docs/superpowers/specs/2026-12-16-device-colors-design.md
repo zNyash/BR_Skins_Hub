@@ -7,14 +7,17 @@ Players pick theirs on the Setup tab, and their card shows that color's photo.
 
 - `deviceFields.colors`: optional list of `{ name, image_url? }`, only for mice and keyboards.
   Saving a device of another type drops the list.
-- The device's own `image_url` stays the main photo. A color without a photo uses it.
-- Names are what players see in the select ("Black", "White", "Red"). Required, at most 30
-  characters, unique per device (case and spacing aside), at most 12 colors.
-- Dashboard device editor: a Colors section under the main image, one row per color (name +
-  photo, same upload and background removal as the main image), add and remove buttons. Only the
-  main image takes a file dropped anywhere on the page.
-- Photos that a save drops (a removed color, a replaced photo) are deleted from UploadThing, like
-  the main image. Deleting a device for good deletes all of its photos.
+- The first color is the default: its photo is also the device's `image_url`, which every other
+  page reads. A color without a photo shows the default photo.
+- Names are what players see in the select ("Black", "White", "Red"). Required once there are two
+  or more colors (a lone photo needs none), at most 30 characters, unique per device (case and
+  spacing aside), at most 12 colors.
+- Dashboard device editor, mice and keyboards: one Colors section, no separate main image. A row
+  of tiles (photo and name, a star on the default) and an "Add color" tile; below them, the
+  selected color's name, Make default, Remove color, and its photo with the same upload and
+  background removal as before. Tablets and monitors keep the single Image field.
+- A save uploads every new photo in one batch. Photos it drops (a removed color, a replaced
+  photo) are deleted from UploadThing; deleting a device for good deletes all of its photos.
 
 ## Player setup
 

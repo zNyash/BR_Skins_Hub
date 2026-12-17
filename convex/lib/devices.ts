@@ -37,14 +37,16 @@ export function cleanDevice(input: DeviceInput): DeviceInput {
 	if (input.type === "tablet") Object.assign(device, { full_w, full_h });
 	if (COLOR_TYPES.includes(input.type) && colors?.length) {
 		device.colors = colors.map((c) => ({ ...c, name: c.name.trim().replace(/\s+/g, " ") }));
+		// The first color is the default: its photo is the device's own image.
+		device.image_url = colors[0].image_url;
 	}
 	return device;
 }
 
-/** Every photo a device holds: its own and its colors'. */
+/** Every photo a device holds, once each: its own and its colors'. */
 export function deviceImages(device: { image_url?: string; colors?: DeviceColor[] }): string[] {
 	const urls = [device.image_url, ...(device.colors ?? []).map((c) => c.image_url)];
-	return urls.filter((url): url is string => Boolean(url));
+	return [...new Set(urls.filter((url): url is string => Boolean(url)))];
 }
 
 function colorsError(colors: DeviceColor[] | undefined): RuleError | null {

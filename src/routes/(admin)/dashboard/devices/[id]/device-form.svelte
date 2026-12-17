@@ -23,10 +23,9 @@
 	const ctx = getDevicesList();
 
 	let imageBusy = $state(false);
-	let colorsBusy = $state<Record<string, boolean>>({});
 	const editor = createDeviceDraft(
 		() => device,
-		() => imageBusy || editor.draft.colors.some((c) => colorsBusy[c.key])
+		() => imageBusy
 	);
 
 	registerEditor(editor);
@@ -113,14 +112,21 @@
 		{/if}
 
 		<div class="full">
-			<ImageField bind:image={draft.image} bind:processing={imageBusy} deviceName={draft.name} />
+			<!-- Mice and keyboards keep a photo per color; other types only the first one. -->
+			{#if hasColors(draft)}
+				<ColorsField
+					bind:colors={draft.colors}
+					bind:processing={imageBusy}
+					deviceName={draft.name}
+				/>
+			{:else}
+				<ImageField
+					bind:image={draft.colors[0].image}
+					bind:processing={imageBusy}
+					deviceName={draft.name}
+				/>
+			{/if}
 		</div>
-
-		{#if hasColors(draft)}
-			<div class="full">
-				<ColorsField bind:colors={draft.colors} bind:busy={colorsBusy} deviceName={draft.name} />
-			</div>
-		{/if}
 
 		{#if imported}
 			<p class="full text-caption text-text-muted">

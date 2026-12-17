@@ -19,20 +19,24 @@ const device = (extra: Partial<Device> = {}): Device => ({
 
 describe("snapshotFromDevice", () => {
 	it("turns missing sizes into empty fields", () => {
-		expect(snapshotFromDevice(device())).toEqual({
+		expect(snapshotFromDevice(device())).toMatchObject({
 			name: "Wacom CTL-472",
 			type: "tablet",
 			full_w: "",
 			full_h: "",
-			image: null,
-			colors: []
+			colors: [{ name: "", image: null }]
 		});
 	});
 
-	it("keeps sizes and the image", () => {
+	it("keeps sizes, and the image as the only photo", () => {
 		const d = snapshotFromDevice(device({ full_w: 152, full_h: 95, image_url: "https://x/a.png" }));
 		expect(d.full_w).toBe("152");
-		expect(d.image).toEqual({ id: "https://x/a.png", kind: "url", url: "https://x/a.png" });
+		expect(d.colors).toHaveLength(1);
+		expect(d.colors[0].image).toEqual({
+			id: "https://x/a.png",
+			kind: "url",
+			url: "https://x/a.png"
+		});
 	});
 });
 
@@ -45,10 +49,11 @@ describe("draftChanged", () => {
 	it("notices a type change and an image swap", () => {
 		const base = snapshotFromDevice(device({ image_url: "https://x/a.png" }));
 		expect(draftChanged({ ...base, type: "mouse" }, base)).toBe(true);
-		expect(
-			draftChanged({ ...base, image: { id: "blob:1", kind: "url", url: "blob:1" } }, base)
-		).toBe(true);
-		expect(draftChanged({ ...base, image: null }, base)).toBe(true);
+		const swapped = {
+			...base.colors[0],
+			image: { id: "blob:1", kind: "url" as const, url: "blob:1" }
+		};
+		expect(draftChanged({ ...base, colors: [swapped] }, base)).toBe(true);
 	});
 });
 
@@ -83,7 +88,7 @@ describe("deviceBody", () => {
 	const draft = snapshotFromDevice(device());
 
 	it("drops sizes from non-tablets", () => {
-		expect(deviceBody({ ...draft, type: "mouse", full_w: "1", full_h: "2" }, undefined)).toEqual({
+		expect(deviceBody({ ...draft, type: "mouse", full_w: "1", full_h: "2" })).toEqual({
 			name: "Wacom CTL-472",
 			type: "mouse"
 		});
@@ -91,7 +96,7 @@ describe("deviceBody", () => {
 
 	it("sends only the sizes that are filled, as numbers", () => {
 		expect(
-			deviceBody({ ...draft, name: " T ", full_w: "152", full_h: "" }, "https://x/a.png")
+			deviceBody({ ...draft, name: " T ", full_w: "152", full_h: "" }, ["https://x/a.png"])
 		).toEqual({ name: "T", type: "tablet", full_w: 152, image_url: "https://x/a.png" });
 	});
 });
@@ -127,17 +132,30 @@ describe("colors", () => {
 		expect(draftError({ ...d, colors: [color("Black"), color(" black")] })).toBe(
 			'There\'s already a color called "black"'
 		);
-		// A tablet's leftover colors are never sent, so they never block a save.
-		expect(draftError({ ...d, type: "tablet", colors: [color("")] })).toBeNull();
+		// A lone photo needs no name, and a tablet's extra photos are never sent.
+		expect(draftError({ ...d, colors: [color("")] })).toBeNull();
+		expect(draftError({ ...d, type: "tablet", colors: [color(""), color("")] })).toBeNull();
 	});
 
-	it("sends the colors with their photo urls, only for mice and keyboards", () => {
+	it("sends the colors with their photos; the first photo is the device image", () => {
 		const d = snapshotFromDevice(mouse);
-		expect(deviceBody(d, undefined, ["https://x/b.png", undefined]).colors).toEqual([
+		const body = deviceBody(d, ["https://x/b.png", undefined]);
+		expect(body.image_url).toBe("https://x/b.png");
+		expect(body.colors).toEqual([
 			{ name: "Black", image_url: "https://x/b.png" },
 			{ name: "White" }
 		]);
-		expect(deviceBody({ ...d, type: "monitor" }, undefined)).not.toHaveProperty("colors");
-		expect(deviceBody({ ...d, colors: [] }, undefined)).not.toHaveProperty("colors");
+	});
+
+	it("sends no colors for other types or a lone unnamed photo", () => {
+		const d = snapshotFromDevice(mouse);
+		expect(deviceBody({ ...d, type: "monitor" }, ["https://x/b.png"])).toEqual({
+			name: "G Pro",
+			type: "monitor",
+			image_url: "https://x/b.png"
+		});
+		expect(deviceBody({ ...d, colors: [color("")] }, ["https://x/b.png"])).not.toHaveProperty(
+			"colors"
+		);
 	});
 });

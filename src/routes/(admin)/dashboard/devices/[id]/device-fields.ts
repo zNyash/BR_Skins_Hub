@@ -10,11 +10,14 @@ export type DeviceDraft = {
 	type: DeviceType;
 	full_w: string;
 	full_h: string;
-	image: ImageItem | null;
-	/** Mice and keyboards only. `key` keeps each row's editor while rows are added or removed. */
+	/**
+	 * The device's photos, never empty. The first is the default photo. Mice and keyboards name each
+	 * one after its color; other types only use the first.
+	 */
 	colors: ColorDraft[];
 };
 
+/** `key` keeps each color's editor while colors are added, removed or reordered. */
 export type ColorDraft = { key: string; name: string; image: ImageItem | null };
 
 const urlItem = (url: string | undefined): ImageItem | null =>
@@ -25,28 +28,31 @@ export const newColor = (): ColorDraft => ({ key: `c${nextKey++}`, name: "", ima
 
 export const hasColors = (draft: { type: DeviceType }) => COLOR_TYPES.includes(draft.type);
 
+/** The photos a save sends: every color for mice and keyboards, else only the first. */
+export const sentColors = (draft: DeviceDraft) =>
+	hasColors(draft) ? draft.colors : draft.colors.slice(0, 1);
+
 export function snapshotFromDevice(d: Device): DeviceDraft {
+	// The default color shows the device's image when it has no photo of its own.
+	const colors = d.colors?.length
+		? d.colors.map((c, i) => ({
+				...newColor(),
+				name: c.name,
+				image: urlItem(c.image_url ?? (i === 0 ? d.image_url : undefined))
+			}))
+		: [{ ...newColor(), image: urlItem(d.image_url) }];
 	return {
 		name: d.name,
 		type: d.type,
 		full_w: d.full_w?.toString() ?? "",
 		full_h: d.full_h?.toString() ?? "",
-		image: urlItem(d.image_url),
-		colors: (d.colors ?? []).map((c) => ({
-			...newColor(),
-			name: c.name,
-			image: urlItem(c.image_url)
-		}))
+		colors
 	};
 }
 
 export function draftChanged(draft: DeviceDraft, base: DeviceDraft): boolean {
-	const plain = ({ image, colors, ...rest }: DeviceDraft) =>
-		JSON.stringify({
-			...rest,
-			image: image?.id,
-			colors: colors.map((c) => [c.name, c.image?.id])
-		});
+	const plain = ({ colors, ...rest }: DeviceDraft) =>
+		JSON.stringify({ ...rest, colors: colors.map((c) => [c.name, c.image?.id]) });
 	return plain(draft) !== plain(base);
 }
 
@@ -62,7 +68,8 @@ export function draftError(
 	// Saving now would upload the uncleaned image and drop the cleaned one when it lands.
 	if (imageBusy) return t("dashboard.devices.wait_for_image");
 	if (draft.name.trim() === "") return t("dashboard.devices.needs_name");
-	if (hasColors(draft)) {
+	// A lone photo needs no name: there's nothing to pick between.
+	if (hasColors(draft) && draft.colors.length > 1) {
 		const names = draft.colors.map((c) => nameKey(c.name));
 		if (names.includes("")) return t("errors.device.color_name_required");
 		const twin = draft.colors.find((_, i) => names.indexOf(names[i]) !== i);
@@ -75,28 +82,27 @@ export function draftError(
 }
 
 /**
- * The PATCH body: the whole device. A missing image_url removes the image; `colorUrls` are the
- * colors' photos, in order.
+ * The PATCH body: the whole device. `urls` are the sent colors' photos, in order (undefined for
+ * none). The first is the device's own image; a lone unnamed photo sends no colors.
  */
-export function deviceBody(
-	draft: DeviceDraft,
-	image_url: string | undefined,
-	colorUrls: (string | undefined)[] = []
-) {
+export function deviceBody(draft: DeviceDraft, urls: (string | undefined)[] = []) {
 	const size = (s: string) => (draft.type === "tablet" && s.trim() !== "" ? Number(s) : undefined);
-	const colors = hasColors(draft)
-		? draft.colors.map((c, i) => ({
-				name: c.name.trim(),
-				...(colorUrls[i] ? { image_url: colorUrls[i] } : {})
-			}))
-		: [];
+	const sent = sentColors(draft);
+	const named = sent.length > 1 || (sent.length === 1 && sent[0].name.trim() !== "");
+	const colors =
+		hasColors(draft) && named
+			? sent.map((c, i) => ({
+					name: c.name.trim(),
+					...(urls[i] ? { image_url: urls[i] } : {})
+				}))
+			: undefined;
 	const body = {
 		name: draft.name.trim(),
 		type: draft.type,
 		full_w: size(draft.full_w),
 		full_h: size(draft.full_h),
-		image_url,
-		colors: colors.length ? colors : undefined
+		image_url: urls[0],
+		colors
 	};
 	return Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined)) as {
 		name: string;

@@ -303,15 +303,18 @@ export default {
 	// --- Devices: colors ---
 	"dashboard.devices.colors": "Cores",
 	"dashboard.devices.colors_hint":
-		"Os jogadores escolhem a deles quando tem duas ou mais. Uma cor sem foto usa a imagem principal.",
+		"Uma foto por cor. A primeira é a padrão, e os jogadores escolhem a deles quando tem duas ou mais.",
 	"dashboard.devices.add_color": "Adicionar cor",
-	"dashboard.devices.no_colors": "Nenhuma cor. Os jogadores ainda podem digitar a deles.",
+	"dashboard.devices.only_photo": "Foto",
+	"dashboard.devices.default_color": "Padrão",
 	"dashboard.devices.color_name": "Nome da cor",
 	"dashboard.devices.color_placeholder": "Preto",
+	"dashboard.devices.name_optional": "Opcional enquanto tiver só uma cor.",
+	"dashboard.devices.make_default": "Tornar padrão",
+	"dashboard.devices.remove_color": "Remover cor",
 	"dashboard.devices.color_photo": "Foto",
 	"dashboard.devices.color_n": "Cor {n}",
-	"dashboard.devices.no_color_photo": "Sem foto. A imagem principal aparece pra essa cor.",
-	"dashboard.devices.remove_color": "Remover {name}",
+	"dashboard.devices.no_color_photo": "Sem foto. A foto da cor padrão aparece pra essa cor.",
 
 	// --- Devices: image ---
 	"dashboard.devices.image": "Imagem",

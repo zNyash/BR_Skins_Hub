@@ -66,7 +66,7 @@ export const deviceType = v.union(
 	v.literal("monitor")
 );
 
-/** One color a mouse or keyboard comes in. Without a photo, the device's own image is used. */
+/** One color a mouse or keyboard comes in. The first is the default; its photo is `image_url`. */
 export const deviceColor = v.object({ name: v.string(), image_url: v.optional(v.string()) });
 
 export const deviceFields = {
@@ -75,7 +75,8 @@ export const deviceFields = {
 	full_w: v.optional(v.number()),
 	full_h: v.optional(v.number()),
 	image_url: v.optional(v.string()),
-	/** Mice and keyboards only. Players pick one when there are two or more. */
+	/** Mice and keyboards only. Players pick one when there are two or more. A color without a
+	 * photo shows the default one. */
 	colors: v.optional(v.array(deviceColor))
 };
 

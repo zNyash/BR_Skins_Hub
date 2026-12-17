@@ -45,6 +45,10 @@ describe("cleanDevice", () => {
 describe("cleanDevice colors", () => {
 	const colors = [{ name: "  Pure   White ", image_url: "w" }, { name: "Black" }];
 
+	it("makes the first color's photo the device image", () => {
+		expect(cleanDevice({ name: "X", type: "mouse", image_url: "old", colors }).image_url).toBe("w");
+	});
+
 	it("keeps colors on mice and keyboards, names trimmed", () => {
 		expect(cleanDevice({ name: "X", type: "mouse", colors }).colors).toEqual([
 			{ name: "Pure White", image_url: "w" },
@@ -61,9 +65,12 @@ describe("cleanDevice colors", () => {
 });
 
 describe("deviceImages", () => {
-	it("lists the device's photo and its colors' photos", () => {
+	it("lists the device's photo and its colors' photos, once each", () => {
 		expect(
-			deviceImages({ image_url: "a", colors: [{ name: "B", image_url: "b" }, { name: "C" }] })
+			deviceImages({
+				image_url: "a",
+				colors: [{ name: "A", image_url: "a" }, { name: "B", image_url: "b" }, { name: "C" }]
+			})
 		).toEqual(["a", "b"]);
 		expect(deviceImages({})).toEqual([]);
 	});
