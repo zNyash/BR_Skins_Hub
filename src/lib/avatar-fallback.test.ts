@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { fallbackHue, initial } from "./avatar-fallback";
+import { SITE_HUE } from "./theme-color";
 
 describe("fallbackHue", () => {
 	it("uses the player's own hue when they have one", () => {
-		expect(fallbackHue(5, 200)).toBe(200);
+		expect(fallbackHue(200)).toBe(200);
 	});
 
-	it("derives a stable hue from the osu! id otherwise", () => {
-		expect(fallbackHue(5, null)).toBe(Math.round((5 * 137.508) % 360));
-		expect(fallbackHue(5)).toBe(fallbackHue(5, undefined));
+	it("uses the site's default hue for a player without one", () => {
+		expect(fallbackHue(null)).toBe(SITE_HUE);
+		expect(fallbackHue(undefined)).toBe(SITE_HUE);
 	});
 });
 

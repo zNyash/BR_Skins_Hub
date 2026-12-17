@@ -1,8 +1,9 @@
 import { clampHue } from "@brskins/ui/hue";
+import { SITE_HUE } from "./theme-color";
 
-/** The hue behind an avatar's initial: the player's own, else one spread from the osu! id by the golden angle. */
-export function fallbackHue(osuId: number, hue?: number | null): number {
-	return clampHue(hue) ?? Math.round((osuId * 137.508) % 360);
+/** The hue behind an avatar's initial: the player's own, else the site's default. */
+export function fallbackHue(hue?: number | null): number {
+	return clampHue(hue) ?? SITE_HUE;
 }
 
 export function initial(name?: string | null): string | null {

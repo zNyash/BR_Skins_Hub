@@ -31,7 +31,7 @@
 		lg: "size-24 text-4xl sm:size-32 sm:text-5xl"
 	};
 	const letter = $derived(initial(name));
-	const h = $derived(fallbackHue(osuId, hue));
+	const h = $derived(fallbackHue(hue));
 </script>
 
 <Avatar.Root class="{sizes[size]} shape-squircle rounded-md bg-layer-3 after:hidden {className}">
