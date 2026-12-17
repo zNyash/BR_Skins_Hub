@@ -18,7 +18,7 @@
 	<div class="flex flex-col gap-1">
 		<p class="truncate text-body-strong">{request.name}</p>
 		<div class="flex min-w-0 items-center gap-2 text-caption text-text-muted">
-			<Avatar osuId={request.player.osu_id} size="xs" />
+			<Avatar osuId={request.player.osu_id} name={request.player.name} size="xs" />
 			<span class="truncate">{request.player.name}</span>
 		</div>
 	</div>

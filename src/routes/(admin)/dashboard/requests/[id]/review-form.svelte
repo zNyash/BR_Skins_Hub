@@ -191,7 +191,7 @@
 	menu={[{ label: t("dashboard.requests.decline"), onSelect: openDecline, destructive: true }]}
 >
 	{#snippet avatar()}
-		<Avatar osuId={request.player.osu_id} size="sm" />
+		<Avatar osuId={request.player.osu_id} name={request.player.name} size="sm" />
 	{/snippet}
 	{#snippet actions()}
 		<a

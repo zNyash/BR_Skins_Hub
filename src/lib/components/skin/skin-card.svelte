@@ -66,7 +66,7 @@
 					class="-space-x-1.5 *:data-[slot=avatar]:ring-layer-1 group-hover/card:*:data-[slot=avatar]:ring-layer-2"
 				>
 					{#each shownPlayers as player (player.osu_id)}
-						<Avatar osuId={player.osu_id} size="xs" />
+						<Avatar osuId={player.osu_id} name={player.name} size="xs" />
 					{/each}
 				</AvatarGroup>
 				<span class="min-w-0 truncate">
