@@ -28,6 +28,8 @@ export default defineSchema({
 		cover_url: v.optional(v.string()),
 		hue: v.optional(v.number()),
 		previous_usernames: v.optional(v.array(v.string())),
+		/** Legacy: descriptions now live in playerDescriptions. Left until
+		 * migrations:moveDescriptions runs. */
 		description: v.optional(v.string()),
 		bio: v.optional(v.string()),
 		/** The owner's tab order. Missing or partial = default order (see resolveTabs). */
@@ -105,6 +107,12 @@ export default defineSchema({
 	skinDownloads: defineTable({ skin_id: v.id("skins"), count: v.number() }).index("by_skin", [
 		"skin_id"
 	]),
+	/** A player's About text, the longest field a player has. Kept off the player row because
+	 * the lists and skin pages read every player row and never show it. */
+	playerDescriptions: defineTable({ player_id: v.id("players"), text: v.string() }).index(
+		"by_player",
+		["player_id"]
+	),
 
 	/* ------- */
 	/* Devices */

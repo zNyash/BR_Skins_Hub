@@ -7,6 +7,7 @@ import { fail, serverMutation, staffMutation, staffQuery } from "./lib/functions
 import { deleteRelations } from "./lib/relations";
 import { clearDeviceLinks } from "./lib/setupLinks";
 import { deleteCounter } from "./lib/counters";
+import { deleteDescription } from "./lib/descriptions";
 import { deviceImages, restoreError } from "./lib/devices";
 import { live } from "./lib/live";
 import { imageUrls } from "./lib/skinRequests";
@@ -70,6 +71,7 @@ export const restore = staffMutation("deleted.manage")({
 async function purgePlayer(ctx: MutationCtx, player: Doc<"players">) {
 	await deleteRelations(ctx.db, { player: player._id });
 	await deleteCounter(ctx, { player: player._id });
+	await deleteDescription(ctx, player._id);
 	const requests = await ctx.db
 		.query("skinRequests")
 		.withIndex("by_player", (q) => q.eq("player_id", player._id))

@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { directDriveLink } from "./lib/links";
 import { addDownloads, addViews } from "./lib/counters";
+import { setDescription } from "./lib/descriptions";
 
 /**
  * One-off: rewrites Google Drive share links (`/file/d/<id>/view`) as direct downloads. Run with
@@ -48,5 +49,23 @@ export const moveCounters = internalMutation({
 			await ctx.db.patch(skin._id, { download_count: undefined });
 		}
 		return { dry, players: views, skins: downloads };
+	}
+});
+
+/**
+ * One-off: moves the descriptions still on player rows into playerDescriptions, so the lists stop
+ * reading them. Safe while the site is up: until it runs, pages read the old field.
+ * `bunx convex run migrations:moveDescriptions '{"dry": true}'` counts what would move.
+ */
+export const moveDescriptions = internalMutation({
+	args: { dry: v.boolean() },
+	handler: async (ctx, { dry }) => {
+		let players = 0;
+		for (const player of await ctx.db.query("players").collect()) {
+			if (player.description === undefined) continue;
+			players += 1;
+			if (!dry) await setDescription(ctx, player, player.description);
+		}
+		return { dry, players };
 	}
 });
