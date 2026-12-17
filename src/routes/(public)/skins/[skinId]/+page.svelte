@@ -121,7 +121,7 @@
 						<AuthorChips parts={data.skin.author_parts} />
 					{/if}
 				</div>
-				<div class="flex w-full gap-2 sm:w-auto sm:min-w-88">
+				<div class="flex w-full gap-2 sm:w-auto">
 					{@render downloadButton("flex-1")}
 					<Button
 						variant="secondary"
