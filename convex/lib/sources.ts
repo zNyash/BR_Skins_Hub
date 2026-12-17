@@ -27,13 +27,19 @@ export function sourcesOf(skin: {
 	];
 }
 
-/** The saved list: Drive links made direct, and each link keeps the size it already had. */
+/**
+ * The saved list: Drive links made direct, each link keeps the size it already had, and a link
+ * that's already in the list (in any form) is dropped, so each file shows once in the menu.
+ */
 export function mergeSources(next: { url: string }[], current: Source[]): Source[] {
 	const sizes = new Map(current.flatMap((s) => (s.size === undefined ? [] : [[s.url, s.size]])));
-	return next.map(({ url }) => {
+	const seen = new Set<string>();
+	return next.flatMap(({ url }) => {
 		const direct = directDriveLink(url);
+		if (seen.has(direct)) return [];
+		seen.add(direct);
 		const size = sizes.get(direct);
-		return size === undefined ? { url: direct } : { url: direct, size };
+		return [size === undefined ? { url: direct } : { url: direct, size }];
 	});
 }
 

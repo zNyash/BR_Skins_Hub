@@ -41,6 +41,23 @@ describe("mergeSources", () => {
 	});
 });
 
+describe("mergeSources duplicates", () => {
+	it("keeps only the first of two links to the same file", () => {
+		const direct = "https://drive.google.com/uc?export=download&id=X";
+		expect(
+			mergeSources(
+				[
+					{ url: "https://drive.google.com/file/d/X/view" },
+					{ url: "https://m.test/a" },
+					{ url: direct },
+					{ url: "https://m.test/a" }
+				],
+				[]
+			)
+		).toEqual([{ url: direct }, { url: "https://m.test/a" }]);
+	});
+});
+
 describe("sourceName", () => {
 	it("names the hosts skins are usually on", () => {
 		expect(sourceName("https://drive.google.com/uc?export=download&id=1")).toBe("Google Drive");

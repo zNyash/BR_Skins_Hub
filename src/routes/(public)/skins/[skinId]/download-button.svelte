@@ -58,7 +58,7 @@
 				{/snippet}
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="end" class="min-w-56">
-				{#each sources as source, i (source.url)}
+				{#each sources as source, i (i)}
 					<DropdownMenu.Item onSelect={onDownload}>
 						{#snippet child({ props })}
 							<!-- External download links, not app routes. -->

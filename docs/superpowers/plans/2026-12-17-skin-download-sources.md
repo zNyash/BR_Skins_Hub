@@ -179,7 +179,7 @@ New keys: `public.skin.more_sources` en "Other download sources" / pt "Outras fo
 
 - [ ] **Step 1:** Run `bun run test` once; all pass.
 - [ ] **Step 2:** On dev: `bunx convex run migrations:skinSources '{"dry": true}'`, then `'{"dry": false}'`; check the dev skin pages.
-- [ ] **Step 3:** Tell the user deploy 1 is ready. Ask, then open the PR with the `create-pull-request` skill (unslop the text first). After merge and with the user's yes for each: `bunx convex deploy`, `bunx convex run migrations:skinSources '{"dry": true}' --prod`, show the count, then `'{"dry": false}' --prod`.
+- [ ] **Step 3:** Tell the user deploy 1 is ready. Ask, then open the PR with the `create-pull-request` skill (unslop the text first). With the user's yes for each, in this order: (a) `bunx convex deploy` right before merging, so the gap where old-app writes fail is about a minute (reads keep working either way); (b) merge, and wait until Vercel shows the new build live; (c) only then `bunx convex run migrations:skinSources '{"dry": true}' --prod`, show the count, then `'{"dry": false}' --prod`. Running the migration while the old build is live would leave every Download button without a link.
 - [ ] **Step 4:** Make `sources: v.array(sourceValidator)` required, drop `download_url` / `download_size` from `skins`, drop the legacy branch of `sourcesOf` and its test, delete `migrations.skinSources`. `bun check` + `bunx vitest run convex/` → PASS.
 - [ ] **Step 5:** Commit `refactor(skins): sources required, legacy link fields dropped`; with the user's yes, `bunx convex deploy` again (on main, per bugfixes-on-main, or in the same PR if not merged yet).
 
