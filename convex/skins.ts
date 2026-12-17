@@ -6,7 +6,7 @@ import { setSkinPlayers } from "./lib/relations";
 import { skinFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
 import { authorParts } from "./lib/authors";
-import { isLive, live } from "./lib/live";
+import { isLive, isPublic, live } from "./lib/live";
 import { addDownloads, downloadsOf } from "./lib/counters";
 import { alignHashes } from "./lib/previews";
 import { insertSkin } from "./lib/insertSkin";
@@ -42,7 +42,7 @@ export const listWithPlayers = query({
 			ctx.db.query("players").collect()
 		]);
 
-		const playersById = new Map(live(players).map((p) => [p._id, p]));
+		const playersById = new Map(players.filter(isPublic).map((p) => [p._id, p]));
 		const relationsBySkin = new Map<Id<"skins">, Doc<"playerSkins">[]>();
 		for (const r of relations) {
 			relationsBySkin.set(r.skin_id, [...(relationsBySkin.get(r.skin_id) ?? []), r]);
@@ -72,7 +72,7 @@ export const get = query({
 		const players = await Promise.all(relations.map((r) => ctx.db.get(r.player_id)));
 		// The author links come from skins.authorLinks: reading every player here would do it
 		// again for each skin page, each time any player changes.
-		return { ...skin, players: players.filter(isLive) };
+		return { ...skin, players: players.filter(isPublic) };
 	}
 });
 

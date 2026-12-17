@@ -7,9 +7,9 @@ export function messageText(
 	t: Translate
 ): { title: string; body?: string; href?: string } {
 	if (m.kind === "skin_request_approved") {
-		const title = t("inbox.approved", { skin: m.skin_name });
+		const title = t("inbox.approved", { skin: m.skin_name ?? "" });
 		return m.skin_id ? { title, href: `/skins/${m.skin_id}` } : { title };
 	}
-	const title = t("inbox.declined", { skin: m.skin_name });
+	const title = t("inbox.declined", { skin: m.skin_name ?? "" });
 	return m.reason ? { title, body: m.reason } : { title };
 }

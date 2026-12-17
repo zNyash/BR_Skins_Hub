@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { accountProblemValidator, loginOutcomeValidator } from "./lib/autoProfile";
 import { modValidator } from "./lib/playerSkins";
 import {
 	deviceFields,
@@ -45,7 +46,11 @@ export default defineSchema({
 		synced_at: v.optional(v.number()),
 		/** Soft delete: set by a delete; only the Owner sees the item afterwards. */
 		deleted_at: v.optional(v.number()),
-		deleted_by: v.optional(v.number())
+		deleted_by: v.optional(v.number()),
+		/** The player deleted their own page: purged for good 60 days after deleted_at. */
+		deleted_self: v.optional(v.boolean()),
+		/** The player hid their page: public reads treat it as missing (see isPublic). */
+		disabled_at: v.optional(v.number())
 	}).index("by_osu_id", ["osu_id"]),
 
 	/* ----- */
@@ -215,13 +220,39 @@ export default defineSchema({
 
 	inbox: defineTable({
 		osu_id: v.number(), // the recipient
-		kind: v.union(v.literal("skin_request_approved"), v.literal("skin_request_declined")),
-		skin_name: v.string(),
+		kind: v.union(
+			v.literal("skin_request_approved"),
+			v.literal("skin_request_declined"),
+			v.literal("profile_created"),
+			v.literal("signup_cap_reached")
+		),
+		skin_name: v.optional(v.string()), // skin requests only
 		skin_id: v.optional(v.id("skins")), // approved only
 		reason: v.optional(v.string()), // declined only
 		created_at: v.number(),
 		read_at: v.optional(v.number())
 	}).index("by_recipient", ["osu_id", "created_at"]),
+
+	/* ------- */
+	/* Sign-ups */
+	/* ------- */
+	/** One row, the Owner's Sign-ups switches. A missing row or field means on. */
+	siteSettings: defineTable({
+		auto_profiles_off: v.optional(v.boolean()),
+		logins_off: v.optional(v.boolean())
+	}),
+
+	/** One row per osu! login, for the hourly cap now and the analytics later. */
+	loginEvents: defineTable({
+		osu_id: v.number(),
+		at: v.number(),
+		/** No earlier row for this osu! id. */
+		first: v.boolean(),
+		outcome: loginOutcomeValidator,
+		problem: v.optional(accountProblemValidator)
+	})
+		.index("by_outcome_at", ["outcome", "at"])
+		.index("by_osu_id", ["osu_id"]),
 
 	/* ------- */
 	/* Roadmap */

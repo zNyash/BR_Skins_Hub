@@ -2,12 +2,12 @@ import { v } from "convex/values";
 import { query, type QueryCtx } from "./_generated/server";
 import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { can, roleOf } from "./lib/roles";
-import { isLive, live } from "./lib/live";
+import { isLive, isPublic, live } from "./lib/live";
 import { addViews, viewsOf } from "./lib/counters";
 import { appendPlayerSkin, reorderSkins, setPlayerSkins } from "./lib/relations";
 import { sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
-import { applySetupPatch, sameValue } from "./lib/setup";
+import { applySetupPatch, hasSetupData, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
 import { ownPlayer } from "./lib/ownPlayer";
@@ -70,7 +70,11 @@ export const listWithSkinCounts = query({
 			if (r.hidden || !liveSkins.has(r.skin_id)) continue;
 			counts.set(r.player_id, (counts.get(r.player_id) ?? 0) + 1);
 		}
-		return live(players).map((p) => ({ ...p, skin_count: counts.get(p._id) ?? 0 }));
+		// A page with nothing on it stays off the list until it gets a skin or a setup.
+		return players
+			.filter(isPublic)
+			.map((p) => ({ ...p, skin_count: counts.get(p._id) ?? 0 }))
+			.filter((p) => p.skin_count > 0 || hasSetupData(p.setup));
 	}
 });
 
@@ -92,7 +96,7 @@ export const get = query({
 	args: { osu_id: v.number() },
 	handler: async (ctx, { osu_id }) => {
 		const player = await findByOsuId(ctx, osu_id);
-		if (!isLive(player)) return null;
+		if (!isPublic(player)) return null;
 
 		const relations = await ctx.db
 			.query("playerSkins")
@@ -107,7 +111,7 @@ export const get = query({
 				const people = await Promise.all(
 					users.filter((u) => u.player_id !== player._id).map((u) => ctx.db.get(u.player_id))
 				);
-				const byId = new Map(people.flatMap((p) => (isLive(p) ? [[p._id as string, p]] : [])));
+				const byId = new Map(people.flatMap((p) => (isPublic(p) ? [[p._id as string, p]] : [])));
 				return {
 					skin: await ctx.db.get(r.skin_id),
 					position: r.position,
