@@ -371,6 +371,11 @@ export default {
 		note: "Row in 'Needs attention', followed by a count."
 	},
 
+	"dashboard.players.page_hidden": {
+		text: "Hidden",
+		note: "Tag on a dashboard player row whose player hid their page; visitors can't see it."
+	},
+
 	// --- Sign-ups (Home, Owner only) ---
 	"dashboard.signups.title": {
 		text: "Sign-ups",

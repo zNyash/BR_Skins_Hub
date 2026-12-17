@@ -114,6 +114,7 @@ export default {
 	"dashboard.home.attention.no_images": "Skins sem imagens",
 
 	// --- Reports (Home) ---
+	"dashboard.players.page_hidden": "Escondida",
 	"dashboard.signups.title": "Cadastros",
 	"dashboard.signups.auto_profiles": "Páginas automáticas",
 	"dashboard.signups.auto_profiles_hint":

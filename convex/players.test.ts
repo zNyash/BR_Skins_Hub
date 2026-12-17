@@ -265,3 +265,44 @@ describe("removeOwnSkin", () => {
 		).rejects.toThrow(expect.objectContaining({ data: expect.objectContaining({ status: 404 }) }));
 	});
 });
+
+describe("hiding and deleting your own page", () => {
+	const self = { secret, actor_osu_id: SELF };
+
+	it("hides the page from everyone but its player, and shows it again", async () => {
+		const { t } = await setup();
+		await t.mutation(api.players.setOwnDisabled, { ...self, disabled: true });
+		expect(await t.query(api.players.get, { osu_id: SELF })).toBeNull();
+		const own = await t.query(api.players.getOwn, self);
+		expect(own?.disabled_at).toBeTypeOf("number");
+		expect(own?.skins).toHaveLength(1);
+
+		await t.mutation(api.players.setOwnDisabled, { ...self, disabled: false });
+		expect(await t.query(api.players.get, { osu_id: SELF })).not.toBeNull();
+	});
+
+	it("deletes the page only when the typed name matches", async () => {
+		const { t, player } = await setup();
+		await expect(
+			t.mutation(api.players.deleteOwn, { ...self, username: "someone else" })
+		).rejects.toThrow(/username_mismatch/);
+		expect((await player())?.deleted_at).toBeUndefined();
+
+		await t.mutation(api.players.deleteOwn, { ...self, username: " SELF " });
+		const row = await player();
+		expect(row).toMatchObject({ deleted_by: SELF, deleted_self: true });
+		expect(row?.deleted_at).toBeTypeOf("number");
+		expect(await t.query(api.players.getOwn, self)).toBeNull();
+	});
+
+	it("refuses an account with no page", async () => {
+		const { t } = await setup();
+		const stranger = { secret, actor_osu_id: STRANGER };
+		await expect(
+			t.mutation(api.players.setOwnDisabled, { ...stranger, disabled: true })
+		).rejects.toThrow(/no_own_page/);
+		await expect(
+			t.mutation(api.players.deleteOwn, { ...stranger, username: "stranger" })
+		).rejects.toThrow(/no_own_page/);
+	});
+});

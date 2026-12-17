@@ -8,7 +8,12 @@ import { EDIT_MODE_COOKIE } from "./edit-mode";
 export async function load({ params, depends, cookies, locals }) {
 	depends("app:player:" + params.osuId, "app:requests");
 
-	const found = await convex.query(api.players.get, { osu_id: Number(params.osuId) });
+	const osuId = Number(params.osuId);
+	// The player on their own page gets it even while they've hidden it; everyone else doesn't.
+	const found =
+		locals.user?.osu_id === osuId
+			? await queryAsServer(api.players.getOwn, { actor_osu_id: osuId })
+			: await convex.query(api.players.get, { osu_id: osuId });
 	if (!found) error(404, tFor(locals)("public.error.player_not_found"));
 	// The player on their own page can add any of the site's skins, so they get the whole list,
 	// and their pending skin requests. Visitors never get either.
