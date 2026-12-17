@@ -183,6 +183,51 @@ describe("addOwnSkin", () => {
 		expect((await player())?.edited_at).toBeTypeOf("number");
 	});
 
+	// A third skin, newer than the setup's two, linked with no position like setSkinPlayers does.
+	async function withUnpositioned(setupResult: Awaited<ReturnType<typeof setup>>) {
+		const { t, playerId } = setupResult;
+		await t.run(async (ctx) => {
+			const newest = await ctx.db.insert("skins", {
+				name: "newest",
+				download_url: "https://example.com/n.osk",
+				preview_images: []
+			});
+			await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: newest });
+		});
+	}
+	const shownNames = async (t: Awaited<ReturnType<typeof setup>>["t"]) =>
+		(await t.query(api.players.get, { osu_id: SELF }))?.skins.map((s) => s.name);
+
+	it("puts the skin last when no row has a position", async () => {
+		const s = await setup();
+		await s.t.run(async (ctx) => {
+			const row = (await ctx.db.query("playerSkins").collect())[0];
+			await ctx.db.replace(row._id, { player_id: row.player_id, skin_id: row.skin_id });
+		});
+		await withUnpositioned(s);
+		expect(await shownNames(s.t)).toEqual(["newest", "skin"]);
+
+		await s.t.mutation(api.players.addOwnSkin, {
+			secret,
+			actor_osu_id: SELF,
+			skin_id: s.otherSkinId
+		});
+		expect(await shownNames(s.t)).toEqual(["newest", "skin", "other"]);
+	});
+
+	it("puts the skin last when only some rows have a position", async () => {
+		const s = await setup();
+		await withUnpositioned(s);
+		expect(await shownNames(s.t)).toEqual(["skin", "newest"]);
+
+		await s.t.mutation(api.players.addOwnSkin, {
+			secret,
+			actor_osu_id: SELF,
+			skin_id: s.otherSkinId
+		});
+		expect(await shownNames(s.t)).toEqual(["skin", "newest", "other"]);
+	});
+
 	it("refuses a player with no profile", async () => {
 		const { t, otherSkinId } = await setup();
 		await expect(

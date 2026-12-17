@@ -4,7 +4,7 @@ import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { can, roleOf } from "./lib/roles";
 import { isLive, live } from "./lib/live";
 import { addViews, viewsOf } from "./lib/counters";
-import { reorderSkins, setPlayerSkins } from "./lib/relations";
+import { appendPlayerSkin, reorderSkins, setPlayerSkins } from "./lib/relations";
 import { sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch, sameValue } from "./lib/setup";
@@ -291,14 +291,13 @@ export const addOwnSkin = serverMutation({
 		const playerId = (await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_skins");
 		if (!isLive(await ctx.db.get(skin_id))) fail(404, "errors.skin.not_found");
 
-		const rows = await ctx.db
+		const linked = await ctx.db
 			.query("playerSkins")
-			.withIndex("by_player", (q) => q.eq("player_id", playerId))
-			.collect();
-		if (rows.some((r) => r.skin_id === skin_id)) return;
+			.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skin_id))
+			.unique();
+		if (linked) return;
 
-		const position = Math.max(-1, ...rows.map((r) => r.position ?? -1)) + 1;
-		await ctx.db.insert("playerSkins", { player_id: playerId, skin_id, position });
+		await appendPlayerSkin(ctx.db, playerId, skin_id);
 		await ctx.db.patch(playerId, { edited_at: Date.now() });
 	}
 });
