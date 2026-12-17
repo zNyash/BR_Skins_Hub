@@ -115,6 +115,17 @@ async function liveRequest(ctx: MutationCtx, id: string) {
 	return { request, player };
 }
 
+/** How many requests are waiting, for the dashboard nav's count. Same filter as `pending`. */
+export const pendingCount = staffQuery("requests.handle")({
+	args: {},
+	handler: async (ctx) => {
+		let count = 0;
+		for (const row of await ctx.db.query("skinRequests").collect())
+			if (isLive(await ctx.db.get(row.player_id))) count++;
+		return count;
+	}
+});
+
 /** Pending requests of live players, oldest first, for the dashboard. */
 export const pending = staffQuery("requests.handle")({
 	args: {},

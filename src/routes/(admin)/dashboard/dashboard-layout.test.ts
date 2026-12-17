@@ -7,6 +7,11 @@ import {
 } from "./dashboard-layout";
 
 describe("parseLayout", () => {
+	it("starts pinned when there's no cookie", () => {
+		expect(DEFAULT_LAYOUT.pinned).toBe(true);
+		expect(parseLayout(undefined).pinned).toBe(true);
+	});
+
 	it("returns the defaults for invalid JSON", () => {
 		expect(parseLayout("{not json")).toEqual(DEFAULT_LAYOUT);
 	});
