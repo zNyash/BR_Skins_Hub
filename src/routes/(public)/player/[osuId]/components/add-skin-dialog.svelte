@@ -67,7 +67,12 @@
 			<Dialog.Title>{t("profile.add_skin.title")}</Dialog.Title>
 		</Dialog.Header>
 
-		<SearchToolbar {list} placeholder={t("profile.add_skin.search")} onPick={add} />
+		<SearchToolbar
+			fieldClass="bg-layer-2"
+			{list}
+			placeholder={t("profile.add_skin.search")}
+			onPick={add}
+		/>
 
 		<div class="-mx-1 min-h-0 flex-1 overflow-y-auto p-1">
 			{#if list.results.length === 0}

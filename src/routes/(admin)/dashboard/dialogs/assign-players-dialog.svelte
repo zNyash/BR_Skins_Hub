@@ -80,7 +80,11 @@
 			>
 		</Dialog.Header>
 
-		<SearchToolbar list={players} placeholder={t("dashboard.assign.search_players")} />
+		<SearchToolbar
+			fieldClass="bg-layer-2"
+			list={players}
+			placeholder={t("dashboard.assign.search_players")}
+		/>
 
 		<div class="flex gap-2">
 			<button

@@ -53,20 +53,24 @@ export const BADGES: Record<BadgeId, BadgeInfo> = {
 };
 
 /** Staff badges aren't given by hand: they come from the person's role (Team page, OWNER_OSU_ID). */
-export const STAFF: Record<Role, { labelKey: TKey; icon: string; descriptionKey: TKey }> = {
+const STAFF_HUE = 230;
+export const STAFF: Record<Role, BadgeInfo> = {
 	owner: {
 		labelKey: "public.staff.owner.label",
 		icon: "crown",
+		hue: STAFF_HUE,
 		descriptionKey: "public.staff.owner.description"
 	},
 	admin: {
 		labelKey: "public.staff.admin.label",
 		icon: "shield",
+		hue: STAFF_HUE,
 		descriptionKey: "public.staff.admin.description"
 	},
 	moderator: {
 		labelKey: "public.staff.moderator.label",
 		icon: "shield-check",
+		hue: STAFF_HUE,
 		descriptionKey: "public.staff.moderator.description"
 	}
 };

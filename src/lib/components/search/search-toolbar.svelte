@@ -21,7 +21,8 @@
 		total,
 		countAction,
 		children,
-		onPick
+		onPick,
+		fieldClass
 	}: {
 		list: ListQuery<T, C>;
 		placeholder: string;
@@ -30,6 +31,8 @@
 		children?: Snippet;
 		/** Replaces opening `config.href(item)` for Ctrl/Cmd+Enter's first result. */
 		onPick?: (item: T) => void;
+		/** Inside a dialog (layer 1) the field needs the next layer up to stand out. */
+		fieldClass?: string;
 	} = $props();
 
 	let root = $state<HTMLElement | null>(null);
@@ -234,7 +237,7 @@
 			class="overflow-visible rounded-none bg-transparent p-0"
 		>
 			<!-- No flex-1: in the Command's column it would set the height to 0 and squash the field. -->
-			<InputGroup.Root>
+			<InputGroup.Root class={fieldClass}>
 				<InputGroup.Addon>
 					<Icon name="search" class="size-4" />
 				</InputGroup.Addon>
