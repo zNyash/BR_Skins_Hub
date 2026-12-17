@@ -11,7 +11,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import { keepInPlace, topmostCard } from "$lib/scroll-anchor";
 	import { hasSetup } from "$lib/setup/setup";
-	import type { PlayerWithSkins } from "$lib/types";
+	import type { PlayerWithSkins, Skin } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
 	import * as Tabs from "@brskins/ui/primitives/tabs";
 	import { Toggle } from "@brskins/ui/primitives/toggle";
@@ -21,6 +21,7 @@
 	import { rememberEditMode } from "../edit-mode";
 	import { hasDescription, profileTabs, resolveTabs, type ProfileTab } from "../profile-tabs";
 	import AboutPanel from "./about-panel.svelte";
+	import AddSkinDialog from "./add-skin-dialog.svelte";
 	import ProfileSkinCard from "./profile-skin-card.svelte";
 	import { canDragSkins } from "../skin-drag";
 	import { sendProfile } from "../save-profile";
@@ -38,11 +39,14 @@
 		player,
 		isOwner,
 		canEdit,
+		siteSkins,
 		editing = $bindable(false)
 	}: {
 		player: PlayerWithSkins;
 		isOwner: boolean;
 		canEdit: boolean;
+		/** The site's skins, loaded only for the player on their own page. */
+		siteSkins: Skin[] | null;
 		editing?: boolean;
 	} = $props();
 
@@ -107,6 +111,9 @@
 	const dragEnabled = $derived(ownerEditing && customOrder);
 
 	const guard = useGuard();
+
+	let addingSkin = $state(false);
+	const ownedSkinIds = $derived(new Set<string>(player.skins.map((s) => s._id)));
 
 	// Edit on/off swaps every Setup card between its view and its editor, so the card nearest the
 	// top of the screen (or the one whose pencil was clicked) is kept where it was.
@@ -251,7 +258,7 @@
 						animate:flip={{ duration: 150 }}
 						class={cn("relative", SORTABLE_GHOST_CLASS)}
 					>
-						<ProfileSkinCard {skin} {player} editable={editorEditing} />
+						<ProfileSkinCard {skin} {player} editable={editorEditing} removable={ownerEditing} />
 						{#if dragEnabled}
 							<!-- The card is mostly links, which never start a drag, so it gets a handle. -->
 							<button
@@ -266,7 +273,25 @@
 						{/if}
 					</div>
 				{/each}
+				{#if ownerEditing && siteSkins}
+					<button
+						type="button"
+						class="flex min-h-40 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-layer-3 text-body-strong text-text-muted transition-colors duration-fast hover:bg-layer-1 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color"
+						onclick={() => (addingSkin = true)}
+					>
+						<Icon name="plus" class="size-6" />
+						{t("profile.add_skin.card")}
+					</button>
+				{/if}
 			</div>
+			{#if siteSkins}
+				<AddSkinDialog
+					bind:open={addingSkin}
+					skins={siteSkins}
+					osuId={player.osu_id}
+					ownedIds={ownedSkinIds}
+				/>
+			{/if}
 			{#if shownSkins.remaining > 0}
 				<Button variant="secondary" class="self-center" onclick={shownSkins.more}>
 					{t("public.load_more")}

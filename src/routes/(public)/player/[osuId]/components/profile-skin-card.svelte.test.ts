@@ -130,4 +130,13 @@ describe("SkinOptions", () => {
 		await hd.click();
 		await expect.element(hd).toHaveAttribute("aria-pressed", "false");
 	});
+
+	it("offers Remove from my profile only to the player themself", async () => {
+		const { rerender } = render(SkinOptions, { skin: skin({}), player });
+		await page.getByRole("button", { name: /Options for/ }).click();
+		const remove = page.getByRole("button", { name: "Remove from my profile" });
+		await expect.element(remove).not.toBeInTheDocument();
+		await rerender({ skin: skin({}), player, removable: true });
+		await expect.element(remove).toBeVisible();
+	});
 });

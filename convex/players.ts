@@ -4,7 +4,7 @@ import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { can, roleOf } from "./lib/roles";
 import { isLive, live } from "./lib/live";
 import { addViews, viewsOf } from "./lib/counters";
-import { reorderSkins, setPlayerSkins } from "./lib/relations";
+import { appendPlayerSkin, reorderSkins, setPlayerSkins } from "./lib/relations";
 import { sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch, sameValue } from "./lib/setup";
@@ -281,6 +281,39 @@ export const reorderOwnSkins = serverMutation({
 			(id, position) => before.find((r) => r.skin_id === id)?.position !== position
 		);
 		if (moved) await ctx.db.patch(playerId, { edited_at: Date.now() });
+	}
+});
+
+/** The player adds an existing skin to their own profile, at the end of their list. */
+export const addOwnSkin = serverMutation({
+	args: { actor_osu_id: v.number(), skin_id: v.id("skins") },
+	handler: async (ctx, { actor_osu_id, skin_id }) => {
+		const playerId = (await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_skins");
+		if (!isLive(await ctx.db.get(skin_id))) fail(404, "errors.skin.not_found");
+
+		const linked = await ctx.db
+			.query("playerSkins")
+			.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skin_id))
+			.unique();
+		if (linked) return;
+
+		await appendPlayerSkin(ctx.db, playerId, skin_id);
+		await ctx.db.patch(playerId, { edited_at: Date.now() });
+	}
+});
+
+/** Drops only the relation; the skin itself stays. */
+export const removeOwnSkin = serverMutation({
+	args: { actor_osu_id: v.number(), skin_id: v.id("skins") },
+	handler: async (ctx, { actor_osu_id, skin_id }) => {
+		const playerId = (await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_skins");
+		const relation = await ctx.db
+			.query("playerSkins")
+			.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skin_id))
+			.unique();
+		if (!relation) fail(404, "errors.skin.not_used");
+		await ctx.db.delete(relation._id);
+		await ctx.db.patch(playerId, { edited_at: Date.now() });
 	}
 });
 

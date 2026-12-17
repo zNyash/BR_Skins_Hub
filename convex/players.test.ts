@@ -27,11 +27,16 @@ async function setup() {
 			download_url: "https://example.com/s.osk",
 			preview_images: []
 		});
-		await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: skinId });
+		const otherSkinId = await ctx.db.insert("skins", {
+			name: "other",
+			download_url: "https://example.com/o.osk",
+			preview_images: []
+		});
+		await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: skinId, position: 0 });
 		await ctx.db.insert("authUsers", { osu_id: SELF, username: "self" });
 		await ctx.db.insert("authUsers", { osu_id: STRANGER, username: "stranger" });
 		await ctx.db.insert("roles", { osu_id: ADMIN, role: "admin", added_by: OWNER });
-		return { playerId, skinId };
+		return { playerId, skinId, otherSkinId };
 	});
 	const player = () => t.run((ctx) => ctx.db.get(ids.playerId));
 	return { t, ...ids, player };
@@ -154,5 +159,109 @@ describe("updateOwnProfile", () => {
 				t.mutation(api.players.updateOwnProfile, { secret, actor_osu_id: actor, bio: "x" })
 			).rejects.toThrow(forbidden);
 		}
+	});
+});
+
+describe("addOwnSkin", () => {
+	const rows = (t: Awaited<ReturnType<typeof setup>>["t"]) =>
+		t.run((ctx) => ctx.db.query("playerSkins").collect());
+
+	it("adds a live skin at the end of the list", async () => {
+		const { t, otherSkinId, skinId, player } = await setup();
+		await t.mutation(api.players.addOwnSkin, {
+			secret,
+			actor_osu_id: SELF,
+			skin_id: otherSkinId
+		});
+		const all = await rows(t);
+		const old = all.find((r) => r.skin_id === skinId)!;
+		const added = all.find((r) => r.skin_id === otherSkinId)!;
+		expect(added.position).toBeGreaterThan(old.position ?? -1);
+		expect(added.main).toBeUndefined();
+		expect(added.hidden).toBeUndefined();
+		expect(added.mods).toBeUndefined();
+		expect((await player())?.edited_at).toBeTypeOf("number");
+	});
+
+	// A third skin, newer than the setup's two, linked with no position like setSkinPlayers does.
+	async function withUnpositioned(setupResult: Awaited<ReturnType<typeof setup>>) {
+		const { t, playerId } = setupResult;
+		await t.run(async (ctx) => {
+			const newest = await ctx.db.insert("skins", {
+				name: "newest",
+				download_url: "https://example.com/n.osk",
+				preview_images: []
+			});
+			await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: newest });
+		});
+	}
+	const shownNames = async (t: Awaited<ReturnType<typeof setup>>["t"]) =>
+		(await t.query(api.players.get, { osu_id: SELF }))?.skins.map((s) => s.name);
+
+	it("puts the skin last when no row has a position", async () => {
+		const s = await setup();
+		await s.t.run(async (ctx) => {
+			const row = (await ctx.db.query("playerSkins").collect())[0];
+			await ctx.db.replace(row._id, { player_id: row.player_id, skin_id: row.skin_id });
+		});
+		await withUnpositioned(s);
+		expect(await shownNames(s.t)).toEqual(["newest", "skin"]);
+
+		await s.t.mutation(api.players.addOwnSkin, {
+			secret,
+			actor_osu_id: SELF,
+			skin_id: s.otherSkinId
+		});
+		expect(await shownNames(s.t)).toEqual(["newest", "skin", "other"]);
+	});
+
+	it("puts the skin last when only some rows have a position", async () => {
+		const s = await setup();
+		await withUnpositioned(s);
+		expect(await shownNames(s.t)).toEqual(["skin", "newest"]);
+
+		await s.t.mutation(api.players.addOwnSkin, {
+			secret,
+			actor_osu_id: SELF,
+			skin_id: s.otherSkinId
+		});
+		expect(await shownNames(s.t)).toEqual(["skin", "newest", "other"]);
+	});
+
+	it("refuses a player with no profile", async () => {
+		const { t, otherSkinId } = await setup();
+		await expect(
+			t.mutation(api.players.addOwnSkin, { secret, actor_osu_id: STRANGER, skin_id: otherSkinId })
+		).rejects.toThrow(forbidden);
+	});
+
+	it("refuses a deleted skin", async () => {
+		const { t, otherSkinId } = await setup();
+		await t.run((ctx) => ctx.db.patch(otherSkinId, { deleted_at: 1, deleted_by: OWNER }));
+		await expect(
+			t.mutation(api.players.addOwnSkin, { secret, actor_osu_id: SELF, skin_id: otherSkinId })
+		).rejects.toThrow(expect.objectContaining({ data: expect.objectContaining({ status: 404 }) }));
+	});
+
+	it("adding a skin already on the profile does nothing", async () => {
+		const { t, skinId } = await setup();
+		await t.mutation(api.players.addOwnSkin, { secret, actor_osu_id: SELF, skin_id: skinId });
+		expect(await rows(t)).toHaveLength(1);
+	});
+});
+
+describe("removeOwnSkin", () => {
+	it("removes only the relation", async () => {
+		const { t, skinId } = await setup();
+		await t.mutation(api.players.removeOwnSkin, { secret, actor_osu_id: SELF, skin_id: skinId });
+		expect(await t.run((ctx) => ctx.db.query("playerSkins").collect())).toHaveLength(0);
+		expect(await t.run((ctx) => ctx.db.get(skinId))).not.toBeNull();
+	});
+
+	it("removing a skin not on the profile is 404", async () => {
+		const { t, otherSkinId } = await setup();
+		await expect(
+			t.mutation(api.players.removeOwnSkin, { secret, actor_osu_id: SELF, skin_id: otherSkinId })
+		).rejects.toThrow(expect.objectContaining({ data: expect.objectContaining({ status: 404 }) }));
 	});
 });

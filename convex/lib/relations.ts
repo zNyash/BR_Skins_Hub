@@ -1,5 +1,6 @@
 import { fail } from "./functions";
 import { isLive } from "./live";
+import { sortPlayerSkins } from "./order";
 import type { Id } from "../_generated/dataModel";
 import type { DatabaseReader, DatabaseWriter } from "../_generated/server";
 
@@ -92,6 +93,30 @@ export async function setSkinPlayers(
 			await db.insert("playerSkins", { player_id: playerId, skin_id: skinId, position });
 		})
 	);
+}
+
+/**
+ * Links the skin at the end of the player's list as the profile shows it. Rows without a position
+ * sort after positioned ones by date, so the shown order is written out as 0..n-1 first.
+ */
+export async function appendPlayerSkin(
+	db: DatabaseWriter,
+	playerId: Id<"players">,
+	skinId: Id<"skins">
+) {
+	const rows = await playerRelations(db, playerId);
+	if (rows.some((r) => r.skin_id === skinId)) return;
+
+	const skins = await Promise.all(rows.map((r) => db.get(r.skin_id)));
+	const shown = sortPlayerSkins(
+		rows.map((row, i) => ({ row, position: row.position, skin: skins[i] ?? { _creationTime: 0 } }))
+	);
+	await Promise.all(
+		shown.map(({ row }, position) => {
+			if (row.position !== position) return db.patch(row._id, { position });
+		})
+	);
+	await db.insert("playerSkins", { player_id: playerId, skin_id: skinId, position: rows.length });
 }
 
 export async function reorderSkins(
