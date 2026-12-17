@@ -1,7 +1,7 @@
 import type { Handle, HandleServerError } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
 import { SESSION_COOKIE, devUser, verifySessionToken } from "$lib/server/auth";
-import { queryAsServer } from "$lib/server/convex";
+import { convex, queryAsServer } from "$lib/server/convex";
 import { cachedQuery, clearCache } from "$lib/server/cache";
 import { htmlLang, mergeDictionary, pickLocale, type Override } from "$lib/i18n/core";
 import { english } from "$lib/i18n/english";
@@ -11,9 +11,11 @@ import { tFor } from "$lib/i18n/server";
 let overridesFailing = false;
 
 /** The dictionary fixes; without them the site still works in the repo's wording. */
-async function loadOverrides(): Promise<Override[]> {
+async function loadOverrides(fresh: boolean): Promise<Override[]> {
 	try {
-		const overrides = await cachedQuery(api.translations.overrides, {});
+		const overrides = fresh
+			? await convex.query(api.translations.overrides, {})
+			: await cachedQuery(api.translations.overrides, {});
 		overridesFailing = false;
 		return overrides;
 	} catch (e) {
@@ -32,7 +34,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	// checks the role again on its own. The dictionary fixes are fetched alongside.
 	const [viewer, overrides] = await Promise.all([
 		session ? queryAsServer(api.roles.viewer, { osu_id: session.osu_id }) : null,
-		loadOverrides()
+		// The dashboard (the Translations page among it) always reads them live.
+		loadOverrides(event.url.pathname.startsWith("/dashboard"))
 	]);
 	if (session && viewer) {
 		event.locals.user = {
