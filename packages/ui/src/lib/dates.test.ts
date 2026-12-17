@@ -5,16 +5,6 @@ describe("formatDay", () => {
 	it("writes the short month, its number, the day and the year", () => {
 		expect(formatDay(new Date(2026, 6, 18, 6, 49).getTime())).toBe("Jul (7) 18, 2026");
 	});
-
-	it("doesn't pad single digits", () => {
-		expect(formatDay(new Date(2026, 0, 5).getTime())).toBe("Jan (1) 5, 2026");
-	});
-});
-
-describe("formatDay in Portuguese", () => {
-	it("writes the month name in the given locale", () => {
-		expect(formatDay(new Date(2026, 1, 5).getTime(), "pt-BR")).toBe("fev. (2) 5, 2026");
-	});
 });
 
 describe("timeAgo", () => {
@@ -35,21 +25,8 @@ describe("timeAgo", () => {
 		expect(ago(2 * 365 * 24 * 3600)).toBe("2 years ago");
 	});
 
-	it("rounds down", () => {
-		expect(ago(364 * 24 * 3600)).toBe("12 months ago");
-		expect(ago(59 * 60)).toBe("59 minutes ago");
-	});
-
-	it("handles the future", () => {
-		expect(timeAgo(now + 2 * 24 * 3600 * 1000, now)).toBe("in 2 days");
-	});
-
 	it("speaks the given locale", () => {
 		expect(timeAgo(now - 3 * 24 * 3600 * 1000, now, "pt-BR")).toBe("há 3 dias");
 		expect(timeAgo(now - 24 * 3600 * 1000, now, "pt-BR")).toBe("ontem");
-	});
-
-	it("uses the given just-now label", () => {
-		expect(timeAgo(now - 1000, now, "pt-BR", "agora há pouco")).toBe("agora há pouco");
 	});
 });

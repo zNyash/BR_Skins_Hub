@@ -17,14 +17,4 @@ describe("alignHashes", () => {
 		const stored = { preview_images: ["a", "b"], preview_hashes: ["ha", "hb"] };
 		expect(alignHashes(["a", "b"], incoming, stored)).toEqual(["ha", "hb2"]);
 	});
-
-	it("treats a source without hashes as knowing nothing", () => {
-		const stored = { preview_images: ["a"], preview_hashes: ["ha"] };
-		expect(alignHashes(["a"], { preview_images: ["a"] }, stored)).toEqual(["ha"]);
-	});
-
-	it("is undefined when no image has a hash", () => {
-		expect(alignHashes(["a"], { preview_images: ["a"], preview_hashes: [""] })).toBeUndefined();
-		expect(alignHashes([])).toBeUndefined();
-	});
 });

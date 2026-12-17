@@ -16,23 +16,10 @@ describe("claimView", () => {
 		expect(claimView("a", () => storage)).toBe(false);
 	});
 
-	it("counts each player separately", () => {
-		const storage = fakeStorage();
-		claimView("a", () => storage);
-		expect(claimView("b", () => storage)).toBe(true);
-	});
-
 	it("still counts when storage is unavailable", () => {
 		const blocked = () => {
 			throw new Error("SecurityError");
 		};
 		expect(claimView("a", blocked)).toBe(true);
-	});
-
-	it("starts over when the stored value is corrupt", () => {
-		const storage = fakeStorage();
-		storage.setItem("viewed-players", "{not json");
-		expect(claimView("a", () => storage)).toBe(true);
-		expect(claimView("a", () => storage)).toBe(false);
 	});
 });

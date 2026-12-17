@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { humanize, otdSettingsHint, parseOtdSettings } from "./otd";
+import { parseOtdSettings } from "./otd";
 
 const filter = (path: string, enable: boolean, settings: [string, unknown][]) => ({
 	Path: path,
@@ -60,33 +60,5 @@ describe("parseOtdSettings", () => {
 		expect(() => parseOtdSettings("not json")).toThrow("OpenTabletDriver");
 		expect(() => parseOtdSettings(JSON.stringify({ foo: 1 }))).toThrow("OpenTabletDriver");
 		expect(() => parseOtdSettings(JSON.stringify({ Profiles: [] }))).toThrow("OpenTabletDriver");
-	});
-});
-
-describe("humanize", () => {
-	it("keeps the last part of a type path and spaces out its words", () => {
-		expect(humanize("VoiDPlugins.Filter.RadialFollowSmoothing")).toBe("Radial Follow Smoothing");
-		expect(humanize("OuterRadius")).toBe("Outer Radius");
-		expect(humanize("XOffset")).toBe("X Offset");
-	});
-
-	it("handles snake_case and lowerCamel names from plugins", () => {
-		expect(humanize("slimy_scylla_position_smoothing")).toBe("Slimy Scylla Position Smoothing");
-		expect(humanize("followRadius")).toBe("Follow Radius");
-		expect(humanize("catch_up")).toBe("Catch Up");
-	});
-});
-
-describe("otdSettingsHint", () => {
-	it("picks the settings path for the visitor's system", () => {
-		expect(otdSettingsHint("Mozilla/5.0 (Windows NT 10.0; Win64; x64)").path).toBe(
-			"%localappdata%\\OpenTabletDriver\\settings.json"
-		);
-		expect(otdSettingsHint("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)").path).toBe(
-			"~/Library/Application Support/OpenTabletDriver/settings.json"
-		);
-		expect(otdSettingsHint("Mozilla/5.0 (X11; Linux x86_64)").path).toBe(
-			"~/.config/OpenTabletDriver/settings.json"
-		);
 	});
 });

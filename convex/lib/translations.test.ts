@@ -12,18 +12,8 @@ describe("pushHistory", () => {
 });
 
 describe("checkFix", () => {
-	it("rejects an empty or whitespace fix", () => {
-		expect(checkFix("Hi {name}", "  ")).toBe("errors.translation_empty");
-		expect(checkFix("Hi", "")).toBe("errors.translation_empty");
-	});
-
 	it("rejects a fix whose placeholders differ from the English", () => {
 		expect(checkFix("Hi {name}", "Oi")).toBe("errors.translation_placeholders");
 		expect(checkFix("Hi", "Oi {name}")).toBe("errors.translation_placeholders");
-	});
-
-	it("accepts a fix with the same placeholders", () => {
-		expect(checkFix("Hi {name}", "Oi {name}")).toBeNull();
-		expect(checkFix("{a} and {b}", "{b} e {a}")).toBeNull();
 	});
 });

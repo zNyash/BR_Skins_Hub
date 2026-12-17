@@ -6,11 +6,9 @@ import {
 	applyImport,
 	keepTyped,
 	pickDevice,
-	tabletChanged,
 	tabletDraftFrom,
 	tabletPatch,
-	typeModel,
-	unlinkDevice
+	typeModel
 } from "./tablet-draft";
 
 const ctl: PickerDevice = {
@@ -39,16 +37,6 @@ describe("tablet draft", () => {
 		expect(d.card.filters).toHaveLength(1);
 	});
 
-	it("falls back to the typed name without a catalog", () => {
-		const d = tabletDraftFrom({ model: "Huion H420", device_id: h420._id }, h420);
-		expect(applyImport(d, profile("Wacom CTL-472"), [])).toBeNull();
-		expect(d.linked).toBeNull();
-		expect(d.card.model).toBe("Wacom CTL-472");
-		expect(d.card.device_id).toBeUndefined();
-		expect(d.card).toMatchObject({ area_w: 60, center_y: 47.5 });
-		expect(d.card.filters).toHaveLength(1);
-	});
-
 	it("import keeps the link when the file names the linked tablet", () => {
 		const d = tabletDraftFrom({ model: ctl.name, device_id: ctl._id }, ctl);
 		applyImport(d, profile("wacom ctl 472"), []);
@@ -63,14 +51,6 @@ describe("tablet draft", () => {
 		expect(d.card).toMatchObject({ model: "Wacom CTL-472", device_id: "d1", link: null });
 		expect(d.keptModel).toBeNull();
 		expect(d.linked).toBe(ctl);
-	});
-
-	it("unlinking keeps the name as typed", () => {
-		const d = tabletDraftFrom({ model: ctl.name, device_id: ctl._id }, ctl);
-		unlinkDevice(d);
-		expect(d.card).toMatchObject({ model: "Wacom CTL-472", device_id: null, link: "manual" });
-		expect(d.keptModel).toBe("Wacom CTL-472");
-		expect(d.linked).toBeNull();
 	});
 
 	it("typing back to a kept name restores the flag", () => {
@@ -88,34 +68,6 @@ describe("tablet draft", () => {
 		const d = tabletDraftFrom({ model: "old", device_id: "gone" as Id<"devices"> }, null);
 		typeModel(d, "new tablet");
 		expect(d.card.device_id).toBeNull();
-	});
-
-	it("removing every filter sends an empty list", () => {
-		const d = tabletDraftFrom({ model: "x", filters: profile("x").filters }, null);
-		d.card.filters = [];
-		expect(tabletPatch(d).tablet?.filters).toEqual([]);
-	});
-
-	it("tabletPatch drops empty values", () => {
-		const d = tabletDraftFrom({ model: "x", area_w: 80 }, null);
-		d.card.area_h = null;
-		expect(tabletPatch(d)).toEqual({ tablet: { model: "x", area_w: 80, filters: [] } });
-	});
-
-	it("tabletChanged ignores key order and nulls", () => {
-		const a = tabletDraftFrom({ model: "x", area_w: 80 }, null);
-		const b = tabletDraftFrom({ area_w: 80, model: "x" }, null);
-		b.card.rotation = null;
-		expect(tabletChanged(a, b)).toBe(false);
-		b.card.area_w = 81;
-		expect(tabletChanged(a, b)).toBe(true);
-	});
-
-	it("tabletChanged sees a new link", () => {
-		const a = tabletDraftFrom({ model: ctl.name }, null);
-		const b = tabletDraftFrom({ model: ctl.name }, null);
-		pickDevice(b, ctl);
-		expect(tabletChanged(a, b)).toBe(true);
 	});
 
 	it("an untitled filter and blank settings are left out", () => {

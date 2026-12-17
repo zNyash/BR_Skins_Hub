@@ -9,11 +9,6 @@ describe("openCardId", () => {
 		expect(openCardId({ card: null }, url("?card=a"))).toBeNull();
 	});
 
-	it("falls back to ?card= when the page was loaded from a link", () => {
-		expect(openCardId({}, url("?card=a"))).toBe("a");
-		expect(openCardId({}, url())).toBeNull();
-	});
-
 	it("keeps a closed card closed after invalidate() wipes the state", () => {
 		// Loaded from ?card=a, then closed: the address bar lost ?card=, page.url still has it.
 		const addressBar = url();

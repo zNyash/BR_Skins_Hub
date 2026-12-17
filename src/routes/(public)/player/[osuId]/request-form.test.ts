@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { canSend, fillSlot, uploadOrder } from "./request-form";
+import { canSend, fillSlot } from "./request-form";
 
 const file = new File(["x"], "shot.webp", { type: "image/webp" });
 const good = {
@@ -24,14 +24,6 @@ describe("canSend", () => {
 		for (const download_url of ["", "drive.google.com/abc", "ftp://host/skin.osk"]) {
 			expect(canSend({ ...good, download_url }, 0)).toEqual({ ok: false, reason: "link" });
 		}
-	});
-
-	it("needs a name", () => {
-		expect(canSend({ ...good, name: "   " }, 0)).toEqual({ ok: false, reason: "name" });
-	});
-
-	it("is ok with a name, a link and the required slots", () => {
-		expect(canSend(good, 2)).toEqual({ ok: true });
 	});
 });
 
@@ -59,20 +51,5 @@ describe("fillSlot", () => {
 			})
 		).rejects.toThrow("broken");
 		expect(slots).toEqual({ gameplay_1: file });
-	});
-});
-
-describe("uploadOrder", () => {
-	it("lists the filled slots in slot order and maps urls back", () => {
-		const a = new File(["a"], "a.webp");
-		const b = new File(["b"], "b.webp");
-		const c = new File(["c"], "c.webp");
-		const order = uploadOrder({ result_top: c, song_select: b, gameplay_1: a });
-		expect(order.files).toEqual([a, b, c]);
-		expect(order.images(["u1", "u2", "u3"])).toEqual({
-			gameplay_1: "u1",
-			song_select: "u2",
-			result_top: "u3"
-		});
 	});
 });

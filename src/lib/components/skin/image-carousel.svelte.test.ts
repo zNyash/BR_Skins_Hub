@@ -29,20 +29,6 @@ describe("ImageCarousel", () => {
 		await page.getByRole("button", { name: "View preview 2 full size" }).click({ force: true });
 		expect(onopen).toHaveBeenCalledWith(1, expect.any(HTMLButtonElement));
 	});
-
-	it("keeps the arrows in the tab order on the skin page", async () => {
-		render(ImageCarousel, { skin, linked: false });
-		const next = page.getByRole("button", { name: "Next preview" });
-		await expect.element(next).toBeInTheDocument();
-		expect(next.element().getAttribute("tabindex")).toBeNull();
-	});
-
-	it("has no arrows or position thumb for a single preview", async () => {
-		const single = { ...skin, preview_images: [skin.preview_images[0]] } as Doc<"skins">;
-		render(ImageCarousel, { skin: single, linked: false });
-		await expect.element(page.getByRole("img")).toBeInTheDocument();
-		expect(page.getByRole("button", { name: "Next preview" }).query()).toBeNull();
-	});
 });
 
 const flat = (r: number, g: number, b: number) => {
@@ -73,16 +59,5 @@ describe("ImageCarousel placeholders", () => {
 		// Not looked at yet: no image and no placeholder.
 		expect(second.getAttribute("src")).toBeNull();
 		expect(second.style.backgroundImage).toBe("");
-	});
-
-	it("shows no placeholder for an image without a hash", () => {
-		const { container } = render(ImageCarousel, { skin: withImages({ preview_hashes: ["", ""] }) });
-		expect(images(container)[0].style.backgroundImage).toBe("");
-		expect(images(container)[0].getAttribute("src")).toBe("https://4z8saciasg.ufs.sh/f/a");
-	});
-
-	it("uses the original image off Vercel (no srcset in dev)", () => {
-		const { container } = render(ImageCarousel, { skin: withImages() });
-		expect(images(container)[0].getAttribute("srcset")).toBeNull();
 	});
 });

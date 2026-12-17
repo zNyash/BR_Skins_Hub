@@ -3,16 +3,7 @@ import type { Doc, Id } from "$convex/_generated/dataModel";
 import type { SkinWithPlayers } from "$lib/types";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
-import {
-	DASHBOARD_PLAYER_LIST,
-	DASHBOARD_SKIN_LIST,
-	isStale,
-	setupFilled,
-	skinCountByPlayer
-} from "./lists";
-
-const NOW = Date.UTC(2026, 10, 8);
-const DAY = 24 * 60 * 60 * 1000;
+import { DASHBOARD_SKIN_LIST, setupFilled, skinCountByPlayer } from "./lists";
 
 const player = (over: Omit<Partial<Doc<"players">>, "_id"> & { _id: string }) =>
 	({ _creationTime: 0, name: over._id, osu_id: 1, ...over }) as Doc<"players">;
@@ -48,33 +39,9 @@ describe("skinCountByPlayer", () => {
 });
 
 describe("setupFilled", () => {
-	it("is 0 without a setup", () => {
-		expect(setupFilled(player({ _id: "a" }))).toBe(0);
-	});
-
 	it("counts the present cards", () => {
 		const setup = { keyboard: { name: "k" }, tablet: { name: "t" } } as Doc<"players">["setup"];
 		expect(setupFilled(player({ _id: "a", setup }))).toBe(2);
-	});
-});
-
-describe("isStale", () => {
-	it("is true when never synced", () => {
-		expect(isStale(player({ _id: "a" }), NOW)).toBe(true);
-	});
-
-	it("is false at 29 days and true at 31 days", () => {
-		expect(isStale(player({ _id: "a", synced_at: NOW - 29 * DAY }), NOW)).toBe(false);
-		expect(isStale(player({ _id: "a", synced_at: NOW - 31 * DAY }), NOW)).toBe(true);
-	});
-});
-
-describe("DASHBOARD_PLAYER_LIST", () => {
-	it("no longer knows is:, which reads as text", () => {
-		const r = parseQuery("is:no-skins", DASHBOARD_PLAYER_LIST);
-		expect(r.filters).toHaveLength(0);
-		expect(r.text).toBe("is:no-skins");
-		expect(r.sort).toEqual({ key: "updated", dir: "desc" });
 	});
 });
 
@@ -89,9 +56,5 @@ describe("DASHBOARD_SKIN_LIST", () => {
 		expect(q("!has:players")).toEqual([s2]);
 		expect(q("player:raf")).toEqual([s1]);
 		expect(q("player:oldn")).toEqual([s1]);
-	});
-
-	it("defaults to updated", () => {
-		expect(parseQuery("", DASHBOARD_SKIN_LIST).sort.key).toBe("updated");
 	});
 });

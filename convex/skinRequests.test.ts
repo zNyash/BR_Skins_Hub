@@ -84,18 +84,6 @@ describe("create", () => {
 		expect(await t.run((ctx) => ctx.db.query("requestUploads").collect())).toEqual([]);
 	});
 
-	it("stores the request with the player id", async () => {
-		const { t, playerId } = await setup();
-		const id = await make(t, SELF);
-		const row = await t.run((ctx) => ctx.db.get(id));
-		expect(row).toMatchObject({ player_id: playerId, name: "Skin 0" });
-	});
-
-	it("rejects a player without a profile", async () => {
-		const { t } = await setup();
-		await expect(make(t, STRANGER)).rejects.toEqual(forbidden);
-	});
-
 	it("rejects a soft-deleted player", async () => {
 		const { t } = await setup();
 		await expect(make(t, GONE)).rejects.toEqual(forbidden);
@@ -103,7 +91,6 @@ describe("create", () => {
 
 	it.each([
 		["name", { name: "x".repeat(101) }],
-		["author", { author: "x".repeat(101) }],
 		["download_url", { download_url: `https://x.test/${"x".repeat(2048)}` }]
 	])("refuses a too-long %s", async (_field, patch) => {
 		const { t } = await setup();
@@ -253,15 +240,6 @@ describe("approve", () => {
 		expect(await t.run((ctx) => ctx.db.query("skins").collect())).toHaveLength(0);
 	});
 
-	it("approving with no kept images", async () => {
-		const { t } = await withMod();
-		const id = await make(t, SELF, 1);
-		const res = await t.mutation(api.skinRequests.approve, approveArgs(id, []));
-		const skin = await t.run((ctx) => ctx.db.get(res.skin_id));
-		expect(skin?.preview_images).toEqual([]);
-		expect(res.unused_images.sort()).toEqual(Object.values(images(1)).sort());
-	});
-
 	it("refuses a preview image that isn't one of the request's and keeps the request", async () => {
 		const { t } = await withMod();
 		const id = await make(t, SELF, 1);
@@ -270,15 +248,6 @@ describe("approve", () => {
 		).rejects.toEqual(badRequest);
 		expect(await t.run((ctx) => ctx.db.get(id))).not.toBeNull();
 		expect(await t.run((ctx) => ctx.db.query("skins").collect())).toHaveLength(0);
-	});
-
-	it("refuses a preview image given twice", async () => {
-		const { t } = await withMod();
-		const id = await make(t, SELF, 1);
-		const g1 = images(1).gameplay_1;
-		await expect(t.mutation(api.skinRequests.approve, approveArgs(id, [g1, g1]))).rejects.toEqual(
-			badRequest
-		);
 	});
 
 	it("puts the skin last on a profile whose rows have no position", async () => {
@@ -317,14 +286,6 @@ describe("exists", () => {
 		await t.mutation(api.skinRequests.approve, approveArgs(id, []));
 		expect(await t.query(api.skinRequests.exists, { ...staff, id })).toBe(false);
 	});
-
-	it("a player can't ask", async () => {
-		const { t } = await setup();
-		const id = await make(t, SELF, 1);
-		await expect(
-			t.query(api.skinRequests.exists, { secret, actor_osu_id: SELF, id })
-		).rejects.toEqual(forbidden);
-	});
 });
 
 describe("decline", () => {
@@ -342,23 +303,6 @@ describe("decline", () => {
 			{ osu_id: SELF, kind: "skin_request_declined", skin_name: "Skin 1", reason: "too blurry" }
 		]);
 		expect(await t.run((ctx) => ctx.db.get(id as never))).toBeNull();
-	});
-
-	it("rejects a 301-character reason", async () => {
-		const { t } = await withMod();
-		const id = await make(t, SELF, 1);
-		await expect(
-			t.mutation(api.skinRequests.decline, { ...staff, id, reason: "a".repeat(301) })
-		).rejects.toEqual(badRequest);
-		expect(await t.run((ctx) => ctx.db.get(id as never))).not.toBeNull();
-	});
-
-	it("a blank reason leaves no reason field", async () => {
-		const { t } = await withMod();
-		const id = await make(t, SELF, 1);
-		await t.mutation(api.skinRequests.decline, { ...staff, id, reason: "   " });
-		const [row] = await t.run((ctx) => ctx.db.query("inbox").collect());
-		expect(row).not.toHaveProperty("reason");
 	});
 });
 

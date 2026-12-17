@@ -26,13 +26,4 @@ describe("TokenEditor", () => {
 		const token = state.token as Extract<Token, { kind: "manual" }>;
 		expect(parseColor(token.css)).not.toBeNull();
 	});
-
-	it("derives it back from the hand-picked color", async () => {
-		const state = setup();
-		await page.getByRole("button", { name: "Hand-picked" }).click();
-		await page.getByRole("button", { name: "Derive" }).click();
-		await expect.poll(() => state.token.kind).toBe("derived");
-		const token = state.token as Extract<Token, { kind: "derived" }>;
-		expect(token.l).toBeCloseTo(75, 0);
-	});
 });

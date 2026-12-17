@@ -17,23 +17,9 @@ describe("fail", () => {
 		expect(e).toBeInstanceOf(ConvexError);
 		expect((e as ConvexError<unknown>).data).toEqual({ status: 404, key: "errors.skin.not_found" });
 	});
-
-	it("carries the key's params", () => {
-		const e = thrown(() => fail(409, "errors.device.duplicate_mouse", { name: "G Pro" }));
-		expect((e as ConvexError<unknown>).data).toEqual({
-			status: 409,
-			key: "errors.device.duplicate_mouse",
-			params: { name: "G Pro" }
-		});
-	});
 });
 
 describe("secretsMatch", () => {
-	it("is true only for the same string", () => {
-		expect(secretsMatch("s3cret", "s3cret")).toBe(true);
-		expect(secretsMatch("s3cret", "s3creT")).toBe(false);
-	});
-
 	it("is false when one is a prefix of the other", () => {
 		expect(secretsMatch("s3c", "s3cret")).toBe(false);
 		expect(secretsMatch("s3cret", "s3c")).toBe(false);

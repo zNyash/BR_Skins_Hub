@@ -12,7 +12,7 @@ import type { Op } from "./board.svelte";
 /** Sortable list ids: a column is its stage; the cards inside a card are `in:<id>`. */
 export const insideList = (id: string) => `in:${id}`;
 
-export function listRef(list: string): { parent: string | null; stage: Stage | null } {
+function listRef(list: string): { parent: string | null; stage: Stage | null } {
 	if (list.startsWith("in:")) return { parent: list.slice(3), stage: null };
 	if (!STAGES.includes(list as Stage)) throw new Error(`Unknown roadmap list "${list}"`);
 	return { parent: null, stage: list as Stage };

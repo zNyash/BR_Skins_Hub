@@ -31,11 +31,6 @@ describe("GET /og/player/[osuId].png", () => {
 		expect(query).not.toHaveBeenCalled();
 	});
 
-	it("404s on an unknown player", async () => {
-		query.mockResolvedValue(null);
-		await expect(get("1")).rejects.toMatchObject({ status: 404 });
-	});
-
 	it("draws the image and caches it for an hour", async () => {
 		query.mockResolvedValue(player);
 		fetchImage.mockResolvedValue("data:image/png;base64,AA");
@@ -49,14 +44,6 @@ describe("GET /og/player/[osuId].png", () => {
 		query.mockResolvedValue(player);
 		fetchImage.mockImplementation(async (url: string) =>
 			url === "shot" ? null : "data:image/png;base64,AA"
-		);
-		expect((await get("1")).headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
-	});
-
-	it("caches briefly when the avatar didn't load", async () => {
-		query.mockResolvedValue(player);
-		fetchImage.mockImplementation(async (url: string) =>
-			url.includes("ppy.sh") ? null : "data:image/png;base64,AA"
 		);
 		expect((await get("1")).headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
 	});

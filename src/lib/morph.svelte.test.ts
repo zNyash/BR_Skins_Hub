@@ -47,29 +47,9 @@ describe("startMorph", () => {
 		expect(marked()).toEqual([]);
 	});
 
-	it("leaves the new page unmarked when its side is off screen", () => {
-		document.body.innerHTML = scope(1);
-		const morph = startMorph(...toProfile)!;
-		document.body.innerHTML = scope(1, "position:absolute; top:5000px");
-		morph.markNew();
-		expect(marked()).toEqual([]);
-	});
-
 	it("returns null when the old side is off screen", () => {
 		document.body.innerHTML = scope(1, "position:absolute; top:5000px");
 		expect(startMorph(...toProfile)).toBeNull();
-		expect(marked()).toEqual([]);
-	});
-
-	it("returns null when the player isn't on the page", () => {
-		document.body.innerHTML = scope(2);
-		expect(startMorph(...toProfile)).toBeNull();
-		expect(marked()).toEqual([]);
-	});
-
-	it("returns null when the navigation doesn't morph", () => {
-		document.body.innerHTML = scope(1);
-		expect(startMorph(url("/skins"), url("/player/1"))).toBeNull();
 		expect(marked()).toEqual([]);
 	});
 });

@@ -17,7 +17,7 @@ export function topVisibleKey(rows: RowTop[], viewportTop: number): string | nul
 }
 
 /** The stored value, or null when it is missing or not a non-empty string. */
-export function parseStored(raw: string | null): string | null {
+function parseStored(raw: string | null): string | null {
 	return raw ? raw : null;
 }
 

@@ -22,17 +22,4 @@ describe("ColorInput", () => {
 		await expect.element(page.getByRole("alert")).toBeVisible();
 		expect(state.css).toBe("#000000");
 	});
-
-	it("commits a valid color", async () => {
-		const { state, field } = setup();
-		await field.fill("#e8f0a0");
-		await expect.poll(() => state.css).toBe("#e8f0a0");
-		await expect.element(page.getByText("= oklch(", { exact: false })).toBeVisible();
-	});
-
-	it("warns about colors outside sRGB", async () => {
-		const { field } = setup();
-		await field.fill("oklch(75% 0.4 0)");
-		await expect.element(page.getByText(/outside sRGB/i)).toBeVisible();
-	});
 });

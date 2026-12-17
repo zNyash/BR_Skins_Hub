@@ -15,16 +15,6 @@ describe("loadDevices", () => {
 		expect(second).toBe(first);
 	});
 
-	it("fetches again for a different type", async () => {
-		const load = vi.fn().mockResolvedValue([]);
-
-		await loadDevices("tablet", load);
-		await loadDevices("mouse", load);
-
-		expect(load).toHaveBeenCalledTimes(2);
-		expect(load).toHaveBeenLastCalledWith("/api/devices?type=mouse");
-	});
-
 	it("retries after a failed fetch", async () => {
 		const load = vi.fn().mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce([]);
 

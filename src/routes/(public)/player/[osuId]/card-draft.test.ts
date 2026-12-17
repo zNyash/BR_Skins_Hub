@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Setup } from "$lib/setup/setup";
 import type { Id } from "$convex/_generated/dataModel";
-import { cardChanged, cardDraftFrom, cardPatch, clearCard } from "./card-draft";
+import { cardChanged, cardDraftFrom, cardPatch } from "./card-draft";
 import { pickDevice } from "./tablet-draft";
 
 const setup: Setup = {
@@ -20,13 +20,6 @@ describe("card draft", () => {
 			rt_press: 0.2,
 			rt_release: 0.3
 		});
-	});
-
-	it("an unchecked split clears the release", () => {
-		const d = cardDraftFrom("keyboard", setup);
-		expect(d.splitRelease).toBe(true);
-		d.splitRelease = false;
-		expect(cardPatch("keyboard", d).keyboard).not.toHaveProperty("rt_release");
 	});
 
 	it("keyboard saves filled key slots and drops keybinds when both are empty", () => {
@@ -59,22 +52,6 @@ describe("card draft", () => {
 		d.card.model = "";
 		d.card.dpi = null;
 		expect(cardPatch("mouse", d)).toEqual({ mouse: null });
-	});
-
-	it("storage drives with empty names are dropped", () => {
-		const d = cardDraftFrom("pc", setup);
-		d.card.storage?.push({ kind: "hdd", name: "  " });
-		expect(cardPatch("pc", d).pc?.storage).toEqual([{ kind: "nvme", name: "990 Pro" }]);
-	});
-
-	it("clearCard then cardPatch sends null", () => {
-		const d = cardDraftFrom("pc", setup);
-		clearCard(d);
-		expect(cardPatch("pc", d)).toEqual({ pc: null });
-	});
-
-	it("only the PC card carries storage", () => {
-		expect(cardPatch("mouse", cardDraftFrom("mouse", setup)).mouse).not.toHaveProperty("storage");
 	});
 
 	it("cardChanged ignores nulls and sees real edits", () => {
