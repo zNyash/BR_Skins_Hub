@@ -126,7 +126,7 @@
 			<UnsavedBar class="absolute" />
 		</div>
 		{#if !desktop.current}
-			<BottomTabs />
+			<BottomTabs pendingRequests={data.pendingRequests} />
 		{/if}
 	</div>
 </div>
