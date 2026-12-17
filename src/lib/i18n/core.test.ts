@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeDictionary, pickLocale, translate } from "./core";
+import { mergeDictionary, pickLocale, publicDictionary, translate } from "./core";
 import type { TKey } from "./dict";
 
 describe("pickLocale", () => {
@@ -26,6 +26,18 @@ describe("mergeDictionary", () => {
 		]);
 		expect(d["common.save"]).toBe("Salvar já");
 		expect("gone.key" in d).toBe(false);
+	});
+});
+
+describe("publicDictionary", () => {
+	it("leaves out the dashboard's and the translation editor's lines", () => {
+		const d = publicDictionary({
+			"common.save": "Save",
+			"public.players.title": "Players",
+			"dashboard.title": "Dashboard",
+			"translations.title": "Translations"
+		});
+		expect(d).toEqual({ "common.save": "Save", "public.players.title": "Players" });
 	});
 });
 
