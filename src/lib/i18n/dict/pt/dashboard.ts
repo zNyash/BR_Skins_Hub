@@ -3,10 +3,7 @@ import type enDashboard from "../en/dashboard";
 export default {
 	// --- Shell: header, rail, bottom tabs, sections ---
 	"dashboard.title": "Painel",
-	"dashboard.back_to_website": "Voltar pro site",
 	"dashboard.back_to_site": "Voltar pro site",
-	"dashboard.rail.pin": "Fixar barra lateral",
-	"dashboard.rail.unpin": "Desafixar barra lateral",
 	"dashboard.rail.resize": "Redimensionar barra lateral",
 	"dashboard.rail.collapse": "Recolher barra lateral",
 	"dashboard.rail.expand": "Expandir barra lateral",

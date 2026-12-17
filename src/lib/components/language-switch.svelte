@@ -7,20 +7,14 @@
 	import IFlagBr from "$comp/icons/i-flag-br.svelte";
 	import IFlagUs from "$comp/icons/i-flag-us.svelte";
 
-	// `rail`: the dashboard rail lays it out like its rows: the flag centred in the 20px icon
-	// column, the code shown or hidden with the other labels (`labelClass`).
 	// `item`: a full-width menu row, "Language: English" with the flag in the 20px icon column.
 	let {
 		class: className,
-		rail = false,
 		item = false,
-		labelClass = "",
 		...rest
 	}: {
 		class?: string;
-		rail?: boolean;
 		item?: boolean;
-		labelClass?: string;
 		[key: string]: unknown;
 	} = $props();
 
@@ -75,12 +69,7 @@
 		disabled={busy}
 		onclick={switchTo}
 	>
-		{#if rail}
-			<span class="flex w-5 shrink-0 justify-center">{@render flag()}</span>
-			<span class={labelClass}>{current.toUpperCase()}</span>
-		{:else}
-			{@render flag()}
-			{current.toUpperCase()}
-		{/if}
+		{@render flag()}
+		{current.toUpperCase()}
 	</Button>
 {/if}

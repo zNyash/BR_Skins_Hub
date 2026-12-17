@@ -15,20 +15,15 @@
 	import { cn } from "@brskins/ui/utils";
 	import { messageText } from "./inbox-message";
 
-	// `rail`: laid out like the dashboard rail's rows, the label shown with the others (`labelClass`).
 	// `sheet`: always the bottom sheet (the dashboard's phone layout goes up to 900px).
 	// `open` + `trigger={false}`: someone else opens the sheet (the dashboard nav drawer's bell).
 	let {
 		class: className,
-		rail = false,
-		labelClass = "",
 		sheet = false,
 		trigger = true,
 		open: sheetOpen = $bindable(false)
 	}: {
 		class?: string;
-		rail?: boolean;
-		labelClass?: string;
 		sheet?: boolean;
 		trigger?: boolean;
 		open?: boolean;
@@ -133,9 +128,6 @@
 
 {#snippet triggerContent()}
 	{@render bell()}
-	{#if rail}
-		<span class={cn("flex-1 text-left", labelClass)}>{t("inbox.label")}</span>
-	{/if}
 {/snippet}
 
 {#if inbox}

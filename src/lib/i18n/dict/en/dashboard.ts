@@ -7,21 +7,9 @@ export default {
 		text: "Dashboard",
 		note: "Name of the staff area: the header, the browser tab ('Players · Dashboard') and the nav's screen-reader name."
 	},
-	"dashboard.back_to_website": {
-		text: "Back to website",
-		note: "Button at the top left of the dashboard that goes back to the public site."
-	},
 	"dashboard.back_to_site": {
 		text: "Back to site",
 		note: "Last row of the dashboard's side rail, goes back to the public site."
-	},
-	"dashboard.rail.pin": {
-		text: "Pin sidebar",
-		note: "Rail button that keeps the dashboard's side rail open (Ctrl+B)."
-	},
-	"dashboard.rail.unpin": {
-		text: "Unpin sidebar",
-		note: "Rail button that lets the pinned side rail fold back to icons."
 	},
 	"dashboard.rail.resize": {
 		text: "Resize sidebar",
