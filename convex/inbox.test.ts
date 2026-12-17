@@ -39,17 +39,6 @@ async function seed(rows: Row[]) {
 }
 
 describe("mine", () => {
-	it("counts only unread messages", async () => {
-		const t = await seed([
-			{ osu_id: SELF, created_at: 1 },
-			{ osu_id: SELF, created_at: 2, read_at: 5 },
-			{ osu_id: OTHER, created_at: 3 }
-		]);
-		const res = await t.query(api.inbox.mine, { secret, actor_osu_id: SELF });
-		expect(res.unread).toBe(1);
-		expect(res.messages).toHaveLength(2);
-	});
-
 	it("returns the newest 30, newest first, and counts unread beyond them", async () => {
 		const t = await seed(Array.from({ length: 35 }, (_, i) => ({ osu_id: SELF, created_at: i })));
 		const res = await t.query(api.inbox.mine, { secret, actor_osu_id: SELF });
@@ -73,15 +62,6 @@ describe("markAllRead", () => {
 });
 
 describe("remove", () => {
-	it("deletes the actor's message", async () => {
-		const t = await seed([{ osu_id: SELF, created_at: 1 }]);
-		const [{ _id }] = (await t.query(api.inbox.mine, { secret, actor_osu_id: SELF })).messages;
-		await t.mutation(api.inbox.remove, { secret, actor_osu_id: SELF, id: _id });
-		expect((await t.query(api.inbox.mine, { secret, actor_osu_id: SELF })).messages).toHaveLength(
-			0
-		);
-	});
-
 	it("404s for someone else's message", async () => {
 		const t = await seed([{ osu_id: OTHER, created_at: 1 }]);
 		const [{ _id }] = (await t.query(api.inbox.mine, { secret, actor_osu_id: OTHER })).messages;

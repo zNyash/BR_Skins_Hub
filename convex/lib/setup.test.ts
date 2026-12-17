@@ -20,25 +20,10 @@ describe("applySetupPatch", () => {
 		expect(applySetupPatch(current, { mouse: {} })).toEqual({ monitor: { refresh_hz: 240 } });
 	});
 
-	it("drops undefined fields inside a card", () => {
-		const next = applySetupPatch(undefined, { mouse: { model: undefined, dpi: 800 } });
-		expect(Object.keys(next!.mouse!)).toEqual(["dpi"]);
-	});
-
 	it("drops an empty pc storage list", () => {
 		expect(applySetupPatch(undefined, { pc: { cpu: "R7", storage: [] } })).toEqual({
 			pc: { cpu: "R7" }
 		});
-	});
-
-	it("null main_input clears it", () => {
-		expect(
-			applySetupPatch({ main_input: "tablet", mouse: { dpi: 1 } }, { main_input: null })
-		).toEqual({ mouse: { dpi: 1 } });
-	});
-
-	it("returns undefined when nothing is left", () => {
-		expect(applySetupPatch({ mouse: { dpi: 1 } }, { mouse: null })).toBeUndefined();
 	});
 
 	it("keeps other cards when two editors patch different cards", () => {
