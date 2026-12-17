@@ -9,11 +9,15 @@
 
 	// `rail`: the dashboard rail lays it out like its rows: the flag centred in the 20px icon
 	// column, the code shown or hidden with the other labels (`labelClass`).
+	// `item`: a full-width menu row, "Language: English" with the flag in the 20px icon column.
 	let {
 		class: className,
 		rail = false,
+		item = false,
 		labelClass = ""
-	}: { class?: string; rail?: boolean; labelClass?: string } = $props();
+	}: { class?: string; rail?: boolean; item?: boolean; labelClass?: string } = $props();
+
+	const NAMES = { en: "English", pt: "Português" } as const;
 
 	// Shows the current language (flag + code); clicking switches to the other one.
 	const current = $derived(locale());
@@ -42,20 +46,33 @@
 	{/if}
 {/snippet}
 
-<Button
-	variant="ghost"
-	size="sm"
-	class={className}
-	aria-label={t("lang.switch_label")}
-	title={t("lang.switch_label")}
-	disabled={busy}
-	onclick={switchTo}
->
-	{#if rail}
+{#if item}
+	<button
+		type="button"
+		class={className}
+		title={t("lang.switch_label")}
+		disabled={busy}
+		onclick={switchTo}
+	>
 		<span class="flex w-5 shrink-0 justify-center">{@render flag()}</span>
-		<span class={labelClass}>{current.toUpperCase()}</span>
-	{:else}
-		{@render flag()}
-		{current.toUpperCase()}
-	{/if}
-</Button>
+		<span class="flex-1 text-left">{t("dashboard.lang_item", { name: NAMES[current] })}</span>
+	</button>
+{:else}
+	<Button
+		variant="ghost"
+		size="sm"
+		class={className}
+		aria-label={t("lang.switch_label")}
+		title={t("lang.switch_label")}
+		disabled={busy}
+		onclick={switchTo}
+	>
+		{#if rail}
+			<span class="flex w-5 shrink-0 justify-center">{@render flag()}</span>
+			<span class={labelClass}>{current.toUpperCase()}</span>
+		{:else}
+			{@render flag()}
+			{current.toUpperCase()}
+		{/if}
+	</Button>
+{/if}

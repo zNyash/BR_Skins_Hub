@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from "svelte";
 	import { MediaQuery } from "svelte/reactivity";
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
@@ -15,17 +16,33 @@
 	import { messageText } from "./inbox-message";
 
 	// `rail`: laid out like the dashboard rail's rows, the label shown with the others (`labelClass`).
+	// `sheet`: always the bottom sheet (the dashboard's phone layout goes up to 900px).
+	// `open` + `trigger={false}`: someone else opens the sheet (the dashboard nav drawer's bell).
 	let {
 		class: className,
 		rail = false,
-		labelClass = ""
-	}: { class?: string; rail?: boolean; labelClass?: string } = $props();
+		labelClass = "",
+		sheet = false,
+		trigger = true,
+		open: sheetOpen = $bindable(false)
+	}: {
+		class?: string;
+		rail?: boolean;
+		labelClass?: string;
+		sheet?: boolean;
+		trigger?: boolean;
+		open?: boolean;
+	} = $props();
 
 	const inbox = $derived(page.data.inbox);
 	const unread = $derived(inbox?.unread ?? 0);
 	// Phones get a bottom sheet: a popover next to a navbar icon has no room there.
 	const phone = new MediaQuery("max-width: 639px", false);
-	let sheetOpen = $state(false);
+	const asSheet = $derived(sheet || phone.current);
+	// Opening the sheet (from here or from outside) marks the messages read.
+	$effect(() => {
+		if (sheetOpen) untrack(opened);
+	});
 	// Messages that were unread when the panel opened keep their dot while it stays open.
 	let fresh = $state<Set<string>>(new Set());
 
@@ -122,19 +139,18 @@
 {/snippet}
 
 {#if inbox}
-	{#if phone.current}
-		<button
-			type="button"
-			class={className}
-			aria-label={name}
-			title={name}
-			onclick={() => {
-				sheetOpen = true;
-				opened();
-			}}
-		>
-			{@render triggerContent()}
-		</button>
+	{#if asSheet}
+		{#if trigger}
+			<button
+				type="button"
+				class={className}
+				aria-label={name}
+				title={name}
+				onclick={() => (sheetOpen = true)}
+			>
+				{@render triggerContent()}
+			</button>
+		{/if}
 		<Drawer.Root bind:open={sheetOpen}>
 			<Drawer.Content class="pb-[env(safe-area-inset-bottom)]">
 				<Drawer.Title class="px-4 pt-4 text-body-strong">{t("inbox.label")}</Drawer.Title>

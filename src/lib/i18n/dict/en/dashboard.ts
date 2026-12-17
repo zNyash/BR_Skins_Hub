@@ -27,6 +27,42 @@ export default {
 		text: "Resize sidebar",
 		note: "Screen-reader name of the drag handle on the pinned side rail's edge."
 	},
+	"dashboard.rail.collapse": {
+		text: "Collapse sidebar",
+		note: "Button at the top of the dashboard sidebar that shrinks it to icons (also Ctrl+B)."
+	},
+	"dashboard.rail.expand": {
+		text: "Expand sidebar",
+		note: "Same button when the sidebar is collapsed: keeps it open again."
+	},
+	"dashboard.you": {
+		text: "You",
+		note: "Last tab of the dashboard's phone bar, showing the user's avatar; opens a drawer with their profile and every dashboard page."
+	},
+	"dashboard.profile_menu": {
+		text: "Account menu",
+		note: "Screen-reader name of the profile row at the bottom of the dashboard sidebar, which opens a menu."
+	},
+	"dashboard.lang_item": {
+		text: "Language: {name}",
+		note: "Profile menu row that switches the site language; {name} is the current language's own name (English, Português)."
+	},
+	"dashboard.role.owner": {
+		text: "Owner",
+		note: "Role shown under the user's name in the dashboard sidebar."
+	},
+	"dashboard.role.admin": {
+		text: "Admin",
+		note: "Role shown under the user's name in the dashboard sidebar."
+	},
+	"dashboard.role.moderator": {
+		text: "Moderator",
+		note: "Role shown under the user's name in the dashboard sidebar."
+	},
+	"dashboard.role.translator": {
+		text: "Translator",
+		note: "Shown under the user's name in the dashboard sidebar for someone with only the Translator badge."
+	},
 	"dashboard.section.home": { text: "Home", note: "Dashboard section: the start page." },
 	"dashboard.section.players": { text: "Players", note: "Dashboard section: the player editor." },
 	"dashboard.section.skins": { text: "Skins", note: "Dashboard section: the skin editor." },
