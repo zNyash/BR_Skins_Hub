@@ -8,7 +8,7 @@ export const DAY_MS = 24 * HOUR_MS;
 export const MIN_ACCOUNT_AGE_MS = 365 * DAY_MS;
 export const MIN_PLAY_TIME_S = 20 * 3600;
 export const MIN_ACTIVE_MONTHS = 6;
-export const AUTO_PROFILES_PER_HOUR = 40;
+export const AUTO_PROFILES_PER_HOUR = 15;
 /** What the player is told; the page is really purged after SELF_DELETE_PURGE_DAYS. */
 export const SELF_DELETE_NOTICE_DAYS = 30;
 export const SELF_DELETE_PURGE_DAYS = 60;
