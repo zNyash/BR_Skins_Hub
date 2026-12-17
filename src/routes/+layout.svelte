@@ -66,6 +66,33 @@
 		});
 	});
 
+	// The callback's note about a login that got no page (or no session). Once per page load.
+	$effect(() => {
+		const notice = data.login_notice;
+		if (!notice) return;
+		if (notice.kind === "self_deleted") {
+			const date = new Date(notice.until ?? 0).toLocaleDateString(htmlLang(data.locale));
+			const owner = notice.owner_osu_id;
+			toast(t("public.login_notice.self_deleted", { date }), {
+				duration: 20_000,
+				action: owner
+					? {
+							label: t("public.login_notice.message_owner"),
+							onClick: () => window.open(`https://osu.ppy.sh/users/${owner}`, "_blank")
+						}
+					: undefined
+			});
+			return;
+		}
+		const key =
+			notice.kind === "checks"
+				? "public.login_notice.checks"
+				: notice.kind === "logins_paused"
+					? "public.login_notice.logins_paused"
+					: "public.login_notice.paused";
+		toast(t(key), { duration: 12_000 });
+	});
+
 	// A new deploy went out while this tab was open. The next link click loads the new version on
 	// its own (SvelteKit does a full reload once `updated` is set); this offers it right away.
 	$effect(() => {

@@ -16,6 +16,8 @@ export type LocalUser = SessionUser & { role: Role | null; translator: boolean }
 export const SESSION_COOKIE = "__Host-session";
 export const OAUTH_STATE_COOKIE = "__Host-oauth_state";
 export const POST_LOGIN_REDIRECT_COOKIE = "__Host-post_login_redirect";
+/** A LoginNotice for the next page load (see $lib/login-notice). */
+export const LOGIN_NOTICE_COOKIE = "__Host-login_notice";
 
 export const COOKIE_OPTIONS = { path: "/", httpOnly: true, secure: true, sameSite: "lax" } as const;
 

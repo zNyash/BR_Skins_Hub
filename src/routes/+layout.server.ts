@@ -2,11 +2,22 @@ import { api } from "$convex/_generated/api";
 import { queryAsServer } from "$lib/server/convex";
 import { osuAvatar } from "$lib/osu";
 import type { AuthUser } from "$lib/types";
+import { env } from "$env/dynamic/private";
+import { ownerOsuId } from "$convex/lib/roles";
+import { decodeNotice } from "$lib/login-notice";
+import { COOKIE_OPTIONS, LOGIN_NOTICE_COOKIE } from "$lib/server/auth";
 
-export async function load({ locals, depends }) {
+export async function load({ locals, depends, cookies }) {
 	depends("app:locale");
 	const { locale, dict } = locals;
-	if (!locals.user) return { user: null, inbox: null, locale, dict };
+
+	// Shown once: the callback's note about a login that didn't go as usual.
+	const raw = cookies.get(LOGIN_NOTICE_COOKIE);
+	if (raw !== undefined) cookies.delete(LOGIN_NOTICE_COOKIE, COOKIE_OPTIONS);
+	const notice = decodeNotice(raw);
+	const login_notice = notice && { ...notice, owner_osu_id: ownerOsuId(env.OWNER_OSU_ID) };
+
+	if (!locals.user) return { user: null, inbox: null, locale, dict, login_notice };
 
 	const authUser = await queryAsServer(api.auth.getUser, { osu_id: locals.user.osu_id });
 	// Only players with a profile get messages (their requests' answers).
@@ -28,6 +39,7 @@ export async function load({ locals, depends }) {
 		} satisfies AuthUser,
 		inbox,
 		locale,
-		dict
+		dict,
+		login_notice
 	};
 }

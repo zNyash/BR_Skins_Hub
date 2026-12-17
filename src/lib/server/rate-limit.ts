@@ -26,29 +26,41 @@ function cleanupExpiredBuckets() {
 }
 
 export function createRateLimiter({ key, maxRequests, windowMs }: RateLimiterOptions) {
+	/** Counts the request; false once the IP is past the limit in this window. */
+	function take(
+		event: RequestEvent,
+		scope?: string
+	): { ok: true } | { ok: false; seconds: number } {
+		cleanupExpiredBuckets();
+
+		const now = Date.now();
+		// On Vercel this is the real client ip: the platform overwrites x-forwarded-for.
+		const ip = event.getClientAddress();
+		const bucketKey = getBucketKey(key, ip, scope);
+		const existing = buckets.get(bucketKey);
+
+		if (!existing || now > existing.resetAt) {
+			buckets.set(bucketKey, { count: 1, resetAt: now + windowMs });
+			return { ok: true };
+		}
+
+		existing.count++;
+		if (existing.count <= maxRequests) return { ok: true };
+		return { ok: false, seconds: Math.ceil((existing.resetAt - now) / 1000) };
+	}
+
 	return {
 		check(event: RequestEvent, scope?: string) {
-			cleanupExpiredBuckets();
-
-			const now = Date.now();
-			// On Vercel this is the real client ip: the platform overwrites x-forwarded-for.
-			const ip = event.getClientAddress();
-			const bucketKey = getBucketKey(key, ip, scope);
-			const existing = buckets.get(bucketKey);
-
-			if (!existing || now > existing.resetAt) {
-				buckets.set(bucketKey, { count: 1, resetAt: now + windowMs });
-				return;
-			}
-
-			existing.count++;
-
-			if (existing.count > maxRequests) {
-				const retryAfterSeconds = Math.ceil((existing.resetAt - now) / 1000);
+			const result = take(event, scope);
+			if (!result.ok) {
 				// Must be SvelteKit's error(): any other thrown value (like a Response) is treated
 				// as a crash and turns into an opaque 500 "Error: {}".
-				error(429, tRequest()("errors.rate_limited", { seconds: retryAfterSeconds }));
+				error(429, tRequest()("errors.rate_limited", { seconds: result.seconds }));
 			}
+		},
+		/** Like check, for routes that answer an over-limit request with something else than a 429. */
+		allow(event: RequestEvent, scope?: string): boolean {
+			return take(event, scope).ok;
 		}
 	};
 }
