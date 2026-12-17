@@ -3,6 +3,7 @@ import {
 	cleanDevice,
 	deleteError,
 	deviceEditError,
+	deviceImages,
 	nameKey,
 	relinkNeeded,
 	restoreError,
@@ -38,6 +39,66 @@ describe("cleanDevice", () => {
 			full_w: 1,
 			full_h: 2
 		});
+	});
+});
+
+describe("cleanDevice colors", () => {
+	const colors = [{ name: "  Pure   White ", image_url: "w" }, { name: "Black" }];
+
+	it("keeps colors on mice and keyboards, names trimmed", () => {
+		expect(cleanDevice({ name: "X", type: "mouse", colors }).colors).toEqual([
+			{ name: "Pure White", image_url: "w" },
+			{ name: "Black" }
+		]);
+		expect(cleanDevice({ name: "X", type: "keyboard", colors }).colors).toHaveLength(2);
+	});
+
+	it("drops colors from tablets and monitors, and an empty list", () => {
+		expect(cleanDevice({ name: "X", type: "tablet", colors })).not.toHaveProperty("colors");
+		expect(cleanDevice({ name: "X", type: "monitor", colors })).not.toHaveProperty("colors");
+		expect(cleanDevice({ name: "X", type: "mouse", colors: [] })).not.toHaveProperty("colors");
+	});
+});
+
+describe("deviceImages", () => {
+	it("lists the device's photo and its colors' photos", () => {
+		expect(
+			deviceImages({ image_url: "a", colors: [{ name: "B", image_url: "b" }, { name: "C" }] })
+		).toEqual(["a", "b"]);
+		expect(deviceImages({})).toEqual([]);
+	});
+});
+
+describe("deviceEditError colors", () => {
+	const withColors = (...names: string[]) => ({
+		name: "M",
+		type: "mouse" as const,
+		colors: names.map((name) => ({ name }))
+	});
+
+	it("needs a name on every color", () => {
+		expect(deviceEditError(withColors("Black", " "), null, [])?.key).toBe(
+			"errors.device.color_name_required"
+		);
+	});
+
+	it("refuses two colors with the same name, case and spacing aside", () => {
+		expect(deviceEditError(withColors("Black", " black "), null, [])).toEqual({
+			status: 400,
+			key: "errors.device.duplicate_color",
+			params: { name: " black " }
+		});
+	});
+
+	it("caps the name length and the count", () => {
+		expect(deviceEditError(withColors("x".repeat(31)), null, [])?.key).toBe(
+			"errors.device.color_name_long"
+		);
+		const many = Array.from({ length: 13 }, (_, i) => `C${i}`);
+		expect(deviceEditError(withColors(...many), null, [])?.key).toBe(
+			"errors.device.too_many_colors"
+		);
+		expect(deviceEditError(withColors("Black", "White"), null, [])).toBeNull();
 	});
 });
 

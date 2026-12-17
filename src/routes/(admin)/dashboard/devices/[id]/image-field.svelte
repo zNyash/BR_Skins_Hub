@@ -17,11 +17,23 @@
 		type CleanOptions
 	} from "./remove-background";
 
+	// `pageDrop`: a file dropped anywhere on the page lands here. Only one field per page may take it.
 	let {
 		image = $bindable(),
 		processing = $bindable(false),
-		deviceName
-	}: { image: ImageItem | null; processing?: boolean; deviceName: string } = $props();
+		deviceName,
+		label,
+		empty,
+		pageDrop = true
+	}: {
+		image: ImageItem | null;
+		processing?: boolean;
+		deviceName: string;
+		label?: string;
+		/** Shown while there's no image. */
+		empty?: string;
+		pageDrop?: boolean;
+	} = $props();
 
 	const guard = useGuard();
 
@@ -145,7 +157,7 @@
 	const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
 
 	function handleWindowDragOver(event: DragEvent) {
-		if (!hasFiles(event)) return;
+		if (!pageDrop || !hasFiles(event)) return;
 		event.preventDefault();
 		isFileDragOver = true;
 	}
@@ -153,7 +165,7 @@
 		if (event.relatedTarget === null) isFileDragOver = false;
 	}
 	function handleWindowDrop(event: DragEvent) {
-		if (!hasFiles(event)) return;
+		if (!pageDrop || !hasFiles(event)) return;
 		event.preventDefault();
 		isFileDragOver = false;
 		setFile(event.dataTransfer?.files);
@@ -180,11 +192,13 @@
 	</div>
 {/if}
 
-<section class="flex flex-col gap-4" aria-label={t("dashboard.devices.image")}>
+<section class="flex flex-col gap-4" aria-label={label ?? t("dashboard.devices.image")}>
 	<div class="flex items-center justify-between gap-3">
 		<div class="flex min-w-0 flex-col gap-1">
-			<span class="text-label">{t("dashboard.devices.image")}</span>
-			<span class="text-caption text-text-muted">{t("dashboard.devices.image_hint")}</span>
+			<span class="text-label">{label ?? t("dashboard.devices.image")}</span>
+			{#if pageDrop}
+				<span class="text-caption text-text-muted">{t("dashboard.devices.image_hint")}</span>
+			{/if}
 		</div>
 		<div class="flex items-center gap-2">
 			{#if image}
@@ -343,7 +357,7 @@
 		</div>
 	{:else}
 		<p class="rounded-md bg-layer-2 p-4 text-center text-body text-text-muted">
-			{t("dashboard.devices.no_image")}
+			{empty ?? t("dashboard.devices.no_image")}
 		</p>
 	{/if}
 </section>

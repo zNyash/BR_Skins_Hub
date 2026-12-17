@@ -66,12 +66,17 @@ export const deviceType = v.union(
 	v.literal("monitor")
 );
 
+/** One color a mouse or keyboard comes in. Without a photo, the device's own image is used. */
+export const deviceColor = v.object({ name: v.string(), image_url: v.optional(v.string()) });
+
 export const deviceFields = {
 	name: v.string(),
 	type: deviceType,
 	full_w: v.optional(v.number()),
 	full_h: v.optional(v.number()),
-	image_url: v.optional(v.string())
+	image_url: v.optional(v.string()),
+	/** Mice and keyboards only. Players pick one when there are two or more. */
+	colors: v.optional(v.array(deviceColor))
 };
 
 /* ------------ */
@@ -90,6 +95,8 @@ export const keyboardCard = v.object({
 	device_id: v.optional(v.id("devices")),
 	link: v.optional(v.literal("manual")),
 	ignored: v.optional(v.literal(true)),
+	/** One of the linked device's color names, or typed. A name the device doesn't list is ignored. */
+	color: v.optional(v.string()),
 	switch: v.optional(v.string()),
 	actuation: v.optional(v.number()),
 	rapid_trigger: v.optional(
@@ -131,6 +138,8 @@ export const mouseCard = v.object({
 	device_id: v.optional(v.id("devices")),
 	link: v.optional(v.literal("manual")),
 	ignored: v.optional(v.literal(true)),
+	/** One of the linked device's color names, or typed. A name the device doesn't list is ignored. */
+	color: v.optional(v.string()),
 	dpi: v.optional(v.number()),
 	polling_hz: v.optional(v.number())
 });

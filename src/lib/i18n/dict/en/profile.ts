@@ -94,6 +94,10 @@ export default {
 		text: "Model",
 		note: "Setup card editor: the device's model name, picked from the catalog or typed."
 	},
+	"profile.field.color": {
+		text: "Color",
+		note: "Mouse and keyboard editor: the device's color, picked from the catalog's list or typed."
+	},
 	"profile.field.area_w": {
 		text: "Area width",
 		note: "Tablet editor: the active area's width, in mm."

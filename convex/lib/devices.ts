@@ -6,7 +6,15 @@ export type DeviceInput = {
 	full_w?: number;
 	full_h?: number;
 	image_url?: string;
+	colors?: DeviceColor[];
 };
+
+export type DeviceColor = { name: string; image_url?: string };
+
+/** The device types that come in colors. */
+export const COLOR_TYPES: readonly DeviceType[] = ["mouse", "keyboard"];
+export const MAX_COLORS = 12;
+export const MAX_COLOR_NAME = 30;
 
 export type DeviceLike = { _id: string; name: string; type: DeviceType; otd_path?: string };
 
@@ -24,9 +32,42 @@ export function nameKey(name: string): string {
 }
 
 export function cleanDevice(input: DeviceInput): DeviceInput {
-	const { full_w, full_h, ...rest } = input;
-	const device = { ...rest, name: input.name.trim() };
-	return input.type === "tablet" ? { ...device, full_w, full_h } : device;
+	const { full_w, full_h, colors, ...rest } = input;
+	const device: DeviceInput = { ...rest, name: input.name.trim() };
+	if (input.type === "tablet") Object.assign(device, { full_w, full_h });
+	if (COLOR_TYPES.includes(input.type) && colors?.length) {
+		device.colors = colors.map((c) => ({ ...c, name: c.name.trim().replace(/\s+/g, " ") }));
+	}
+	return device;
+}
+
+/** Every photo a device holds: its own and its colors'. */
+export function deviceImages(device: { image_url?: string; colors?: DeviceColor[] }): string[] {
+	const urls = [device.image_url, ...(device.colors ?? []).map((c) => c.image_url)];
+	return urls.filter((url): url is string => Boolean(url));
+}
+
+function colorsError(colors: DeviceColor[] | undefined): RuleError | null {
+	if (!colors) return null;
+	if (colors.length > MAX_COLORS) {
+		return { status: 400, key: "errors.device.too_many_colors", params: { max: `${MAX_COLORS}` } };
+	}
+	const seen = new Set<string>();
+	for (const { name } of colors) {
+		const key = nameKey(name);
+		if (key === "") return { status: 400, key: "errors.device.color_name_required" };
+		if (key.length > MAX_COLOR_NAME) {
+			return {
+				status: 400,
+				key: "errors.device.color_name_long",
+				params: { max: `${MAX_COLOR_NAME}` }
+			};
+		}
+		if (seen.has(key))
+			return { status: 400, key: "errors.device.duplicate_color", params: { name } };
+		seen.add(key);
+	}
+	return null;
 }
 
 const notPositive = (n: number | undefined) => n !== undefined && !(n > 0);
@@ -41,6 +82,8 @@ export function deviceEditError(
 	if (next.name.trim() === "") return { status: 400, key: "errors.device.name_required" };
 	if (notPositive(next.full_w)) return { status: 400, key: "errors.device.width_positive" };
 	if (notPositive(next.full_h)) return { status: 400, key: "errors.device.height_positive" };
+	const colors = colorsError(next.colors);
+	if (colors) return colors;
 
 	if (current?.otd_path && next.type !== current.type) {
 		return { status: 409, key: "errors.device.imported_type" };

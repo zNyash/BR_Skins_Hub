@@ -51,6 +51,10 @@ export default {
 	"errors.device.name_required": "O nome é obrigatório",
 	"errors.device.width_positive": "A largura precisa ser um número positivo",
 	"errors.device.height_positive": "A altura precisa ser um número positivo",
+	"errors.device.color_name_required": "Toda cor precisa de um nome",
+	"errors.device.color_name_long": "O nome da cor pode ter no máximo {max} caracteres",
+	"errors.device.duplicate_color": 'Já existe uma cor chamada "{name}"',
+	"errors.device.too_many_colors": "Um dispositivo pode ter no máximo {max} cores",
 	"errors.device.imported_type": "Tablets importados continuam sendo tablets",
 	"errors.device.imported_delete":
 		"Tablets importados não podem ser excluídos; a próxima sincronização os traria de volta",

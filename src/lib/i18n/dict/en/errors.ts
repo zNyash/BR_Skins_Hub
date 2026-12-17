@@ -164,6 +164,22 @@ export default {
 		text: "Height must be a positive number",
 		note: "Error toast when a tablet's height in the device catalog is zero or less."
 	},
+	"errors.device.color_name_required": {
+		text: "Every color needs a name",
+		note: "Error toast when saving a mouse or keyboard in the catalog with a color left unnamed."
+	},
+	"errors.device.color_name_long": {
+		text: "Color names can be at most {max} characters",
+		note: "Error toast when a device color's name is too long; {max} is the limit."
+	},
+	"errors.device.duplicate_color": {
+		text: 'There\'s already a color called "{name}"',
+		note: "Error toast when two colors of one device in the catalog have the same name."
+	},
+	"errors.device.too_many_colors": {
+		text: "A device can have at most {max} colors",
+		note: "Error toast when a device in the catalog gets more colors than allowed."
+	},
 	"errors.device.imported_type": {
 		text: "Imported tablets stay tablets",
 		note: "Error toast when changing the type of a tablet that came from the OpenTabletDriver import."

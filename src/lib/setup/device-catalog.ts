@@ -1,4 +1,5 @@
 import type { Id } from "$convex/_generated/dataModel";
+import type { DeviceColor } from "$convex/lib/devices";
 import type { DeviceType } from "$convex/validators";
 import { request } from "$lib/api";
 
@@ -8,6 +9,7 @@ export type PickerDevice = {
 	image_url?: string;
 	full_w?: number;
 	full_h?: number;
+	colors?: DeviceColor[];
 };
 
 const cache = new Map<DeviceType, Promise<PickerDevice[]>>();

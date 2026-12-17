@@ -6,7 +6,7 @@ import { fail, staffMutation, staffQuery } from "./lib/functions";
 import { deleteRelations } from "./lib/relations";
 import { clearDeviceLinks } from "./lib/setupLinks";
 import { deleteCounter } from "./lib/counters";
-import { restoreError } from "./lib/devices";
+import { deviceImages, restoreError } from "./lib/devices";
 import { live } from "./lib/live";
 import { imageUrls } from "./lib/skinRequests";
 
@@ -89,7 +89,6 @@ export const purge = staffMutation("deleted.manage")({
 		await clearDeviceLinks(ctx.db, doc._id as Id<"devices">);
 		await ctx.db.delete(doc._id);
 		await ctx.scheduler.runAfter(0, internal.setupLinks.relinkAll, {});
-		const { image_url } = doc as { image_url?: string };
-		return { images: image_url ? [image_url] : [], download_url: null };
+		return { images: deviceImages(doc as Doc<"devices">), download_url: null };
 	}
 });
