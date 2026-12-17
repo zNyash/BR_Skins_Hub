@@ -8,7 +8,7 @@ const { mocks } = vi.hoisted(() => ({
 		queryAsServer: vi.fn(async () => ["https://drive.google.com/uc?id=shared"]),
 		mutateAsServer: vi.fn(async () => ({
 			images: [],
-			download_url: "https://drive.google.com/uc?id=shared"
+			download_urls: ["https://drive.google.com/uc?id=shared", "https://m.test/b.osk"]
 		})),
 		trashDriveFile: vi.fn(async () => {})
 	}
@@ -28,6 +28,10 @@ describe("DELETE /api/deleted/[table]/[id]", () => {
 			params: { table: "skins", id: "s1" }
 		} as never);
 		expect(mocks.trashDriveFile).toHaveBeenCalledWith("https://drive.google.com/uc?id=shared", [
+			"https://drive.google.com/uc?id=shared"
+		]);
+		// Every source goes through the same check; trashDriveFile skips files not on our Drive.
+		expect(mocks.trashDriveFile).toHaveBeenCalledWith("https://m.test/b.osk", [
 			"https://drive.google.com/uc?id=shared"
 		]);
 	});

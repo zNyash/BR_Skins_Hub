@@ -13,7 +13,7 @@ const skin = (over: Partial<Skin>) =>
 		_id: "s",
 		_creationTime: 0,
 		name: "s",
-		download_url: "",
+		sources: [{ url: "" }],
 		download_count: 0,
 		preview_images: [],
 		...over

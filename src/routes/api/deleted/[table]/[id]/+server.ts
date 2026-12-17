@@ -20,16 +20,16 @@ export const DELETE: RequestHandler = async (event) => {
 		);
 	}
 
-	const { images, download_url } = await mutateAsServer(api.deleted.purge, {
+	const { images, download_urls } = await mutateAsServer(api.deleted.purge, {
 		table: table.output,
 		id: event.params.id,
 		actor_osu_id: owner.osu_id
 	});
 	await deleteUploadThingImages(images);
-	if (download_url) {
+	if (download_urls.length > 0) {
 		// Another skin may link the same .osk, a deleted one included; those links keep it.
 		const links = await queryAsServer(api.skins.downloadLinks, {});
-		await trashDriveFile(download_url, links);
+		for (const url of download_urls) await trashDriveFile(url, links);
 	}
 	return new Response(null, { status: 204 });
 };

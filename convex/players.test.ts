@@ -24,12 +24,12 @@ async function setup() {
 		const playerId = await ctx.db.insert("players", { name: "self", osu_id: SELF });
 		const skinId = await ctx.db.insert("skins", {
 			name: "skin",
-			download_url: "https://example.com/s.osk",
+			sources: [{ url: "https://example.com/s.osk" }],
 			preview_images: []
 		});
 		const otherSkinId = await ctx.db.insert("skins", {
 			name: "other",
-			download_url: "https://example.com/o.osk",
+			sources: [{ url: "https://example.com/o.osk" }],
 			preview_images: []
 		});
 		await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: skinId, position: 0 });
@@ -182,7 +182,7 @@ describe("addOwnSkin", () => {
 		await t.run(async (ctx) => {
 			const newest = await ctx.db.insert("skins", {
 				name: "newest",
-				download_url: "https://example.com/n.osk",
+				sources: [{ url: "https://example.com/n.osk" }],
 				preview_images: []
 			});
 			await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: newest });

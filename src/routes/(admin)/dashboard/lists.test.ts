@@ -17,7 +17,7 @@ const skin = (
 	({
 		_creationTime: 0,
 		name: over._id,
-		download_url: "",
+		sources: [{ url: "" }],
 		download_count: 0,
 		preview_images: [],
 		players: [],

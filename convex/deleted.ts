@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { linksOf } from "./lib/sources";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
@@ -109,16 +110,19 @@ export const purge = staffMutation("deleted.manage")({
 			await deleteRelations(ctx.db, { skin: doc._id as Id<"skins"> });
 			await deleteCounter(ctx, { skin: doc._id as Id<"skins"> });
 			await ctx.db.delete(doc._id);
-			const skin = doc as { preview_images: string[]; download_url: string };
-			return { images: skin.preview_images, download_url: skin.download_url };
+			const skin = doc as Doc<"skins">;
+			return {
+				images: skin.preview_images,
+				download_urls: linksOf(skin)
+			};
 		}
 		if (t === "players") {
 			const { images } = await purgePlayer(ctx, doc as Doc<"players">);
-			return { images, download_url: null };
+			return { images, download_urls: [] as string[] };
 		}
 		await clearDeviceLinks(ctx.db, doc._id as Id<"devices">);
 		await ctx.db.delete(doc._id);
 		await ctx.scheduler.runAfter(0, internal.setupLinks.relinkAll, {});
-		return { images: deviceImages(doc as Doc<"devices">), download_url: null };
+		return { images: deviceImages(doc as Doc<"devices">), download_urls: [] as string[] };
 	}
 });

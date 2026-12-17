@@ -31,6 +31,7 @@ export default {
 	"errors.player.deleted": "Esse jogador foi excluído. O Dono pode restaurar em Excluídos.",
 	"errors.player.links_changed":
 		"Seus links foram alterados em outro lugar. Recarregue a página pra ver e edite de novo.",
+	"errors.skin.bad_sources": "Uma skin precisa de 1 a 10 links de download",
 	"errors.skin.not_found": "Skin não encontrada",
 	"errors.skin.not_used": "Esse jogador não usa essa skin",
 	"errors.skin.list_changed":

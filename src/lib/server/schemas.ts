@@ -3,6 +3,7 @@ import { BADGE_IDS, REPORT_REASONS } from "$convex/validators";
 import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
 import { MAX_COLORS, MAX_COLOR_NAME } from "$convex/lib/devices";
+import { MAX_SOURCES } from "$convex/lib/sources";
 import { isHttpUrl, normalizeLink } from "$lib/links";
 import type { Id } from "$convex/_generated/dataModel";
 import { DESCRIPTION_MAX } from "$lib/limits";
@@ -34,6 +35,13 @@ export const httpUrl = v.pipe(
 	v.trim(),
 	v.url(msg("errors.field.url")),
 	v.check(isHttpUrl, msg("errors.field.url"))
+);
+
+/** A skin's download links, main one first. */
+export const skinSources = v.pipe(
+	v.array(v.object({ url: httpUrl })),
+	v.minLength(1, msg("errors.field.required")),
+	v.maxLength(MAX_SOURCES)
 );
 
 /** One screenshot URL per slot; the required slots must be there. */

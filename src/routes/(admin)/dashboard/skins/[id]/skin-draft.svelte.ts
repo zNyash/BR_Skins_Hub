@@ -25,13 +25,14 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 	async function uploadPendingOsk(draft: SkinDraft, report: Report) {
 		if (!draft.osk) return;
 		try {
-			draft.skin.download_url = await uploadOsk(draft.osk, draft.skin.name.trim(), {
+			const link = await uploadOsk(draft.osk, draft.skin.name.trim(), {
 				optimize: optimizeOsk,
 				onStatus: (status) => {
 					oskStatus = status;
 					report(status);
 				}
 			});
+			draft.skin.sources = [link, ...draft.skin.sources];
 			// Uploaded: saving again (e.g. after a failed PATCH) doesn't upload it twice.
 			draft.osk = null;
 		} finally {

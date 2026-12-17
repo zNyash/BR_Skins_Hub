@@ -59,8 +59,10 @@ describe("POST /api/skin-requests/[id]/approve", () => {
 		const res = await approve(event({ ...approveBody, actor_osu_id: 999 }));
 		expect(res.status).toBe(201);
 		expect(await res.json()).toEqual({ skin_id: "s1" });
+		const { download_url, ...rest } = approveBody;
 		expect(mutateAsServer).toHaveBeenCalledWith(expect.anything(), {
-			...approveBody,
+			...rest,
+			sources: [{ url: download_url }],
 			id: "r1",
 			actor_osu_id: 5
 		});

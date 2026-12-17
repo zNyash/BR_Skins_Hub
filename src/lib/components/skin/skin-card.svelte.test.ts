@@ -13,7 +13,7 @@ const skin = {
 	_id: "s1",
 	_creationTime: 0,
 	name: "Skin",
-	download_url: "",
+	sources: [{ url: "" }],
 	download_count: 1234,
 	preview_images: [
 		"data:image/gif;base64,R0lGODlhAQABAAAAACw=",

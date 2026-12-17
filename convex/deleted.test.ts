@@ -21,7 +21,7 @@ async function setup() {
 	const ids = await t.run(async (ctx) => {
 		const skin = await ctx.db.insert("skins", {
 			name: "skin",
-			download_url: "https://example.com/s.osk",
+			sources: [{ url: "https://example.com/s.osk" }],
 			preview_images: []
 		});
 		const old = await ctx.db.insert("players", {
@@ -101,5 +101,30 @@ describe("purgeExpiredSelfDeleted", () => {
 		const row = await t.run((ctx) => ctx.db.get(ids.recent));
 		expect(row?.deleted_self).toBeUndefined();
 		expect(row?.deleted_at).toBeTypeOf("number");
+	});
+});
+
+describe("purge", () => {
+	it("hands back every download link of the skin, for the route to trash", async () => {
+		const t = convexTest(schema, modules);
+		const id = await t.run((ctx) =>
+			ctx.db.insert("skins", {
+				name: "two",
+				preview_images: ["https://u.test/a"],
+				sources: [{ url: "https://drive.test/1" }, { url: "https://m.test/2" }],
+				deleted_at: 1,
+				deleted_by: OWNER
+			})
+		);
+		const out = await t.mutation(api.deleted.purge, {
+			secret,
+			actor_osu_id: OWNER,
+			table: "skins",
+			id
+		});
+		expect(out).toEqual({
+			images: ["https://u.test/a"],
+			download_urls: ["https://drive.test/1", "https://m.test/2"]
+		});
 	});
 });

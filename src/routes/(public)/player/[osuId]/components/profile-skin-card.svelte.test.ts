@@ -27,7 +27,7 @@ function skin(over: Partial<PlayerSkin>): PlayerSkin {
 		_id: "s1",
 		_creationTime: 0,
 		name: "Skin one",
-		download_url: "",
+		sources: [{ url: "" }],
 		download_count: 5,
 		preview_images: [],
 		hidden: false,

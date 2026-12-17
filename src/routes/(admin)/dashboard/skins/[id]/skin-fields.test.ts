@@ -17,7 +17,7 @@ const skin = (fields: Partial<SkinWithPlayers> = {}) =>
 		_id: "s1" as Id<"skins">,
 		_creationTime: 0,
 		name: "Cool",
-		download_url: "https://example.com/cool.osk",
+		sources: [{ url: "https://example.com/cool.osk" }],
 		preview_images: ["https://img/a", "https://img/b"],
 		players: [rel("p1"), rel("p2")],
 		...fields
@@ -46,6 +46,13 @@ describe("draftChanged", () => {
 		expect(changed((d) => d.images.push(file("new")))).toBe(true);
 	});
 
+	it("sees reordered download links", () => {
+		const two = snapshotFromSkin(skin({ sources: [{ url: "https://a" }, { url: "https://b" }] }));
+		const swapped = structuredClone(two);
+		swapped.skin.sources.reverse();
+		expect(draftChanged(swapped, two)).toBe(true);
+	});
+
 	it("ignores the order of players but sees who is assigned", () => {
 		expect(changed((d) => d.player_ids.reverse())).toBe(false);
 		expect(changed((d) => d.player_ids.pop())).toBe(true);
@@ -53,10 +60,21 @@ describe("draftChanged", () => {
 });
 
 describe("draftError", () => {
-	it("needs a valid download link", () => {
-		expect(draftError(edit((d) => (d.skin.download_url = "not a url")))).toBe(
+	it("needs every filled-in download link to be valid", () => {
+		expect(draftError(edit((d) => (d.skin.sources = ["not a url"])))).toBe(
 			"Enter a valid download link."
 		);
+		expect(draftError(edit((d) => (d.skin.sources = ["https://a.test", "nope"])))).toBe(
+			"Enter a valid download link."
+		);
+	});
+
+	it("ignores blank rows, but needs at least one link", () => {
+		expect(draftError(edit((d) => (d.skin.sources = ["", "https://a.test"])))).toBeNull();
+		expect(draftError(edit((d) => (d.skin.sources = [""])))).toBe(
+			draftError(edit((d) => (d.skin.sources = [])))
+		);
+		expect(draftError(edit((d) => (d.skin.sources = [])))).not.toBeNull();
 	});
 });
 
@@ -65,13 +83,13 @@ describe("skinBody", () => {
 		const d = edit((d) => {
 			d.skin.name = " Cool ";
 			d.skin.author = " me ";
-			d.skin.download_url = " https://example.com/x ";
+			d.skin.sources = [" https://example.com/x ", "", "https://b.test"];
 			d.skin.tags = ["hd"];
 		});
 		expect(skinBody(d, ["https://img/z"])).toEqual({
 			name: "Cool",
 			author: "me",
-			download_url: "https://example.com/x",
+			sources: [{ url: "https://example.com/x" }, { url: "https://b.test" }],
 			tags: ["hd"],
 			preview_images: ["https://img/z"],
 			preview_hashes: [""],
@@ -105,8 +123,25 @@ describe("pending .osk", () => {
 	it("a pending .osk makes an invalid download link savable", () => {
 		const d = edit((d) => {
 			d.osk = osk;
-			d.skin.download_url = "";
+			d.skin.sources = [""];
 		});
 		expect(draftError(d)).toBeNull();
+	});
+});
+
+describe("extras link", () => {
+	it("is sent trimmed when filled in, and left out when blank", () => {
+		const filled = edit((d) => (d.skin.extras = " https://e.test "));
+		expect(skinBody(filled, []).extras).toEqual({ url: "https://e.test" });
+		expect(
+			skinBody(
+				edit((d) => (d.skin.extras = "  ")),
+				[]
+			).extras
+		).toBeUndefined();
+	});
+
+	it("blocks saving when it isn't a link", () => {
+		expect(draftError(edit((d) => (d.skin.extras = "nope")))).toBe("Enter a valid extras link.");
 	});
 });

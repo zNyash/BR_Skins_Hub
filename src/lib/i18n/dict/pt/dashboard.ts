@@ -71,7 +71,8 @@ export default {
 
 	// --- .osk drop zone ---
 	"dashboard.osk.drop": "Solte um .osk aqui, ou clique pra escolher",
-	"dashboard.osk.replace": "Solte um .osk pra trocar o arquivo, ou clique pra escolher",
+	"dashboard.osk.replace":
+		"Solte um .osk pra adicionar como link principal, ou clique pra escolher",
 	"dashboard.osk.not_osk": "Esse arquivo não é um .osk.",
 	"dashboard.osk.too_big": "Esse .osk passa de 300 MB.",
 	"dashboard.osk.megabytes": "{size} MB",
@@ -273,7 +274,14 @@ export default {
 	"dashboard.skins.no_author": "Sem autor",
 	"dashboard.skins.download": "Link de download",
 	"dashboard.skins.invalid_url": "Coloque uma URL válida.",
-	"dashboard.skins.replace_note": "Vai pro Google Drive ao salvar; o link acima é trocado.",
+	"dashboard.skins.extras": "Link dos extras",
+	"dashboard.skins.extras_hint": "(opcional, vira um botão próprio na página da skin)",
+	"dashboard.skins.needs_extras_link": "Coloque um link válido pros extras.",
+	"dashboard.skins.add_source": "Adicionar link",
+	"dashboard.skins.main_source": "Principal",
+	"dashboard.skins.source_label": "Link de download {n}",
+	"dashboard.skins.remove_source": "Remover link de download {n}",
+	"dashboard.skins.replace_note": "Vai pro Google Drive ao salvar, como link principal.",
 	"dashboard.skins.used_by": "Usada por",
 	"dashboard.skins.used_by_count": "Usada por · {count}",
 	"dashboard.skins.nobody": "Ninguém usa essa skin",

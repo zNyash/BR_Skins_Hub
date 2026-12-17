@@ -4,7 +4,15 @@ import type { Id } from "$convex/_generated/dataModel";
 import { requirePermission } from "$lib/server/auth";
 import { convex, mutateAsServer } from "$lib/server/convex";
 import { trashDriveFile } from "$lib/server/drive";
-import { convexId, httpUrl, previewHashes, tags, trimmedString } from "$lib/server/schemas";
+import { linksOf } from "$convex/lib/sources";
+import {
+	convexId,
+	httpUrl,
+	previewHashes,
+	skinSources,
+	tags,
+	trimmedString
+} from "$lib/server/schemas";
 import { skinLinks } from "$lib/server/skin-links";
 import { deleteUploadThingImages } from "$lib/server/uploadthing";
 import { parseBody } from "$lib/server/validation";
@@ -13,7 +21,8 @@ import type { RequestHandler } from "./$types";
 const SkinBody = v.object({
 	name: trimmedString,
 	author: v.optional(v.pipe(v.string(), v.trim())),
-	download_url: httpUrl,
+	sources: skinSources,
+	extras: v.optional(v.object({ url: httpUrl })),
 	preview_images: v.array(httpUrl),
 	preview_hashes: v.optional(previewHashes),
 	tags: v.optional(tags),
@@ -34,9 +43,14 @@ export const PATCH: RequestHandler = async (event) => {
 
 	const kept = new Set(fields.preview_images);
 	await deleteUploadThingImages(before?.preview_images.filter((url) => !kept.has(url)) ?? []);
-	// A replaced .osk goes to the Drive trash, unless this or another skin still links to it.
-	if (before && before.download_url !== fields.download_url) {
-		await trashDriveFile(before.download_url, await skinLinks());
+	// A removed .osk goes to the Drive trash, unless this or another skin still links to it.
+	const saved = new Set(
+		[...fields.sources, ...(fields.extras ? [fields.extras] : [])].map((s) => s.url)
+	);
+	const removed = before ? linksOf(before).filter((url) => !saved.has(url)) : [];
+	if (removed.length > 0) {
+		const links = await skinLinks();
+		for (const url of removed) await trashDriveFile(url, links);
 	}
 
 	return new Response(null, { status: 204 });

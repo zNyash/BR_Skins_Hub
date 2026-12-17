@@ -3,7 +3,6 @@
 	import { intlLocale } from "$lib/i18n/core";
 	import StaffMenu from "$comp/staff-menu.svelte";
 	import { can } from "$convex/lib/roles";
-	import { formatBytes } from "$lib/bytes";
 	import { resolve } from "$app/paths";
 	import { playerPath } from "$lib/paths";
 	import { formatDay } from "@brskins/ui/dates";
@@ -18,6 +17,8 @@
 	import { page } from "$app/state";
 	import { ListRow } from "@brskins/ui/list-row";
 	import { Button } from "@brskins/ui/primitives/button";
+	import { formatBytes } from "$lib/bytes";
+	import DownloadButton from "./download-button.svelte";
 
 	let { data } = $props();
 
@@ -48,22 +49,12 @@
 
 <!-- One download button, on the page and in the image viewer, so both count the same way. -->
 {#snippet downloadButton(className = "")}
-	<Button
-		href={data.skin.download_url}
-		onclick={handleDownload}
-		target={data.downloadInPlace ? undefined : "_blank"}
+	<DownloadButton
+		sources={data.skin.sources}
+		onDownload={handleDownload}
+		{drops}
 		class={className}
-	>
-		{#key drops}
-			<Icon name="download" class="size-4 {drops > 0 ? 'download-drop' : ''}" />
-		{/key}
-		{t("public.skin.download")}
-		{#if data.skin.download_size}
-			<span class="font-normal tabular-nums opacity-80"
-				>· {formatBytes(data.skin.download_size)}</span
-			>
-		{/if}
-	</Button>
+	/>
 {/snippet}
 
 <PageMeta meta={skinMeta(data.skin, page.url, t)} />
@@ -139,6 +130,20 @@
 					<Icon name={clipboard.copied ? "check" : "link"} class="size-4" />
 				</Button>
 			</div>
+			{#if data.skin.extras}
+				{@const extras = data.skin.extras}
+				<Button
+					variant="secondary"
+					href={extras.url}
+					target={extras.inPlace ? undefined : "_blank"}
+				>
+					<Icon name="package" class="size-4" />
+					{t("public.skin.extras")}
+					{#if extras.size}
+						<span class="font-normal tabular-nums opacity-80">· {formatBytes(extras.size)}</span>
+					{/if}
+				</Button>
+			{/if}
 
 			<section aria-labelledby="used-by" class="flex flex-col gap-2">
 				<h2 id="used-by" class="text-caption text-text-muted">

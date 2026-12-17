@@ -163,7 +163,7 @@ const approveArgs = (id: string, preview_images: string[]) => ({
 	...staff,
 	id,
 	name: "Approved Skin",
-	download_url: "https://drive.test/s.osk",
+	sources: [{ url: "https://drive.test/s.osk" }],
 	preview_images
 });
 
@@ -173,7 +173,7 @@ describe("approve", () => {
 		const existing = await t.run((ctx) =>
 			ctx.db.insert("skins", {
 				name: "old",
-				download_url: "https://x.test/o.osk",
+				sources: [{ url: "https://x.test/o.osk" }],
 				preview_images: [],
 				updated_at: 1
 			})
@@ -213,7 +213,7 @@ describe("approve", () => {
 			t.mutation(api.skins.upsert, {
 				...staff,
 				name: "x",
-				download_url: "https://x.test/x.osk",
+				sources: [{ url: "https://x.test/x.osk" }],
 				preview_images: []
 			})
 		).rejects.toEqual(forbidden);
@@ -256,7 +256,7 @@ describe("approve", () => {
 			for (const name of ["older", "newer"]) {
 				const skin = await ctx.db.insert("skins", {
 					name,
-					download_url: "https://x.test/o.osk",
+					sources: [{ url: "https://x.test/o.osk" }],
 					preview_images: []
 				});
 				await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: skin });
