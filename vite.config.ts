@@ -14,6 +14,8 @@ export default defineConfig({
 	optimizeDeps: { exclude: ["@jsquash/oxipng", "@jsquash/png"] },
 	test: {
 		expect: { requireAssertions: true },
+		// Leaves the rest of the machine usable while the suite runs.
+		maxWorkers: 4,
 		projects: [
 			{
 				extends: "./vite.config.ts",
