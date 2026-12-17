@@ -133,6 +133,16 @@ export const pending = staffQuery("requests.handle")({
 	}
 });
 
+/** Whether the request is still waiting, from a live player; a moderator's .osk upload needs one. */
+export const exists = staffQuery("requests.handle")({
+	args: { id: v.string() },
+	handler: async (ctx, { id }) => {
+		const requestId = ctx.db.normalizeId("skinRequests", id);
+		const request = requestId && (await ctx.db.get(requestId));
+		return !!request && isLive(await ctx.db.get(request.player_id));
+	}
+});
+
 /**
  * Creates the skin from the reviewed fields, links it to the requester, tells them and deletes the
  * request. Returns the request's images that were not kept, for the caller to delete.

@@ -308,6 +308,25 @@ describe("approve", () => {
 	});
 });
 
+describe("exists", () => {
+	it("is true for a pending request and false once it's handled or for a bad id", async () => {
+		const { t } = await withMod();
+		const id = await make(t, SELF, 1);
+		expect(await t.query(api.skinRequests.exists, { ...staff, id })).toBe(true);
+		expect(await t.query(api.skinRequests.exists, { ...staff, id: "nope" })).toBe(false);
+		await t.mutation(api.skinRequests.approve, approveArgs(id, []));
+		expect(await t.query(api.skinRequests.exists, { ...staff, id })).toBe(false);
+	});
+
+	it("a player can't ask", async () => {
+		const { t } = await setup();
+		const id = await make(t, SELF, 1);
+		await expect(
+			t.query(api.skinRequests.exists, { secret, actor_osu_id: SELF, id })
+		).rejects.toEqual(forbidden);
+	});
+});
+
 describe("decline", () => {
 	it("with a reason", async () => {
 		const { t } = await withMod();

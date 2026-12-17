@@ -69,13 +69,22 @@ function putFile(uploadUrl: string, file: File, onProgress: (percent: number) =>
 export async function uploadOsk(
 	file: File,
 	skinName: string,
-	{ optimize, onStatus }: { optimize: boolean; onStatus: (status: OskStatus) => void }
+	{
+		optimize,
+		onStatus,
+		requestId
+	}: {
+		optimize: boolean;
+		onStatus: (status: OskStatus) => void;
+		/** A moderator can upload only for a pending request, so it goes along with both calls. */
+		requestId?: string;
+	}
 ): Promise<string> {
 	if (optimize) file = await optimizeOsk(file, onStatus);
 	onStatus({ label: "dashboard.upload.starting", percent: null });
 	const { upload_url } = await request<{ upload_url: string }>("/api/skins/osk/start", {
 		method: "POST",
-		body: { file_name: file.name, size: file.size, skin_name: skinName }
+		body: { file_name: file.name, size: file.size, skin_name: skinName, request_id: requestId }
 	});
 	const file_id = await putFile(upload_url, file, (percent) =>
 		onStatus({ label: "dashboard.upload.drive", percent })
@@ -83,7 +92,7 @@ export async function uploadOsk(
 	onStatus({ label: "dashboard.upload.getting_link", percent: null });
 	const { download_url } = await request<{ download_url: string }>("/api/skins/osk/finish", {
 		method: "POST",
-		body: { file_id }
+		body: { file_id, request_id: requestId }
 	});
 	return download_url;
 }

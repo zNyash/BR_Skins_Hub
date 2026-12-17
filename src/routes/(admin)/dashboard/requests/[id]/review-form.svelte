@@ -113,7 +113,8 @@
 			const skinName = name.trim();
 			const download_url = await uploadOsk(osk, skinName, {
 				optimize,
-				onStatus: (status) => (oskStatus = status)
+				onStatus: (status) => (oskStatus = status),
+				requestId: request._id
 			});
 			const preview_images = order
 				.filter((slot) => kept[slot])
