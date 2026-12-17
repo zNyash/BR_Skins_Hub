@@ -9,6 +9,7 @@
 	import { request as send } from "$lib/api";
 	import { uploadOsk, type OskStatus } from "$lib/osk/drive-upload";
 	import { readOsk } from "$lib/osk/osk";
+	import { isHttpUrl } from "$lib/links";
 	import { normalizeTags } from "$lib/tags";
 	import { hashImage } from "$lib/thumbhash";
 	import type { SkinWithPlayers } from "$lib/types";
@@ -195,6 +196,7 @@
 		<a
 			href={resolve("/(public)/player/[osuId]", { osuId: String(request.player.osu_id) })}
 			target="_blank"
+			rel="noopener noreferrer"
 			class="shrink-0 text-accent-color hover:underline"
 		>
 			{t("dashboard.requests.view_profile")}
@@ -213,6 +215,7 @@
 								<a
 									href={resolve("/(public)/skins/[skinId]", { skinId: duplicate._id })}
 									target="_blank"
+									rel="noopener noreferrer"
 									class="text-accent-color hover:underline">{duplicate.name}</a
 								>
 							{/if}{part}
@@ -223,16 +226,18 @@
 		{/if}
 
 		<div class="flex flex-col gap-2">
-			<Button
-				href={request.download_url}
-				target="_blank"
-				rel="noopener noreferrer"
-				variant="secondary"
-				class="self-start bg-layer-2 hover:bg-layer-3"
-			>
-				<Icon name="external-link" />
-				{t("dashboard.requests.download")}
-			</Button>
+			{#if isHttpUrl(request.download_url)}
+				<Button
+					href={request.download_url}
+					target="_blank"
+					rel="noopener noreferrer"
+					variant="secondary"
+					class="self-start bg-layer-2 hover:bg-layer-3"
+				>
+					<Icon name="external-link" />
+					{t("dashboard.requests.download")}
+				</Button>
+			{/if}
 			<OskDropzone bind:file={osk} bind:optimize status={oskStatus} onpick={fillFromOsk} />
 			{#if !osk}
 				<p class="text-caption text-text-muted">{t("dashboard.requests.osk_required")}</p>

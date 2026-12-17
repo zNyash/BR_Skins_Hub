@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { BADGE_IDS, REPORT_REASONS } from "$convex/validators";
 import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
-import { normalizeLink } from "$lib/links";
+import { isHttpUrl, normalizeLink } from "$lib/links";
 import type { Id } from "$convex/_generated/dataModel";
 import { DESCRIPTION_MAX } from "$lib/limits";
 import { MAX_OSK_BYTES } from "$lib/osk/osk";
@@ -25,7 +25,12 @@ export const trimmedString = v.pipe(
 	v.minLength(1, msg("errors.field.required"))
 );
 
-export const httpUrl = v.pipe(v.string(), v.trim(), v.url(msg("errors.field.url")));
+export const httpUrl = v.pipe(
+	v.string(),
+	v.trim(),
+	v.url(msg("errors.field.url")),
+	v.check(isHttpUrl, msg("errors.field.url"))
+);
 
 /** One screenshot URL per slot; the required slots must be there. */
 export const requestImages = v.object({

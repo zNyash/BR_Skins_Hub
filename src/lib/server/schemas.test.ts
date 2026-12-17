@@ -7,6 +7,7 @@ import {
 	bio,
 	description,
 	deviceType,
+	httpUrl,
 	hue,
 	oskSize,
 	playerSkinPatch,
@@ -260,5 +261,19 @@ describe("reportBody", () => {
 		expect(v.safeParse(reportBody, { ...ok, reason: "spam" }).success).toBe(false);
 		expect(v.safeParse(reportBody, { ...ok, target_type: "device" }).success).toBe(false);
 		expect(v.safeParse(reportBody, { ...ok, note: "x".repeat(501) }).success).toBe(false);
+	});
+});
+
+describe("httpUrl", () => {
+	it.each(["javascript:alert(1)", "data:text/html,<b>x</b>", "ftp://example.com/s.osk"])(
+		"refuses %s",
+		(url) => {
+			expect(v.safeParse(httpUrl, url).success).toBe(false);
+		}
+	);
+
+	it("accepts http and https", () => {
+		expect(v.safeParse(httpUrl, "https://example.com/s.osk").success).toBe(true);
+		expect(v.safeParse(httpUrl, "http://example.com/s.osk").success).toBe(true);
 	});
 });
