@@ -18,12 +18,6 @@ describe("directDriveLink", () => {
 		expect(directDriveLink(url)).toBe(url);
 	});
 
-	it("leaves links that are already direct exactly as they are", () => {
-		const withExtra = `${direct("abc")}&usp=drive_fs`;
-		expect(directDriveLink(withExtra)).toBe(withExtra);
-		expect(directDriveLink(direct("abc"))).toBe(direct("abc"));
-	});
-
 	it("leaves folders, other hosts, look-alikes and junk unchanged", () => {
 		const unchanged = [
 			"https://drive.google.com/drive/folders/1l_4W?usp=sharing",

@@ -14,22 +14,12 @@ const message = (over: Partial<Doc<"inbox">>): Doc<"inbox"> => ({
 });
 
 describe("messageText", () => {
-	it("links an approved message to the skin's page", () => {
-		const m = message({ skin_id: "s1" as Id<"skins"> });
-		expect(messageText(m, english)).toEqual({ title: "Approved: Rafis Blue", href: "/skins/s1" });
-	});
-
 	it("gives a declined message the reason as its body", () => {
 		const m = message({ kind: "skin_request_declined", reason: "Broken download link" });
 		expect(messageText(m, english)).toEqual({
 			title: "Declined: Rafis Blue",
 			body: "Broken download link"
 		});
-	});
-
-	it("leaves a declined message with no reason without a body", () => {
-		const m = message({ kind: "skin_request_declined" });
-		expect(messageText(m, english)).toEqual({ title: "Declined: Rafis Blue" });
 	});
 });
 

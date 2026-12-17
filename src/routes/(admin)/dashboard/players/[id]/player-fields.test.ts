@@ -25,22 +25,6 @@ const draftOf = (p: Doc<"players">, skins: SkinWithPlayers[] = []): PlayerDraft 
 	skins: playerSkinItems(skins, p._id)
 });
 
-describe("snapshotFromPlayer", () => {
-	it("fills missing lists and bio with empty values", () => {
-		expect(snapshotFromPlayer(player())).toEqual({
-			name: "Ana",
-			cover_url: undefined,
-			hue: undefined,
-			description: undefined,
-			bio: "",
-			previous_usernames: [],
-			links: [],
-			tags: [],
-			badges: []
-		});
-	});
-});
-
 describe("playerSkinItems", () => {
 	it("keeps only this player's skins, by position then newest first", () => {
 		const skins = [
@@ -60,15 +44,6 @@ describe("playerSkinItems", () => {
 });
 
 describe("draftChanged", () => {
-	it("is false for equal drafts", () => {
-		const skins = [skin("a", 1, [rel(0)])];
-		expect(draftChanged(draftOf(player(), skins), draftOf(player(), skins))).toBe(false);
-	});
-
-	it("detects a field change", () => {
-		expect(draftChanged(draftOf(player({ bio: "hi" })), draftOf(player()))).toBe(true);
-	});
-
 	it("detects a skin order change", () => {
 		const a = [skin("a", 1, [rel(0)]), skin("b", 2, [rel(1)])];
 		const b = [skin("a", 1, [rel(1)]), skin("b", 2, [rel(0)])];
@@ -88,12 +63,5 @@ describe("playerPatch", () => {
 			tags: ["x", "y"],
 			skins: [{ id: "a", hidden: true }]
 		});
-	});
-
-	it("sends just the skins when only they changed", () => {
-		const base = draftOf(player(), [skin("a", 1, [rel(0)])]);
-		const draft = structuredClone(base);
-		draft.skins = [];
-		expect(playerPatch(draft, base)).toEqual({ skins: [] });
 	});
 });

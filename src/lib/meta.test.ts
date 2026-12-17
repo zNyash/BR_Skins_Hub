@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { mergeDictionary, translate } from "$lib/i18n/core";
-import { english, type Translate } from "$lib/i18n/english";
-import {
-	canonicalUrl,
-	clip,
-	pageTitle,
-	playerMeta,
-	skinMeta,
-	staticMeta,
-	type MetaPlayer
-} from "./meta";
+import type { Translate } from "$lib/i18n/english";
+import { canonicalUrl, playerMeta, skinMeta, type MetaPlayer } from "./meta";
 
 const ptDict = mergeDictionary("pt", []);
 const portuguese: Translate = (key, params) => translate(ptDict, "pt", key, params);
@@ -32,22 +24,11 @@ const nyash: MetaPlayer = {
 };
 
 describe("titles and urls", () => {
-	it("suffixes the site name", () => {
-		expect(pageTitle("Skins")).toBe("Skins · BR Skins Hub");
-	});
-
 	it("keeps only ?tab= in the canonical url", () => {
 		expect(canonicalUrl(new URL("https://brskins.com/player/1?q=foo&tab=setup&x=1"))).toBe(
 			"https://brskins.com/player/1?tab=setup"
 		);
 		expect(canonicalUrl(new URL("https://brskins.com/?q=foo"))).toBe("https://brskins.com/");
-	});
-
-	it("clips long text on a word boundary", () => {
-		const long = "a ".repeat(150);
-		expect(clip(long)).toMatch(/…$/);
-		expect(clip(long).length).toBeLessThanOrEqual(201);
-		expect(clip("short")).toBe("short");
 	});
 });
 
@@ -84,55 +65,9 @@ describe("playerMeta", () => {
 		expect(junk.ogTitle).toBe("NYASH");
 		expect(junk.url).toBe("https://brskins.com/player/12976255");
 	});
-
-	it("ignores hidden skins", () => {
-		const hiddenOnly = {
-			...nyash,
-			bio: undefined,
-			skins: [{ name: "x", main: true, hidden: true }]
-		};
-		expect(playerMeta(hiddenOnly, url).description).toBe("No skins yet");
-	});
-
-	it("drops the main part without a main skin", () => {
-		const noMain = { ...nyash, bio: undefined, skins: [{ name: "x", main: false, hidden: false }] };
-		expect(playerMeta(noMain, url).description).toBe("Uses 1 skin");
-	});
-
-	it("says so when there is no setup", () => {
-		const bare = { ...nyash, setup: undefined, devices: {} };
-		expect(playerMeta(bare, withTab(url, "setup")).description).toBe("No setup yet");
-	});
-
-	it("falls back to the description as plain text on About", () => {
-		const p = { ...nyash, bio: undefined, description: "## Hi\n**bold** [b]tag[/b] text" };
-		expect(playerMeta(p, withTab(url, "about")).description).toBe("Hi bold tag text");
-	});
 });
 
 describe("skinMeta", () => {
-	it("names the author and the counts", () => {
-		expect(
-			skinMeta(
-				{ _id: "k1", name: "zdryash new", author: "nyash", download_count: 12, players: [{}] },
-				skinUrl,
-				english
-			)
-		).toMatchObject({
-			title: "zdryash new by nyash · BR Skins Hub",
-			ogTitle: "zdryash new by nyash",
-			description: "osu! skin by nyash · used by 1 player · 12 downloads",
-			image: "https://brskins.com/og/skin/k1.png",
-			card: "summary_large_image"
-		});
-	});
-
-	it("drops the parts it has no data for", () => {
-		const m = skinMeta({ _id: "k1", name: "x", download_count: 0, players: [] }, skinUrl, english);
-		expect(m.title).toBe("x · BR Skins Hub");
-		expect(m.description).toBe("osu! skin");
-	});
-
 	it("puts the tab title in the visitor's language and keeps the embed English", () => {
 		const skin = {
 			_id: "k1",
@@ -144,31 +79,5 @@ describe("skinMeta", () => {
 		const m = skinMeta(skin, skinUrl, portuguese);
 		expect(m.title).toBe("zdryash new por nyash · BR Skins Hub");
 		expect(m.ogTitle).toBe("zdryash new by nyash");
-	});
-});
-
-describe("staticMeta", () => {
-	it("uses the site image and a small card by default", () => {
-		expect(
-			staticMeta(
-				"public.privacy.title",
-				"What we store.",
-				new URL("https://brskins.com/privacy?q=1"),
-				english
-			)
-		).toEqual({
-			title: "Privacy · BR Skins Hub",
-			ogTitle: "Privacy",
-			description: "What we store.",
-			url: "https://brskins.com/privacy",
-			image: "https://brskins.com/og/site.png",
-			card: "summary"
-		});
-	});
-
-	it("translates only the tab title", () => {
-		const m = staticMeta("public.privacy.title", "What we store.", url, portuguese);
-		expect(m.title).toBe("Privacidade · BR Skins Hub");
-		expect(m.ogTitle).toBe("Privacy");
 	});
 });

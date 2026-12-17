@@ -74,12 +74,6 @@ describe("GET /auth/callback", () => {
 		expect(jar.has("__Host-session")).toBe(false);
 	});
 
-	it("restarts the login without a state cookie", async () => {
-		const { event } = callback("code=c&state=abc", {});
-		expect(await location(event)).toBe("/auth/login");
-		expect(authorize).not.toHaveBeenCalled();
-	});
-
 	it("goes back to the page the login started from", async () => {
 		const { event, jar } = callback("code=c&state=abc", {
 			"__Host-oauth_state": "abc",

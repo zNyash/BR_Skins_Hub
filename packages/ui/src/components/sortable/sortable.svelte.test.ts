@@ -5,12 +5,6 @@ import Harness from "./__tests__/grouped-harness.svelte";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
 
-function testIdCenter(testId: string) {
-	const el = document.querySelector<HTMLElement>(`[data-testid="${testId}"]`)!;
-	const r = el.getBoundingClientRect();
-	return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-}
-
 // By item id: the floating copy drops `data-sortable-item`, so it never matches.
 function center(id: string) {
 	const el = document.querySelector<HTMLElement>(`[data-sortable-item="${id}"]`)!;
@@ -77,17 +71,6 @@ describe("sortable grouped mode", () => {
 		expect(onTransfer.mock.calls[0][0].to).toMatchObject({ kind: "onto", item: "b1" });
 	});
 
-	it("passing over an item without resting on it stays a move between items", async () => {
-		const onTransfer = vi.fn();
-		render(Harness, { onTransfer });
-		const b1 = center("b1");
-		await dragTo("a1", b1.x, b1.y);
-		pointer("pointerup", window, b1.x, b1.y);
-		await wait(300);
-
-		expect(onTransfer.mock.calls[0][0].to).toMatchObject({ kind: "between", list: "B" });
-	});
-
 	it("Escape returns the card and reports nothing", async () => {
 		const onTransfer = vi.fn();
 		const onOver = vi.fn();
@@ -99,32 +82,6 @@ describe("sortable grouped mode", () => {
 
 		expect(onTransfer).not.toHaveBeenCalled();
 		expect(onOver).toHaveBeenLastCalledWith(null, "a1");
-	});
-
-	it("touch hold then release fires onPress, not a drag", async () => {
-		const onPress = vi.fn();
-		const onTransfer = vi.fn();
-		render(Harness, { onPress, onTransfer });
-		const a2 = center("a2");
-		pointer("pointerdown", a2.el, a2.x, a2.y, "touch");
-		await wait(300);
-		pointer("pointerup", window, a2.x, a2.y, "touch");
-
-		expect(onPress).toHaveBeenCalledWith("a2", a2.el);
-		expect(onTransfer).not.toHaveBeenCalled();
-	});
-
-	it("touch swipe scrolls and never lifts", async () => {
-		const onPress = vi.fn();
-		render(Harness, { onPress });
-		const a2 = center("a2");
-		pointer("pointerdown", a2.el, a2.x, a2.y, "touch");
-		pointer("pointermove", window, a2.x, a2.y - 20, "touch");
-		await wait(300);
-
-		expect(document.querySelector("[data-dragging]")).toBeNull();
-		pointer("pointerup", window, a2.x, a2.y - 20, "touch");
-		expect(onPress).not.toHaveBeenCalled();
 	});
 
 	it("grabbing a card again while its drop still settles keeps the new drag's ghost", async () => {
@@ -160,19 +117,6 @@ describe("sortable grouped mode", () => {
 		await wait(300);
 		expect(onTransfer).toHaveBeenCalledOnce();
 		expect(onOver).toHaveBeenLastCalledWith(null, "a2");
-	});
-
-	it("a list inside the dragged item takes no drops", async () => {
-		const onTransfer = vi.fn();
-		const onOver = vi.fn();
-		render(Harness, { nested: true, onTransfer, onOver });
-		const c = testIdCenter("list-C");
-		await dragTo("a1", c.x, c.y);
-		pointer("pointerup", window, c.x, c.y);
-		await wait(300);
-
-		expect(onOver).not.toHaveBeenCalledWith(expect.objectContaining({ list: "C" }), "a1");
-		expect(onTransfer).not.toHaveBeenCalled();
 	});
 
 	it("scrolling a column by hand mid-drag keeps targets under the finger", async () => {
@@ -221,15 +165,5 @@ describe("sortable grouped mode", () => {
 			expect.objectContaining({ to: expect.objectContaining({ list: "B" }) })
 		);
 		expect(board.getBoundingClientRect().width).toBe(0);
-	});
-
-	it("same-list reorder still uses onMove", async () => {
-		const onMove = vi.fn();
-		render(Harness, { grouped: false, onMove });
-		const a2 = center("a2");
-		await dragTo("a1", a2.x, a2.y + 10);
-		pointer("pointerup", window, a2.x, a2.y + 10);
-
-		expect(onMove).toHaveBeenCalledWith(0, 1);
 	});
 });

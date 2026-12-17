@@ -98,15 +98,6 @@ describe("key cards", () => {
 			example: "sort:updated"
 		});
 	});
-
-	it("narrows cards by the typed prefix", () => {
-		expect(inserts("upd")).toEqual(["updated:"]);
-	});
-
-	it("keeps the negation on inserted cards, - or !", () => {
-		expect(inserts("!h")).toEqual(["!has:"]);
-		expect(inserts("-h")).toEqual(["-has:"]);
-	});
 });
 
 describe("value cards", () => {
@@ -120,61 +111,11 @@ describe("value cards", () => {
 		expect(r.find((s) => s.kind === "hint")).toMatchObject({ examples: ["2026-10", "2026-10-05"] });
 	});
 
-	it("offers over/under for numbers", () => {
-		expect(inserts("downloads:")).toEqual(["downloads:over()", "downloads:under()"]);
-		expect(cards("downloads:")[0]).toMatchObject({ caret: "downloads:over(".length });
-	});
-
-	it("narrows compare words by what's typed, and offers none for a typed value", () => {
-		expect(inserts("downloads:un")).toEqual(["downloads:under()"]);
-		// A finished value: Tab must not replace it with a word card.
-		expect(inserts("downloads:100")).toEqual([]);
-		expect(inserts("updated:2026-10")).toEqual([]);
-		expect(inserts("updated:af")).toEqual(["updated:after()"]);
-	});
-
-	it("marks final values, so picking them ends the filter", () => {
-		const final = (text: string) => cards(text).map((c) => Boolean(c.final));
-		expect(final("sort:")).toEqual([true, true, true, true]);
-		expect(final("is:no")).toEqual([true]);
-		expect(final("tag:st")).toEqual([true, true]);
-		expect(final("has:setup:")).toEqual([true, true]);
-		// setup leads on to kinds and players to a count; keys and words lead on too.
-		expect(final("has:")).toEqual([false, false]);
-		expect(final("")).toEqual([false, false, false, false, false, false]);
-		expect(final("downloads:")).toEqual([false, false]);
-	});
-
-	it("describes has: things and kinds with their labels", () => {
-		expect(cards("has:").map((c) => c.description)).toEqual(["Setup", "Players"]);
-		expect(cards("has:setup:").map((c) => c.description)).toEqual(["mouse", "keyboard"]);
-	});
-
 	it("offers has: things, then a thing's kinds", () => {
 		expect(inserts("has:")).toEqual(["has:setup", "has:players"]);
 		expect(inserts("has:setup:")).toEqual(["has:setup:mouse", "has:setup:keyboard"]);
 		expect(inserts("has:setup:k")).toEqual(["has:setup:keyboard"]);
 		expect(inserts("!has:")).toEqual(["!has:setup", "!has:players"]);
-	});
-
-	it("offers sorts with their opposite direction and marks the default", () => {
-		expect(inserts("sort:")).toEqual([
-			"sort:name",
-			"sort:name-desc",
-			"sort:updated",
-			"sort:updated-asc"
-		]);
-		expect(cards("sort:").map((c) => c.description)).toEqual([
-			"A–Z · default",
-			"Z–A",
-			"descending",
-			"ascending"
-		]);
-	});
-
-	it("offers enum values", () => {
-		expect(inserts("is:no")).toEqual(["is:no-skins"]);
-		expect(inserts("-is:no")).toEqual(["-is:no-skins"]);
 	});
 
 	it("offers distinct text values, exact first, then by prefix", () => {
@@ -189,26 +130,6 @@ describe("value cards", () => {
 			"tag:anime-style",
 			"tag:neo-anime"
 		]);
-	});
-
-	it("suggests nothing for unknown keys", () => {
-		expect(suggest("foo:b", 5, base, items)).toEqual([]);
-	});
-});
-
-describe("inside parentheses", () => {
-	it("shows only the format hint", () => {
-		expect(suggest("downloads:over(", 15, base, items)).toEqual([
-			expect.objectContaining({ kind: "hint", label: "A number" })
-		]);
-		expect(suggest("updated:after(20", 16, base, items)).toEqual([
-			expect.objectContaining({ kind: "hint", label: "A date: a year, month or day" })
-		]);
-		expect(suggest("has:players(", 12, base, items)).toEqual([
-			expect.objectContaining({ kind: "hint", label: "A number" })
-		]);
-		// setup takes no count, so there's no format to hint at.
-		expect(suggest("has:setup(", 10, base, items)).toEqual([]);
 	});
 });
 

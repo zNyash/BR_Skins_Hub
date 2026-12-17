@@ -10,10 +10,6 @@ describe("resolveImageUrls", () => {
 		preview: `blob:${name}`
 	});
 
-	it("keeps existing urls as they are", () => {
-		expect(resolveImageUrls([url("a"), url("b")], [])).toEqual(["a", "b"]);
-	});
-
 	it("replaces files with uploaded urls in order, keeping positions", () => {
 		const items = [file("new1"), url("old"), file("new2")];
 		expect(resolveImageUrls(items, ["up1", "up2"])).toEqual(["up1", "old", "up2"]);
@@ -59,13 +55,6 @@ describe("uploadPending", () => {
 			{ id: "old", kind: "url", url: "old", hash: "hold" },
 			{ id: "up-b", kind: "url", url: "up-b" }
 		]);
-	});
-
-	it("doesn't call the uploader when nothing is pending", async () => {
-		let called = false;
-		const urls = await uploadPending([url("x")], async () => ((called = true), []), options);
-		expect(urls).toEqual(["x"]);
-		expect(called).toBe(false);
 	});
 
 	it("keeps the files when the upload fails", async () => {

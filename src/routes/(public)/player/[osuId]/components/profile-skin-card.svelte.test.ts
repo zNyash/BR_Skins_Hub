@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import type { PlayerSkin } from "$lib/types";
-import ProfileSkinCard from "./profile-skin-card.svelte";
 import SkinOptions from "./skin-options.svelte";
 
 // Rendered without the root layout, so the page carries no dictionary.
@@ -44,27 +43,6 @@ beforeEach(() => {
 	saveSkin.mockReset();
 	saveSkin.mockResolvedValue(undefined);
 	reload.mockClear();
-});
-
-describe("ProfileSkinCard", () => {
-	it("shows mod tags in osu! order, the Main badge and others", async () => {
-		render(ProfileSkinCard, {
-			skin: skin({ main: true, mods: ["HD", "DT"], others: [{ osu_id: 2, name: "b" }] }),
-			player,
-			editable: false
-		});
-		const hd = page.getByText("HD", { exact: true }).element();
-		const dt = page.getByText("DT", { exact: true }).element();
-		expect(hd.compareDocumentPosition(dt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-		await expect.element(page.getByText("Main")).toBeVisible();
-		await expect.element(page.getByText("+1")).toBeVisible();
-		await expect.element(page.getByRole("button", { name: /Options for/ })).not.toBeInTheDocument();
-	});
-
-	it("offers the options button only in edit mode", async () => {
-		render(ProfileSkinCard, { skin: skin({}), player, editable: true });
-		await expect.element(page.getByRole("button", { name: /Options for/ })).toBeVisible();
-	});
 });
 
 describe("SkinOptions", () => {

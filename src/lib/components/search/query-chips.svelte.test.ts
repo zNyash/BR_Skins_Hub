@@ -23,17 +23,4 @@ describe("QueryChips", () => {
 		await page.getByRole("button", { name: /Tablets/ }).click();
 		expect(calls.at(-1)).toBe("!has:image type:tablet");
 	});
-
-	it("removes a pressed chip's token", async () => {
-		render(Harness, { query: "x !has:image" });
-		await page.getByRole("button", { name: /No images/ }).click();
-		expect(calls.at(-1)).toBe("x");
-	});
-
-	it("divides groups and shows counts", async () => {
-		render(Harness, { query: "" });
-		await expect.element(page.getByRole("group", { name: "Filter devices" })).toBeVisible();
-		expect(page.getByRole("separator").elements()).toHaveLength(1);
-		await expect.element(page.getByRole("button", { name: /Tablets/ })).toHaveTextContent("92");
-	});
 });

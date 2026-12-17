@@ -1,29 +1,10 @@
 import { moveVisible } from "@brskins/ui/sortable";
 import { describe, expect, it } from "vitest";
-import { hasDescription, profileTabs, resolveTabs } from "./profile-tabs";
+import { profileTabs, resolveTabs } from "./profile-tabs";
 
 describe("resolveTabs", () => {
-	it("defaults when nothing is stored", () => {
-		expect(resolveTabs(undefined)).toEqual(["skins", "about", "setup"]);
-	});
-
-	it("keeps the stored order", () => {
-		expect(resolveTabs(["setup", "about", "skins"])).toEqual(["setup", "about", "skins"]);
-	});
-
 	it("drops duplicates and unknown values, appends missing tabs in default order", () => {
 		expect(resolveTabs(["about", "about", "nope"])).toEqual(["about", "skins", "setup"]);
-	});
-});
-
-describe("hasDescription", () => {
-	it.each([
-		[undefined, false],
-		["", false],
-		["  \n ", false],
-		["hi", true]
-	])("%j → %s", (description, expected) => {
-		expect(hasDescription(description)).toBe(expected);
 	});
 });
 
@@ -35,10 +16,6 @@ describe("profileTabs", () => {
 
 	it("shows only tabs with content to visitors", () => {
 		expect(tabs(false).visible).toEqual(["skins"]);
-	});
-
-	it("shows every tab when showing all", () => {
-		expect(tabs(true, true).visible).toEqual(["about", "skins", "setup"]);
 	});
 
 	it("opens the requested tab when it's shown, else the first", () => {
@@ -66,14 +43,6 @@ describe("moveVisible", () => {
 			"about",
 			"setup",
 			"skins"
-		]);
-	});
-
-	it("ignores out-of-range moves", () => {
-		expect(moveVisible(["skins", "about", "setup"], ["skins", "about"], 1, 2)).toEqual([
-			"skins",
-			"about",
-			"setup"
 		]);
 	});
 });

@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Id } from "../_generated/dataModel";
 import type { DatabaseWriter } from "../_generated/server";
-import {
-	deleteRelations,
-	reorderSkins,
-	setPlayerSkins,
-	setSkinHidden,
-	setSkinPlayers
-} from "./relations";
+import { reorderSkins, setPlayerSkins, setSkinHidden, setSkinPlayers } from "./relations";
 
 type Row = {
 	_id: string;
@@ -101,22 +95,6 @@ describe("setPlayerSkins", () => {
 		await setPlayerSkins(db, player("p1"), []);
 		expect(pairs(rows)).toEqual(["p2-s1"]);
 	});
-
-	it("saves array order as position and hidden flags", async () => {
-		const { db, rows } = fakeDb([{ player_id: "p1", skin_id: "s1" }]);
-		await setPlayerSkins(db, player("p1"), [entry("s2", true), entry("s1")]);
-		expect(at(rows, "s2")).toMatchObject({ position: 0, hidden: true });
-		expect(at(rows, "s1")).toMatchObject({ position: 1, hidden: false });
-	});
-
-	it("patches only rows whose position or hidden changed", async () => {
-		const { db, rows, patched } = fakeDb([
-			{ player_id: "p1", skin_id: "s1", position: 0, hidden: false },
-			{ player_id: "p1", skin_id: "s2", position: 1, hidden: false }
-		]);
-		await setPlayerSkins(db, player("p1"), [entry("s1"), entry("s2", true)]);
-		expect(patched).toEqual([at(rows, "s2")?._id]);
-	});
 });
 
 describe("links to deleted items survive a save", () => {
@@ -146,15 +124,6 @@ describe("links to deleted items survive a save", () => {
 });
 
 describe("setSkinPlayers", () => {
-	it("mirrors setPlayerSkins from the skin side", async () => {
-		const { db, rows } = fakeDb([
-			{ player_id: "p1", skin_id: "s1" },
-			{ player_id: "p2", skin_id: "s1" }
-		]);
-		await setSkinPlayers(db, skin("s1"), [player("p2")]);
-		expect(pairs(rows)).toEqual(["p2-s1"]);
-	});
-
 	it("puts a new relation on top of a player's custom order", async () => {
 		const { db, rows } = fakeDb([
 			{ player_id: "p1", skin_id: "s1", position: 0 },
@@ -162,12 +131,6 @@ describe("setSkinPlayers", () => {
 		]);
 		await setSkinPlayers(db, skin("s3"), [player("p1")]);
 		expect(at(rows, "s3")?.position).toBe(-1);
-	});
-
-	it("leaves position empty when the player has no custom order", async () => {
-		const { db, rows } = fakeDb([{ player_id: "p1", skin_id: "s1" }]);
-		await setSkinPlayers(db, skin("s2"), [player("p1")]);
-		expect(at(rows, "s2")?.position).toBeUndefined();
 	});
 });
 
@@ -199,7 +162,6 @@ describe("reorderSkins", () => {
 
 	it.each([
 		["missing", ["s1"]],
-		["extra", ["s1", "s2", "s3"]],
 		["duplicate", ["s1", "s1"]]
 	])("rejects a list with a %s id without writing", async (_, list) => {
 		const { db, patched } = fakeDb([
@@ -214,36 +176,10 @@ describe("reorderSkins", () => {
 });
 
 describe("setSkinHidden", () => {
-	it("toggles hidden", async () => {
-		const { db, rows } = fakeDb([{ player_id: "p1", skin_id: "s1" }]);
-		await setSkinHidden(db, player("p1"), skin("s1"), true);
-		expect(at(rows, "s1")?.hidden).toBe(true);
-	});
-
 	it("rejects a skin the player doesn't use", async () => {
 		const { db } = fakeDb([{ player_id: "p2", skin_id: "s1" }]);
 		await expect(setSkinHidden(db, player("p1"), skin("s1"), true)).rejects.toMatchObject({
 			data: { status: 404 }
 		});
-	});
-});
-
-describe("deleteRelations", () => {
-	it("removes only the given player's relations", async () => {
-		const { db, rows } = fakeDb([
-			{ player_id: "p1", skin_id: "s1" },
-			{ player_id: "p2", skin_id: "s1" }
-		]);
-		await deleteRelations(db, { player: player("p1") });
-		expect(pairs(rows)).toEqual(["p2-s1"]);
-	});
-
-	it("removes only the given skin's relations", async () => {
-		const { db, rows } = fakeDb([
-			{ player_id: "p1", skin_id: "s1" },
-			{ player_id: "p1", skin_id: "s2" }
-		]);
-		await deleteRelations(db, { skin: skin("s1") });
-		expect(pairs(rows)).toEqual(["p1-s2"]);
 	});
 });

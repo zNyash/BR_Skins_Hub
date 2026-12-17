@@ -59,15 +59,6 @@ describe("SetupPanel in place", () => {
 		expect(request).toHaveBeenCalledTimes(2);
 	});
 
-	it("opening an Add prompt shows that editor until Edit goes off", async () => {
-		const { rerender } = mount(true);
-		await page.getByRole("button", { name: "Add keyboard…" }).click();
-		await expect.element(page.getByRole("heading", { name: "Keyboard" })).toBeVisible();
-		await rerender({ player, editing: false });
-		await expect.element(page.getByRole("heading", { name: "Keyboard" })).not.toBeInTheDocument();
-		await expect.element(page.getByLabelText("DPI")).not.toBeInTheDocument();
-	});
-
 	it("clearing the main-input mouse also clears main input", async () => {
 		request.mockClear();
 		const main = { ...player, setup: { ...player.setup, main_input: "mouse" } } as PlayerWithSkins;

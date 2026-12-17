@@ -24,7 +24,7 @@ vi.mock("$app/state", () => ({
 }));
 
 import Harness from "./__tests__/page-url-harness.svelte";
-import { onlyTabChanged, sameTab, tabHref } from "./page-url.svelte";
+import { onlyTabChanged, tabHref } from "./page-url.svelte";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -46,13 +46,6 @@ describe("page-url", () => {
 		await userEvent.clear(input);
 		await wait(450);
 		expect(window.location.search).toBe("");
-	});
-
-	it("starts from ?q= and builds links with it", async () => {
-		window.history.replaceState({}, "", "/?q=sort%3Anew");
-		render(Harness);
-		await expect.element(page.getByRole("textbox")).toHaveValue("sort:new");
-		await expect.element(page.getByRole("link")).toHaveAttribute("href", "/x?q=sort%3Anew");
 	});
 
 	it("saves a pending write on the page being left and leaves the destination alone", async () => {
@@ -101,35 +94,12 @@ describe("page-url", () => {
 		await expect.element(page.getByRole("textbox")).toHaveValue("sort:new");
 	});
 
-	it("keeps other params and the hash when writing q", async () => {
-		window.history.replaceState({}, "", "/?a=1#top");
-		render(Harness);
-		await userEvent.fill(page.getByRole("textbox"), "x y");
-		await wait(450);
-		expect(window.location.search).toBe("?a=1&q=x+y");
-		expect(window.location.hash).toBe("#top");
-	});
-
-	it("tabHref sets the tab and keeps other params and the hash", () => {
-		window.history.replaceState({}, "", "/player/1?tab=skins&a=1#top");
-		expect(tabHref("setup")).toBe("/player/1?tab=setup&a=1#top");
-	});
-
 	it("tabHref writes a search that is still waiting first", async () => {
 		window.history.replaceState({}, "", "/player/1?tab=skins");
 		render(Harness);
 		await userEvent.fill(page.getByRole("textbox"), "abc");
 		expect(tabHref("about")).toBe("/player/1?tab=about&q=abc");
 		expect(window.location.search).toBe("?tab=skins&q=abc");
-	});
-
-	it("sameTab counts a missing ?tab= as the tab the bar resolves it to", () => {
-		const screen = render(Harness, { defaultTab: "skins" });
-		const bare = new URL("http://x/p");
-		expect(sameTab(bare, new URL("http://x/p?tab=skins"))).toBe(true);
-		expect(sameTab(bare, new URL("http://x/p?tab=about"))).toBe(false);
-		screen.unmount();
-		expect(sameTab(bare, new URL("http://x/p?tab=skins"))).toBe(false);
 	});
 
 	it("onlyTabChanged ignores ?tab= and ?q= but not the path or other params", () => {

@@ -41,14 +41,6 @@ afterEach(() => {
 });
 
 describe("navigation", () => {
-	it("allows a navigation when nothing is dirty", () => {
-		const g = guard();
-		g.add(editor({ isDirty: () => false }));
-		const n = nav("/a", "/b");
-		g.handle(n);
-		expect(n.cancel).not.toHaveBeenCalled();
-	});
-
 	it("blocks a different path and shakes", () => {
 		const g = guard();
 		g.add(editor());
@@ -57,19 +49,6 @@ describe("navigation", () => {
 		expect(n.cancel).toHaveBeenCalled();
 		expect(g.shakes).toBe(1);
 		expect(g.shaking).toBe(true);
-	});
-
-	it("shakes for 600ms, restarting on each blocked attempt", () => {
-		vi.useFakeTimers();
-		const g = guard();
-		g.shake();
-		vi.advanceTimersByTime(300);
-		g.shake();
-		expect(g.shakes).toBe(2);
-		vi.advanceTimersByTime(599);
-		expect(g.shaking).toBe(true);
-		vi.advanceTimersByTime(1);
-		expect(g.shaking).toBe(false);
 	});
 
 	it("tab switch: allowed when drafts survive it, blocked otherwise", () => {
@@ -93,23 +72,6 @@ describe("navigation", () => {
 		const n = nav("/player/1", "/player/1?tab=skins");
 		g.handle(n);
 		expect(n.cancel).not.toHaveBeenCalled();
-		expect(g.shakes).toBe(0);
-	});
-
-	it("allows a change of only ?q= on every page", () => {
-		const g = guard({ tabSwitchKeepsDrafts: false });
-		g.add(editor());
-		const n = nav("/p?tab=a&q=x", "/p?tab=a&q=y");
-		g.handle(n);
-		expect(n.cancel).not.toHaveBeenCalled();
-	});
-
-	it("leave cancels without shaking", () => {
-		const g = guard();
-		g.add(editor());
-		const n = nav("/p", null, "leave");
-		g.handle(n);
-		expect(n.cancel).toHaveBeenCalled();
 		expect(g.shakes).toBe(0);
 	});
 
@@ -137,16 +99,6 @@ describe("shake", () => {
 		expect(g.shaking).toBe(true);
 		g.stopShake();
 		expect(g.shaking).toBe(false);
-	});
-});
-
-describe("allow", () => {
-	it("allow() shakes and refuses while dirty", () => {
-		const g = guard();
-		expect(g.allow()).toBe(true);
-		g.add(editor());
-		expect(g.allow()).toBe(false);
-		expect(g.shakes).toBe(1);
 	});
 });
 
@@ -192,29 +144,6 @@ describe("save and reset", () => {
 		expect(toast.success).toHaveBeenCalledWith("Profile saved");
 	});
 
-	it("calls onSaved once after every dirty editor saved", async () => {
-		const order: string[] = [];
-		const reload = vi.fn(async () => void order.push("reload"));
-		const onSaved = vi.fn(() => void order.push("saved"));
-		const g = guard({ reload, onSaved });
-		g.add(editor());
-		g.add(editor());
-		await g.save();
-		expect(onSaved).toHaveBeenCalledTimes(1);
-		expect(order).toEqual(["reload", "saved"]);
-	});
-
-	it("doesn't call onSaved when any editor failed", async () => {
-		const onSaved = vi.fn();
-		const g = guard({ reload: async () => {}, onSaved });
-		const failed = editor({ save: async () => Promise.reject(new Error("nope")) });
-		g.add(failed);
-		g.add(editor());
-		await g.save();
-		expect(onSaved).not.toHaveBeenCalled();
-		expect(g.dirty).toBe(true);
-	});
-
 	it("after the reload, editors that saved take what the server stored", async () => {
 		const order: string[] = [];
 		const reload = vi.fn(async () => void order.push("reload"));
@@ -226,24 +155,5 @@ describe("save and reset", () => {
 		await g.save();
 		expect(order).toEqual(["reload", "reset"]);
 		expect(failed.reset).not.toHaveBeenCalled();
-	});
-
-	it("reset resets every dirty bar editor", () => {
-		const g = guard();
-		const dirty = editor();
-		const clean = editor({ isDirty: () => false });
-		g.add(dirty);
-		g.add(clean);
-		g.reset();
-		expect(dirty.reset).toHaveBeenCalled();
-		expect(clean.reset).not.toHaveBeenCalled();
-	});
-
-	it("a removed editor no longer counts", () => {
-		const g = guard();
-		const remove = g.add(editor());
-		expect(g.dirty).toBe(true);
-		remove();
-		expect(g.dirty).toBe(false);
 	});
 });

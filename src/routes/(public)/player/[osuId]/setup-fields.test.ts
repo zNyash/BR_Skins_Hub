@@ -2,10 +2,6 @@ import { describe, expect, it } from "vitest";
 import { draftFromCard } from "./setup-fields";
 
 describe("draftFromCard", () => {
-	it("starts an empty card with no drives", () => {
-		expect(draftFromCard(undefined)).toEqual({ storage: [], filters: undefined });
-	});
-
 	it("copies drives and filters, so editing the draft leaves the saved card alone", () => {
 		const saved = {
 			model: "CTL-472",

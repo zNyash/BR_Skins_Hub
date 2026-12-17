@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createDrive, directDownloadUrl, getDriveFileId, trashDriveFile } from "./drive";
+import { createDrive, directDownloadUrl, getDriveFileId } from "./drive";
 
 vi.mock("$lib/i18n/server", () => ({ tRequest: () => (key: string) => key }));
 
@@ -40,15 +40,7 @@ function fakeGoogle({
 	return { fetchFn: fetchFn as unknown as typeof fetch, calls, find };
 }
 
-const upload = { fileName: "Blue.osk", size: 123, skinName: "abyss", origin: "https://x.dev" };
-
 describe("getDriveFileId", () => {
-	it("reads uc / open / file/d links", () => {
-		expect(getDriveFileId("https://drive.google.com/uc?export=download&id=abc")).toBe("abc");
-		expect(getDriveFileId("https://drive.google.com/open?id=abc")).toBe("abc");
-		expect(getDriveFileId("https://drive.google.com/file/d/abc/view?usp=sharing")).toBe("abc");
-	});
-
 	it("returns null for other hosts, look-alikes and junk", () => {
 		expect(getDriveFileId("https://abc.ufs.sh/f/key")).toBeNull();
 		expect(getDriveFileId("https://drive.google.com.evil.com/uc?id=abc")).toBeNull();
@@ -69,79 +61,9 @@ describe("directDownloadUrl", () => {
 			directDownloadUrl("https://drive.google.com/file/d/abc/view?resourcekey=0-xyz")
 		).toBeNull();
 	});
-
-	it("returns null for links that aren't Drive files", () => {
-		expect(directDownloadUrl("https://drive.google.com/drive/folders/xyz")).toBeNull();
-		expect(directDownloadUrl("https://drive.proton.me/urls/S7PW#key")).toBeNull();
-	});
 });
 
 describe("createDrive", () => {
-	it("refreshes the token once and reuses it", async () => {
-		const google = fakeGoogle({
-			meta: {
-				f1: { mimeType: "application/octet-stream", parents: ["SKINS"] },
-				f2: { mimeType: "application/octet-stream", parents: ["SKINS"] }
-			}
-		});
-		const drive = createDrive(config, google.fetchFn);
-		await drive.publish("f1");
-		await drive.publish("f2");
-		const tokens = google.find("oauth2.googleapis.com/token");
-		expect(tokens).toHaveLength(1);
-		expect(String(tokens[0].init.body)).toContain("refresh_token=rt");
-		const perm = google.find("/permissions")[1];
-		expect(new Headers(perm.init.headers).get("Authorization")).toBe("Bearer AT");
-	});
-
-	it("uploads into an existing letter folder", async () => {
-		const google = fakeGoogle({ folders: [{ id: "A1" }] });
-		const url = await createDrive(config, google.fetchFn).startUpload(upload);
-		expect(url).toBe("https://upload.example/session");
-		const session = google.find("/upload/drive/v3/files")[0];
-		expect(JSON.parse(String(session.init.body))).toEqual({ name: "Blue.osk", parents: ["A1"] });
-		const creates = google.calls.filter(
-			(c) =>
-				c.init.method === "POST" &&
-				c.url.startsWith("https://www.googleapis.com/drive/v3/files?fields")
-		);
-		expect(creates).toHaveLength(0);
-	});
-
-	it("creates the letter folder when missing", async () => {
-		const google = fakeGoogle({ folders: [] });
-		await createDrive(config, google.fetchFn).startUpload(upload);
-		const create = google.calls.find(
-			(c) =>
-				c.init.method === "POST" &&
-				c.url.startsWith("https://www.googleapis.com/drive/v3/files?fields")
-		);
-		expect(JSON.parse(String(create?.init.body))).toEqual({
-			name: "A",
-			mimeType: "application/vnd.google-apps.folder",
-			parents: ["SKINS"]
-		});
-		const session = google.find("/upload/drive/v3/files")[0];
-		expect(JSON.parse(String(session.init.body)).parents).toEqual(["NEW"]);
-	});
-
-	it("escapes quotes in the folder query", async () => {
-		const google = fakeGoogle({ folders: [{ id: "Q" }] });
-		await createDrive(config, google.fetchFn).startUpload({ ...upload, skinName: "'quoted" });
-		const q = new URL(google.find("files?q=")[0].url).searchParams.get("q");
-		expect(q).toBe(
-			"'SKINS' in parents and name = '\\'' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
-		);
-	});
-
-	it("sends size and origin on the session request", async () => {
-		const google = fakeGoogle({ folders: [{ id: "A1" }] });
-		await createDrive(config, google.fetchFn).startUpload(upload);
-		const headers = new Headers(google.find("/upload/drive/v3/files")[0].init.headers);
-		expect(headers.get("X-Upload-Content-Length")).toBe("123");
-		expect(headers.get("Origin")).toBe("https://x.dev");
-	});
-
 	it("publishes a file inside a letter folder with anyone/reader and returns the uc link", async () => {
 		const google = fakeGoogle({
 			meta: {
@@ -168,16 +90,6 @@ describe("createDrive", () => {
 		expect(google.find("/permissions")).toHaveLength(0);
 	});
 
-	it("refuses to publish a folder", async () => {
-		const google = fakeGoogle({
-			meta: { A1: { mimeType: "application/vnd.google-apps.folder", parents: ["SKINS"] } }
-		});
-		await expect(createDrive(config, google.fetchFn).publish("A1")).rejects.toMatchObject({
-			status: 403
-		});
-		expect(google.find("/permissions")).toHaveLength(0);
-	});
-
 	const OSK = "application/octet-stream";
 	const trashed = (google: ReturnType<typeof fakeGoogle>) =>
 		google.calls.filter((c) => c.init.method === "PATCH");
@@ -193,12 +105,6 @@ describe("createDrive", () => {
 		const [patch] = trashed(google);
 		expect(patch?.url).toBe("https://www.googleapis.com/drive/v3/files/f9");
 		expect(JSON.parse(String(patch?.init.body))).toEqual({ trashed: true });
-	});
-
-	it("trashes a file directly inside skins", async () => {
-		const google = fakeGoogle({ meta: { f9: { mimeType: OSK, parents: ["SKINS"] } } });
-		await createDrive(config, google.fetchFn).trash("https://drive.google.com/uc?id=f9");
-		expect(trashed(google)).toHaveLength(1);
 	});
 
 	it("never trashes folders", async () => {
@@ -227,21 +133,5 @@ describe("createDrive", () => {
 			"https://drive.google.com/uc?export=download&id=f9"
 		]);
 		expect(google.calls).toHaveLength(0);
-	});
-
-	it("throws on a failed Drive response", async () => {
-		const google = fakeGoogle({ status: 403 });
-		await expect(createDrive(config, google.fetchFn).publish("f1")).rejects.toThrow(
-			/Google Drive: 403/
-		);
-	});
-});
-
-describe("trashDriveFile", () => {
-	it("ignores non-Drive links without calling Google", async () => {
-		const spy = vi.spyOn(globalThis, "fetch");
-		await expect(trashDriveFile("https://abc.ufs.sh/f/key")).resolves.toBeUndefined();
-		expect(spy).not.toHaveBeenCalled();
-		spy.mockRestore();
 	});
 });

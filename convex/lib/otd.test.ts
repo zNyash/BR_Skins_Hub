@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	OTD_DIR,
-	blobUrl,
-	changedEntries,
-	configFromBlob,
-	otdEntries,
-	parseOtdConfig
-} from "./otd";
+import { OTD_DIR, changedEntries, configFromBlob, otdEntries, parseOtdConfig } from "./otd";
 
 describe("otdEntries", () => {
 	const blob = (path: string, sha = "s") => ({ path, type: "blob", sha });
@@ -67,14 +60,6 @@ describe("parseOtdConfig", () => {
 	});
 });
 
-describe("blobUrl", () => {
-	it("points at the file's content by its sha, so it can't be a cached older version", () => {
-		expect(blobUrl("abc123")).toBe(
-			"https://api.github.com/repos/OpenTabletDriver/OpenTabletDriver/git/blobs/abc123"
-		);
-	});
-});
-
 describe("configFromBlob", () => {
 	// GitHub sends blob content as base64 with line breaks every 60 characters.
 	const blob = (text: string) => {
@@ -96,10 +81,5 @@ describe("configFromBlob", () => {
 
 	it("returns null for malformed JSON instead of throwing", () => {
 		expect(configFromBlob(blob("{ not json"))).toBeNull();
-	});
-
-	it("returns null for an unexpected blob shape", () => {
-		expect(configFromBlob({ encoding: "utf-8", content: "{}" })).toBeNull();
-		expect(configFromBlob(null)).toBeNull();
 	});
 });

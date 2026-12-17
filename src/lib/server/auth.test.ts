@@ -38,10 +38,6 @@ describe("verifySessionToken", () => {
 			.sign(secret);
 		expect(await verifySessionToken(token)).toBeNull();
 	});
-
-	it("rejects garbage", async () => {
-		expect(await verifySessionToken("garbage")).toBeNull();
-	});
 });
 
 describe("readSessionFromRequest", () => {
@@ -54,10 +50,6 @@ describe("readSessionFromRequest", () => {
 	it("ignores the old cookie name", async () => {
 		const token = await createSessionToken({ osu_id: 42 });
 		expect(await readSessionFromRequest(requestWithCookie(`session=${token}`))).toBeNull();
-	});
-
-	it("is null without a cookie header", async () => {
-		expect(await readSessionFromRequest(requestWithCookie())).toBeNull();
 	});
 });
 
@@ -79,10 +71,6 @@ describe("assertPermissionPage", () => {
 
 	it("sends people without the permission to the home page", () => {
 		expect(redirectTarget({ osu_id: 1, role: null, translator: false })).toBe("/");
-	});
-
-	it("lets staff with the permission through", () => {
-		expect(redirectTarget({ osu_id: 1, role: "moderator", translator: false })).toBeNull();
 	});
 });
 

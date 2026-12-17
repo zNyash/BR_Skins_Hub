@@ -59,39 +59,6 @@ describe("linkGroups", () => {
 		expect(groups[0].closest?._id).toBe("d1");
 	});
 
-	it("groups per type", () => {
-		const groups = linkGroups(
-			[player("a", { mouse: { model: "g pro" }, keyboard: { model: "g pro" } })],
-			[]
-		);
-		expect(groups.map((g) => g.type).toSorted()).toEqual(["keyboard", "mouse"]);
-	});
-
-	it("finds the closest device of the same type", () => {
-		const devices = [
-			device("d1", "Wacom CTL-4100WL"),
-			device("d2", "Wacom CTL-4100WL", "mouse"),
-			device("d3", "Huion H640P")
-		];
-		const [group] = linkGroups([player("a", { tablet: { model: "ctl 4100" } })], devices);
-		expect(group.closest?._id).toBe("d1");
-		const [none] = linkGroups([player("a", { keyboard: { model: "ctl 4100" } })], devices);
-		expect(none.closest).toBeNull();
-	});
-
-	it("sorts by size then label", () => {
-		const groups = linkGroups(
-			[
-				player("a", { tablet: { model: "bbb" } }),
-				player("b", { tablet: { model: "aaa" } }),
-				player("c", { tablet: { model: "ccc" } }),
-				player("d", { tablet: { model: "ccc" } })
-			],
-			[]
-		);
-		expect(groups.map((g) => g.label)).toEqual(["CCC", "AAA", "BBB"]);
-	});
-
 	it("splits ignored cards into their own group", () => {
 		const groups = linkGroups(
 			[

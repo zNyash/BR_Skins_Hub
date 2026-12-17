@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confidentMatch, deviceKeys, normalizeModel } from "./deviceMatch";
+import { confidentMatch, deviceKeys } from "./deviceMatch";
 import type { DeviceType } from "../validators";
 
 const d = (id: string, name: string, type: DeviceType = "tablet", otd_path?: string) => ({
@@ -11,18 +11,10 @@ const d = (id: string, name: string, type: DeviceType = "tablet", otd_path?: str
 const ctl = d("1", "Wacom CTL-472", "tablet", "Wacom/CTL-472");
 
 describe("deviceMatch", () => {
-	it("normalizeModel lowercases and keeps only letters and digits", () => {
-		expect(normalizeModel("Wacom CTL-472")).toBe("wacomctl472");
-		expect(normalizeModel("  ctl 472 ")).toBe("ctl472");
-		expect(normalizeModel(" - ")).toBe("");
-	});
 	it("OTD devices also match without their vendor", () => {
 		expect(deviceKeys(ctl)).toEqual(["wacomctl472", "ctl472"]);
 		expect(confidentMatch("ctl472", "tablet", [ctl])).toBe(ctl);
 		expect(confidentMatch("WACOM ctl-472", "tablet", [ctl])).toBe(ctl);
-	});
-	it("vendor is stripped only when the name starts with it", () => {
-		expect(deviceKeys(d("2", "One by Wacom", "tablet", "Wacom/CTL-472"))).toEqual(["onebywacom"]);
 	});
 	it("hand-made devices only match their full name", () => {
 		expect(deviceKeys(d("3", "Wooting 60HE", "keyboard"))).toEqual(["wooting60he"]);

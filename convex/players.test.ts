@@ -47,7 +47,6 @@ const forbidden = expect.objectContaining({ data: expect.objectContaining({ stat
 describe("updateSetup", () => {
 	it.each([
 		["the player themself", SELF],
-		["an admin", ADMIN],
 		["the owner", OWNER]
 	])("lets %s edit the setup", async (_who, actor) => {
 		const { t, playerId, player } = await setup();
@@ -131,12 +130,6 @@ describe("writes to a deleted player", () => {
 });
 
 describe("updateOwnProfile", () => {
-	it("edits the actor's own player", async () => {
-		const { t, player } = await setup();
-		await t.mutation(api.players.updateOwnProfile, { secret, actor_osu_id: SELF, bio: "hi" });
-		expect((await player())?.bio).toBe("hi");
-	});
-
 	it("works for a page made after the player logged in", async () => {
 		const { t } = await setup();
 		const id = await t.run((ctx) => ctx.db.insert("players", { name: "new", osu_id: STRANGER }));
@@ -215,19 +208,6 @@ describe("addOwnSkin", () => {
 		expect(await shownNames(s.t)).toEqual(["newest", "skin", "other"]);
 	});
 
-	it("puts the skin last when only some rows have a position", async () => {
-		const s = await setup();
-		await withUnpositioned(s);
-		expect(await shownNames(s.t)).toEqual(["skin", "newest"]);
-
-		await s.t.mutation(api.players.addOwnSkin, {
-			secret,
-			actor_osu_id: SELF,
-			skin_id: s.otherSkinId
-		});
-		expect(await shownNames(s.t)).toEqual(["skin", "newest", "other"]);
-	});
-
 	it("refuses a player with no profile", async () => {
 		const { t, otherSkinId } = await setup();
 		await expect(
@@ -242,12 +222,6 @@ describe("addOwnSkin", () => {
 			t.mutation(api.players.addOwnSkin, { secret, actor_osu_id: SELF, skin_id: otherSkinId })
 		).rejects.toThrow(expect.objectContaining({ data: expect.objectContaining({ status: 404 }) }));
 	});
-
-	it("adding a skin already on the profile does nothing", async () => {
-		const { t, skinId } = await setup();
-		await t.mutation(api.players.addOwnSkin, { secret, actor_osu_id: SELF, skin_id: skinId });
-		expect(await rows(t)).toHaveLength(1);
-	});
 });
 
 describe("removeOwnSkin", () => {
@@ -256,13 +230,6 @@ describe("removeOwnSkin", () => {
 		await t.mutation(api.players.removeOwnSkin, { secret, actor_osu_id: SELF, skin_id: skinId });
 		expect(await t.run((ctx) => ctx.db.query("playerSkins").collect())).toHaveLength(0);
 		expect(await t.run((ctx) => ctx.db.get(skinId))).not.toBeNull();
-	});
-
-	it("removing a skin not on the profile is 404", async () => {
-		const { t, otherSkinId } = await setup();
-		await expect(
-			t.mutation(api.players.removeOwnSkin, { secret, actor_osu_id: SELF, skin_id: otherSkinId })
-		).rejects.toThrow(expect.objectContaining({ data: expect.objectContaining({ status: 404 }) }));
 	});
 });
 

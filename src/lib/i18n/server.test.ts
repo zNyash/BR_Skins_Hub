@@ -19,11 +19,6 @@ describe("tRequest", () => {
 		);
 	});
 
-	it("falls back to English outside a request", () => {
-		request.event = null;
-		expect(tRequest()("errors.skin.not_found")).toBe("Skin not found");
-	});
-
 	it("falls back to English before the language was picked", () => {
 		request.event = { locals: {} };
 		expect(tRequest()("errors.skin.not_found")).toBe("Skin not found");

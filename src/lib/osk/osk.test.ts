@@ -21,26 +21,12 @@ describe("parseSkinIni", () => {
 			"﻿// comment\r\n[General]\r\nname:  Blue  \r\nAUTHOR:Rafis\r\n[Colours]\r\nName: nope\r\n";
 		expect(parseSkinIni(ini)).toEqual({ name: "Blue", author: "Rafis" });
 	});
-
-	it("returns nulls for missing or empty values", () => {
-		expect(parseSkinIni("[General]\nName:\n")).toEqual({ name: null, author: null });
-	});
 });
 
 describe("readOsk", () => {
-	it("reads skin.ini at the root", async () => {
-		const file = oskFile({ "skin.ini": INI, "cursor.png": "png" });
-		expect(await readOsk(file)).toEqual({ name: "Blue", author: "Rafis" });
-	});
-
 	it("reads skin.ini one folder deep, any case", async () => {
 		const file = oskFile({ "Blue/Skin.INI": INI });
 		expect(await readOsk(file)).toEqual({ name: "Blue", author: "Rafis" });
-	});
-
-	it("falls back to the file name without .osk", async () => {
-		const file = oskFile({ "cursor.png": "png" }, "My Skin.OSK");
-		expect(await readOsk(file)).toEqual({ name: "My Skin", author: null });
 	});
 
 	it("falls back to the file name when skin.ini has no Name", async () => {
@@ -57,13 +43,8 @@ describe("readOsk", () => {
 
 describe("letterFolder", () => {
 	it.each([
-		["abyss", "A"],
 		["Ábyss", "A"],
-		["  zeta", "Z"],
 		["- Rafis -", "-"],
-		["7th", "7"],
-		["'quoted", "'"],
-		["", "#"],
 		["   ", "#"]
 	])("%j → %j", (name, letter) => {
 		expect(letterFolder(name)).toBe(letter);

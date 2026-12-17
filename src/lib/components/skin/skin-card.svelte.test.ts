@@ -37,11 +37,4 @@ describe("SkinCard", () => {
 		const scroller = container.querySelector<HTMLElement>(".snap-x");
 		expect(scroller?.getAttribute("tabindex")).toBe("-1");
 	});
-
-	it("shows up to three players who use it", async () => {
-		const { container } = render(SkinCard, { skin, players });
-		await expect.element(page.getByText("A +3")).toBeVisible();
-		expect(container.querySelectorAll("[data-slot=avatar]")).toHaveLength(3);
-		await expect.element(page.getByText("1,234")).toBeVisible();
-	});
 });

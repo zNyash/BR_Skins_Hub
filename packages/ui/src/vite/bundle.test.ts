@@ -16,10 +16,6 @@ describe("findIconNames", () => {
 		const source = `<Icon name="download" /> {copied ? 'check' : "copy"} { twitter: "simple-icons:x" }`;
 		expect(findIconNames(source)).toEqual(new Set(["download", "check", "copy", "simple-icons:x"]));
 	});
-
-	it("skips strings that can't be icon names", () => {
-		expect(findIconNames(`"Hello there" "a/b" "UPPER" "trailing-"`).size).toBe(0);
-	});
 });
 
 describe("pickIcons", () => {

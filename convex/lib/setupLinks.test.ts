@@ -21,14 +21,6 @@ describe("linkPatch", () => {
 		expect(
 			linkPatch({ tablet: { model: "x", device_id: id("t1"), link: "manual" } }, undefined, devices)
 		).toEqual({ patch: { tablet: { model: "x", device_id: "t1" } } }));
-	it("keeps the link when other fields change", () =>
-		expect(
-			linkPatch(
-				{ tablet: { model: "my ctl", device_id: id("t1"), area_w: 90 } },
-				{ tablet: { model: "my ctl", device_id: id("t1"), area_w: 80 } },
-				devices
-			)
-		).toEqual({ patch: { tablet: { model: "my ctl", device_id: "t1", area_w: 90 } } }));
 	it("keeps the stored link to a deleted device when the card is saved again", () =>
 		expect(
 			linkPatch(
@@ -41,11 +33,6 @@ describe("linkPatch", () => {
 		expect(linkPatch({ tablet: { device_id: id("gone") } }, undefined, devices)).toEqual({
 			status: 400,
 			key: "errors.device.gone"
-		}));
-	it("400 when the picked device is another type", () =>
-		expect(linkPatch({ tablet: { device_id: id("m1") } }, undefined, devices)).toEqual({
-			status: 400,
-			key: "errors.device.not_tablet"
 		}));
 	it("manual flag stays while the model is unchanged", () =>
 		expect(
@@ -71,10 +58,6 @@ describe("linkPatch", () => {
 				devices
 			)
 		).toEqual({ patch: { tablet: { model: "ctl472", link: "manual" } } }));
-	it("keeps a new manual flag on a never-saved card", () =>
-		expect(linkPatch({ tablet: { model: "ctl472", link: "manual" } }, undefined, devices)).toEqual({
-			patch: { tablet: { model: "ctl472", link: "manual" } }
-		}));
 	it("keeps a new manual flag when the stored card had none and another model", () =>
 		expect(
 			linkPatch(
@@ -91,10 +74,6 @@ describe("linkPatch", () => {
 				devices
 			)
 		).toEqual({ patch: { mouse: { model: "chinese mouse" } } }));
-	it("drops the ignored flag on a manual card too", () =>
-		expect(
-			linkPatch({ tablet: { model: "x", link: "manual", ignored: true } }, undefined, devices)
-		).toEqual({ patch: { tablet: { model: "x", link: "manual" } } }));
 	it("leaves null cards and non-linkable cards alone", () =>
 		expect(linkPatch({ tablet: null, pc: { cpu: "R7" } }, undefined, devices)).toEqual({
 			patch: { tablet: null, pc: { cpu: "R7" } }

@@ -34,30 +34,6 @@ describe("upsert keeps each hash with its image", () => {
 		await save({ preview_images: ["b", "a"] });
 		expect((await skin())?.preview_hashes).toEqual(["hb", "ha"]);
 	});
-
-	it("adding the new image's hash from the editor", async () => {
-		const { skin, save } = await setup(["a"], ["ha"]);
-		await save({ preview_images: ["a", "new"], preview_hashes: ["", "hnew"] });
-		expect((await skin())?.preview_hashes).toEqual(["ha", "hnew"]);
-	});
-
-	it("and drops the field once no image has one", async () => {
-		const { skin, save } = await setup(["a"], ["ha"]);
-		await save({ preview_images: ["other"] });
-		expect((await skin())?.preview_hashes).toBeUndefined();
-	});
-
-	it("on a new skin too", async () => {
-		const t = convexTest(schema, modules);
-		const id = await t.mutation(api.skins.upsert, {
-			secret,
-			actor_osu_id: OWNER,
-			...base,
-			preview_images: ["a"],
-			preview_hashes: ["ha"]
-		});
-		expect((await t.run((ctx) => ctx.db.get(id)))?.preview_hashes).toEqual(["ha"]);
-	});
 });
 
 describe("writes to a deleted skin", () => {

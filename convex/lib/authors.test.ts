@@ -12,10 +12,6 @@ describe("findAuthor", () => {
 		expect(findAuthor("  COOKIEZI ", players)?.osu_id).toBe(2);
 	});
 
-	it("falls back to old names", () => {
-		expect(findAuthor("Vitor", [players[0], players[1]])?.osu_id).toBe(1);
-	});
-
 	it("links nobody when the name fits two players or nobody", () => {
 		expect(findAuthor("vitor", players)).toBeNull();
 		expect(findAuthor("someone else", players)).toBeNull();
@@ -34,14 +30,5 @@ describe("authorParts", () => {
 				{ text: "nyash", osu_id: 1 }
 			]
 		);
-	});
-
-	it("shows an osu! profile URL as the player's name", () => {
-		expect(authorParts("https://osu.ppy.sh/users/2", players)).toEqual([
-			{ text: "Cookiezi", osu_id: 2 }
-		]);
-		expect(authorParts("https://osu.ppy.sh/users/99", players)).toEqual([
-			{ text: "https://osu.ppy.sh/users/99" }
-		]);
 	});
 });

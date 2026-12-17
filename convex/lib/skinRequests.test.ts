@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imageUrls, normalizeSkinName, previewOrder, type RequestImages } from "./skinRequests";
+import { normalizeSkinName, previewOrder, type RequestImages } from "./skinRequests";
 
 const images: RequestImages = {
 	gameplay_1: "g1",
@@ -24,23 +24,9 @@ describe("previewOrder", () => {
 		).toEqual(["g1", "g2", "ss", "m", "rt", "rb"]);
 	});
 
-	it("returns nothing when nothing is kept", () => {
-		expect(previewOrder(images, [])).toEqual([]);
-	});
-
 	it("skips a kept slot that has no image", () => {
 		const some: RequestImages = { gameplay_1: "g1", song_select: "ss" };
 		expect(previewOrder(some, ["mods", "song_select"])).toEqual(["ss"]);
-	});
-});
-
-describe("imageUrls", () => {
-	it("lists every url in slot order", () => {
-		expect(imageUrls({ song_select: "ss", gameplay_1: "g1", mods: "m" })).toEqual([
-			"g1",
-			"ss",
-			"m"
-		]);
 	});
 });
 

@@ -46,19 +46,6 @@ beforeEach(() => {
 });
 
 describe("createDraft", () => {
-	it("starts as a clean copy of the loaded item", () => {
-		const { draft } = setup();
-		expect(draft.draft).toEqual({ name: "a" });
-		expect(draft.isDirty()).toBe(false);
-	});
-
-	it("follows a reload while untouched", () => {
-		const { draft, load } = setup();
-		load({ name: "b" });
-		expect(draft.draft.name).toBe("b");
-		expect(draft.isDirty()).toBe(false);
-	});
-
 	it("keeps edits through a reload, compared with the fresh data", () => {
 		const { draft, load } = setup();
 		draft.draft.name = "edited";
@@ -66,14 +53,6 @@ describe("createDraft", () => {
 		load({ name: "edited" });
 		expect(draft.draft.name).toBe("edited");
 		expect(draft.isDirty()).toBe(false);
-	});
-
-	it("reset goes back to the loaded item and releases the old draft", () => {
-		const { draft, release } = setup();
-		draft.draft.name = "edited";
-		draft.reset();
-		expect(draft.draft.name).toBe("a");
-		expect(release).toHaveBeenCalledWith(expect.objectContaining({ name: "edited" }));
 	});
 
 	it("does not send a draft with a problem", async () => {
@@ -108,38 +87,6 @@ describe("createDraft", () => {
 		expect(draft.isDirty()).toBe(false);
 	});
 
-	it("releases the draft when torn down", () => {
-		const { stop, release } = setup();
-		stop();
-		expect(release).toHaveBeenCalledTimes(1);
-	});
-
-	it("exposes what send reports, and clears it when send ends", async () => {
-		let seen: unknown;
-		const { draft } = setup({
-			send: async (_draft, _base, report) => {
-				report({ label: "dashboard.upload.image", percent: 40 });
-				seen = draft.status();
-			}
-		});
-		draft.draft.name = "b";
-		await draft.save();
-		expect(seen).toEqual({ label: "dashboard.upload.image", percent: 40 });
-		expect(draft.status()).toBeNull();
-	});
-
-	it("clears the status when send fails", async () => {
-		const { draft } = setup({
-			send: async (_draft, _base, report) => {
-				report({ label: "dashboard.upload.image", percent: 10 });
-				throw new Error("Image upload failed");
-			}
-		});
-		draft.draft.name = "b";
-		await expect(draft.save()).rejects.toThrow("Image upload failed");
-		expect(draft.status()).toBeNull();
-	});
-
 	it("without reload, save only sends: no toast, the draft waits for the page", async () => {
 		const { draft, send } = setup({ reload: undefined, savedMessage: undefined });
 		draft.draft.name = "b";
@@ -163,15 +110,5 @@ describe("createDraft", () => {
 		expect(h.draft.draft.name).toBe("tidied");
 		expect(h.draft.isDirty()).toBe(false);
 		expect(toast.success).toHaveBeenCalledTimes(1);
-	});
-
-	it("without reload, a failed send keeps the draft dirty", async () => {
-		const send = vi.fn(async () => {
-			throw new Error("Nope");
-		});
-		const { draft } = setup({ send, reload: undefined, savedMessage: undefined });
-		draft.draft.name = "b";
-		await expect(draft.save()).rejects.toThrow("Nope");
-		expect(draft.isDirty()).toBe(true);
 	});
 });

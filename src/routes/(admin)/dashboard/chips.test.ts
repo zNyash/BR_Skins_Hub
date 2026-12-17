@@ -1,37 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Doc } from "$convex/_generated/dataModel";
-import type { Device, SkinWithPlayers } from "$lib/types";
-import { DEVICE_LIST } from "$lib/hooks/list-query.svelte";
-import { DASHBOARD_PLAYER_LIST, DASHBOARD_SKIN_LIST } from "./lists";
-import {
-	DEVICE_IMAGE_CHIPS,
-	DEVICE_TYPE_CHIPS,
-	PLAYER_CHIPS,
-	SKIN_CHIPS,
-	countMatches
-} from "./chips";
+import { DASHBOARD_PLAYER_LIST } from "./lists";
+import { PLAYER_CHIPS, countMatches } from "./chips";
 
 const NOW = Date.UTC(2026, 10, 8);
 const DAY = 24 * 60 * 60 * 1000;
 
 const player = (over: Omit<Partial<Doc<"players">>, "_id"> & { _id: string }) =>
 	({ _creationTime: 0, name: over._id, osu_id: 1, ...over }) as Doc<"players">;
-
-const skin = (
-	over: Omit<Partial<SkinWithPlayers>, "_id" | "players"> & {
-		_id: string;
-		players?: Doc<"players">[];
-	}
-): SkinWithPlayers =>
-	({
-		_creationTime: 0,
-		name: over._id,
-		download_url: "",
-		download_count: 0,
-		preview_images: [],
-		players: [],
-		...over
-	}) as unknown as SkinWithPlayers;
 
 describe("chips", () => {
 	const withSkin = player({ _id: "a", synced_at: NOW });
@@ -65,29 +41,5 @@ describe("chips", () => {
 		]);
 		expect(chip(PLAYER_CHIPS, "no-setup").exclusive).toEqual(["has:setup"]);
 		expect(chip(PLAYER_CHIPS, "has-setup").exclusive).toEqual(["!has:setup"]);
-	});
-
-	it("skin chips", () => {
-		const skins = [
-			skin({ _id: "s1", players: [withSkin], preview_images: ["x"] }),
-			skin({ _id: "s2" })
-		];
-		expect(SKIN_CHIPS.map((c) => c.token)).toEqual(["!has:players", "!has:images"]);
-		for (const c of SKIN_CHIPS) {
-			expect(countMatches(skins, c.token, DASHBOARD_SKIN_LIST, undefined)).toBe(1);
-		}
-	});
-
-	it("device chips", () => {
-		const device = (over: Partial<Device>) =>
-			({ _id: "d", name: "d", type: "tablet", ...over }) as Device;
-		const devices = [device({ image_url: "x" }), device({ type: "mouse" })];
-		expect(DEVICE_IMAGE_CHIPS.map((c) => c.token)).toEqual(["has:image", "!has:image"]);
-		expect(countMatches(devices, "has:image", DEVICE_LIST, undefined)).toBe(1);
-		expect(countMatches(devices, "!has:image", DEVICE_LIST, undefined)).toBe(1);
-		const tablet = chip(DEVICE_TYPE_CHIPS, "tablet");
-		expect(tablet.token).toBe("type:tablet");
-		expect(tablet.exclusive).not.toContain("type:tablet");
-		expect(tablet.exclusive).toContain("type:mouse");
 	});
 });

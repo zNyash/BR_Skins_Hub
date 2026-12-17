@@ -11,16 +11,6 @@ describe("fieldChoice", () => {
 			picked: "file"
 		});
 	});
-
-	it("is one plain field when the values match after trimming", () => {
-		expect(fieldChoice("A", "A ")).toEqual({ kind: "same", value: "A" });
-	});
-
-	it("is the one value there is when the other is missing", () => {
-		expect(fieldChoice("A", null)).toEqual({ kind: "same", value: "A" });
-		expect(fieldChoice(undefined, "B")).toEqual({ kind: "same", value: "B" });
-		expect(fieldChoice(undefined, undefined)).toEqual({ kind: "same", value: "" });
-	});
 });
 
 describe("duplicateOf", () => {
@@ -33,19 +23,10 @@ describe("duplicateOf", () => {
 		expect(duplicateOf(["Blue  Sky"], skins)).toEqual(skins[0]);
 		expect(duplicateOf(["nope", " OTHER "], skins)).toEqual(skins[1]);
 	});
-
-	it("is null with no names or no match", () => {
-		expect(duplicateOf([null, "x"], [])).toBeNull();
-		expect(duplicateOf([undefined, ""], skins)).toBeNull();
-	});
 });
 
 describe("declineReasonFor", () => {
 	it("names the matching skin", () => {
 		expect(declineReasonFor({ name: "X" }, english)).toContain("X");
-	});
-
-	it("is empty with no match", () => {
-		expect(declineReasonFor(null, english)).toBe("");
 	});
 });

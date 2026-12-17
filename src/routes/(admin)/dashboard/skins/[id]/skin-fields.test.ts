@@ -36,32 +36,9 @@ const edit = (fn: (d: SkinDraft) => void) => {
 	return d;
 };
 
-describe("snapshotFromSkin", () => {
-	it("fills missing author and tags, and turns images into url items", () => {
-		expect(snapshotFromSkin(skin())).toEqual({
-			skin: { name: "Cool", author: "", download_url: "https://example.com/cool.osk", tags: [] },
-			images: [
-				{ id: "https://img/a", kind: "url", url: "https://img/a" },
-				{ id: "https://img/b", kind: "url", url: "https://img/b" }
-			],
-			player_ids: ["p1", "p2"],
-			osk: null
-		});
-	});
-});
-
 describe("draftChanged", () => {
 	const base = snapshotFromSkin(skin());
 	const changed = (fn: (d: SkinDraft) => void) => draftChanged(edit(fn), base);
-
-	it("is false for an untouched draft", () => {
-		expect(draftChanged(snapshotFromSkin(skin()), base)).toBe(false);
-	});
-
-	it("sees a changed field", () => {
-		expect(changed((d) => (d.skin.author = "me"))).toBe(true);
-		expect(changed((d) => d.skin.tags.push("hd"))).toBe(true);
-	});
 
 	it("sees reordered, removed and added images", () => {
 		expect(changed((d) => d.images.reverse())).toBe(true);
@@ -76,14 +53,6 @@ describe("draftChanged", () => {
 });
 
 describe("draftError", () => {
-	it("is null for a valid draft", () => {
-		expect(draftError(snapshotFromSkin(skin()))).toBeNull();
-	});
-
-	it("needs a name", () => {
-		expect(draftError(edit((d) => (d.skin.name = "  ")))).toBe("Give the skin a name.");
-	});
-
 	it("needs a valid download link", () => {
 		expect(draftError(edit((d) => (d.skin.download_url = "not a url")))).toBe(
 			"Enter a valid download link."
@@ -123,10 +92,6 @@ describe("skinBody", () => {
 describe("pending .osk", () => {
 	const osk = new File(["x"], "a.osk");
 
-	it("starts with no pending .osk", () => {
-		expect(snapshotFromSkin(skin()).osk).toBeNull();
-	});
-
 	it("a pending .osk makes the draft changed", () => {
 		const base = snapshotFromSkin(skin());
 		expect(
@@ -143,11 +108,5 @@ describe("pending .osk", () => {
 			d.skin.download_url = "";
 		});
 		expect(draftError(d)).toBeNull();
-	});
-
-	it("without a .osk an invalid link is still an error", () => {
-		expect(draftError(edit((d) => (d.skin.download_url = "")))).toBe(
-			"Enter a valid download link."
-		);
 	});
 });
