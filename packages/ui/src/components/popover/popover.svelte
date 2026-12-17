@@ -1,3 +1,10 @@
+<script lang="ts" module>
+	// Every showing popover's close-now function, so opening one can close the rest at once.
+	// Only read when a popover opens, so it doesn't need to be reactive.
+	// eslint-disable-next-line svelte/prefer-svelte-reactivity
+	const showing = new Set<(opening: HTMLElement) => void>();
+</script>
+
 <script lang="ts">
 	import { tick, type Snippet } from "svelte";
 	import { createAttachmentKey } from "svelte/attachments";
@@ -76,6 +83,7 @@
 		}
 		popoverEl.popover = mode;
 		if (!open) {
+			for (const closeNow of showing) closeNow(popoverEl);
 			popoverEl.showPopover();
 			open = true;
 			onopen?.();
@@ -118,6 +126,18 @@
 		popoverEl.popover = "manual";
 		onclose?.();
 	}
+
+	$effect(() => {
+		if (!open) return;
+		// Skips its hide delay. Leaves open a popover that holds the one opening.
+		const closeNow = (opening: HTMLElement) => {
+			if (popoverEl.contains(opening)) return;
+			clearTimeout(hideTimer);
+			popoverEl.hidePopover();
+		};
+		showing.add(closeNow);
+		return () => showing.delete(closeNow);
+	});
 
 	$effect(() => {
 		if (!open || pinned) return;

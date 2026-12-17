@@ -36,4 +36,15 @@ describe("Popover", () => {
 		await userEvent.keyboard("{Escape}");
 		await expect.element(page.getByText("Inside")).not.toBeInTheDocument();
 	});
+
+	it("closes the open one at once when another opens", async () => {
+		render(Harness);
+		await page.getByRole("button", { name: "Open" }).hover();
+		await expect.element(page.getByText("Inside")).toBeVisible();
+		await page.getByRole("button", { name: "Second" }).hover();
+		// Checked right away: the first one must not wait out its hide delay.
+		expect([...document.querySelectorAll(":popover-open")].map((el) => el.textContent)).toEqual([
+			"Other"
+		]);
+	});
 });
