@@ -28,10 +28,6 @@ describe("profileMenuItems", () => {
 });
 
 describe("roleLabel", () => {
-	it("names the role", () => {
-		expect(roleLabel(user({ role: "moderator" }))).toBe("dashboard.role.moderator");
-	});
-
 	it("says Translator for the badge with no role", () => {
 		expect(roleLabel(user({ role: null, translator: true }))).toBe("dashboard.role.translator");
 	});

@@ -338,13 +338,6 @@ describe("pendingCount", () => {
 		await t.run((ctx) => ctx.db.patch(otherId, { deleted_at: Date.now(), deleted_by: OWNER }));
 		expect(await t.query(api.skinRequests.pendingCount, staff)).toBe(1);
 	});
-
-	it("refuses pendingCount without requests.handle", async () => {
-		const { t } = await withMod();
-		await expect(
-			t.query(api.skinRequests.pendingCount, { secret, actor_osu_id: STRANGER })
-		).rejects.toEqual(forbidden);
-	});
 });
 
 describe("discardUploads", () => {

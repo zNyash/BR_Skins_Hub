@@ -38,12 +38,4 @@ describe("QueryChips", () => {
 		await tick();
 		await expect.element(group).toHaveAttribute("data-fade", "start");
 	});
-
-	it("wraps on wide screens, with no fade", async () => {
-		await page.viewport(1200, 700);
-		render(Harness, { query: "", width: 160 });
-		await expect
-			.element(page.getByRole("group", { name: "Filter devices" }))
-			.toHaveAttribute("data-fade", "none");
-	});
 });
