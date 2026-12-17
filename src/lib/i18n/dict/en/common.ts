@@ -47,6 +47,14 @@ export default {
 		text: "Declined: {skin}",
 		note: "Message title when a moderator declined the player's skin request; {skin} is the skin's name. The reason, if any, shows under it."
 	},
+	"inbox.profile_created": {
+		text: "Welcome! Your page is ready. Turn on edit mode to add your skins and setup.",
+		note: "Message the player gets when their page was made on their first login. Links to their page."
+	},
+	"inbox.signup_cap": {
+		text: "The hourly limit of new pages was hit. Some players logged in without getting one.",
+		note: "Owner-only message when the hourly cap on automatic pages turned someone away. Links to the dashboard."
+	},
 	"inbox.delete": {
 		text: "Delete message",
 		note: "Accessible name of the small delete button on each message in the messages panel."

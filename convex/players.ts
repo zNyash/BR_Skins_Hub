@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { query, type QueryCtx } from "./_generated/server";
+import { query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { can, roleOf } from "./lib/roles";
 import { isLive, isPublic, live } from "./lib/live";
@@ -17,7 +17,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-function findByOsuId(ctx: QueryCtx, osuId: number) {
+export function findByOsuId(ctx: QueryCtx, osuId: number) {
 	return ctx.db
 		.query("players")
 		.withIndex("by_osu_id", (q) => q.eq("osu_id", osuId))
@@ -164,6 +164,40 @@ export const get = query({
 });
 
 // Previous usernames are curated by admins, so new ones are added but none are dropped.
+type OsuFields = { name: string; cover_url?: string; previous_usernames: string[] };
+
+/** Brings a live player up to date with their osu! profile. */
+export async function syncExisting(ctx: MutationCtx, existing: Doc<"players">, fields: OsuFields) {
+	const { name, cover_url, previous_usernames } = fields;
+	const now = Date.now();
+	const usernames = mergeUsernames(existing.previous_usernames ?? [], previous_usernames);
+	const changed =
+		existing.name !== name ||
+		existing.cover_url !== cover_url ||
+		!sameValue(usernames, existing.previous_usernames ?? []);
+	// Every write here makes the cached whole-table queries read all players again, so a
+	// login that changes nothing only refreshes synced_at, and at most once a day.
+	if (changed) {
+		await ctx.db.patch(existing._id, {
+			name,
+			cover_url,
+			previous_usernames: usernames,
+			updated_at: now,
+			synced_at: now
+		});
+	} else if (existing.synced_at === undefined || now - existing.synced_at > ONE_DAY_MS) {
+		await ctx.db.patch(existing._id, { synced_at: now });
+	} else {
+		return existing;
+	}
+	return await ctx.db.get(existing._id);
+}
+
+export async function insertFromOsu(ctx: MutationCtx, fields: OsuFields & { osu_id: number }) {
+	const now = Date.now();
+	return await ctx.db.insert("players", { ...fields, updated_at: now, synced_at: now });
+}
+
 // With only_if_exists (logins, refreshes) a missing player is not created and null is returned.
 export const syncFromOsu = serverMutation({
 	args: {
@@ -174,46 +208,15 @@ export const syncFromOsu = serverMutation({
 		only_if_exists: v.boolean()
 	},
 	handler: async (ctx, { osu_id, name, cover_url, previous_usernames, only_if_exists }) => {
-		const now = Date.now();
 		const existing = await findByOsuId(ctx, osu_id);
 		// A deleted player stays deleted: logging in again neither restores nor re-creates it.
 		if (existing?.deleted_at !== undefined) return null;
 
-		if (existing) {
-			const usernames = mergeUsernames(existing.previous_usernames ?? [], previous_usernames);
-			const changed =
-				existing.name !== name ||
-				existing.cover_url !== cover_url ||
-				!sameValue(usernames, existing.previous_usernames ?? []);
-			// Every write here makes the cached whole-table queries read all players again, so a
-			// login that changes nothing only refreshes synced_at, and at most once a day.
-			if (changed) {
-				await ctx.db.patch(existing._id, {
-					name,
-					cover_url,
-					previous_usernames: usernames,
-					updated_at: now,
-					synced_at: now
-				});
-			} else if (existing.synced_at === undefined || now - existing.synced_at > ONE_DAY_MS) {
-				await ctx.db.patch(existing._id, { synced_at: now });
-			} else {
-				return existing;
-			}
-			return await ctx.db.get(existing._id);
-		}
-
+		if (existing) return await syncExisting(ctx, existing, { name, cover_url, previous_usernames });
 		if (only_if_exists) return null;
-
-		const id = await ctx.db.insert("players", {
-			osu_id,
-			name,
-			cover_url,
-			previous_usernames,
-			updated_at: now,
-			synced_at: now
-		});
-		return await ctx.db.get(id);
+		return await ctx.db.get(
+			await insertFromOsu(ctx, { osu_id, name, cover_url, previous_usernames })
+		);
 	}
 });
 

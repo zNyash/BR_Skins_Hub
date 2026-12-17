@@ -32,3 +32,17 @@ describe("messageText", () => {
 		expect(messageText(m, english)).toEqual({ title: "Declined: Rafis Blue" });
 	});
 });
+
+describe("messageText for sign-ups", () => {
+	it("points a new player at their page", () => {
+		const m = message({ kind: "profile_created", skin_name: undefined, osu_id: 42 });
+		expect(messageText(m, english)).toMatchObject({ href: "/player/42" });
+		expect(messageText(m, english).title).toBeTruthy();
+	});
+
+	it("points the Owner at the dashboard when the cap is hit", () => {
+		const m = message({ kind: "signup_cap_reached", skin_name: undefined });
+		expect(messageText(m, english)).toMatchObject({ href: "/dashboard" });
+		expect(messageText(m, english).title).toBeTruthy();
+	});
+});
