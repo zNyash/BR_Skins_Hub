@@ -14,6 +14,7 @@
 		alt = "",
 		name,
 		hue,
+		round = false,
 		class: className = ""
 	}: {
 		osuId: number;
@@ -21,6 +22,8 @@
 		alt?: string;
 		name?: string | null;
 		hue?: number | null;
+		/** A circle instead of the squircle (the skin page's faces and author chips). */
+		round?: boolean;
 		class?: string;
 	} = $props();
 
@@ -32,12 +35,13 @@
 	};
 	const letter = $derived(initial(name));
 	const h = $derived(fallbackHue(hue));
+	const shape = $derived(round ? "rounded-full" : "shape-squircle rounded-md");
 </script>
 
-<Avatar.Root class="{sizes[size]} shape-squircle rounded-md bg-layer-3 after:hidden {className}">
-	<Avatar.Image src={osuAvatar(osuId)} {alt} class="shape-squircle rounded-md" />
+<Avatar.Root class="{sizes[size]} {shape} bg-layer-3 after:hidden {className}">
+	<Avatar.Image src={osuAvatar(osuId)} {alt} class={shape} />
 	<Avatar.Fallback
-		class="shape-squircle rounded-md font-bold"
+		class="{shape} font-bold"
 		style="background: linear-gradient(135deg, oklch(80% 0.1 {h}), oklch(66% 0.13 {h +
 			40})); color: oklch(18% 0.04 {h})"
 	>
