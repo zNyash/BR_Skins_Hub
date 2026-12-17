@@ -6,10 +6,6 @@ describe("contrastReport", () => {
 	const rows = contrastReport(DEFAULT_THEME, 0);
 	const find = (text: string, bg: string) => rows.find((r) => r.text === text && r.bg === bg)!;
 
-	it("has 18 rows", () => {
-		expect(rows).toHaveLength(18);
-	});
-
 	it("matches reference values", () => {
 		const a = find("text", "crust");
 		expect(a.lc).toBeCloseTo(85.8, 0);

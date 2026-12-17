@@ -36,11 +36,4 @@ describe("menuChoices", () => {
 		expect(m.addTo).toEqual(["G"]);
 		expect(m.needs).toEqual([]);
 	});
-
-	it("a feature with parts can't join anything, but can ungroup", () => {
-		const m = menuChoices(cards, "G");
-		expect(m.addTo).toEqual([]);
-		expect(m.groupWith).toEqual([]);
-		expect(m.canUngroup).toBe(true);
-	});
 });

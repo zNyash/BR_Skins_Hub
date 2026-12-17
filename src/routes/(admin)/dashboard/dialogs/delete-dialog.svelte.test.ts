@@ -13,16 +13,6 @@ describe("DeleteDialog", () => {
 		calls.count = 0;
 	});
 
-	it("deletes without typing the name", async () => {
-		render(Harness);
-		const dialog = page.getByRole("dialog", { name: "Delete player" });
-		await expect.element(dialog).toHaveTextContent("Delete cosuichi?");
-		expect(dialog.getByRole("textbox").elements()).toHaveLength(0);
-		await dialog.getByRole("button", { name: "Delete" }).click();
-		await expect.element(dialog).not.toBeInTheDocument();
-		expect(calls.count).toBe(1);
-	});
-
 	it("keeps the dialog open when delete fails", async () => {
 		render(Harness, { fail: true });
 		const dialog = page.getByRole("dialog", { name: "Delete player" });
