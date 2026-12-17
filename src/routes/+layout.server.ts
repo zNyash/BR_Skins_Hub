@@ -6,10 +6,12 @@ import { env } from "$env/dynamic/private";
 import { ownerOsuId } from "$convex/lib/roles";
 import { decodeNotice } from "$lib/login-notice";
 import { COOKIE_OPTIONS, LOGIN_NOTICE_COOKIE } from "$lib/server/auth";
+import { publicDictionary } from "$lib/i18n/core";
 
 export async function load({ locals, depends, cookies }) {
 	depends("app:locale");
-	const { locale, dict } = locals;
+	const { locale } = locals;
+	const dict = publicDictionary(locals.dict);
 
 	// Shown once: the callback's note about a login that didn't go as usual.
 	const raw = cookies.get(LOGIN_NOTICE_COOKIE);
