@@ -11,6 +11,7 @@ import { applySetupPatch, hasSetupData, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
 import { ownPlayer } from "./lib/ownPlayer";
+import { descriptionOf, setDescription } from "./lib/descriptions";
 import type { DeviceColor } from "./lib/devices";
 import { playerFields, playerLink, profileTab, setupPatchFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
@@ -57,7 +58,15 @@ export const list = query({
 /** The dashboard's player list: hidden pages included (marked by disabled_at). */
 export const listForStaff = serverQuery({
 	args: {},
-	handler: async (ctx) => live(await ctx.db.query("players").collect())
+	handler: async (ctx) => {
+		const [players, descriptions] = await Promise.all([
+			ctx.db.query("players").collect(),
+			ctx.db.query("playerDescriptions").collect()
+		]);
+		// The dashboard's player editor edits the description too.
+		const texts = new Map(descriptions.map((d) => [d.player_id, d.text]));
+		return live(players).map((p) => ({ ...p, description: texts.get(p._id) ?? p.description }));
+	}
 });
 
 /** The players list: every live player with how many skins their page shows (hidden ones left
@@ -161,7 +170,7 @@ async function playerPage(ctx: QueryCtx, player: Doc<"players">) {
 			devices[card] = { _id, name, image_url, full_w, full_h, colors };
 		}
 	}
-	return { ...player, skins, devices };
+	return { ...player, description: await descriptionOf(ctx, player), skins, devices };
 }
 
 export const get = query({
@@ -277,7 +286,7 @@ export const update = staffMutation("content.edit")({
 		...playerFields,
 		skins: v.array(v.object({ id: v.id("skins"), hidden: v.boolean() }))
 	},
-	handler: async (ctx, { id, skins, hue, ...fields }) => {
+	handler: async (ctx, { id, skins, hue, description, ...fields }) => {
 		const current = await livePlayer(ctx, id);
 		const playerId = current._id;
 		const skinDocs = await Promise.all(skins.map((s) => ctx.db.get(s.id)));
@@ -292,6 +301,7 @@ export const update = staffMutation("content.edit")({
 			...(hue !== undefined && { hue: hue ?? undefined }),
 			updated_at: Date.now()
 		});
+		if (description !== undefined) await setDescription(ctx, current, description);
 		await setPlayerSkins(ctx.db, playerId, skins);
 	}
 });
@@ -313,22 +323,24 @@ export const updateOwnProfile = serverMutation({
 			(await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_profile");
 
 		const changes = {
-			...(description !== undefined && { description }),
 			...(bio !== undefined && { bio }),
 			...(tab_order !== undefined && { tab_order }),
 			...(hue !== undefined && { hue: hue ?? undefined }),
 			...(links !== undefined && { links: links.filter((link) => link.value.trim() !== "") })
 		};
-		const player = await ctx.db.get(playerId);
-		if (links_base !== undefined && !sameValue(player?.links ?? [], links_base))
+		const player = (await ctx.db.get(playerId)) ?? fail(403, "errors.access.own_profile");
+		if (links_base !== undefined && !sameValue(player.links ?? [], links_base))
 			fail(409, "errors.player.links_changed");
 		// A save that changes nothing leaves the "updated" date alone.
 		const unchanged = Object.entries(changes).every(([key, value]) =>
-			sameValue(value, player?.[key as keyof typeof changes])
+			sameValue(value, player[key as keyof typeof changes])
 		);
-		if (unchanged) return;
+		const newDescription =
+			description !== undefined && description !== ((await descriptionOf(ctx, player)) ?? "");
+		if (unchanged && !newDescription) return;
 		const now = Date.now();
 		await ctx.db.patch(playerId, { ...changes, updated_at: now, edited_at: now });
+		if (newDescription) await setDescription(ctx, player, description);
 	}
 });
 

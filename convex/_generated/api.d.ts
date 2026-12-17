@@ -16,6 +16,7 @@ import type * as inbox from "../inbox.js";
 import type * as lib_authors from "../lib/authors.js";
 import type * as lib_autoProfile from "../lib/autoProfile.js";
 import type * as lib_counters from "../lib/counters.js";
+import type * as lib_descriptions from "../lib/descriptions.js";
 import type * as lib_deviceMatch from "../lib/deviceMatch.js";
 import type * as lib_devices from "../lib/devices.js";
 import type * as lib_functions from "../lib/functions.js";
@@ -65,6 +66,7 @@ declare const fullApi: ApiFromModules<{
   "lib/authors": typeof lib_authors;
   "lib/autoProfile": typeof lib_autoProfile;
   "lib/counters": typeof lib_counters;
+  "lib/descriptions": typeof lib_descriptions;
   "lib/deviceMatch": typeof lib_deviceMatch;
   "lib/devices": typeof lib_devices;
   "lib/functions": typeof lib_functions;
