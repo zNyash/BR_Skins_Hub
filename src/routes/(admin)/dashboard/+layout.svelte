@@ -36,6 +36,10 @@
 	const desktop = new MediaQuery("min-width: 900px", true);
 
 	const pinned = $derived(desktop.current && showPinned(layout, innerWidth ?? Infinity));
+	// Below 1200px the rail can't stay open, so the toggle and Ctrl+B do nothing there.
+	const canPin = $derived(
+		desktop.current && showPinned({ ...layout, pinned: true }, innerWidth ?? Infinity)
+	);
 
 	function save() {
 		document.cookie = serializeLayout($state.snapshot(layout));
@@ -59,7 +63,7 @@
 	function onKeydown(event: KeyboardEvent) {
 		if (
 			event.repeat ||
-			!desktop.current ||
+			!canPin ||
 			!(event.ctrlKey || event.metaKey) ||
 			event.key.toLowerCase() !== "b"
 		)
@@ -99,12 +103,14 @@
 	{#if desktop.current}
 		<Rail
 			{pinned}
+			{canPin}
 			width={layout.rail}
 			min={RAIL.min}
 			max={RAIL.max}
 			playerCount={data.players.length}
 			skinCount={data.skins.length}
 			deviceCount={data.devices.length}
+			pendingRequests={data.pendingRequests}
 			onResize={(px) => (layout.rail = px)}
 			onCommit={setRail}
 			onTogglePin={togglePin}

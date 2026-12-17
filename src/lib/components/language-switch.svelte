@@ -14,8 +14,15 @@
 		class: className,
 		rail = false,
 		item = false,
-		labelClass = ""
-	}: { class?: string; rail?: boolean; item?: boolean; labelClass?: string } = $props();
+		labelClass = "",
+		...rest
+	}: {
+		class?: string;
+		rail?: boolean;
+		item?: boolean;
+		labelClass?: string;
+		[key: string]: unknown;
+	} = $props();
 
 	const NAMES = { en: "English", pt: "Português" } as const;
 
@@ -48,6 +55,7 @@
 
 {#if item}
 	<button
+		{...rest}
 		type="button"
 		class={className}
 		title={t("lang.switch_label")}
