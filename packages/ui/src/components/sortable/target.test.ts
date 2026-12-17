@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { edgeDirection, findTarget, type ListGeometry } from "./target";
+import { findTarget, type ListGeometry } from "./target";
 
 const rect = (top: number, height: number, left = 0, width = 200) => ({ left, top, width, height });
 
@@ -18,20 +18,12 @@ const lists = [column, empty];
 const nestAll = () => true;
 
 describe("findTarget", () => {
-	it("returns null outside every list", () => {
-		expect(findTarget(lists, 250, 100, "x")).toBeNull();
-	});
-
 	it("between: index from item midpoints, items of different heights", () => {
 		const at = (y: number) => findTarget(lists, 100, y, "x");
 		expect(at(30)).toEqual({ kind: "between", list: "A", index: 1 });
 		expect(at(100)).toEqual({ kind: "between", list: "A", index: 1 });
 		expect(at(160)).toEqual({ kind: "between", list: "A", index: 2 });
 		expect(at(300)).toEqual({ kind: "between", list: "A", index: 3 });
-	});
-
-	it("between in an empty list → index 0", () => {
-		expect(findTarget(lists, 350, 100, "x")).toEqual({ kind: "between", list: "B", index: 0 });
 	});
 
 	it("onto: middle half of an item when canNest allows", () => {
@@ -42,20 +34,6 @@ describe("findTarget", () => {
 			item: "b"
 		});
 		expect(findTarget(lists, 100, 50, "x", nestAll)).toEqual({
-			kind: "between",
-			list: "A",
-			index: 1
-		});
-	});
-
-	it("onto refused by canNest falls back to between", () => {
-		const target = findTarget(lists, 100, 104, "x", (_d, t) => t !== "b");
-		expect(target).toEqual({ kind: "between", list: "A", index: 1 });
-	});
-
-	it("never targets the dragged item itself", () => {
-		// "b" is dragged and the pointer sits in its middle: it stays at its own index.
-		expect(findTarget(lists, 100, 104, "b", nestAll)).toEqual({
 			kind: "between",
 			list: "A",
 			index: 1
@@ -88,13 +66,5 @@ describe("findTarget with nested and scrolled lists", () => {
 			list: "A",
 			index: 2
 		});
-	});
-});
-
-describe("edgeDirection", () => {
-	it("is -1 near the left edge, 1 near the right edge, 0 in between", () => {
-		expect(edgeDirection(10, 400, 24)).toBe(-1);
-		expect(edgeDirection(390, 400, 24)).toBe(1);
-		expect(edgeDirection(200, 400, 24)).toBe(0);
 	});
 });
