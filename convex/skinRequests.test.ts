@@ -327,6 +327,19 @@ describe("pending", () => {
 	});
 });
 
+describe("pendingCount", () => {
+	it("counts pending requests of live players only", async () => {
+		const { t } = await withMod();
+		const otherId = await t.run((ctx) =>
+			ctx.db.insert("players", { name: "other", osu_id: STRANGER })
+		);
+		await make(t, SELF, 1);
+		await make(t, STRANGER, 2);
+		await t.run((ctx) => ctx.db.patch(otherId, { deleted_at: Date.now(), deleted_by: OWNER }));
+		expect(await t.query(api.skinRequests.pendingCount, staff)).toBe(1);
+	});
+});
+
 describe("discardUploads", () => {
 	it("returns only the actor's unclaimed urls and forgets them", async () => {
 		const { t } = await setup();

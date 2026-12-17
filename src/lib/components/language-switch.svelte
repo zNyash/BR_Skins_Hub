@@ -7,13 +7,18 @@
 	import IFlagBr from "$comp/icons/i-flag-br.svelte";
 	import IFlagUs from "$comp/icons/i-flag-us.svelte";
 
-	// `rail`: the dashboard rail lays it out like its rows: the flag centred in the 20px icon
-	// column, the code shown or hidden with the other labels (`labelClass`).
+	// `item`: a full-width menu row, "Language: English" with the flag in the 20px icon column.
 	let {
 		class: className,
-		rail = false,
-		labelClass = ""
-	}: { class?: string; rail?: boolean; labelClass?: string } = $props();
+		item = false,
+		...rest
+	}: {
+		class?: string;
+		item?: boolean;
+		[key: string]: unknown;
+	} = $props();
+
+	const NAMES = { en: "English", pt: "Português" } as const;
 
 	// Shows the current language (flag + code); clicking switches to the other one.
 	const current = $derived(locale());
@@ -42,20 +47,29 @@
 	{/if}
 {/snippet}
 
-<Button
-	variant="ghost"
-	size="sm"
-	class={className}
-	aria-label={t("lang.switch_label")}
-	title={t("lang.switch_label")}
-	disabled={busy}
-	onclick={switchTo}
->
-	{#if rail}
+{#if item}
+	<button
+		{...rest}
+		type="button"
+		class={className}
+		title={t("lang.switch_label")}
+		disabled={busy}
+		onclick={switchTo}
+	>
 		<span class="flex w-5 shrink-0 justify-center">{@render flag()}</span>
-		<span class={labelClass}>{current.toUpperCase()}</span>
-	{:else}
+		<span class="flex-1 text-left">{t("lang.item", { name: NAMES[current] })}</span>
+	</button>
+{:else}
+	<Button
+		variant="ghost"
+		size="sm"
+		class={className}
+		aria-label={t("lang.switch_label")}
+		title={t("lang.switch_label")}
+		disabled={busy}
+		onclick={switchTo}
+	>
 		{@render flag()}
 		{current.toUpperCase()}
-	{/if}
-</Button>
+	</Button>
+{/if}

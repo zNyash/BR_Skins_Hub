@@ -7,25 +7,45 @@ export default {
 		text: "Dashboard",
 		note: "Name of the staff area: the header, the browser tab ('Players · Dashboard') and the nav's screen-reader name."
 	},
-	"dashboard.back_to_website": {
-		text: "Back to website",
-		note: "Button at the top left of the dashboard that goes back to the public site."
-	},
 	"dashboard.back_to_site": {
 		text: "Back to site",
 		note: "Last row of the dashboard's side rail, goes back to the public site."
 	},
-	"dashboard.rail.pin": {
-		text: "Pin sidebar",
-		note: "Rail button that keeps the dashboard's side rail open (Ctrl+B)."
-	},
-	"dashboard.rail.unpin": {
-		text: "Unpin sidebar",
-		note: "Rail button that lets the pinned side rail fold back to icons."
-	},
 	"dashboard.rail.resize": {
 		text: "Resize sidebar",
 		note: "Screen-reader name of the drag handle on the pinned side rail's edge."
+	},
+	"dashboard.rail.collapse": {
+		text: "Collapse sidebar",
+		note: "Button at the top of the dashboard sidebar that shrinks it to icons (also Ctrl+B)."
+	},
+	"dashboard.rail.expand": {
+		text: "Expand sidebar",
+		note: "Same button when the sidebar is collapsed: keeps it open again."
+	},
+	"dashboard.you": {
+		text: "You",
+		note: "Last tab of the dashboard's phone bar, showing the user's avatar; opens a drawer with their profile and every dashboard page."
+	},
+	"dashboard.profile_menu": {
+		text: "Account menu",
+		note: "Screen-reader name of the profile row at the bottom of the dashboard sidebar, which opens a menu."
+	},
+	"dashboard.role.owner": {
+		text: "Owner",
+		note: "Role shown under the user's name in the dashboard sidebar."
+	},
+	"dashboard.role.admin": {
+		text: "Admin",
+		note: "Role shown under the user's name in the dashboard sidebar."
+	},
+	"dashboard.role.moderator": {
+		text: "Moderator",
+		note: "Role shown under the user's name in the dashboard sidebar."
+	},
+	"dashboard.role.translator": {
+		text: "Translator",
+		note: "Shown under the user's name in the dashboard sidebar for someone with only the Translator badge."
 	},
 	"dashboard.section.home": { text: "Home", note: "Dashboard section: the start page." },
 	"dashboard.section.players": { text: "Players", note: "Dashboard section: the player editor." },
@@ -57,6 +77,18 @@ export default {
 	"dashboard.section.deleted": {
 		text: "Deleted",
 		note: "Dashboard section: deleted players, skins and devices, which the Owner can restore. Also named in the 'this player was deleted' error."
+	},
+	"dashboard.group.content": {
+		text: "Content",
+		note: "Dashboard sidebar group holding Players, Skins and Devices."
+	},
+	"dashboard.group.project": {
+		text: "Project",
+		note: "Dashboard sidebar group holding Roadmap, Translations and Theme: work on the site itself."
+	},
+	"dashboard.group.manage": {
+		text: "Manage",
+		note: "Dashboard sidebar group holding Team and Deleted: the Owner's management pages. A verb, as in 'manage the team'."
 	},
 	"dashboard.no_access.title": {
 		text: "You don't have access",

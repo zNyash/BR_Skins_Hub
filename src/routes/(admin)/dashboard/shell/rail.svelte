@@ -1,131 +1,183 @@
 <script lang="ts">
-	import { resolve } from "$app/paths";
+	import { afterNavigate } from "$app/navigation";
 	import { page } from "$app/state";
-	import { cn } from "@brskins/ui/utils";
-	import { Icon } from "@brskins/ui/icon";
+	import { MediaQuery } from "svelte/reactivity";
+	import { untrack } from "svelte";
 	import { t } from "$lib/i18n/t.svelte";
-	import InboxBell from "$comp/inbox-bell.svelte";
-	import LanguageSwitch from "$comp/language-switch.svelte";
+	import Wordmark from "$comp/wordmark.svelte";
+	import { Icon } from "@brskins/ui/icon";
+	import { cn } from "@brskins/ui/utils";
 	import { resizable } from "../resizable";
-	import { visibleSections, type SectionId } from "../sections";
+	import { groupOf, navTree, type GroupId, type SectionId } from "../sections";
+	import { HoverIntent } from "./hover-intent";
+	import NavList from "./nav-list.svelte";
+	import ProfileRow from "./profile-row.svelte";
 
 	const RAIL_PX = 64;
 
 	let {
 		pinned,
+		canPin,
 		width,
 		min,
 		max,
 		playerCount,
 		skinCount,
 		deviceCount,
+		pendingRequests,
 		onResize,
 		onCommit,
 		onTogglePin
 	}: {
 		pinned: boolean;
+		/** Wide enough to keep the rail open (pinning only shows from 1200px). */
+		canPin: boolean;
 		width: number;
 		min: number;
 		max: number;
 		playerCount: number;
 		skinCount: number;
 		deviceCount: number;
+		pendingRequests: number;
 		onResize: (px: number) => void;
 		onCommit: (px: number | null) => void;
 		onTogglePin: () => void;
 	} = $props();
 
-	const row =
-		"flex h-12 items-center gap-4 rounded-md px-4 text-body whitespace-nowrap text-text-muted transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color";
-
+	const user = $derived(page.data.user);
+	const tree = $derived(navTree(user?.role, user?.translator));
 	const counts: Partial<Record<SectionId, number>> = $derived({
 		players: playerCount,
 		skins: skinCount,
 		devices: deviceCount
 	});
-	// Only the sections this person's role can use.
-	const items = $derived(
-		visibleSections(page.data.user?.role, page.data.user?.translator).map((s) => ({
-			href: resolve(s.path as "/dashboard"),
-			label: t(s.label),
-			icon: s.icon,
-			count: counts[s.id] ?? null,
-			exact: s.id === "home"
-		}))
-	);
+	const pending = $derived({ requests: pendingRequests });
 
-	const label = $derived(
-		pinned
-			? "opacity-100"
-			: "opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100"
-	);
+	// The group of the page you're on opens on each navigation; one opened by hand stays until then.
+	let open = $state<GroupId | "">(untrack(() => groupOf(page.url.pathname) ?? "content"));
+	$effect(() => {
+		const path = page.url.pathname;
+		untrack(() => (open = groupOf(path) ?? "content"));
+	});
 
-	const isActive = (item: { href: string; exact?: boolean }) =>
-		item.exact ? page.url.pathname === item.href : page.url.pathname.startsWith(item.href);
+	// The collapsed rail grows over the page after the pointer rests on it, or on keyboard focus.
+	let grown = $state(false);
+	let menuOpen = $state(false);
+	let inboxOpen = $state(false);
+	let panel = $state<HTMLElement>();
+	const intent = new HoverIntent((v) => (grown = v));
+	const hover = new MediaQuery("(hover: hover) and (pointer: fine)", true);
+	$effect(() => intent.hold(menuOpen || inboxOpen));
+	// A grown rail folds after you pick a page, or tap outside it (touch has no pointer leave).
+	afterNavigate(() => {
+		if (!pinned) intent.reset();
+	});
+	$effect(() => {
+		if (!grown || pinned) return;
+		const outside = (event: PointerEvent) => {
+			const target = event.target as Element;
+			if (
+				!panel?.contains(target) &&
+				!target.closest("[data-slot=dropdown-menu-content], [popover]")
+			)
+				intent.reset();
+		};
+		document.addEventListener("pointerdown", outside);
+		return () => document.removeEventListener("pointerdown", outside);
+	});
+	// Pinning or unpinning is instant, so the rail never animates under a keyboard shortcut.
+	let instant = $state(false);
+	$effect(() => {
+		void pinned;
+		untrack(() => {
+			instant = true;
+			intent.reset();
+		});
+		const frame = requestAnimationFrame(() => (instant = false));
+		return () => cancelAnimationFrame(frame);
+	});
+
+	const compact = $derived(!pinned && !grown);
+	const floating = $derived(!pinned && grown);
+
+	const pointer = (fn: () => void) => () => {
+		if (!pinned && hover.current) fn();
+	};
+	// Only keyboard focus grows it; a mouse click also focuses the button it hits.
+	function onfocusin(event: FocusEvent) {
+		if (!pinned && (event.target as Element).matches(":focus-visible")) intent.focus(true);
+	}
+	function onfocusout(event: FocusEvent) {
+		const next = event.relatedTarget as Node | null;
+		if (!pinned && !(next && (event.currentTarget as Node).contains(next))) intent.focus(false);
+	}
+	// A group icon on the collapsed rail grows the rail instead of folding the group.
+	function onclickcapture(event: MouseEvent) {
+		if (!compact) return;
+		if ((event.target as Element).closest("[data-slot=accordion-trigger]")) {
+			event.preventDefault();
+			event.stopPropagation();
+			intent.grow();
+		}
+	}
+
+	const fade = $derived(
+		cn(
+			"transition-opacity ease-out motion-reduce:transition-none",
+			compact ? "pointer-events-none opacity-0 duration-fast" : "opacity-100 delay-60 duration-base"
+		)
+	);
 </script>
 
-<!-- The placeholder keeps the page from moving; the panel inside grows over it on hover. -->
-<div class="relative z-20 shrink-0" style:width="{pinned ? width : RAIL_PX}px">
+<!-- The placeholder keeps the page from moving; the panel inside grows over it. -->
+<!-- Pinned only shows from 1200px; CSS sets that width so the first paint matches. -->
+<div
+	class={cn("relative z-20 w-16 shrink-0", pinned && "min-[1200px]:w-(--rail-w)")}
+	style:--rail-w="{width}px"
+>
 	<nav
+		bind:this={panel}
 		aria-label={t("dashboard.title")}
-		class="group absolute inset-y-0 left-0 flex flex-col gap-1 overflow-hidden bg-layer-1 p-2 transition-[width] duration-base ease-out has-[:focus-visible]:transition-none {pinned
-			? ''
-			: 'w-16 hover:w-(--rail-w) hover:shadow-float has-[:focus-visible]:w-(--rail-w) has-[:focus-visible]:shadow-float'}"
-		style:--rail-w="{width}px"
-		style:width={pinned ? "100%" : undefined}
+		class={cn(
+			"absolute inset-y-0 left-0 flex flex-col gap-1 overflow-hidden bg-layer-1 p-2 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+			instant ? "transition-none" : "transition-[width,box-shadow]",
+			floating ? "shadow-float duration-200" : "duration-150"
+		)}
+		style:width={pinned ? "100%" : floating ? `${width}px` : `${RAIL_PX}px`}
+		onpointermove={pointer(() => intent.move())}
+		onpointerleave={pointer(() => intent.leave())}
+		{onfocusin}
+		{onfocusout}
+		{onclickcapture}
 	>
-		{#each items as item (item.href)}
-			<a
-				href={item.href}
-				class={cn(row, isActive(item) && "bg-layer-3 text-accent-color hover:bg-layer-3")}
-				aria-current={isActive(item) ? "page" : undefined}
-			>
-				<Icon name={item.icon} class="size-5 shrink-0" />
-				<span
-					class="flex-1 transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
-					>{item.label}</span
+		<div class="flex h-12 shrink-0 items-center gap-2 pr-1 pl-3.5">
+			<Wordmark class="min-w-0 flex-1" nameClass={fade} />
+			{#if canPin}
+				<button
+					type="button"
+					class={cn(
+						"flex size-8 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-layer-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color",
+						fade
+					)}
+					aria-pressed={!pinned}
+					aria-label={pinned ? t("dashboard.rail.collapse") : t("dashboard.rail.expand")}
+					title="{pinned ? t('dashboard.rail.collapse') : t('dashboard.rail.expand')} (Ctrl+B)"
+					onclick={onTogglePin}
 				>
-				{#if item.count !== null}
-					<span
-						class="text-caption tabular-nums transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
-						>{item.count}</span
-					>
-				{/if}
-			</a>
-		{/each}
-
-		<div class="mt-auto flex flex-col gap-1">
-			<button
-				type="button"
-				class="{row} {pinned ? 'text-accent-color' : ''}"
-				aria-pressed={pinned}
-				onclick={onTogglePin}
-			>
-				<Icon name={pinned ? "pin-off" : "pin"} class="size-5 shrink-0" />
-				<span
-					class="flex-1 text-left transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
-				>
-					{pinned ? t("dashboard.rail.unpin") : t("dashboard.rail.pin")}
-				</span>
-			</button>
-			<InboxBell
-				rail
-				class="{row} w-full"
-				labelClass="transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
-			/>
-			<LanguageSwitch
-				rail
-				class="h-12 justify-start gap-4 px-4 text-body"
-				labelClass="transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
-			/>
-			<a href={resolve("/")} class={row}>
-				<Icon name="arrow-left" class="size-5 shrink-0" />
-				<span
-					class="flex-1 transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
-					>{t("dashboard.back_to_site")}</span
-				>
-			</a>
+					<Icon name="panel-left" class="size-5" />
+				</button>
+			{/if}
 		</div>
+
+		<div class="-mx-2 min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-2 [scrollbar-width:none]">
+			<NavList {tree} bind:open {counts} {pending} {compact} />
+		</div>
+
+		{#if user}
+			<div class="shrink-0 border-t border-layer-2 pt-1">
+				<ProfileRow {user} {compact} bind:menuOpen bind:inboxOpen />
+			</div>
+		{/if}
 
 		{#if pinned}
 			<div

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { visibleSections } from "./sections";
+import type { Role } from "$convex/lib/roles";
+import { groupOf, navTree, phoneTabs, visibleSections } from "./sections";
 
 const ids = (role: Parameters<typeof visibleSections>[0], translator = false) =>
 	visibleSections(role, translator).map((s) => s.id);
@@ -21,5 +22,48 @@ describe("dashboard sections", () => {
 
 	it("shows nothing to someone with no role and no badge", () => {
 		expect(ids(null)).toEqual([]);
+	});
+
+	const tree = (role: Role | null, translator = false) =>
+		navTree(role, translator).map((e) =>
+			e.kind === "link" ? e.section.id : `${e.group.id}:${e.sections.map((s) => s.id).join(",")}`
+		);
+
+	it("gives the Owner Home, Requests and three groups", () => {
+		expect(tree("owner")).toEqual([
+			"home",
+			"requests",
+			"content:players,skins,devices",
+			"project:roadmap,translations,theme",
+			"manage:team,deleted"
+		]);
+	});
+
+	it("turns a group with one visible section into a plain link", () => {
+		expect(tree("admin")).toEqual(["home", "requests", "content:players,skins,devices", "roadmap"]);
+	});
+
+	it("gives a Moderator only plain links", () => {
+		expect(tree("moderator")).toEqual(["home", "requests"]);
+	});
+
+	it("gives a Translator with no role only Translations", () => {
+		expect(tree(null, true)).toEqual(["translations"]);
+	});
+
+	it("finds the group of a page, nested paths included", () => {
+		expect(groupOf("/dashboard/skins")).toBe("content");
+		expect(groupOf("/dashboard/players/abc")).toBe("content");
+		expect(groupOf("/dashboard/team")).toBe("manage");
+		expect(groupOf("/dashboard")).toBeNull();
+		expect(groupOf("/dashboard/requests")).toBeNull();
+	});
+
+	it("builds the phone bar from the role", () => {
+		const ids = (r: Role | null, tr = false) => phoneTabs(r, tr).map((s) => s.id);
+		expect(ids("owner")).toEqual(["players", "skins", "home", "requests"]);
+		expect(ids("admin")).toEqual(["players", "skins", "home", "requests"]);
+		expect(ids("moderator")).toEqual(["requests", "home"]);
+		expect(ids(null, true)).toEqual(["translations"]);
 	});
 });

@@ -154,7 +154,7 @@
 								class="rounded-md bg-layer-2 hover:bg-layer-3"
 							>
 								{#snippet leading()}
-									<Avatar size="sm" osuId={player.osu_id} />
+									<Avatar size="sm" osuId={player.osu_id} name={player.name} hue={player.hue} />
 								{/snippet}
 								<p class="truncate text-name text-text">{player.name}</p>
 							</ListRow>

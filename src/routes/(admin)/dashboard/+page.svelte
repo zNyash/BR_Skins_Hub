@@ -217,7 +217,12 @@
 									class="flex min-h-16 items-center gap-3 rounded-md bg-layer-2 p-3 transition-colors duration-fast hover:bg-layer-3"
 								>
 									{#if item.kind === "player"}
-										<Avatar osuId={item.doc.osu_id} size="sm" />
+										<Avatar
+											osuId={item.doc.osu_id}
+											name={item.doc.name}
+											hue={item.doc.hue}
+											size="sm"
+										/>
 									{:else}
 										<div class="h-10 w-16 shrink-0 overflow-hidden rounded-md bg-layer-3">
 											{#if item.doc.preview_images[0]}

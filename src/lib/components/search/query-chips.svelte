@@ -25,12 +25,46 @@
 		onchange: (query: string) => void;
 		label: string;
 	} = $props();
+
+	// Which edges hide chips, so the row fades there.
+	type Fade = "none" | "start" | "end" | "both";
+	const EDGE = "32px";
+	const MASKS: Record<Fade, string | undefined> = {
+		none: undefined,
+		start: `linear-gradient(to right, transparent, #000 ${EDGE})`,
+		end: `linear-gradient(to left, transparent, #000 ${EDGE})`,
+		both: `linear-gradient(to right, transparent, #000 ${EDGE}, #000 calc(100% - ${EDGE}), transparent)`
+	};
+	let row = $state<HTMLElement>();
+	let fade = $state<Fade>("none");
+
+	function measure() {
+		if (!row) return;
+		const before = row.scrollLeft > 1;
+		const after = row.scrollLeft + row.clientWidth < row.scrollWidth - 1;
+		fade = before && after ? "both" : before ? "start" : after ? "end" : "none";
+	}
+
+	$effect(() => {
+		if (!row) return;
+		const observer = new ResizeObserver(measure);
+		observer.observe(row);
+		return () => observer.disconnect();
+	});
 </script>
 
 <!-- Each chip toggles its own token in the search, so the query stays the only filter state. -->
-<!-- Wraps rather than scrolls: a chip past the edge (e.g. the image group on Devices) is a chip
-     nobody finds. -->
-<div role="group" aria-label={label} class="flex flex-wrap items-center gap-2">
+<!-- Wraps on wide screens. Phones get one row that scrolls sideways; the edge with more chips
+     fades out so it reads as scrollable. -->
+<div
+	bind:this={row}
+	role="group"
+	aria-label={label}
+	data-fade={fade}
+	onscroll={measure}
+	class="no-scrollbar flex items-center gap-2 max-[899px]:overflow-x-auto max-[899px]:overscroll-x-contain min-[900px]:flex-wrap"
+	style:mask-image={MASKS[fade]}
+>
 	{#each groups as group, i (i)}
 		{#if i > 0}
 			<span role="separator" aria-orientation="vertical" class="h-5 w-px shrink-0 bg-layer-5"

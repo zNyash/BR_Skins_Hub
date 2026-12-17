@@ -4,7 +4,7 @@ import { clampWidth } from "./resizable";
 export type DashboardLayout = { pinned: boolean; rail: number; editor: number };
 
 export const LAYOUT_COOKIE = "dashboard_layout";
-export const DEFAULT_LAYOUT: DashboardLayout = { pinned: false, rail: 240, editor: 720 };
+export const DEFAULT_LAYOUT: DashboardLayout = { pinned: true, rail: 240, editor: 720 };
 export const RAIL = { min: 200, max: 320 };
 export const EDITOR = { min: 440, max: 960 };
 
