@@ -1,17 +1,17 @@
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
-import { imageUrls } from "$convex/lib/skinRequests";
+import { imageUrls, MAX_TEXT, MAX_URL } from "$convex/lib/skinRequests";
 import { requireUser } from "$lib/server/auth";
 import { mutateAsServer } from "$lib/server/convex";
-import { requestImages, trimmedString, httpUrl } from "$lib/server/schemas";
+import { httpUrl, maxChars, requestImages, trimmedString } from "$lib/server/schemas";
 import { deleteUploadThingImages } from "$lib/server/uploadthing";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 
 const RequestBody = v.object({
-	name: trimmedString,
-	author: v.optional(v.pipe(v.string(), v.trim())),
-	download_url: httpUrl,
+	name: v.pipe(trimmedString, maxChars(MAX_TEXT)),
+	author: v.optional(v.pipe(v.string(), v.trim(), maxChars(MAX_TEXT))),
+	download_url: v.pipe(httpUrl, maxChars(MAX_URL)),
 	images: requestImages
 });
 

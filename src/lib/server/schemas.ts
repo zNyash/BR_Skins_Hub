@@ -19,6 +19,9 @@ const oneOf = (options: readonly string[]) =>
 
 /** Building blocks for request body schemas. Messages read as "<field> <message>". */
 
+export const maxChars = (max: number) =>
+	v.maxLength<string, number, () => string>(max, msg("errors.field.max_chars", { max }));
+
 export const trimmedString = v.pipe(
 	v.string(),
 	v.trim(),

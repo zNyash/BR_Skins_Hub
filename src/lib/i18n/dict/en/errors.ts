@@ -70,6 +70,10 @@ export default {
 		text: "One of the screenshots wasn't uploaded by you.",
 		note: "Error toast when a skin request carries a screenshot URL the sender didn't upload."
 	},
+	"errors.request.too_long": {
+		text: "That's too long.",
+		note: "Error toast when a skin request's name or author is over 100 characters, or its download link over 2048."
+	},
 	"errors.request.not_found": {
 		text: "This request is gone.",
 		note: "Error toast when a skin request was already handled or cancelled."

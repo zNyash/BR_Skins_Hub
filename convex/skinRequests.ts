@@ -4,7 +4,8 @@ import { fail, serverMutation, serverQuery, staffMutation, staffQuery } from "./
 import { insertSkin } from "./lib/insertSkin";
 import { isLive } from "./lib/live";
 import { ownPlayer } from "./lib/ownPlayer";
-import { imageUrls, MAX_PENDING, MAX_REASON } from "./lib/skinRequests";
+import { appendPlayerSkin } from "./lib/relations";
+import { imageUrls, MAX_PENDING, MAX_REASON, MAX_TEXT, MAX_URL } from "./lib/skinRequests";
 import { skinFields, requestImages } from "./validators";
 
 /** The signed-in player sends a request for a skin that isn't on the site yet. */
@@ -18,6 +19,12 @@ export const create = serverMutation({
 	},
 	handler: async (ctx, { actor_osu_id, ...fields }) => {
 		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_requests");
+		if (
+			fields.name.length > MAX_TEXT ||
+			(fields.author?.length ?? 0) > MAX_TEXT ||
+			fields.download_url.length > MAX_URL
+		)
+			fail(400, "errors.request.too_long");
 		const pending = await ctx.db
 			.query("skinRequests")
 			.withIndex("by_player", (q) => q.eq("player_id", player._id))
@@ -134,16 +141,17 @@ export const approve = staffMutation("requests.handle")({
 	args: { id: v.string(), ...skinFields },
 	handler: async (ctx, { id, ...fields }) => {
 		const { request, player } = await liveRequest(ctx, id);
-		const skinId = await insertSkin(ctx.db, fields);
+		// Previews can only be the request's own screenshots, each once.
+		const own = new Set(imageUrls(request.images));
+		const previews = new Set(fields.preview_images);
+		if (
+			previews.size !== fields.preview_images.length ||
+			fields.preview_images.some((url) => !own.has(url))
+		)
+			fail(400, "errors.request.bad_image");
 
-		const rows = await ctx.db
-			.query("playerSkins")
-			.withIndex("by_player", (q) => q.eq("player_id", player._id))
-			.collect();
-		if (!rows.some((r) => r.skin_id === skinId)) {
-			const position = Math.max(-1, ...rows.map((r) => r.position ?? -1)) + 1;
-			await ctx.db.insert("playerSkins", { player_id: player._id, skin_id: skinId, position });
-		}
+		const skinId = await insertSkin(ctx.db, fields);
+		await appendPlayerSkin(ctx.db, player._id, skinId);
 		await ctx.db.insert("inbox", {
 			osu_id: player.osu_id,
 			kind: "skin_request_approved",
@@ -152,10 +160,9 @@ export const approve = staffMutation("requests.handle")({
 			created_at: Date.now()
 		});
 		await ctx.db.delete(request._id);
-		const kept = new Set(fields.preview_images);
 		return {
 			skin_id: skinId,
-			unused_images: imageUrls(request.images).filter((url) => !kept.has(url))
+			unused_images: [...own].filter((url) => !previews.has(url))
 		};
 	}
 });

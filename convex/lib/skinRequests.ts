@@ -12,6 +12,9 @@ export type Slot = (typeof SLOTS)[number];
 export const REQUIRED_SLOTS: Slot[] = ["gameplay_1", "song_select"];
 export const MAX_PENDING = 3;
 export const MAX_REASON = 300;
+/** Caps on what a player types: name and author, and the download link. */
+export const MAX_TEXT = 100;
+export const MAX_URL = 2048;
 
 export type RequestImages = Partial<Record<Slot, string>> & {
 	gameplay_1: string;

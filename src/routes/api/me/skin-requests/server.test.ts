@@ -38,6 +38,18 @@ describe("POST /api/me/skin-requests", () => {
 		expect(mutateAsServer).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		["name", { name: "x".repeat(101) }],
+		["author", { author: "x".repeat(101) }],
+		["download_url", { download_url: `https://x.test/${"x".repeat(2048)}` }]
+	])("400s for a too-long %s", async (field, patch) => {
+		await expect(POST(post({ ...body, ...patch }))).rejects.toMatchObject({
+			status: 400,
+			body: { message: expect.stringContaining(field) }
+		});
+		expect(mutateAsServer).not.toHaveBeenCalled();
+	});
+
 	it("returns the id and sends the session's osu! id, not the body's", async () => {
 		mutateAsServer.mockResolvedValue("req1");
 		const res = await POST(post({ ...body, actor_osu_id: 999 }));

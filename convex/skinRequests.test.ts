@@ -101,6 +101,18 @@ describe("create", () => {
 		await expect(make(t, GONE)).rejects.toEqual(forbidden);
 	});
 
+	it.each([
+		["name", { name: "x".repeat(101) }],
+		["author", { author: "x".repeat(101) }],
+		["download_url", { download_url: `https://x.test/${"x".repeat(2048)}` }]
+	])("refuses a too-long %s", async (_field, patch) => {
+		const { t } = await setup();
+		for (const url of Object.values(images(0))) await upload(t, SELF, url);
+		await expect(
+			t.mutation(api.skinRequests.create, { ...request(SELF), ...patch })
+		).rejects.toEqual(expect.objectContaining({ data: expect.objectContaining({ status: 400 }) }));
+	});
+
 	it("rejects the 4th pending request", async () => {
 		const { t } = await setup();
 		for (const n of [1, 2, 3]) await make(t, SELF, n);
@@ -194,7 +206,8 @@ describe("approve", () => {
 				.withIndex("by_player", (q) => q.eq("player_id", playerId))
 				.collect()
 		);
-		expect(rows.find((r) => r.skin_id === res.skin_id)?.position).toBe(5);
+		const last = rows.reduce((a, b) => ((a.position ?? -1) > (b.position ?? -1) ? a : b));
+		expect(last.skin_id).toBe(res.skin_id);
 		const inbox = await t.run((ctx) => ctx.db.query("inbox").collect());
 		expect(inbox).toMatchObject([
 			{
@@ -247,6 +260,43 @@ describe("approve", () => {
 		const skin = await t.run((ctx) => ctx.db.get(res.skin_id));
 		expect(skin?.preview_images).toEqual([]);
 		expect(res.unused_images.sort()).toEqual(Object.values(images(1)).sort());
+	});
+
+	it("refuses a preview image that isn't one of the request's and keeps the request", async () => {
+		const { t } = await withMod();
+		const id = await make(t, SELF, 1);
+		await expect(
+			t.mutation(api.skinRequests.approve, approveArgs(id, ["https://evil.test/x.webp"]))
+		).rejects.toEqual(badRequest);
+		expect(await t.run((ctx) => ctx.db.get(id))).not.toBeNull();
+		expect(await t.run((ctx) => ctx.db.query("skins").collect())).toHaveLength(0);
+	});
+
+	it("refuses a preview image given twice", async () => {
+		const { t } = await withMod();
+		const id = await make(t, SELF, 1);
+		const g1 = images(1).gameplay_1;
+		await expect(t.mutation(api.skinRequests.approve, approveArgs(id, [g1, g1]))).rejects.toEqual(
+			badRequest
+		);
+	});
+
+	it("puts the skin last on a profile whose rows have no position", async () => {
+		const { t, playerId } = await withMod();
+		await t.run(async (ctx) => {
+			for (const name of ["older", "newer"]) {
+				const skin = await ctx.db.insert("skins", {
+					name,
+					download_url: "https://x.test/o.osk",
+					preview_images: []
+				});
+				await ctx.db.insert("playerSkins", { player_id: playerId, skin_id: skin });
+			}
+		});
+		const id = await make(t, SELF, 1);
+		await t.mutation(api.skinRequests.approve, approveArgs(id, []));
+		const profile = await t.query(api.players.get, { osu_id: SELF });
+		expect(profile?.skins.map((s) => s.name)).toEqual(["newer", "older", "Approved Skin"]);
 	});
 
 	it("a player can't approve", async () => {
