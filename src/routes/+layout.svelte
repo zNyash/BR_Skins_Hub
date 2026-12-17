@@ -89,7 +89,9 @@
 				? "public.login_notice.checks"
 				: notice.kind === "logins_paused"
 					? "public.login_notice.logins_paused"
-					: "public.login_notice.paused";
+					: notice.kind === "rate_limited"
+						? "public.login_notice.rate_limited"
+						: "public.login_notice.paused";
 		toast(t(key), { duration: 12_000 });
 	});
 

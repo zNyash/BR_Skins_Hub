@@ -65,6 +65,10 @@ export default {
 		text: "Message on osu!",
 		note: "Button in the deleted-page toast; opens the site owner's osu! profile."
 	},
+	"public.login_notice.rate_limited": {
+		text: "Too many logins from your connection. Wait a minute and try again.",
+		note: "Toast when a connection tried to log in too many times in a minute."
+	},
 	"public.login_notice.logins_paused": {
 		text: "Logins are paused for now. Try again later.",
 		note: "Toast when the Owner paused new logins and the visitor tried to sign in."

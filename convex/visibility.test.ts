@@ -1,11 +1,16 @@
 // @vitest-environment edge-runtime
 import { convexTest } from "convex-test";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./_generated/api";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
 vi.setConfig({ testTimeout: 30_000 });
+const secret = "test-secret";
+
+beforeEach(() => {
+	vi.stubEnv("CONVEX_SERVER_SECRET", secret);
+});
 
 async function setup() {
 	const t = convexTest(schema, modules);
@@ -50,10 +55,28 @@ describe("hidden and empty players", () => {
 		expect(names.sort()).toEqual(["with-setup", "with-skin"]);
 	});
 
-	it("players.list keeps disabled players for the dashboard", async () => {
+	it("the public players.list leaves out disabled players", async () => {
 		const { t } = await setup();
-		const hidden = (await t.query(api.players.list, {})).find((p) => p.osu_id === 4);
+		const ids = (await t.query(api.players.list, {})).map((p) => p.osu_id);
+		expect(ids).not.toContain(4);
+	});
+
+	it("the dashboard's lists keep disabled players, with their skins", async () => {
+		const { t } = await setup();
+		const hidden = (await t.query(api.players.listForStaff, { secret })).find(
+			(p) => p.osu_id === 4
+		);
 		expect(hidden?.disabled_at).toBe(1);
+		const [skin] = await t.query(api.skins.listWithPlayersForStaff, { secret });
+		expect(skin.players.map((p) => p.name)).toContain("hidden");
+	});
+
+	it("skin author links don't point at a disabled player", async () => {
+		const { t, ids } = await setup();
+		await t.run((ctx) => ctx.db.patch(ids.skin, { author: "hidden" }));
+		const [links] = await t.query(api.skins.authorLinks, {});
+		expect(JSON.stringify(links.parts)).not.toContain("/player/4");
+		expect(links.parts.some((part) => "osu_id" in part && part.osu_id === 4)).toBe(false);
 	});
 
 	it("a disabled player isn't listed among a skin's players", async () => {

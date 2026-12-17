@@ -159,14 +159,16 @@ describe("GET /auth/callback", () => {
 		});
 	});
 
-	it("sends an IP past 10 callbacks a minute back to the login without asking osu!", async () => {
+	it("sends an IP past 10 callbacks a minute home with a notice, without asking osu!", async () => {
 		for (let i = 0; i < 10; i++) {
 			const { event } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" }, "9.9.9.9");
 			await location(event);
 		}
 		authorize.mockClear();
-		const { event } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" }, "9.9.9.9");
-		expect(await location(event)).toBe("/auth/login");
+		const { event, jar } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" }, "9.9.9.9");
+		// Not /auth/login: osu! would send an approved app straight back here, looping.
+		expect(await location(event)).toBe("/");
+		expect(jar.get("__Host-login_notice")).toContain("rate_limited");
 		expect(authorize).not.toHaveBeenCalled();
 	});
 });

@@ -51,6 +51,12 @@ async function livePlayer(ctx: QueryCtx, id: string) {
 
 export const list = query({
 	args: {},
+	handler: async (ctx) => (await ctx.db.query("players").collect()).filter(isPublic)
+});
+
+/** The dashboard's player list: hidden pages included (marked by disabled_at). */
+export const listForStaff = serverQuery({
+	args: {},
 	handler: async (ctx) => live(await ctx.db.query("players").collect())
 });
 
@@ -441,6 +447,11 @@ export const remove = staffMutation("content.delete")({
 	handler: async (ctx, { id }) => {
 		const playerId = (await livePlayer(ctx, id))._id;
 		// Soft: skin links, setup and the login link stay, so the Owner can restore it.
-		await ctx.db.patch(playerId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
+		// deleted_self cleared: a staff delete waits for the Owner, never for the 60-day purge.
+		await ctx.db.patch(playerId, {
+			deleted_at: Date.now(),
+			deleted_by: ctx.actorOsuId,
+			deleted_self: undefined
+		});
 	}
 });

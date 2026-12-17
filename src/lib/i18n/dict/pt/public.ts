@@ -22,6 +22,8 @@ export default {
 	"public.login_notice.self_deleted":
 		"Sua página foi apagada. Mande uma mensagem para o dono do site no osu! até {date} para recuperá-la.",
 	"public.login_notice.message_owner": "Mandar mensagem no osu!",
+	"public.login_notice.rate_limited":
+		"Muitos logins vindos da sua conexão. Espere um minuto e tente de novo.",
 	"public.login_notice.logins_paused":
 		"Os logins estão pausados por enquanto. Tente de novo mais tarde.",
 

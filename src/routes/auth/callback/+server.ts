@@ -42,7 +42,15 @@ function accountOf(profile: MeProfile) {
 
 export async function GET(event: RequestEvent) {
 	// Before anything reaches osu!, so a flood of callbacks costs nothing but this check.
-	if (!rateLimiter.allow(event)) redirect(302, "/auth/login");
+	// Home with a notice, not back to /auth/login: osu! sends an app it already approved straight
+	// back here, so that would loop. Many Brazilian phones share one carrier IP, hence the notice.
+	if (!rateLimiter.allow(event)) {
+		event.cookies.set(LOGIN_NOTICE_COOKIE, encodeNotice({ kind: "rate_limited" }), {
+			...COOKIE_OPTIONS,
+			maxAge: 120
+		});
+		redirect(302, "/");
+	}
 
 	const code = event.url.searchParams.get("code");
 	if (!code) redirect(302, "/auth/login");

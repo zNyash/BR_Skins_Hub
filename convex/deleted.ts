@@ -55,7 +55,11 @@ export const restore = staffMutation("deleted.manage")({
 			if (problem) fail(problem.status, problem.key, problem.params);
 		}
 		// Everything else stayed in place while it was deleted, so this is all a restore needs.
-		await ctx.db.patch(doc._id, { deleted_at: undefined, deleted_by: undefined });
+		await ctx.db.patch(doc._id, {
+			deleted_at: undefined,
+			deleted_by: undefined,
+			...(t === "players" && { deleted_self: undefined })
+		});
 		// Setup cards that typed this device's model can link to it again.
 		if (t === "devices") await ctx.scheduler.runAfter(0, internal.setupLinks.relinkAll, {});
 	}

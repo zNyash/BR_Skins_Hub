@@ -1,6 +1,6 @@
 import { api } from "$convex/_generated/api";
 import { can } from "$convex/lib/roles";
-import { convex, queryAsServer } from "$lib/server/convex";
+import { queryAsServer } from "$lib/server/convex";
 import { downloadCounts, viewCounts, withDownloads, withViews } from "$lib/server/counts";
 import { parseLayout, LAYOUT_COOKIE } from "./dashboard-layout";
 import { assertDashboardPage } from "./access";
@@ -16,8 +16,8 @@ export async function load({ locals, cookies, depends }) {
 	if (!staff) return { staff, players: [], skins: [], ignored_models: [], layout };
 	// Devices come from +layout.ts, so a device save doesn't reload all of this.
 	const [players, skins, ignoredModels, views, downloads] = await Promise.all([
-		convex.query(api.players.list, {}),
-		convex.query(api.skins.listWithPlayers, {}),
+		queryAsServer(api.players.listForStaff, {}),
+		queryAsServer(api.skins.listWithPlayersForStaff, {}),
 		queryAsServer(api.setupLinks.ignoredModels, {}),
 		viewCounts(),
 		downloadCounts()

@@ -79,4 +79,27 @@ describe("purgeExpiredSelfDeleted", () => {
 		const self = Object.fromEntries(players.map((p) => [p.name, p.deleted_self]));
 		expect(self).toEqual({ old: true, recent: true, "by-staff": false });
 	});
+
+	it("a restored page forgets it was deleted by its player", async () => {
+		const { t, ids } = await setup();
+		await t.mutation(api.deleted.restore, {
+			secret,
+			actor_osu_id: OWNER,
+			table: "players",
+			id: ids.recent
+		});
+		const row = await t.run((ctx) => ctx.db.get(ids.recent));
+		expect(row?.deleted_self).toBeUndefined();
+	});
+
+	it("a staff delete never counts as the player's own", async () => {
+		const { t, ids } = await setup();
+		await t.run((ctx) =>
+			ctx.db.patch(ids.recent, { deleted_at: undefined, deleted_by: undefined })
+		);
+		await t.mutation(api.players.remove, { secret, actor_osu_id: OWNER, id: ids.recent });
+		const row = await t.run((ctx) => ctx.db.get(ids.recent));
+		expect(row?.deleted_self).toBeUndefined();
+		expect(row?.deleted_at).toBeTypeOf("number");
+	});
 });

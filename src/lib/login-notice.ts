@@ -4,7 +4,14 @@ import { DAY_MS, SELF_DELETE_NOTICE_DAYS } from "$convex/lib/autoProfile";
 // What the callback tells the player after a login that didn't go as usual. It rides a short-lived
 // cookie to the next page load, where the root layout shows it as a toast.
 
-const KINDS = ["checks", "paused", "capped", "self_deleted", "logins_paused"] as const;
+const KINDS = [
+	"checks",
+	"paused",
+	"capped",
+	"self_deleted",
+	"logins_paused",
+	"rate_limited"
+] as const;
 export type LoginNotice = { kind: (typeof KINDS)[number]; until?: number };
 
 export function noticeFor(result: LoginResult): LoginNotice | null {
