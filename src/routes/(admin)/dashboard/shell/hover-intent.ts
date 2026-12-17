@@ -44,6 +44,12 @@ export class HoverIntent {
 		else if (!this.#held && !this.#inside) this.#set(false);
 	}
 
+	/** Opens at once (a tap or click on a collapsed group); leaving still folds it. */
+	grow() {
+		this.#clear();
+		this.#set(true);
+	}
+
 	reset() {
 		this.#clear();
 		this.#inside = this.#held = this.#focused = false;

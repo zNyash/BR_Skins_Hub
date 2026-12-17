@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from "$app/state";
 	import { dashboardTitle } from "./dashboard-title";
+	import { onMount } from "svelte";
 	import { MediaQuery } from "svelte/reactivity";
 	import { setDashboardLayout } from "./context";
 	import {
@@ -34,6 +35,8 @@
 	let innerWidth = $state<number>();
 	// Wide by default so the server renders the saved (pinned) sidebar without a flash.
 	const desktop = new MediaQuery("min-width: 900px", true);
+	let mounted = $state(false);
+	onMount(() => (mounted = true));
 
 	const pinned = $derived(desktop.current && showPinned(layout, innerWidth ?? Infinity));
 	// Below 1200px the rail can't stay open, so the toggle and Ctrl+B do nothing there.
@@ -100,21 +103,25 @@
 <svelte:window bind:innerWidth onkeydown={onKeydown} />
 
 <div class="flex h-full">
-	{#if desktop.current}
-		<Rail
-			{pinned}
-			{canPin}
-			width={layout.rail}
-			min={RAIL.min}
-			max={RAIL.max}
-			playerCount={data.players.length}
-			skinCount={data.skins.length}
-			deviceCount={data.devices.length}
-			pendingRequests={data.pendingRequests}
-			onResize={(px) => (layout.rail = px)}
-			onCommit={setRail}
-			onTogglePin={togglePin}
-		/>
+	<!-- Until the page knows its width, both shells render and CSS shows the right one, so
+	     phones never flash the rail and the rail never jumps width. -->
+	{#if !mounted || desktop.current}
+		<div class="contents max-[899px]:hidden">
+			<Rail
+				{pinned}
+				{canPin}
+				width={layout.rail}
+				min={RAIL.min}
+				max={RAIL.max}
+				playerCount={data.players.length}
+				skinCount={data.skins.length}
+				deviceCount={data.devices.length}
+				pendingRequests={data.pendingRequests}
+				onResize={(px) => (layout.rail = px)}
+				onCommit={setRail}
+				onTogglePin={togglePin}
+			/>
+		</div>
 	{/if}
 	<div class="flex min-w-0 flex-1 flex-col">
 		<div class="relative min-h-0 flex-1">
@@ -125,8 +132,10 @@
 			{/if}
 			<UnsavedBar class="absolute" />
 		</div>
-		{#if !desktop.current}
-			<BottomTabs pendingRequests={data.pendingRequests} />
+		{#if !mounted || !desktop.current}
+			<div class="shrink-0 min-[900px]:hidden">
+				<BottomTabs pendingRequests={data.pendingRequests} />
+			</div>
 		{/if}
 	</div>
 </div>

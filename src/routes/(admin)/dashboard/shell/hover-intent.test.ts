@@ -70,6 +70,14 @@ describe("HoverIntent", () => {
 		expect(intent.open).toBe(false);
 	});
 
+	it("grows at once from a tap and folds when the pointer leaves", () => {
+		intent.grow();
+		expect(intent.open).toBe(true);
+		intent.leave();
+		vi.advanceTimersByTime(200);
+		expect(intent.open).toBe(false);
+	});
+
 	it("reports each change once", () => {
 		intent.move();
 		vi.advanceTimersByTime(120);

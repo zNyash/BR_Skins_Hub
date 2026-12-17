@@ -17,6 +17,7 @@
 		class: className = "",
 		motion = "rise",
 		onopen,
+		onclose,
 		ref = $bindable(null),
 		...rest
 	}: WithElementRef<Omit<HTMLAttributes<HTMLDivElement>, "children">> & {
@@ -26,6 +27,7 @@
 		pin?: boolean;
 		motion?: "rise" | "fade";
 		onopen?: () => void;
+		onclose?: () => void;
 	} = $props();
 
 	const id = $props.id();
@@ -114,6 +116,7 @@
 		open = false;
 		pinned = false;
 		popoverEl.popover = "manual";
+		onclose?.();
 	}
 
 	$effect(() => {

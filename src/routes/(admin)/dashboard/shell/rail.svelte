@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from "$app/navigation";
 	import { page } from "$app/state";
 	import { MediaQuery } from "svelte/reactivity";
 	import { untrack } from "svelte";
@@ -62,9 +63,28 @@
 	// The collapsed rail grows over the page after the pointer rests on it, or on keyboard focus.
 	let grown = $state(false);
 	let menuOpen = $state(false);
+	let inboxOpen = $state(false);
+	let panel = $state<HTMLElement>();
 	const intent = new HoverIntent((v) => (grown = v));
 	const hover = new MediaQuery("(hover: hover) and (pointer: fine)", true);
-	$effect(() => intent.hold(menuOpen));
+	$effect(() => intent.hold(menuOpen || inboxOpen));
+	// A grown rail folds after you pick a page, or tap outside it (touch has no pointer leave).
+	afterNavigate(() => {
+		if (!pinned) intent.reset();
+	});
+	$effect(() => {
+		if (!grown || pinned) return;
+		const outside = (event: PointerEvent) => {
+			const target = event.target as Element;
+			if (
+				!panel?.contains(target) &&
+				!target.closest("[data-slot=dropdown-menu-content], [popover]")
+			)
+				intent.reset();
+		};
+		document.addEventListener("pointerdown", outside);
+		return () => document.removeEventListener("pointerdown", outside);
+	});
 	// Pinning or unpinning is instant, so the rail never animates under a keyboard shortcut.
 	let instant = $state(false);
 	$effect(() => {
@@ -83,8 +103,9 @@
 	const pointer = (fn: () => void) => () => {
 		if (!pinned && hover.current) fn();
 	};
-	function onfocusin() {
-		if (!pinned) intent.focus(true);
+	// Only keyboard focus grows it; a mouse click also focuses the button it hits.
+	function onfocusin(event: FocusEvent) {
+		if (!pinned && (event.target as Element).matches(":focus-visible")) intent.focus(true);
 	}
 	function onfocusout(event: FocusEvent) {
 		const next = event.relatedTarget as Node | null;
@@ -96,7 +117,7 @@
 		if ((event.target as Element).closest("[data-slot=accordion-trigger]")) {
 			event.preventDefault();
 			event.stopPropagation();
-			grown = true;
+			intent.grow();
 		}
 	}
 
@@ -109,8 +130,13 @@
 </script>
 
 <!-- The placeholder keeps the page from moving; the panel inside grows over it. -->
-<div class="relative z-20 shrink-0" style:width="{pinned ? width : RAIL_PX}px">
+<!-- Pinned only shows from 1200px; CSS sets that width so the first paint matches. -->
+<div
+	class={cn("relative z-20 w-16 shrink-0", pinned && "min-[1200px]:w-(--rail-w)")}
+	style:--rail-w="{width}px"
+>
 	<nav
+		bind:this={panel}
 		aria-label={t("dashboard.title")}
 		class={cn(
 			"absolute inset-y-0 left-0 flex flex-col gap-1 overflow-hidden bg-layer-1 p-2 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
@@ -149,7 +175,7 @@
 
 		{#if user}
 			<div class="shrink-0 border-t border-layer-2 pt-1">
-				<ProfileRow {user} {compact} bind:menuOpen />
+				<ProfileRow {user} {compact} bind:menuOpen bind:inboxOpen />
 			</div>
 		{/if}
 

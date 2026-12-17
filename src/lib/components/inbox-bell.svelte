@@ -21,12 +21,15 @@
 		class: className,
 		sheet = false,
 		trigger = true,
-		open: sheetOpen = $bindable(false)
+		open: sheetOpen = $bindable(false),
+		onopenchange
 	}: {
 		class?: string;
 		sheet?: boolean;
 		trigger?: boolean;
 		open?: boolean;
+		/** The popover opened or closed (the dashboard rail stays grown while it's open). */
+		onopenchange?: (open: boolean) => void;
 	} = $props();
 
 	const inbox = $derived(page.data.inbox);
@@ -152,7 +155,11 @@
 	{:else}
 		<Popover
 			hover={false}
-			onopen={opened}
+			onopen={() => {
+				onopenchange?.(true);
+				opened();
+			}}
+			onclose={() => onopenchange?.(false)}
 			class="max-h-[min(32rem,80dvh)] w-80 overflow-y-auto"
 			aria-label={t("inbox.label")}
 		>

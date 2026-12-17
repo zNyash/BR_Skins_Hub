@@ -21,6 +21,9 @@
 		compact = false,
 		inline = false,
 		menuOpen = $bindable(false),
+		// Written here, read by the parent through bind:.
+		// eslint-disable-next-line no-useless-assignment
+		inboxOpen = $bindable(false),
 		onbell,
 		onnavigate
 	}: {
@@ -28,6 +31,8 @@
 		compact?: boolean;
 		inline?: boolean;
 		menuOpen?: boolean;
+		/** The inbox popover is open. */
+		inboxOpen?: boolean;
 		onbell?: () => void;
 		onnavigate?: () => void;
 	} = $props();
@@ -82,7 +87,7 @@
 		<button
 			type="button"
 			class={cn(
-				"relative flex size-11 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-layer-2 hover:text-text",
+				"relative flex size-11 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-layer-2 hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color",
 				fade
 			)}
 			aria-label={unread > 0 ? t("inbox.unread", { count: unread }) : t("inbox.label")}
@@ -97,6 +102,7 @@
 		</button>
 	{:else}
 		<InboxBell
+			onopenchange={(v) => (inboxOpen = v)}
 			class={cn(
 				"flex size-8 shrink-0 items-center justify-center rounded-md text-text-muted hover:bg-layer-3 hover:text-text focus-visible:outline-2 focus-visible:outline-accent-color",
 				fade
