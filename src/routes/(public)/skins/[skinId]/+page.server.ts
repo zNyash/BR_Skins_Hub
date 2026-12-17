@@ -4,6 +4,7 @@ import { convex, mutateAsServer } from "$lib/server/convex";
 import { withDownloads } from "$lib/server/counts";
 import { directDownloadUrl, driveFileSize } from "$lib/server/drive";
 import { tFor } from "$lib/i18n/server";
+import { sourceName, sourcesOf } from "$convex/lib/sources";
 
 export async function load({ params, depends, locals }) {
 	depends("app:skin:" + params.skinId);
@@ -20,23 +21,30 @@ export async function load({ params, depends, locals }) {
 		: [];
 	const skin = { ...withDownloads(found, downloads), author_parts };
 
-	// The first visit after an upload (or a link change) asks Drive for the size and keeps it.
-	let download_size = skin.download_size;
-	if (download_size === undefined) {
-		download_size = (await driveFileSize(skin.download_url)) ?? undefined;
-		if (download_size !== undefined) {
-			await mutateAsServer(api.skins.setDownloadSize, {
-				id: skin._id,
-				download_url: skin.download_url,
-				size: download_size
-			}).catch((e) => console.error("[skins] failed to save the size", e));
-		}
+	// The first visit after an upload (or a link change) asks Drive for each missing size and keeps it.
+	const sources = sourcesOf(skin);
+	const looked = await Promise.all(
+		sources.map(async (s) => (s.size === undefined ? await driveFileSize(s.url) : null))
+	);
+	const sizes = sources.flatMap((s, i) => {
+		const size = looked[i];
+		return size === null || size === undefined ? [] : [{ url: s.url, size }];
+	});
+	if (sizes.length > 0) {
+		await mutateAsServer(api.skins.setSourceSizes, { id: skin._id, sizes }).catch((e) =>
+			console.error("[skins] failed to save the sizes", e)
+		);
 	}
 
 	// Drive files download in place; any other host may be a web page, so it opens in a new tab.
-	const direct = directDownloadUrl(skin.download_url);
-	return {
-		skin: { ...skin, download_size, download_url: direct ?? skin.download_url },
-		downloadInPlace: direct !== null
-	};
+	const shown = sources.map((s, i) => {
+		const direct = directDownloadUrl(s.url);
+		return {
+			url: direct ?? s.url,
+			size: s.size ?? looked[i] ?? undefined,
+			name: sourceName(s.url),
+			inPlace: direct !== null
+		};
+	});
+	return { skin: { ...skin, sources: shown } };
 }

@@ -10,6 +10,7 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
+	import SourcesField from "./sources-field.svelte";
 	import { getSkinsList } from "../../context";
 	import EmptyState from "../../components/empty-state.svelte";
 	import TagChip from "../../components/tag-chip.svelte";
@@ -48,9 +49,6 @@
 	const assigned = $derived(
 		draft.player_ids.flatMap((id) => players.find((p) => p._id === id) ?? [])
 	);
-
-	// A pending .osk replaces the link on save, so the current one doesn't need to be valid.
-	const urlValid = $derived(draft.osk !== null || URL.canParse(draft.skin.download_url.trim()));
 
 	async function fillFromOsk(file: File) {
 		try {
@@ -124,16 +122,7 @@
 
 		<div class="full flex flex-col gap-2">
 			<label for="skin-url" class="text-label">{t("dashboard.skins.download")}</label>
-			<Input
-				id="skin-url"
-				type="url"
-				class={field}
-				aria-invalid={!urlValid}
-				bind:value={draft.skin.download_url}
-			/>
-			{#if !urlValid}
-				<p class="text-caption text-error">{t("dashboard.skins.invalid_url")}</p>
-			{/if}
+			<SourcesField id="skin-url" bind:sources={draft.skin.sources} />
 			<OskDropzone
 				bind:file={draft.osk}
 				bind:optimize={editor.optimizeOsk}

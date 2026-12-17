@@ -2,12 +2,14 @@ import { english, type Translate } from "$lib/i18n/english";
 import type { Id } from "$convex/_generated/dataModel";
 import type { SkinWithPlayers } from "$lib/types";
 import type { ImageItem } from "../../skin-images";
+import { sourcesOf } from "$convex/lib/sources";
 
 export type SkinDraft = {
-	skin: { name: string; author: string; download_url: string; tags: string[] };
+	/** `sources` are the download links in order, main one first; blank rows are dropped on save. */
+	skin: { name: string; author: string; sources: string[]; tags: string[] };
 	images: ImageItem[];
 	player_ids: Id<"players">[];
-	/** A dropped .osk, uploaded to Google Drive on save; its link replaces `download_url`. */
+	/** A dropped .osk, uploaded to Google Drive on save; its link becomes the first source. */
 	osk: File | null;
 };
 
@@ -16,7 +18,7 @@ export function snapshotFromSkin(s: SkinWithPlayers): SkinDraft {
 		skin: {
 			name: s.name,
 			author: s.author ?? "",
-			download_url: s.download_url,
+			sources: sourcesOf(s).map((source) => source.url),
 			tags: s.tags ?? []
 		},
 		images: s.preview_images.map((url, i) => {
@@ -29,6 +31,9 @@ export function snapshotFromSkin(s: SkinWithPlayers): SkinDraft {
 }
 
 const json = (v: unknown) => JSON.stringify(v);
+
+const filledLinks = (draft: SkinDraft) =>
+	draft.skin.sources.map((url) => url.trim()).filter((url) => url !== "");
 
 /**
  * Whether the draft differs from the loaded skin. Files can't be JSON-compared, so images are
@@ -47,8 +52,9 @@ export function draftChanged(draft: SkinDraft, base: SkinDraft): boolean {
 
 export function draftError(draft: SkinDraft, t: Translate = english): string | null {
 	if (draft.skin.name.trim() === "") return t("dashboard.skins.needs_name");
+	const links = filledLinks(draft);
 	// A pending .osk brings its own link.
-	if (!draft.osk && !URL.canParse(draft.skin.download_url.trim())) {
+	if (links.some((url) => !URL.canParse(url)) || (!draft.osk && links.length === 0)) {
 		return t("dashboard.skins.needs_link");
 	}
 	return null;
@@ -64,7 +70,7 @@ export function skinBody(draft: SkinDraft, preview_images: string[]) {
 	return {
 		name: draft.skin.name.trim(),
 		author: draft.skin.author.trim(),
-		download_url: draft.skin.download_url.trim(),
+		sources: filledLinks(draft).map((url) => ({ url })),
 		tags: draft.skin.tags,
 		preview_images,
 		preview_hashes: preview_images.map((url) => hashes.get(url) ?? ""),

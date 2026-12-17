@@ -1,6 +1,5 @@
 import { v } from "convex/values";
 import { internalMutation, query, type QueryCtx } from "./_generated/server";
-import { directDriveLink } from "./lib/links";
 import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
 import { setSkinPlayers } from "./lib/relations";
 import { skinFields } from "./validators";
@@ -9,7 +8,8 @@ import { authorParts } from "./lib/authors";
 import { isLive, isPublic, live } from "./lib/live";
 import { addDownloads, downloadsOf } from "./lib/counters";
 import { alignHashes } from "./lib/previews";
-import { insertSkin } from "./lib/insertSkin";
+import { checkSourceCount, insertSkin } from "./lib/insertSkin";
+import { mergeSources, sourcesOf } from "./lib/sources";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "errors.skin.not_found");
@@ -30,7 +30,8 @@ export const list = query({
 /** Every skin's download link, deleted skins included: a file one of them links must stay. */
 export const downloadLinks = serverQuery({
 	args: {},
-	handler: async (ctx) => (await ctx.db.query("skins").collect()).map((s) => s.download_url)
+	handler: async (ctx) =>
+		(await ctx.db.query("skins").collect()).flatMap((s) => sourcesOf(s).map((d) => d.url))
 });
 
 /** Every live skin with its players; `keep` picks which players count. */
@@ -127,7 +128,7 @@ export const upsert = staffMutation("content.edit")({
 	},
 	handler: async (ctx, { id, player_ids, ...rest }) => {
 		const now = Date.now();
-		const fields = { ...rest, download_url: directDriveLink(rest.download_url) };
+		const fields = { ...rest };
 		let skinId: Id<"skins">;
 
 		if (id === undefined) {
@@ -137,9 +138,16 @@ export const upsert = staffMutation("content.edit")({
 			skinId = current._id;
 			// Hashes the editor sent first, then the stored ones for images that stayed.
 			fields.preview_hashes = alignHashes(fields.preview_images, rest, current);
+			checkSourceCount(rest.sources);
 			// A new link is a new file: its size is looked up again on the next visit.
-			const size = current.download_url === fields.download_url ? {} : { download_size: undefined };
-			await ctx.db.patch(skinId, { ...fields, ...size, updated_at: now });
+			const sources = mergeSources(rest.sources, sourcesOf(current));
+			await ctx.db.patch(skinId, {
+				...fields,
+				sources,
+				download_url: undefined,
+				download_size: undefined,
+				updated_at: now
+			});
 		}
 
 		if (player_ids) {
@@ -151,13 +159,18 @@ export const upsert = staffMutation("content.edit")({
 	}
 });
 
-/** Saves the size the skin page looked up, unless the link changed in the meantime. */
-export const setDownloadSize = serverMutation({
-	args: { id: v.id("skins"), download_url: v.string(), size: v.number() },
-	handler: async (ctx, { id, download_url, size }) => {
+/** Saves the sizes the skin page looked up, for the links the skin still has. */
+export const setSourceSizes = serverMutation({
+	args: { id: v.id("skins"), sizes: v.array(v.object({ url: v.string(), size: v.number() })) },
+	handler: async (ctx, { id, sizes }) => {
 		const skin = await ctx.db.get(id);
-		if (isLive(skin) && skin.download_url === download_url)
-			await ctx.db.patch(id, { download_size: size });
+		if (!isLive(skin)) return;
+		const found = new Map(sizes.map((s) => [s.url, s.size]));
+		const sources = sourcesOf(skin).map((s) => {
+			const size = found.get(s.url);
+			return size === undefined ? s : { ...s, size };
+		});
+		await ctx.db.patch(id, { sources, download_url: undefined, download_size: undefined });
 	}
 });
 

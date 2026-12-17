@@ -14,7 +14,7 @@ const skin = {
 	_id: "s1",
 	_creationTime: 0,
 	name: "Skin",
-	download_url: "",
+	sources: [{ url: "" }],
 	download_count: 0,
 	preview_images: [
 		"data:image/gif;base64,R0lGODlhAQABAAAAACw=",
@@ -42,7 +42,7 @@ const withImages = (over: Partial<Doc<"skins">> = {}) =>
 		_id: "s1",
 		_creationTime: 0,
 		name: "Skin one",
-		download_url: "",
+		sources: [{ url: "" }],
 		preview_images: ["https://4z8saciasg.ufs.sh/f/a", "https://4z8saciasg.ufs.sh/f/b"],
 		...over
 	}) as Doc<"skins">;

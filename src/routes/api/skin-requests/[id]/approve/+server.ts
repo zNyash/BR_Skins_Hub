@@ -23,8 +23,10 @@ export const POST: RequestHandler = async (event) => {
 	const body = await parseBody(event.request, ApproveBody);
 
 	try {
+		const { download_url, ...fields } = body;
 		const { skin_id, unused_images } = await mutateAsServer(api.skinRequests.approve, {
-			...body,
+			...fields,
+			sources: [{ url: download_url }],
 			id: event.params.id,
 			actor_osu_id: staff.osu_id
 		});

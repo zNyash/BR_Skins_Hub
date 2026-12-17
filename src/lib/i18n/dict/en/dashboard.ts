@@ -231,7 +231,7 @@ export default {
 		note: "Drop zone in the New skin dialog."
 	},
 	"dashboard.osk.replace": {
-		text: "Drop a .osk to replace the file, or click to choose it",
+		text: "Drop a .osk to add it as the main link, or click to choose it",
 		note: "Drop zone in the skin editor, for a skin that already has a download."
 	},
 	"dashboard.osk.not_osk": {
@@ -916,8 +916,24 @@ export default {
 		text: "Enter a valid URL.",
 		note: "Under the download link when it isn't a link."
 	},
+	"dashboard.skins.add_source": {
+		text: "Add link",
+		note: "Skin editor: adds another download link (a mirror) under the existing ones."
+	},
+	"dashboard.skins.main_source": {
+		text: "Main",
+		note: "Skin editor: tag on the first download link, the one the Download button uses."
+	},
+	"dashboard.skins.source_label": {
+		text: "Download link {n}",
+		note: "Screen-reader label of each download link field in the skin editor; {n} is its position."
+	},
+	"dashboard.skins.remove_source": {
+		text: "Remove download link {n}",
+		note: "Screen-reader label of the x next to a download link in the skin editor."
+	},
 	"dashboard.skins.replace_note": {
-		text: "Uploaded to Google Drive on save; the link above is replaced.",
+		text: "Uploaded to Google Drive on save, as the main link.",
 		note: "Skin editor, after dropping a new .osk."
 	},
 	"dashboard.skins.used_by": {

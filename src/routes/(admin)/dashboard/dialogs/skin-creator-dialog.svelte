@@ -59,7 +59,7 @@
 				body: {
 					name: form.name.trim(),
 					author: form.author.trim() || undefined,
-					download_url,
+					sources: [{ url: download_url }],
 					preview_images: []
 				}
 			});

@@ -181,6 +181,14 @@ export default {
 		text: "Download .osk",
 		note: "Main button on a skin page (and in its image viewer) that downloads the skin file."
 	},
+	"public.skin.more_sources": {
+		text: "Other download sources",
+		note: "Screen-reader label of the arrow next to Download on a skin page, when the skin has several download links."
+	},
+	"public.skin.main_source": {
+		text: "Main",
+		note: "Small tag on the first entry of the download sources menu: the link the Download button uses."
+	},
 	"public.skin.by_prefix": {
 		text: "by",
 		note: "Before the skin author's name on the skin page, e.g. 'by cosuichi'. The name may be a link."

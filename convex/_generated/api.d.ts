@@ -35,6 +35,7 @@ import type * as lib_roles from "../lib/roles.js";
 import type * as lib_setup from "../lib/setup.js";
 import type * as lib_setupLinks from "../lib/setupLinks.js";
 import type * as lib_skinRequests from "../lib/skinRequests.js";
+import type * as lib_sources from "../lib/sources.js";
 import type * as lib_translations from "../lib/translations.js";
 import type * as lib_translator from "../lib/translator.js";
 import type * as lib_usernames from "../lib/usernames.js";
@@ -85,6 +86,7 @@ declare const fullApi: ApiFromModules<{
   "lib/setup": typeof lib_setup;
   "lib/setupLinks": typeof lib_setupLinks;
   "lib/skinRequests": typeof lib_skinRequests;
+  "lib/sources": typeof lib_sources;
   "lib/translations": typeof lib_translations;
   "lib/translator": typeof lib_translator;
   "lib/usernames": typeof lib_usernames;

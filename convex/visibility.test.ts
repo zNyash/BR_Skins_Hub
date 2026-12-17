@@ -17,7 +17,7 @@ async function setup() {
 	const ids = await t.run(async (ctx) => {
 		const skin = await ctx.db.insert("skins", {
 			name: "skin",
-			download_url: "https://example.com/s.osk",
+			sources: [{ url: "https://example.com/s.osk" }],
 			preview_images: []
 		});
 		const withSkin = await ctx.db.insert("players", { name: "with-skin", osu_id: 1 });

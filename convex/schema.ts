@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { accountProblemValidator, loginOutcomeValidator } from "./lib/autoProfile";
 import { modValidator } from "./lib/playerSkins";
+import { sourceValidator } from "./lib/sources";
 import {
 	deviceFields,
 	deviceType,
@@ -61,7 +62,10 @@ export default defineSchema({
 	skins: defineTable({
 		name: v.string(),
 		author: v.optional(v.string()),
-		download_url: v.string(),
+		/** Where the .osk downloads from, main one first. Optional until migrations:skinSources runs. */
+		sources: v.optional(v.array(sourceValidator)),
+		/** Legacy: the single link before `sources`. Moved into it by migrations:skinSources. */
+		download_url: v.optional(v.string()),
 		/** Legacy: downloads now count in skinDownloads. Left until migrations:moveCounters runs. */
 		download_count: v.optional(v.number()),
 		preview_images: v.array(v.string()),
@@ -69,8 +73,7 @@ export default defineSchema({
 		 * card shows before the image loads. Kept in line with preview_images by alignHashes. */
 		preview_hashes: v.optional(v.array(v.string())),
 		tags: v.optional(v.array(v.string())),
-		/** The .osk's size in bytes, looked up on Drive the first time the skin's page is opened, and
-		 * cleared when the download link changes. Missing for links that aren't on Drive. */
+		/** Legacy: the size of `download_url`; sizes now sit on each source. */
 		download_size: v.optional(v.number()),
 		/** Last content change. Not bumped by downloads or player assignments. */
 		updated_at: v.optional(v.number()),

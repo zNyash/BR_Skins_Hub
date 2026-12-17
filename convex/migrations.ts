@@ -3,6 +3,7 @@ import { internalMutation } from "./_generated/server";
 import { directDriveLink } from "./lib/links";
 import { addDownloads, addViews } from "./lib/counters";
 import { setDescription } from "./lib/descriptions";
+import { sourcesOf } from "./lib/sources";
 
 /**
  * One-off: rewrites Google Drive share links (`/file/d/<id>/view`) as direct downloads. Run with
@@ -14,6 +15,7 @@ export const directDriveLinks = internalMutation({
 	handler: async (ctx, { dry }) => {
 		const changes = [];
 		for (const skin of await ctx.db.query("skins").collect()) {
+			if (skin.download_url === undefined) continue;
 			const next = directDriveLink(skin.download_url);
 			if (next === skin.download_url) continue;
 			changes.push({ name: skin.name, from: skin.download_url, to: next });
@@ -67,5 +69,28 @@ export const moveDescriptions = internalMutation({
 			if (!dry) await setDescription(ctx, player, player.description);
 		}
 		return { dry, players };
+	}
+});
+
+/**
+ * One-off: moves each skin's single `download_url` (and its size) into `sources`. Deleted skins
+ * too. `bunx convex run migrations:skinSources '{"dry": true}'` lists them first; `updated_at` stays.
+ */
+export const skinSources = internalMutation({
+	args: { dry: v.boolean() },
+	handler: async (ctx, { dry }) => {
+		const names = [];
+		for (const skin of await ctx.db.query("skins").collect()) {
+			if (skin.sources && skin.download_url === undefined && skin.download_size === undefined)
+				continue;
+			names.push(skin.name);
+			if (!dry)
+				await ctx.db.patch(skin._id, {
+					sources: sourcesOf(skin),
+					download_url: undefined,
+					download_size: undefined
+				});
+		}
+		return { dry, changed: names.length, names };
 	}
 });

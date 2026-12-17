@@ -1,3 +1,4 @@
+import { sourceInput } from "./lib/sources";
 import { v } from "convex/values";
 import { SIZES, STAGES } from "./lib/roadmap";
 
@@ -48,7 +49,7 @@ export const playerFields = {
 export const skinFields = {
 	name: v.string(),
 	author: v.optional(v.string()),
-	download_url: v.string(),
+	sources: v.array(sourceInput),
 	preview_images: v.array(v.string()),
 	preview_hashes: v.optional(v.array(v.string())),
 	tags: v.optional(v.array(v.string()))

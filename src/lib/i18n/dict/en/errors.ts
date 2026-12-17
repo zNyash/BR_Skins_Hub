@@ -100,6 +100,10 @@ export default {
 		text: "Your links were changed somewhere else. Reload the page to see them, then edit again.",
 		note: "Error toast when a player saves their links but they were changed in another tab or by staff meanwhile."
 	},
+	"errors.skin.bad_sources": {
+		text: "A skin needs 1 to 10 download links",
+		note: "Error toast when a skin is saved with no download link or more than 10."
+	},
 	"errors.skin.not_found": {
 		text: "Skin not found",
 		note: "Error toast when the skin being changed no longer exists."
