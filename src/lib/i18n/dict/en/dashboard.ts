@@ -58,6 +58,18 @@ export default {
 		text: "Deleted",
 		note: "Dashboard section: deleted players, skins and devices, which the Owner can restore. Also named in the 'this player was deleted' error."
 	},
+	"dashboard.group.content": {
+		text: "Content",
+		note: "Dashboard sidebar group holding Players, Skins and Devices."
+	},
+	"dashboard.group.project": {
+		text: "Project",
+		note: "Dashboard sidebar group holding Roadmap, Translations and Theme: work on the site itself."
+	},
+	"dashboard.group.manage": {
+		text: "Manage",
+		note: "Dashboard sidebar group holding Team and Deleted: the Owner's management pages. A verb, as in 'manage the team'."
+	},
 	"dashboard.no_access.title": {
 		text: "You don't have access",
 		note: "Shown when someone opens a dashboard section their role can't use."

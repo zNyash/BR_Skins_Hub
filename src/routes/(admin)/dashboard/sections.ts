@@ -49,7 +49,7 @@ export const SECTIONS: readonly Section[] = [
 		id: "requests",
 		path: "/dashboard/requests",
 		label: "dashboard.section.requests",
-		icon: "inbox",
+		icon: "brush",
 		permission: "requests.handle"
 	},
 	{
@@ -105,4 +105,72 @@ export function visibleSections(role: Role | null | undefined, translator = fals
 export function sectionAt(pathname: string): Section | undefined {
 	if (pathname === "/dashboard" || pathname === "/dashboard/") return SECTIONS[0];
 	return SECTIONS.slice(1).find((s) => pathname === s.path || pathname.startsWith(s.path + "/"));
+}
+
+export type GroupId = "content" | "project" | "manage";
+
+export type Group = {
+	id: GroupId;
+	/** A dictionary key. */
+	label: TKey;
+	icon: string;
+	sections: SectionId[];
+};
+
+/** The folding groups in nav order. Home and Requests stay outside them. */
+export const GROUPS: readonly Group[] = [
+	{
+		id: "content",
+		label: "dashboard.group.content",
+		icon: "layers",
+		sections: ["players", "skins", "devices"]
+	},
+	{
+		id: "project",
+		label: "dashboard.group.project",
+		icon: "kanban",
+		sections: ["roadmap", "translations", "theme"]
+	},
+	{ id: "manage", label: "dashboard.group.manage", icon: "shield", sections: ["team", "deleted"] }
+];
+
+export type NavEntry =
+	{ kind: "link"; section: Section } | { kind: "group"; group: Group; sections: Section[] };
+
+/** What the nav shows this person: plain links first, then the groups; a group left with one page is a plain link. */
+export function navTree(role: Role | null | undefined, translator = false): NavEntry[] {
+	const visible = visibleSections(role, translator);
+	const grouped = new Set(GROUPS.flatMap((g) => g.sections));
+	const entries: NavEntry[] = visible
+		.filter((s) => !grouped.has(s.id))
+		.map((section) => ({ kind: "link", section }));
+	for (const group of GROUPS) {
+		const sections = visible.filter((s) => group.sections.includes(s.id));
+		if (sections.length === 1) entries.push({ kind: "link", section: sections[0] });
+		else if (sections.length > 1) entries.push({ kind: "group", group, sections });
+	}
+	return entries;
+}
+
+/** The group holding the page at `pathname`, if any. */
+export function groupOf(pathname: string): GroupId | null {
+	const section = sectionAt(pathname);
+	return GROUPS.find((g) => section && g.sections.includes(section.id))?.id ?? null;
+}
+
+const PHONE_TABS: SectionId[] = ["players", "skins", "requests"];
+
+/**
+ * The phone bar's section tabs, before "You". Home sits in the middle when the bar (You
+ * included) has an odd number of tabs, first otherwise. With none of the usual tabs, every
+ * visible section (a Translator's Translations).
+ */
+export function phoneTabs(role: Role | null | undefined, translator = false): Section[] {
+	const visible = visibleSections(role, translator);
+	const home = visible.find((s) => s.id === "home");
+	const others = visible.filter((s) => PHONE_TABS.includes(s.id));
+	if (!home) return others.length > 0 ? others : visible;
+	const total = others.length + 2;
+	const at = total % 2 === 1 ? Math.floor(total / 2) : 0;
+	return [...others.slice(0, at), home, ...others.slice(at)];
 }

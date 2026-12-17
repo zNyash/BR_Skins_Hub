@@ -18,6 +18,9 @@ export default {
 	"dashboard.section.theme": "Tema",
 	"dashboard.section.team": "Equipe",
 	"dashboard.section.deleted": "Excluídos",
+	"dashboard.group.content": "Conteúdo",
+	"dashboard.group.project": "Projeto",
+	"dashboard.group.manage": "Gerenciar",
 	"dashboard.no_access.title": "Você não tem acesso",
 	"dashboard.no_access.text":
 		"Seu cargo não pode usar essa parte do painel. Peça pro Dono se precisar.",
