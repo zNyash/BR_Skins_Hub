@@ -1485,6 +1485,10 @@ export default {
 		text: "Nothing deleted",
 		note: "The Deleted page when nothing was deleted."
 	},
+	"dashboard.deleted.by_player": {
+		text: "Deleted by the player · {ago} · gone for good on {date}",
+		note: "Under a page its player deleted: when, and the day the daily cleanup deletes it for good."
+	},
 	"dashboard.deleted.by": {
 		text: "Deleted by {name} · {ago}",
 		note: "Under a deleted item: who deleted it and when ('3 days ago')."

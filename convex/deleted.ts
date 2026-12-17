@@ -2,7 +2,8 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
-import { fail, staffMutation, staffQuery } from "./lib/functions";
+import { DAY_MS, SELF_DELETE_PURGE_DAYS } from "./lib/autoProfile";
+import { fail, serverMutation, staffMutation, staffQuery } from "./lib/functions";
 import { deleteRelations } from "./lib/relations";
 import { clearDeviceLinks } from "./lib/setupLinks";
 import { deleteCounter } from "./lib/counters";
@@ -25,7 +26,8 @@ export const list = staffQuery("deleted.manage")({
 					_id: d._id as string,
 					name: d.name,
 					deleted_at: d.deleted_at!,
-					deleted_by: d.deleted_by ?? null
+					deleted_by: d.deleted_by ?? null,
+					deleted_self: "deleted_self" in d && d.deleted_self === true
 				}))
 				.sort((a, b) => b.deleted_at - a.deleted_at);
 		return {
@@ -59,6 +61,39 @@ export const restore = staffMutation("deleted.manage")({
 	}
 });
 
+/** Deletes a player for good with their skin links, counter, requests and messages. Returns the
+ * request screenshots for the caller to trash on UploadThing. */
+async function purgePlayer(ctx: MutationCtx, player: Doc<"players">) {
+	await deleteRelations(ctx.db, { player: player._id });
+	await deleteCounter(ctx, { player: player._id });
+	const requests = await ctx.db
+		.query("skinRequests")
+		.withIndex("by_player", (q) => q.eq("player_id", player._id))
+		.collect();
+	const inbox = await ctx.db
+		.query("inbox")
+		.withIndex("by_recipient", (q) => q.eq("osu_id", player.osu_id))
+		.collect();
+	for (const row of [...requests, ...inbox]) await ctx.db.delete(row._id);
+	await ctx.db.delete(player._id);
+	return { images: requests.flatMap((r) => imageUrls(r.images)) };
+}
+
+/** Daily, from the Vercel cron: pages their players deleted, once the 60 days are up. Pages staff
+ * deleted wait for the Owner. */
+export const purgeExpiredSelfDeleted = serverMutation({
+	args: {},
+	handler: async (ctx) => {
+		const cutoff = Date.now() - SELF_DELETE_PURGE_DAYS * DAY_MS;
+		const expired = (await ctx.db.query("players").collect()).filter(
+			(p) => p.deleted_self === true && p.deleted_at !== undefined && p.deleted_at < cutoff
+		);
+		const images: string[] = [];
+		for (const player of expired) images.push(...(await purgePlayer(ctx, player)).images);
+		return { images, count: expired.length };
+	}
+});
+
 /** The old hard delete. Returns the files the API route trashes (skins: .osk and images). */
 export const purge = staffMutation("deleted.manage")({
 	args: { table, id: v.string() },
@@ -72,19 +107,8 @@ export const purge = staffMutation("deleted.manage")({
 			return { images: skin.preview_images, download_url: skin.download_url };
 		}
 		if (t === "players") {
-			await deleteRelations(ctx.db, { player: doc._id as Id<"players"> });
-			await deleteCounter(ctx, { player: doc._id as Id<"players"> });
-			const requests = await ctx.db
-				.query("skinRequests")
-				.withIndex("by_player", (q) => q.eq("player_id", doc._id as Id<"players">))
-				.collect();
-			const inbox = await ctx.db
-				.query("inbox")
-				.withIndex("by_recipient", (q) => q.eq("osu_id", (doc as Doc<"players">).osu_id))
-				.collect();
-			for (const row of [...requests, ...inbox]) await ctx.db.delete(row._id);
-			await ctx.db.delete(doc._id);
-			return { images: requests.flatMap((r) => imageUrls(r.images)), download_url: null };
+			const { images } = await purgePlayer(ctx, doc as Doc<"players">);
+			return { images, download_url: null };
 		}
 		await clearDeviceLinks(ctx.db, doc._id as Id<"devices">);
 		await ctx.db.delete(doc._id);

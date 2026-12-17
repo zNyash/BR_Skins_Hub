@@ -444,6 +444,7 @@ export default {
 	"dashboard.deleted.intro":
 		"Só você vê esses itens. Pra quem excluiu, eles somem. Restaurar traz tudo de volta como era.",
 	"dashboard.deleted.empty": "Nada excluído",
+	"dashboard.deleted.by_player": "O jogador excluiu · {ago} · some de vez em {date}",
 	"dashboard.deleted.by": "{name} excluiu · {ago}",
 	"dashboard.deleted.someone": "alguém",
 	"dashboard.deleted.restore": "Restaurar",
