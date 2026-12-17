@@ -11,6 +11,7 @@ import { applySetupPatch, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
 import { ownPlayer } from "./lib/ownPlayer";
+import type { DeviceColor } from "./lib/devices";
 import { playerFields, playerLink, profileTab, setupPatchFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
 
@@ -135,7 +136,14 @@ export const get = query({
 		const devices: Partial<
 			Record<
 				LinkableCard,
-				{ _id: Id<"devices">; name: string; image_url?: string; full_w?: number; full_h?: number }
+				{
+					_id: Id<"devices">;
+					name: string;
+					image_url?: string;
+					full_w?: number;
+					full_h?: number;
+					colors?: DeviceColor[];
+				}
 			>
 		> = {};
 		for (const card of LINKABLE_CARDS) {
@@ -143,8 +151,8 @@ export const get = query({
 			const device = id ? await ctx.db.get(id) : null;
 			// A deleted device shows as unlinked: the typed model is still in the setup.
 			if (isLive(device)) {
-				const { _id, name, image_url, full_w, full_h } = device;
-				devices[card] = { _id, name, image_url, full_w, full_h };
+				const { _id, name, image_url, full_w, full_h, colors } = device;
+				devices[card] = { _id, name, image_url, full_w, full_h, colors };
 			}
 		}
 		return { ...player, skins, devices };

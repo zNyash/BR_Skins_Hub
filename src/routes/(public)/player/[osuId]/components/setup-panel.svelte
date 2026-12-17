@@ -3,6 +3,7 @@
 		CARD_IDS,
 		CARD_INFO,
 		CLIENT_LABELS,
+		deviceImage,
 		displaySetup,
 		STORAGE_LABELS,
 		presentCards,
@@ -78,10 +79,14 @@
 		id === "keyboard" || id === "tablet" || id === "mouse" || id === "monitor"
 			? setup[id]?.model || undefined
 			: undefined;
+	const colorOf = (id: CardId) =>
+		id === "keyboard" || id === "mouse" ? setup[id]?.color || undefined : undefined;
 	const imageOf = (id: CardId) =>
-		id === "keyboard" || id === "tablet" || id === "mouse" || id === "monitor"
-			? player.devices[id]?.image_url
-			: undefined;
+		id === "keyboard" || id === "mouse"
+			? deviceImage(player.devices[id], colorOf(id))
+			: id === "tablet" || id === "monitor"
+				? player.devices[id]?.image_url
+				: undefined;
 	const pair = (a?: number, b?: number) =>
 		a !== undefined && b !== undefined ? `${a} × ${b}` : undefined;
 	const PC_ROWS = [
@@ -161,10 +166,12 @@
 				{/if}
 			{/snippet}
 			{@const deviceName = modelOf(id)}
-			<!-- The device's name is the title; the kind of device follows it in small text. -->
+			{@const color = colorOf(id)}
+			<!-- The device's name is the title; the kind of device (and its color) follows it in
+			     small text. -->
 			<SetupCard
 				title={deviceName ?? tr(info.title)}
-				caption={deviceName ? tr(info.title) : undefined}
+				caption={deviceName ? [tr(info.title), color].filter(Boolean).join(" · ") : color}
 				image={imageOf(id)}
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}

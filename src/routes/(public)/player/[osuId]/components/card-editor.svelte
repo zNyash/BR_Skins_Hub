@@ -9,7 +9,9 @@
 		CLIENT_LABELS,
 		FRAME_LIMITERS,
 		STORAGE_LABELS,
+		findColor,
 		limiterForClient,
+		picksColor,
 		type Client
 	} from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
@@ -212,6 +214,44 @@
 		{#each fields as f (f.key)}
 			{#if f.key === "model" && isLinkable(id)}
 				{@render deviceField(id)}
+			{:else if f.key === "color" && picksColor(card.draft.linked)}
+				{@const linked = card.draft.linked}
+				{@const picked = findColor(linked, draft.color)}
+				<div class="flex min-w-0 flex-col gap-2">
+					<span class="text-label" id="ce-{id}-color-label">{t("profile.field.color")}</span>
+					<!-- A stored color the device doesn't list shows as unpicked (it's ignored). -->
+					<Select.Root
+						type="single"
+						bind:value={() => picked?.name ?? "", (v) => (draft.color = v || null)}
+					>
+						<Select.Trigger
+							class="bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3"
+							aria-labelledby="ce-{id}-color-label"
+						>
+							{picked?.name ?? "–"}
+						</Select.Trigger>
+						<Select.Content>
+							<Select.Item value="">–</Select.Item>
+							{#each linked?.colors ?? [] as color (color.name)}
+								<Select.Item value={color.name}>
+									<span
+										class="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-layer-4"
+										aria-hidden="true"
+									>
+										{#if color.image_url ?? linked?.image_url}
+											<img
+												src={color.image_url ?? linked?.image_url}
+												alt=""
+												class="size-full object-contain"
+											/>
+										{/if}
+									</span>
+									{color.name}
+								</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				</div>
 			{:else if f.key === "frame_limiter" && draft.client}
 				<div class="flex min-w-0 flex-col gap-2">
 					<span class="text-label" id="ce-limiter-label">{t("public.setup.frame_limiter")}</span>

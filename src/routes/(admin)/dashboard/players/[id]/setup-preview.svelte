@@ -4,6 +4,7 @@
 	import {
 		CLIENT_LABELS,
 		STORAGE_LABELS,
+		deviceImage,
 		displaySetup,
 		presentCards,
 		diagramRatio,
@@ -55,6 +56,8 @@
 
 	const setup = $derived(displaySetup(stored, devices));
 	const layout = $derived(setupLayout(presentCards(setup)));
+
+	const withColor = (name: string, color?: string) => (color ? `${name} · ${color}` : name);
 
 	const show = (value: string | number | undefined) =>
 		value === undefined || value === "" ? "–" : String(value);
@@ -139,9 +142,9 @@
 								class="relative flex min-h-30 flex-1 items-center justify-center overflow-hidden rounded-md bg-layer-3 text-text-muted @2xl:min-h-0"
 								aria-hidden="true"
 							>
-								{#if devices.keyboard?.image_url}
+								{#if deviceImage(devices.keyboard, k.color)}
 									<img
-										src={devices.keyboard.image_url}
+										src={deviceImage(devices.keyboard, k.color)}
 										alt=""
 										class="absolute inset-0 size-full object-contain"
 									/>
@@ -149,7 +152,10 @@
 									<Icon name={CARD_INFO.keyboard.icon} class="size-8" />
 								{/if}
 							</span>
-							<FadeText text={k.model || t("dashboard.unknown")} class="text-section-title trim" />
+							<FadeText
+								text={withColor(k.model || t("dashboard.unknown"), k.color)}
+								class="text-section-title trim"
+							/>
 						</div>
 						<div
 							class={cn(
@@ -205,7 +211,11 @@
 					{/if}
 				{:else if id === "mouse" && setup.mouse}
 					{@const m = setup.mouse}
-					{@render model(id, m.model, devices.mouse?.image_url)}
+					{@render model(
+						id,
+						withColor(m.model || t("dashboard.unknown"), m.color),
+						deviceImage(devices.mouse, m.color)
+					)}
 					<div class="grid grid-cols-2 gap-3">
 						{@render tile("public.setup.dpi", m.dpi)}
 						{@render tile("public.setup.polling_rate", m.polling_hz, "Hz")}

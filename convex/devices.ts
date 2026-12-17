@@ -40,7 +40,14 @@ export const listByType = query({
 			.withIndex("by_type", (q) => q.eq("type", type))
 			.collect();
 		return live(devices)
-			.map(({ _id, name, image_url, full_w, full_h }) => ({ _id, name, image_url, full_w, full_h }))
+			.map(({ _id, name, image_url, full_w, full_h, colors }) => ({
+				_id,
+				name,
+				image_url,
+				full_w,
+				full_h,
+				colors
+			}))
 			.sort((a, b) => a.name.localeCompare(b.name));
 	}
 });

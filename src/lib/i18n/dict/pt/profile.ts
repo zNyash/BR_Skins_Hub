@@ -32,6 +32,7 @@ export default {
 
 	// --- Setup tab: card editors ---
 	"profile.field.model": "Modelo",
+	"profile.field.color": "Cor",
 	"profile.field.area_w": "Largura da área",
 	"profile.field.area_h": "Altura da área",
 	"profile.field.center_x": "Centro X",

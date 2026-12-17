@@ -996,6 +996,48 @@ export default {
 		note: "Error toast when a tablet's height isn't a number above 0."
 	},
 
+	// --- Devices: colors ---
+	"dashboard.devices.colors": {
+		text: "Colors",
+		note: "Device editor: heading of the colors a mouse or keyboard comes in."
+	},
+	"dashboard.devices.colors_hint": {
+		text: "Players pick theirs when there are two or more. A color without a photo uses the main image.",
+		note: "Under the Colors heading."
+	},
+	"dashboard.devices.add_color": {
+		text: "Add color",
+		note: "Button that adds a color row to the device editor."
+	},
+	"dashboard.devices.no_colors": {
+		text: "No colors. Players can still type theirs.",
+		note: "Shown in the Colors section while the device has none."
+	},
+	"dashboard.devices.color_name": {
+		text: "Color name",
+		note: "Label of a color's name field; players see this name in their color select."
+	},
+	"dashboard.devices.color_placeholder": {
+		text: "Black",
+		note: "Placeholder of the color name field: an example color."
+	},
+	"dashboard.devices.color_photo": {
+		text: "Photo",
+		note: "Heading of one color's photo in the device editor."
+	},
+	"dashboard.devices.color_n": {
+		text: "Color {n}",
+		note: "Stands in for an unnamed color in the remove button's label; {n} is its position."
+	},
+	"dashboard.devices.no_color_photo": {
+		text: "No photo. The main image is shown for this color.",
+		note: "Shown in a color row while the color has no photo of its own."
+	},
+	"dashboard.devices.remove_color": {
+		text: "Remove {name}",
+		note: "Screen-reader label of the trash button on a color row; {name} is the color."
+	},
+
 	// --- Devices: image ---
 	"dashboard.devices.image": {
 		text: "Image",

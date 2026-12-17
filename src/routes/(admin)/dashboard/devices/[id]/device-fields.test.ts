@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { Id } from "$convex/_generated/dataModel";
 import type { Device } from "$lib/types";
-import { deviceBody, draftChanged, draftError, snapshotFromDevice } from "./device-fields";
+import {
+	deviceBody,
+	draftChanged,
+	draftError,
+	newColor,
+	snapshotFromDevice
+} from "./device-fields";
 
 const device = (extra: Partial<Device> = {}): Device => ({
 	_id: "d1" as Id<"devices">,
@@ -18,7 +24,8 @@ describe("snapshotFromDevice", () => {
 			type: "tablet",
 			full_w: "",
 			full_h: "",
-			image: null
+			image: null,
+			colors: []
 		});
 	});
 
@@ -86,5 +93,51 @@ describe("deviceBody", () => {
 		expect(
 			deviceBody({ ...draft, name: " T ", full_w: "152", full_h: "" }, "https://x/a.png")
 		).toEqual({ name: "T", type: "tablet", full_w: 152, image_url: "https://x/a.png" });
+	});
+});
+
+describe("colors", () => {
+	const mouse = device({
+		name: "G Pro",
+		type: "mouse",
+		colors: [{ name: "Black", image_url: "https://x/b.png" }, { name: "White" }]
+	});
+	const color = (name: string) => ({ ...newColor(), name });
+
+	it("loads each color with its photo", () => {
+		const d = snapshotFromDevice(mouse);
+		expect(d.colors.map((c) => [c.name, c.image?.id ?? null])).toEqual([
+			["Black", "https://x/b.png"],
+			["White", null]
+		]);
+	});
+
+	it("notices a renamed, added or removed color, but not new row keys", () => {
+		const base = snapshotFromDevice(mouse);
+		expect(draftChanged(snapshotFromDevice(mouse), base)).toBe(false);
+		expect(draftChanged({ ...base, colors: [base.colors[0], color("Red")] }, base)).toBe(true);
+		expect(draftChanged({ ...base, colors: [base.colors[0]] }, base)).toBe(true);
+	});
+
+	it("needs every color named once", () => {
+		const d = snapshotFromDevice(mouse);
+		expect(draftError({ ...d, colors: [color("Black"), color(" ")] })).toBe(
+			"Every color needs a name"
+		);
+		expect(draftError({ ...d, colors: [color("Black"), color(" black")] })).toBe(
+			'There\'s already a color called "black"'
+		);
+		// A tablet's leftover colors are never sent, so they never block a save.
+		expect(draftError({ ...d, type: "tablet", colors: [color("")] })).toBeNull();
+	});
+
+	it("sends the colors with their photo urls, only for mice and keyboards", () => {
+		const d = snapshotFromDevice(mouse);
+		expect(deviceBody(d, undefined, ["https://x/b.png", undefined]).colors).toEqual([
+			{ name: "Black", image_url: "https://x/b.png" },
+			{ name: "White" }
+		]);
+		expect(deviceBody({ ...d, type: "monitor" }, undefined)).not.toHaveProperty("colors");
+		expect(deviceBody({ ...d, colors: [] }, undefined)).not.toHaveProperty("colors");
 	});
 });

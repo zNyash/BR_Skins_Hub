@@ -2,6 +2,7 @@ import * as v from "valibot";
 import { BADGE_IDS, REPORT_REASONS } from "$convex/validators";
 import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
+import { MAX_COLORS, MAX_COLOR_NAME } from "$convex/lib/devices";
 import { isHttpUrl, normalizeLink } from "$lib/links";
 import type { Id } from "$convex/_generated/dataModel";
 import { DESCRIPTION_MAX } from "$lib/limits";
@@ -190,6 +191,7 @@ export const setupPatch = v.strictObject({
 		v.object({
 			model: setupText,
 			...deviceLink,
+			color: setupText,
 			switch: setupText,
 			actuation: mm,
 			rapid_trigger: v.pipe(
@@ -257,6 +259,7 @@ export const setupPatch = v.strictObject({
 		v.object({
 			model: setupText,
 			...deviceLink,
+			color: setupText,
 			dpi: setupNumber(1, 100000, true),
 			polling_hz: setupNumber(1, 10000, true)
 		})
@@ -325,6 +328,16 @@ export const oskSize = v.pipe(
 
 const DEVICE_TYPES = ["tablet", "keyboard", "mouse", "monitor"] as const;
 export const deviceType = v.picklist(DEVICE_TYPES, oneOf(DEVICE_TYPES));
+
+export const deviceColors = v.pipe(
+	v.array(
+		v.object({
+			name: v.pipe(trimmedString, maxChars(MAX_COLOR_NAME)),
+			image_url: v.optional(httpUrl)
+		})
+	),
+	v.maxLength(MAX_COLORS, msg("errors.field.max_items", { max: MAX_COLORS }))
+);
 
 export const positiveMm = v.optional(
 	v.pipe(

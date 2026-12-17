@@ -16,6 +16,10 @@ import {
 	tabletDiagram,
 	visibleChips,
 	diagramRatio,
+	deviceImage,
+	findColor,
+	picksColor,
+	shownColor,
 	type CardId,
 	type LinkedDevice
 } from "./setup";
@@ -270,5 +274,49 @@ describe("limiterForClient", () => {
 	it("keeps any text when no client is picked", () => {
 		expect(limiterForClient(null, "240 fps cap")).toBe("240 fps cap");
 		expect(limiterForClient("stable", undefined)).toBeNull();
+	});
+});
+
+describe("device colors", () => {
+	const id = (s: string) => s as LinkedDevice["_id"];
+	const gpro: LinkedDevice = {
+		_id: id("m1"),
+		name: "G Pro",
+		image_url: "main.png",
+		colors: [{ name: "Black", image_url: "black.png" }, { name: "White" }]
+	};
+	const single: LinkedDevice = { ...gpro, colors: [{ name: "Black", image_url: "black.png" }] };
+
+	it("offers a pick only with two or more colors", () => {
+		expect(picksColor(gpro)).toBe(true);
+		expect(picksColor(single)).toBe(false);
+		expect(picksColor(null)).toBe(false);
+	});
+
+	it("matches names case and spacing aside", () => {
+		expect(findColor(gpro, " black ")?.name).toBe("Black");
+		expect(findColor(gpro, "Red")).toBeNull();
+		expect(findColor(gpro, "")).toBeNull();
+	});
+
+	it("ignores a name the list doesn't have, and keeps a typed one otherwise", () => {
+		expect(shownColor(gpro, "white")).toBe("White");
+		expect(shownColor(gpro, "Pink")).toBeUndefined();
+		expect(shownColor(single, "Pink")).toBe("Pink");
+		expect(shownColor(undefined, "Pink")).toBe("Pink");
+	});
+
+	it("shows the picked color's photo, else the device's own", () => {
+		expect(deviceImage(gpro, "Black")).toBe("black.png");
+		expect(deviceImage(gpro, "White")).toBe("main.png");
+		expect(deviceImage(gpro, "Pink")).toBe("main.png");
+		expect(deviceImage(undefined, "Black")).toBeUndefined();
+	});
+
+	it("displaySetup drops an ignored color and spells a listed one as the catalog does", () => {
+		const setup = { mouse: { model: "gpro", color: "black", device_id: id("m1") } };
+		expect(displaySetup(setup, { mouse: gpro }).mouse?.color).toBe("Black");
+		const ignored = { mouse: { ...setup.mouse, color: "Pink" } };
+		expect(displaySetup(ignored, { mouse: gpro }).mouse).not.toHaveProperty("color");
 	});
 });
