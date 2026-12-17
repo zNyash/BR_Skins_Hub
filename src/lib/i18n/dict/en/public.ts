@@ -221,6 +221,18 @@ export default {
 		text: "Used by {count} players",
 		note: "Heading over the players using a skin, on the skin page, plural."
 	},
+	"public.skin.more_players.one": {
+		text: "Show {count} more player",
+		note: "Screen-reader label of the +N circle after the first faces under Used by, on the skin page."
+	},
+	"public.skin.more_players.other": {
+		text: "Show {count} more players",
+		note: "Screen-reader label of the +N circle after the first faces under Used by, on the skin page, plural."
+	},
+	"public.skin.show_less": {
+		text: "Show less",
+		note: "Button beside Used by that folds the faces back to the first ones, on the skin page."
+	},
 
 	// --- Image carousel and viewer ---
 	"public.carousel.view_full": {

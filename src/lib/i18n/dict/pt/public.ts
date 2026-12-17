@@ -69,6 +69,9 @@ export default {
 	"public.skin.no_players": "Ninguém está usando essa skin ainda.",
 	"public.skin.used_by.one": "Usada por {count} jogador",
 	"public.skin.used_by.other": "Usada por {count} jogadores",
+	"public.skin.more_players.one": "Mostrar mais {count} jogador",
+	"public.skin.more_players.other": "Mostrar mais {count} jogadores",
+	"public.skin.show_less": "Mostrar menos",
 
 	// --- Image carousel and viewer ---
 	"public.carousel.view_full": "Ver a prévia {n} ampliada",
