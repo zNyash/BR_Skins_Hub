@@ -5,7 +5,7 @@
 <script lang="ts">
 	import QueryChips from "../query-chips.svelte";
 
-	let { query }: { query: string } = $props();
+	let { query, width }: { query: string; width?: number } = $props();
 
 	const groups = [
 		{
@@ -18,4 +18,6 @@
 	];
 </script>
 
-<QueryChips {groups} {query} label="Filter devices" onchange={(q) => calls.push(q)} />
+<div style:width={width ? `${width}px` : undefined}>
+	<QueryChips {groups} {query} label="Filter devices" onchange={(q) => calls.push(q)} />
+</div>
