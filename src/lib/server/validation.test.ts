@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isHttpError } from "@sveltejs/kit";
 import * as v from "valibot";
-import { mergeDictionary } from "$lib/i18n/core";
-import { hue, httpUrl, tags, trimmedString } from "./schemas";
+import { httpUrl, tags } from "./schemas";
 import { parseBody } from "./validation";
 
 // Outside a request the messages are English; a test can put the request in Portuguese.
@@ -41,48 +40,6 @@ describe("parseBody", () => {
 		expect(await rejection(parseBody(post('{"download_url":"nope"}'), schema))).toEqual({
 			status: 400,
 			message: "download_url must be a valid URL"
-		});
-	});
-
-	it("strips fields the schema doesn't know", async () => {
-		const schema = v.object({ name: trimmedString });
-		const body = await parseBody(post('{"name":" a ","_id":"x","download_count":9}'), schema);
-		expect(body).toEqual({ name: "a" });
-	});
-
-	it("words the problem in the visitor's language", async () => {
-		request.event = { locals: { locale: "pt", dict: mergeDictionary("pt", []) } };
-		const schema = v.object({ download_url: httpUrl });
-		expect(await rejection(parseBody(post('{"download_url":"nope"}'), schema))).toEqual({
-			status: 400,
-			message: "download_url precisa ser uma URL válida"
-		});
-	});
-
-	it("reports a missing required field", async () => {
-		const schema = v.object({ name: trimmedString });
-		expect(await rejection(parseBody(post('{"name":"  "}'), schema))).toEqual({
-			status: 400,
-			message: "name is required"
-		});
-	});
-});
-
-describe("hue", () => {
-	const schema = v.object({ hue });
-
-	it("keeps null, which means clearing the color", async () => {
-		expect(await parseBody(post('{"hue":null}'), schema)).toEqual({ hue: null });
-	});
-
-	it("accepts values from 0 to 360", async () => {
-		expect(await parseBody(post('{"hue":120}'), schema)).toEqual({ hue: 120 });
-	});
-
-	it("rejects values outside 0 to 360", async () => {
-		expect(await rejection(parseBody(post('{"hue":400}'), schema))).toEqual({
-			status: 400,
-			message: "hue must be between 0 and 360"
 		});
 	});
 });

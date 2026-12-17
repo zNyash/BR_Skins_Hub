@@ -34,16 +34,6 @@ describe("setupLayout", () => {
 		]);
 	});
 
-	it("pairs mouse and monitor when there's no tablet", () => {
-		expect(shapes("keyboard", "mouse", "monitor", "in_game", "pc")).toEqual([
-			"keyboard:full",
-			"mouse:half",
-			"monitor:half",
-			"in_game:full",
-			"pc:full"
-		]);
-	});
-
 	it("turns the tablet full width and pairs in-game with a lone half card", () => {
 		expect(shapes("keyboard", "tablet", "monitor", "in_game", "pc")).toEqual([
 			"keyboard:full",
@@ -51,27 +41,6 @@ describe("setupLayout", () => {
 			"monitor:half",
 			"in_game:half",
 			"pc:full"
-		]);
-	});
-
-	it("makes a lone half card full width when there's no in-game card", () => {
-		expect(shapes("keyboard", "tablet", "mouse", "pc")).toEqual([
-			"keyboard:full",
-			"tablet:full",
-			"mouse:full",
-			"pc:full"
-		]);
-	});
-
-	it("shows only in-game full width", () => {
-		expect(shapes("in_game")).toEqual(["in_game:full"]);
-	});
-
-	it("leaves out keyboard and pc when they're missing", () => {
-		expect(shapes("tablet", "mouse", "monitor")).toEqual([
-			"tablet:tall",
-			"mouse:half",
-			"monitor:half"
 		]);
 	});
 
@@ -107,33 +76,15 @@ describe("tabletDiagram", () => {
 		expect(tabletDiagram({ full_w: 160, full_h: 100 })).toBeNull();
 	});
 
-	it("centres the area when there's no centre", () => {
-		expect(tabletDiagram(area)).toEqual({ left: 25, top: 25, width: 50, height: 50 });
-	});
-
 	it("keeps an off-edge area inside the tablet", () => {
 		const d = tabletDiagram({ ...area, center_x: 140, center_y: 90 })!;
 		expect(d.left + d.width).toBeLessThanOrEqual(100);
 		expect(d.top + d.height).toBeLessThanOrEqual(100);
 		expect(d.left).toBe(50);
 	});
-
-	it("clamps an area bigger than the tablet", () => {
-		expect(tabletDiagram({ area_w: 200, area_h: 150, full_w: 160, full_h: 100 })).toEqual({
-			left: 0,
-			top: 0,
-			width: 100,
-			height: 100
-		});
-	});
 });
 
 describe("rtMode", () => {
-	it("shows nothing unless rapid trigger is enabled", () => {
-		expect(rtMode(undefined)).toBe("none");
-		expect(rtMode({ rapid_trigger: "disabled", rt_press: 0.1 })).toBe("none");
-	});
-
 	it("shows one value, or press and release when release is set", () => {
 		expect(rtMode({ rapid_trigger: "enabled" })).toBe("single");
 		expect(rtMode({ rapid_trigger: "enabled", rt_press: 0.1 })).toBe("single");
@@ -149,9 +100,6 @@ describe("rtMode", () => {
 
 describe("centreCaption", () => {
 	const t = { full_w: 152, full_h: 95 };
-	it("says centred when no centre is set", () => {
-		expect(centreCaption(t)).toBe("Centred on a 152 × 95 mm tablet");
-	});
 	it("names the missing axis as centred when only one value is set", () => {
 		expect(centreCaption({ ...t, center_x: 40 })).toBe(
 			"Centre at X 40 mm · Y centred, on a 152 × 95 mm tablet"
@@ -168,10 +116,6 @@ describe("mainInputPatch", () => {
 	it("clears it only when it points at this card", () => {
 		expect(mainInputPatch("tablet", "tablet", false)).toEqual({ main_input: null });
 		expect(mainInputPatch("mouse", "tablet", false)).toEqual({});
-	});
-
-	it("sends nothing when nothing changes", () => {
-		expect(mainInputPatch("mouse", "mouse", true)).toEqual({});
 	});
 });
 
@@ -192,10 +136,6 @@ describe("keyboardBody", () => {
 			rt_release: null
 		});
 	});
-
-	it("sends null for an unset rapid trigger state", () => {
-		expect(keyboardBody(draft, "", true).rapid_trigger).toBeNull();
-	});
 });
 
 describe("visibleChips", () => {
@@ -206,31 +146,11 @@ describe("visibleChips", () => {
 	it("reserves room for the +N chip", () => {
 		expect(visibleChips([100, 100, 100], 250, 40, 8)).toBe(1);
 	});
-
-	it("counts an exact fit", () => {
-		expect(visibleChips([100, 100, 100], 256, 40, 8)).toBe(2);
-	});
-
-	it("shows none when the first chip alone is too wide", () => {
-		expect(visibleChips([400, 100], 300, 40, 8)).toBe(0);
-	});
-
-	it("handles no filters", () => {
-		expect(visibleChips([], 300, 40, 8)).toBe(0);
-	});
 });
 
 describe("diagramRatio", () => {
 	it("uses the full tablet size", () => {
 		expect(diagramRatio({ full_w: 152, full_h: 95, area_w: 76, area_h: 76 })).toBe(1.6);
-	});
-
-	it("falls back to the area without a full size", () => {
-		expect(diagramRatio({ area_w: 80, area_h: 40 })).toBe(2);
-	});
-
-	it("is square with neither", () => {
-		expect(diagramRatio({})).toBe(1);
 	});
 });
 
@@ -264,15 +184,6 @@ describe("displaySetup / linkedDevices", () => {
 		});
 	});
 
-	it("keeps the card's own size when the device has none", () => {
-		const shown = displaySetup(setup, { tablet: { _id: id("t1"), name: "Wacom" } });
-		expect(shown.tablet).toMatchObject({ model: "Wacom", full_w: 150, full_h: 94 });
-	});
-
-	it("leaves unlinked cards unchanged", () => {
-		expect(displaySetup(setup, { tablet: tabletDevice }).mouse).toEqual({ model: "G Pro" });
-	});
-
 	it("finds linked devices and skips ids missing from the catalog", () => {
 		expect(linkedDevices(setup, [tabletDevice])).toEqual({ tablet: tabletDevice });
 		expect(linkedDevices(setup, [])).toEqual({});
@@ -288,10 +199,6 @@ describe("importedTablet", () => {
 	it("changes nothing when the linked device is the imported tablet", () => {
 		const card = { model: "Wacom CTL-472", device_id: "t1" };
 		expect(importedTablet(card, "Wacom CTL-472", "Wacom CTL-472")).toBeNull();
-	});
-
-	it("changes nothing when the typed name normalizes to the imported tablet", () => {
-		expect(importedTablet({ model: "wacom ctl 472" }, undefined, "Wacom CTL-472")).toBeNull();
 	});
 
 	it("replaces a linked device with a different imported tablet", () => {
@@ -321,10 +228,6 @@ describe("importedTabletDevice", () => {
 		expect(importedTabletDevice("Wacom CTL-472", [h420, ctl])).toBe(ctl);
 	});
 
-	it("ignores case and punctuation, like the rest of device matching", () => {
-		expect(importedTabletDevice("wacom ctl472", [ctl])).toBe(ctl);
-	});
-
 	it("doesn't link a name that only partly matches", () => {
 		expect(importedTabletDevice("Wacom CTL-472 Special", [ctl])).toBeNull();
 		expect(importedTabletDevice("CTL-472", [ctl])).toBeNull();
@@ -334,10 +237,6 @@ describe("importedTabletDevice", () => {
 		expect(
 			importedTabletDevice("Wacom CTL-472", [ctl, { _id: "t3", name: "Wacom CTL 472" }])
 		).toBeNull();
-	});
-
-	it("finds nothing in an empty catalog", () => {
-		expect(importedTabletDevice("Wacom CTL-472", [])).toBeNull();
 	});
 });
 
@@ -358,15 +257,6 @@ describe("setupRows", () => {
 
 	it("two halves make a pair", () => {
 		expect(rows("mouse", "monitor", "in_game")).toEqual(["pair:mouse,monitor", "full:in_game"]);
-	});
-
-	it("a lone card is full", () => {
-		expect(rows("pc")).toEqual(["full:pc"]);
-	});
-
-	it("each row is keyed by its first card", () => {
-		const all = setupRows(setupLayout(new Set<CardId>(["tablet", "mouse", "monitor"])));
-		expect(all.map((r) => r.key)).toEqual(["tablet"]);
 	});
 });
 

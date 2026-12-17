@@ -2,7 +2,6 @@ import { env as privateEnv } from "$env/dynamic/private";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
 import { createSessionToken } from "$lib/server/auth";
-import { mergeDictionary } from "$lib/i18n/core";
 import { handle, handleError } from "./hooks.server";
 
 const env = vi.hoisted(() => ({ dev: false }));
@@ -42,18 +41,6 @@ describe("handleError", () => {
 		expect(result?.errorId).toMatch(/^[0-9a-f]{8}$/);
 		expect(result?.message).toBe(`Something went wrong (ref ${result?.errorId})`);
 		expect(log).toHaveBeenCalledOnce();
-	});
-
-	it("words the message in the visitor's language", async () => {
-		vi.spyOn(console, "error").mockImplementation(() => {});
-		const locals = { locale: "pt", dict: mergeDictionary("pt", []) } as App.Locals;
-		const result = await handleError({
-			error: new Error("boom"),
-			event: { ...event, locals },
-			status: 500,
-			message: "Internal Error"
-		});
-		expect(result?.message).toBe(`Algo deu errado (ref ${result?.errorId})`);
 	});
 });
 

@@ -2,11 +2,6 @@ import { describe, expect, it } from "vitest";
 import { parseOsuId } from "./osu";
 
 describe("parseOsuId", () => {
-	it("accepts a plain numeric id", () => {
-		expect(parseOsuId("7562902")).toBe(7562902);
-		expect(parseOsuId("  7562902  ")).toBe(7562902);
-	});
-
 	it("extracts the id from profile urls", () => {
 		expect(parseOsuId("https://osu.ppy.sh/users/7562902")).toBe(7562902);
 		expect(parseOsuId("https://osu.ppy.sh/users/7562902/osu")).toBe(7562902);

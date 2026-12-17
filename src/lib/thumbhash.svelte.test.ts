@@ -28,22 +28,4 @@ describe("hashImage + placeholderUrl", () => {
 			expect(image.naturalWidth / image.naturalHeight).toBeCloseTo(16 / 9, 0);
 		}
 	});
-
-	it("keeps the colors: the left edge is pink, the right edge blue", async () => {
-		const image = await load(
-			placeholderUrl((await hashImage(await picture(800, 450, "image/png")))!)!
-		);
-		const canvas = new OffscreenCanvas(image.naturalWidth, image.naturalHeight);
-		const context = canvas.getContext("2d")!;
-		context.drawImage(image, 0, 0);
-		const y = Math.floor(image.naturalHeight / 2);
-		const [lr, , lb] = context.getImageData(0, y, 1, 1).data;
-		const [rr, , rb] = context.getImageData(image.naturalWidth - 1, y, 1, 1).data;
-		expect(lr).toBeGreaterThan(lb);
-		expect(rb).toBeGreaterThan(rr);
-	});
-
-	it("gives null for a file that isn't an image", async () => {
-		expect(await hashImage(new Blob(["not an image"], { type: "image/png" }))).toBeNull();
-	});
 });

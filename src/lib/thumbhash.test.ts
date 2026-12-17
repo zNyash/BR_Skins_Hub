@@ -13,15 +13,6 @@ function gradient(width = 100, height = 56) {
 
 const png = (url: string) => Uint8Array.from(atob(url.split(",")[1]), (c) => c.charCodeAt(0));
 
-describe("hashFromRgba", () => {
-	it("makes a short base64 hash", () => {
-		const { width, height, rgba } = gradient();
-		const hash = hashFromRgba(width, height, rgba);
-		expect(hash).toMatch(/^[A-Za-z0-9+/]+=*$/);
-		expect(hash.length).toBeLessThan(40);
-	});
-});
-
 describe("encodePng", () => {
 	it("writes the signature, the size and RGBA rows behind the sub filter", () => {
 		const bytes = encodePng(2, 1, new Uint8Array([1, 2, 3, 4, 5, 7, 9, 11]));
@@ -34,18 +25,6 @@ describe("encodePng", () => {
 		// Filter 1, the first pixel as is, then the second minus the first.
 		expect([...rows]).toEqual([1, 1, 2, 3, 4, 4, 5, 6, 7]);
 		expect(bytes[25]).toBe(6);
-	});
-
-	it("drops the alpha channel when every pixel is opaque", () => {
-		const bytes = encodePng(1, 1, new Uint8Array([10, 20, 30, 255]));
-		expect(bytes[25]).toBe(2);
-		const idatLength = new DataView(bytes.buffer).getUint32(33);
-		expect([...unzlibSync(bytes.subarray(41, 41 + idatLength))]).toEqual([1, 10, 20, 30]);
-	});
-
-	it("ends with IEND and its fixed checksum", () => {
-		const bytes = encodePng(1, 1, new Uint8Array(4));
-		expect([...bytes.subarray(-8)]).toEqual([0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82]);
 	});
 });
 

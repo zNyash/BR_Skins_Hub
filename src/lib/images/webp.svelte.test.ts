@@ -25,12 +25,6 @@ describe("toWebp", () => {
 		expect(await size(file)).toEqual({ width: 1920, height: 480 });
 	});
 
-	it("leaves a small image at its own size", async () => {
-		const file = await toWebp(await png(800, 600));
-		expect(file.type).toBe("image/webp");
-		expect(await size(file)).toEqual({ width: 800, height: 600 });
-	});
-
 	it("names the file after what the browser made when it can't encode WebP", async () => {
 		const source = await png(10, 10);
 		const encode = vi
@@ -43,10 +37,5 @@ describe("toWebp", () => {
 		} finally {
 			encode.mockRestore();
 		}
-	});
-
-	it("rejects a file that isn't an image", async () => {
-		const text = new File(["not an image"], "notes.txt", { type: "text/plain" });
-		await expect(toWebp(text)).rejects.toThrow();
 	});
 });

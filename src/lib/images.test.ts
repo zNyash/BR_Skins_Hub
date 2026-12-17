@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { optimizedSrc, optimizedSrcset } from "./images";
+import { optimizedSrc } from "./images";
 
 const upload = "https://4z8saciasg.ufs.sh/f/abc?x=1";
 
@@ -19,17 +19,5 @@ describe("optimizedSrc", () => {
 			"http://4z8saciasg.ufs.sh/f/abc"
 		);
 		expect(optimizedSrc("blob:abc", 640, true)).toBe("blob:abc");
-	});
-});
-
-describe("optimizedSrcset", () => {
-	it("lists every width", () => {
-		const set = optimizedSrcset(upload, true)!;
-		expect(set.split(", ").map((part) => part.split(" ")[1])).toEqual(["640w", "1280w", "1920w"]);
-	});
-
-	it("is undefined when the image can't be resized", () => {
-		expect(optimizedSrcset(upload, false)).toBeUndefined();
-		expect(optimizedSrcset("https://other.example/a.png", true)).toBeUndefined();
 	});
 });

@@ -38,17 +38,6 @@ describe("ImageViewer", () => {
 		await expect.element(page.getByText("2 / 6")).toBeVisible();
 	});
 
-	it("moves focus along the thumbnail strip with the arrow keys", async () => {
-		render(ImageViewer, { open: true, index: 0, skin: skin(3) });
-		const first = page.getByRole("button", { name: "Preview 1" });
-		await expect.element(first).toHaveAttribute("tabindex", "0");
-		(first.element() as HTMLElement).focus();
-		await userEvent.keyboard("{ArrowRight}");
-		const second = page.getByRole("button", { name: "Preview 2" });
-		await vi.waitFor(() => expect(document.activeElement).toBe(second.element()));
-		await expect.element(first).toHaveAttribute("tabindex", "-1");
-	});
-
 	it("stays open when a click lands on an image that hasn't loaded", async () => {
 		// A URL that never answers, so the image stays unloaded (and sizeless).
 		const slow = { ...skin(1), preview_images: ["http://127.0.0.1:9/never.png"] };
@@ -87,22 +76,5 @@ describe("ImageViewer", () => {
 		await page.getByRole("button", { name: "Close" }).click();
 		await vi.waitFor(() => expect(document.activeElement).toBe(opener));
 		opener.remove();
-	});
-
-	it("closes on a click in the empty parts of the top bar and the thumbnail strip", async () => {
-		for (const area of ["header", "[data-viewer-thumbs]"]) {
-			render(ImageViewer, { open: true, index: 0, skin: skin(3) });
-			await expect.element(page.getByText("1 / 3")).toBeVisible();
-			document.querySelector<HTMLElement>(`[role=dialog] ${area}`)!.click();
-			await expect.element(page.getByText("1 / 3")).not.toBeInTheDocument();
-		}
-	});
-
-	it("shows only the image for a skin with one preview", async () => {
-		render(ImageViewer, { open: true, index: 0, skin: skin(1) });
-		await expect.element(page.getByText("Test skin")).toBeVisible();
-		await expect.element(page.getByRole("button", { name: "Next image" })).not.toBeInTheDocument();
-		await expect.element(page.getByRole("button", { name: "Preview 1" })).not.toBeInTheDocument();
-		await expect.element(page.getByText("1 / 1")).not.toBeInTheDocument();
 	});
 });

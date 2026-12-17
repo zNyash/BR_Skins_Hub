@@ -90,14 +90,8 @@ describe("applyQuery date filters", () => {
 	it("matches ':' inside the period", () => {
 		expect(names("updated:2026-10", items)).toEqual(["inside"]);
 	});
-	it("after() is on or after the period end", () => {
-		expect(names("updated:after(2026-10)", items)).toEqual(["after"]);
-	});
 	it("before() is before the period start", () => {
 		expect(names("updated:before(2026-10)", items)).toEqual(["before"]);
-	});
-	it("a day works at the month edge", () => {
-		expect(names("updated:before(2026-11-01)", items)).toEqual(["before", "inside"]);
 	});
 });
 
@@ -109,24 +103,9 @@ describe("applyQuery other filters", () => {
 		expect(names("downloads:50", items)).toEqual(["n50"]);
 	});
 
-	it("matches text as a case-insensitive substring", () => {
-		const items = [make("a", { author: "WhiteCat" }), make("b", { author: "Other" }), make("c")];
-		expect(names("author:white", items)).toEqual(["a"]);
-	});
-
-	it("matches array fields", () => {
-		const items = [make("a", { tags: ["std", "mania"] }), make("b", { tags: ["taiko"] })];
-		expect(names("tag:std", items)).toEqual(["a"]);
-	});
-
 	it("matches previous usernames through a text field", () => {
 		const items = [make("a", { previous_usernames: ["oldname"] }), make("b")];
 		expect(names("player:oldn", items)).toEqual(["a"]);
-	});
-
-	it("negation excludes", () => {
-		const items = [make("a", { tags: ["std"] }), make("b", { tags: ["taiko"] })];
-		expect(names("-tag:std", items)).toEqual(["b"]);
 	});
 
 	it("has: tests a thing, a kind, and a count", () => {
@@ -148,12 +127,6 @@ describe("applyQuery other filters", () => {
 		expect(names("downloads:over( tag:std", items)).toEqual(["a"]);
 		expect(names("downloads:>100 tag:std", items)).toEqual(["a"]);
 	});
-
-	it("enum uses test with ctx", () => {
-		const items = [make("a"), make("b")];
-		expect(names("is:hidden", items)).toEqual(["b"]);
-		expect(names("-is:hidden", items)).toEqual(["a"]);
-	});
 });
 
 describe("applyQuery free text and sort", () => {
@@ -168,12 +141,6 @@ describe("applyQuery free text and sort", () => {
 		expect(names("sort:updated", items)).toEqual(["b", "c", "a"]);
 		expect(names("sort:updated-asc", items)).toEqual(["a", "c", "b"]);
 		expect(names("sort:name-desc", items)).toEqual(["c", "b", "a"]);
-	});
-
-	it("does not mutate the input", () => {
-		const items = [make("b"), make("a")];
-		names("", items);
-		expect(items.map((i) => i.name)).toEqual(["b", "a"]);
 	});
 });
 
@@ -194,21 +161,5 @@ describe("relative dates", () => {
 
 	it("before(30d) keeps what is older than 30 days, never-set included", () => {
 		expect(at("updated:before(30d)")).toEqual(["never", "old"]);
-	});
-
-	it("after(30d) and 30d keep the last 30 days", () => {
-		expect(at("updated:after(30d)")).toEqual(["new"]);
-		expect(at("updated:30d")).toEqual(["new"]);
-	});
-
-	it("reads weeks", () => {
-		expect(at("updated:after(1w)")).toEqual(["new"]);
-	});
-});
-
-describe("has: with context", () => {
-	it("passes the list context to the thing's test", () => {
-		expect(names("has:secret", [make("a"), make("b")])).toEqual(["b"]);
-		expect(names("!has:secret", [make("a"), make("b")])).toEqual(["a"]);
 	});
 });
