@@ -3,7 +3,7 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { ButtonGroup } from "@brskins/ui/primitives/button-group";
+	import { ButtonGroup, ButtonGroupSeparator } from "@brskins/ui/primitives/button-group";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 	import { cn } from "@brskins/ui/utils";
 
@@ -45,6 +45,8 @@
 {:else}
 	<ButtonGroup class={cn("w-auto min-w-0", className)}>
 		{@render mainButton("min-w-0 flex-1")}
+		<!-- A clear split, so the arrow reads as its own button. -->
+		<ButtonGroupSeparator class="my-0 w-0.5 bg-surface" />
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
@@ -52,7 +54,7 @@
 						{...props}
 						size="icon"
 						aria-label={t("public.skin.more_sources")}
-						class="border-l border-l-black/15"
+						class="brightness-90 hover:brightness-100"
 					>
 						<Icon name="chevron-down" class="size-4" />
 					</Button>
