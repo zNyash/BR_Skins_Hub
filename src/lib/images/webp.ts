@@ -1,5 +1,5 @@
 /**
- * The image as a WebP file, scaled down (never up) so its longest side is at most `maxSide`.
+ * The image as a WebP file (or whatever the browser can encode instead), scaled down (never up) so its longest side is at most `maxSide`.
  * Browser only. Throws when the browser can't decode the file as an image.
  */
 export async function toWebp(
@@ -14,8 +14,10 @@ export async function toWebp(
 		const canvas = new OffscreenCanvas(width, height);
 		canvas.getContext("2d")!.drawImage(bitmap, 0, 0, width, height);
 		const blob = await canvas.convertToBlob({ type: "image/webp", quality });
-		const name = file.name.replace(/\.[^.]*$/, "") + ".webp";
-		return new File([blob], name, { type: "image/webp" });
+		// A browser that can't encode WebP (older Safari) hands back a PNG instead.
+		const type = blob.type || "image/png";
+		const name = file.name.replace(/\.[^.]*$/, "") + "." + type.split("/")[1];
+		return new File([blob], name, { type });
 	} finally {
 		bitmap.close();
 	}

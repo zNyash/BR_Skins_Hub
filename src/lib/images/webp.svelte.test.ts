@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { toWebp } from "./webp";
 
 async function png(width: number, height: number): Promise<File> {
@@ -29,6 +29,20 @@ describe("toWebp", () => {
 		const file = await toWebp(await png(800, 600));
 		expect(file.type).toBe("image/webp");
 		expect(await size(file)).toEqual({ width: 800, height: 600 });
+	});
+
+	it("names the file after what the browser made when it can't encode WebP", async () => {
+		const source = await png(10, 10);
+		const encode = vi
+			.spyOn(OffscreenCanvas.prototype, "convertToBlob")
+			.mockResolvedValue(new Blob([await source.arrayBuffer()], { type: "image/png" }));
+		try {
+			const file = await toWebp(source);
+			expect(file.type).toBe("image/png");
+			expect(file.name).toBe("shot.png");
+		} finally {
+			encode.mockRestore();
+		}
 	});
 
 	it("rejects a file that isn't an image", async () => {
