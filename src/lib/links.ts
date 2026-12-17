@@ -55,6 +55,9 @@ function parseHttpUrl(value: string): URL | null {
 	}
 }
 
+/** An http(s) URL, so it's safe as an href (no javascript: or data:). */
+export const isHttpUrl = (value: string) => parseHttpUrl(value) !== null;
+
 const bareHost = (url: URL) => url.hostname.replace(/^(www|m|mobile)\./, "");
 
 const platformOf = (url: URL) =>

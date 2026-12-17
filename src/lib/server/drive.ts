@@ -98,6 +98,15 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 		return { mimeType: body.mimeType, parents: body.parents ?? [] };
 	}
 
+	/** Whether a file with these parents sits directly in `skins` or in one of its letter folders. */
+	async function inSkins(parents: string[]) {
+		if (parents.includes(config.folderId)) return true;
+		for (const parent of parents) {
+			if ((await meta(parent)).parents.includes(config.folderId)) return true;
+		}
+		return false;
+	}
+
 	return {
 		// `origin` is what lets the browser PUT the file to the session url cross-origin.
 		async startUpload(o: { fileName: string; size: number; skinName: string; origin: string }) {
@@ -128,7 +137,12 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 			return Number.isFinite(size) && size > 0 ? size : null;
 		},
 
+		/** Makes a file public. Like `trash`, only for files (not folders) inside `skins`; 403 otherwise. */
 		async publish(fileId: string) {
+			const file = await meta(fileId);
+			if (file.mimeType === FOLDER || !(await inSkins(file.parents))) {
+				error(403, tRequest()("errors.drive.outside_skins"));
+			}
 			await call(`${FILES}/${encodeURIComponent(fileId)}/permissions`, {
 				method: "POST",
 				json: { role: "reader", type: "anyone" }
@@ -147,14 +161,7 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 
 			const file = await meta(id);
 			if (file.mimeType === FOLDER) return;
-			const inSkins = async () => {
-				if (file.parents.includes(config.folderId)) return true;
-				for (const parent of file.parents) {
-					if ((await meta(parent)).parents.includes(config.folderId)) return true;
-				}
-				return false;
-			};
-			if (!(await inSkins())) return;
+			if (!(await inSkins(file.parents))) return;
 
 			await call(`${FILES}/${encodeURIComponent(id)}`, {
 				method: "PATCH",

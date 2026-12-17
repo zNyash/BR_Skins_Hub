@@ -87,7 +87,7 @@ sent to it.
 
 ## Out of scope
 
-- Skin requests from players (no such flow exists yet).
+- Skin requests from players: see `docs/superpowers/specs/2026-12-16-skin-requests-design.md`.
 - Reports on devices.
 - Audit log of who changed what (beyond `deleted_by` and report handlers).
 - Discord role sync (with the Discord bot).

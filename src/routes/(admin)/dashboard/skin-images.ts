@@ -1,3 +1,7 @@
+import type { Uploader } from "$lib/uploadthing";
+
+export type { Uploader };
+
 // `id` (the url, or the blob preview for a pending file) is what the sortable list keys on.
 // `hash` is the image's ThumbHash, when known (see $lib/thumbhash).
 export type ImageItem =
@@ -18,12 +22,6 @@ export function resolveImageUrls(items: readonly ImageItem[], uploadedUrls: read
 export function revokePreviews(items: readonly (ImageItem | null)[]) {
 	for (const item of items) if (item?.kind === "file") URL.revokeObjectURL(item.preview);
 }
-
-/** Sends files somewhere and returns their urls in order, or undefined when the upload fails. */
-export type Uploader = (
-	files: File[],
-	onProgress: (percent: number) => void
-) => Promise<string[] | undefined>;
 
 /**
  * Uploads the pending files and turns them into ordinary url items in place (freeing their

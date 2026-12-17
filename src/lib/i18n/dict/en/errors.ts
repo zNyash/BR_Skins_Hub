@@ -54,6 +54,30 @@ export default {
 		text: "You can only reorder your own skins",
 		note: "Error toast when someone reorders the skins of a profile that isn't theirs."
 	},
+	"errors.access.own_requests": {
+		text: "You need a profile to request skins",
+		note: "Error toast when someone without a player profile sends, cancels or lists skin requests."
+	},
+	"errors.request.limit": {
+		text: "You already have 3 requests waiting.",
+		note: "Error toast when a player sends a 4th skin request while 3 are still waiting for review."
+	},
+	"errors.request.reason_too_long": {
+		text: "The reason can be at most 300 characters.",
+		note: "Error toast when a moderator declines a skin request with a reason over 300 characters."
+	},
+	"errors.request.bad_image": {
+		text: "One of the screenshots wasn't uploaded by you.",
+		note: "Error toast when a skin request carries a screenshot URL the sender didn't upload."
+	},
+	"errors.request.too_long": {
+		text: "That's too long.",
+		note: "Error toast when a skin request's name or author is over 100 characters, or its download link over 2048."
+	},
+	"errors.request.not_found": {
+		text: "This request is gone.",
+		note: "Error toast when a skin request was already handled or cancelled."
+	},
 
 	// --- Players and skins ---
 	"errors.player.not_found": {
@@ -93,6 +117,10 @@ export default {
 	"errors.osu.unreachable": {
 		text: "Couldn't reach osu!, try again in a moment",
 		note: "Error toast when the osu! website didn't answer."
+	},
+	"errors.drive.outside_skins": {
+		text: "That file isn't in the skins folder",
+		note: "Error toast when a .osk upload to publish isn't inside the skins folder on Google Drive. Rarely seen."
 	},
 	"errors.drive.not_configured": {
 		text: "Google Drive isn't configured",
@@ -163,6 +191,12 @@ export default {
 	"errors.device.model_empty": {
 		text: "The model is empty",
 		note: "Error toast when ignoring a typed model name that is blank (dashboard requests)."
+	},
+
+	// --- Inbox ---
+	"errors.inbox.not_found": {
+		text: "This message is gone.",
+		note: "Error toast when removing an inbox message that was already removed."
 	},
 
 	// --- Deleted page ---

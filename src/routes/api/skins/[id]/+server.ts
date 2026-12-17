@@ -2,9 +2,10 @@ import * as v from "valibot";
 import { api } from "$convex/_generated/api";
 import type { Id } from "$convex/_generated/dataModel";
 import { requirePermission } from "$lib/server/auth";
-import { convex, mutateAsServer, queryAsServer } from "$lib/server/convex";
+import { convex, mutateAsServer } from "$lib/server/convex";
 import { trashDriveFile } from "$lib/server/drive";
 import { convexId, httpUrl, previewHashes, tags, trimmedString } from "$lib/server/schemas";
+import { skinLinks } from "$lib/server/skin-links";
 import { deleteUploadThingImages } from "$lib/server/uploadthing";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
@@ -18,9 +19,6 @@ const SkinBody = v.object({
 	tags: v.optional(tags),
 	player_ids: v.optional(v.array(convexId))
 });
-
-/** Every skin's download link, deleted ones included, so a .osk still in use is never trashed. */
-const skinLinks = () => queryAsServer(api.skins.downloadLinks, {});
 
 export const PATCH: RequestHandler = async (event) => {
 	const admin = requirePermission(event, "content.edit");

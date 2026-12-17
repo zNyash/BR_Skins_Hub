@@ -26,5 +26,29 @@ export default {
 		note: "Shown in place of '3 minutes ago' when something changed less than a minute ago."
 	},
 	"common.items.one": { text: "{count} item", note: "Count of items, singular." },
-	"common.items.other": { text: "{count} items", note: "Count of items, plural." }
+	"common.items.other": { text: "{count} items", note: "Count of items, plural." },
+	"inbox.label": {
+		text: "Messages",
+		note: "Accessible name of the bell button in the navbar and the dashboard rail that opens the player's messages."
+	},
+	"inbox.unread": {
+		text: "Messages, {count} unread",
+		note: "Accessible name of the bell button when some messages are unread; {count} is how many."
+	},
+	"inbox.empty": {
+		text: "No messages yet",
+		note: "Shown in the messages panel when the player has no messages."
+	},
+	"inbox.approved": {
+		text: "Approved: {skin}",
+		note: "Message title when a moderator approved the player's skin request; {skin} is the skin's name. Links to the skin's page."
+	},
+	"inbox.declined": {
+		text: "Declined: {skin}",
+		note: "Message title when a moderator declined the player's skin request; {skin} is the skin's name. The reason, if any, shows under it."
+	},
+	"inbox.delete": {
+		text: "Delete message",
+		note: "Accessible name of the small delete button on each message in the messages panel."
+	}
 } as const satisfies Record<string, Entry>;

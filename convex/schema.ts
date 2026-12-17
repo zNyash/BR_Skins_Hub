@@ -11,6 +11,7 @@ import {
 	reportReason,
 	reportStatus,
 	reportTarget,
+	requestImages,
 	profileTab,
 	roadmapFields,
 	roadmapStage
@@ -191,6 +192,36 @@ export default defineSchema({
 		role: v.union(v.literal("admin"), v.literal("moderator")),
 		added_by: v.number()
 	}).index("by_osu_id", ["osu_id"]),
+
+	/* -------------- */
+	/* Skin requests  */
+	/* -------------- */
+	skinRequests: defineTable({
+		player_id: v.id("players"), // the requester
+		name: v.string(),
+		author: v.optional(v.string()),
+		download_url: v.string(),
+		images: requestImages, // UploadThing URLs by slot
+		created_at: v.number()
+	}).index("by_player", ["player_id"]),
+
+	// Screenshots a player uploaded and has not attached to a request yet: only these may be
+	// stored on a request or deleted when a send fails.
+	requestUploads: defineTable({
+		url: v.string(),
+		osu_id: v.number(),
+		created_at: v.number()
+	}).index("by_url", ["url"]),
+
+	inbox: defineTable({
+		osu_id: v.number(), // the recipient
+		kind: v.union(v.literal("skin_request_approved"), v.literal("skin_request_declined")),
+		skin_name: v.string(),
+		skin_id: v.optional(v.id("skins")), // approved only
+		reason: v.optional(v.string()), // declined only
+		created_at: v.number(),
+		read_at: v.optional(v.number())
+	}).index("by_recipient", ["osu_id", "created_at"]),
 
 	/* ------- */
 	/* Roadmap */

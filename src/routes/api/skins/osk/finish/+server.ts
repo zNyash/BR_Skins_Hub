@@ -1,15 +1,15 @@
 import { json } from "@sveltejs/kit";
 import * as v from "valibot";
-import { requirePermission } from "$lib/server/auth";
 import { getDrive } from "$lib/server/drive";
-import { trimmedString } from "$lib/server/schemas";
+import { convexId, trimmedString } from "$lib/server/schemas";
 import { parseBody } from "$lib/server/validation";
+import { requireOskUploader } from "../access";
 import type { RequestHandler } from "./$types";
 
-const FinishBody = v.object({ file_id: trimmedString });
+const FinishBody = v.object({ file_id: trimmedString, request_id: v.optional(convexId) });
 
 export const POST: RequestHandler = async (event) => {
-	requirePermission(event, "content.edit");
-	const { file_id } = await parseBody(event.request, FinishBody);
+	const { file_id, request_id } = await parseBody(event.request, FinishBody);
+	await requireOskUploader(event, request_id);
 	return json({ download_url: await getDrive().publish(file_id) });
 };

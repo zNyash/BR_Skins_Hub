@@ -2,7 +2,7 @@ import { createUploadthing, UploadThingError, UTApi, type FileRouter } from "upl
 import { api } from "$convex/_generated/api";
 import { can, type Permission } from "$convex/lib/roles";
 import { devUser, readSessionFromRequest } from "./auth";
-import { queryAsServer } from "./convex";
+import { mutateAsServer, queryAsServer } from "./convex";
 
 export type OurFileRouter = typeof ourFileRouter;
 
@@ -18,6 +18,14 @@ function allow(permission: Permission) {
 	};
 }
 
+// A player with a profile uploads the screenshots of a skin request.
+export async function allowProfile({ req }: { req: Request }) {
+	const user = (await readSessionFromRequest(req)) ?? devUser(new URL(req.url));
+	const account = user && (await queryAsServer(api.auth.getUser, { osu_id: user.osu_id }));
+	if (!user || !account?.player_id) throw new UploadThingError("You don't have access");
+	return { osu_id: user.osu_id };
+}
+
 export const ourFileRouter = {
 	imageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 10 } })
 		.middleware(allow("content.edit"))
@@ -25,7 +33,17 @@ export const ourFileRouter = {
 	// A device's photo: Moderators create devices from the request queue, so they upload it too.
 	deviceImageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 1 } })
 		.middleware(allow("requests.handle"))
-		.onUploadComplete(({ file }) => ({ url: file.ufsUrl }))
+		.onUploadComplete(({ file }) => ({ url: file.ufsUrl })),
+	requestImageUploader: f({ image: { maxFileSize: "8MB", maxFileCount: 6 } })
+		.middleware(allowProfile)
+		.onUploadComplete(async ({ metadata, file }) => {
+			// Recorded so a request can only use (and a failed send only delete) the sender's own files.
+			await mutateAsServer(api.skinRequests.recordUpload, {
+				osu_id: metadata.osu_id,
+				url: file.ufsUrl
+			});
+			return { url: file.ufsUrl };
+		})
 } satisfies FileRouter;
 
 // --- File cleanup ---

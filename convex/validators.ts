@@ -234,3 +234,16 @@ export const reportStatus = v.union(
 	v.literal("resolved"),
 	v.literal("dismissed")
 );
+
+/* -------------- */
+/* Skin requests  */
+/* -------------- */
+/** Screenshot URLs by slot; the two required slots are always there. */
+export const requestImages = v.object({
+	gameplay_1: v.string(),
+	gameplay_2: v.optional(v.string()),
+	song_select: v.string(),
+	mods: v.optional(v.string()),
+	result_top: v.optional(v.string()),
+	result_bottom: v.optional(v.string())
+});

@@ -241,6 +241,18 @@
 			</Card>
 		{/if}
 
+		{#if data.pendingRequests > 0}
+			<Card title={t("dashboard.home.skin_requests")} icon="inbox" level={2}>
+				<a
+					href={resolve("/dashboard/requests")}
+					class="flex min-h-12 items-center justify-between gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
+				>
+					<span>{t("dashboard.home.skin_requests_count", { count: data.pendingRequests })}</span>
+					<Icon name="chevron-right" class="size-4 text-text-muted" />
+				</a>
+			</Card>
+		{/if}
+
 		{#if groups.length > 0 || ignoredGroups.length > 0}
 			<Card title={t("dashboard.home.to_link")} icon="link" level={2}>
 				{#snippet trailing()}

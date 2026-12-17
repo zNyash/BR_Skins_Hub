@@ -2,7 +2,7 @@ import * as v from "valibot";
 import { BADGE_IDS, REPORT_REASONS } from "$convex/validators";
 import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
-import { normalizeLink } from "$lib/links";
+import { isHttpUrl, normalizeLink } from "$lib/links";
 import type { Id } from "$convex/_generated/dataModel";
 import { DESCRIPTION_MAX } from "$lib/limits";
 import { MAX_OSK_BYTES } from "$lib/osk/osk";
@@ -19,13 +19,31 @@ const oneOf = (options: readonly string[]) =>
 
 /** Building blocks for request body schemas. Messages read as "<field> <message>". */
 
+export const maxChars = (max: number) =>
+	v.maxLength<string, number, () => string>(max, msg("errors.field.max_chars", { max }));
+
 export const trimmedString = v.pipe(
 	v.string(),
 	v.trim(),
 	v.minLength(1, msg("errors.field.required"))
 );
 
-export const httpUrl = v.pipe(v.string(), v.trim(), v.url(msg("errors.field.url")));
+export const httpUrl = v.pipe(
+	v.string(),
+	v.trim(),
+	v.url(msg("errors.field.url")),
+	v.check(isHttpUrl, msg("errors.field.url"))
+);
+
+/** One screenshot URL per slot; the required slots must be there. */
+export const requestImages = v.object({
+	gameplay_1: httpUrl,
+	gameplay_2: v.optional(httpUrl),
+	song_select: httpUrl,
+	mods: v.optional(httpUrl),
+	result_top: v.optional(httpUrl),
+	result_bottom: v.optional(httpUrl)
+});
 
 /** A ThumbHash per preview image, in base64 ("" for none). They're about 28 characters. */
 export const previewHashes = v.array(

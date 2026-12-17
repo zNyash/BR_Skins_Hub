@@ -1,12 +1,17 @@
 import { generateSvelteHelpers } from "@uploadthing/svelte";
 import type { OurFileRouter } from "$lib/server/uploadthing";
-import type { Uploader } from "./skin-images";
+
+/** Sends files somewhere and returns their urls in order, or undefined when the upload fails. */
+export type Uploader = (
+	files: File[],
+	onProgress: (percent: number) => void
+) => Promise<string[] | undefined>;
 
 const { createUploadThing } = generateSvelteHelpers<OurFileRouter>();
 
 /** An UploadThing image uploader. Call it while a component is being set up. */
 export function createImageUploader(
-	endpoint: "imageUploader" | "deviceImageUploader" = "imageUploader"
+	endpoint: "imageUploader" | "deviceImageUploader" | "requestImageUploader" = "imageUploader"
 ): Uploader {
 	// UploadThing takes its progress callback once, up front, so it forwards to the current upload.
 	let onProgress: ((percent: number) => void) | null = null;

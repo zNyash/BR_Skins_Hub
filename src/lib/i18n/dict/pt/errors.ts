@@ -17,6 +17,12 @@ export default {
 	"errors.access.own_setup": "Você só pode editar o seu próprio setup",
 	"errors.access.own_skins": "Você só pode editar as suas próprias skins",
 	"errors.access.own_skins_order": "Você só pode reordenar as suas próprias skins",
+	"errors.access.own_requests": "Você precisa de um perfil pra pedir skins",
+	"errors.request.limit": "Você já tem 3 pedidos esperando.",
+	"errors.request.reason_too_long": "O motivo pode ter no máximo 300 caracteres.",
+	"errors.request.bad_image": "Uma das capturas não foi enviada por você.",
+	"errors.request.too_long": "Isso está longo demais.",
+	"errors.request.not_found": "Esse pedido não existe mais.",
 
 	// --- Players and skins ---
 	"errors.player.not_found": "Jogador não encontrado",
@@ -32,6 +38,7 @@ export default {
 	// --- osu! and files ---
 	"errors.osu.no_user": "Nenhum usuário do osu! com o ID {id}",
 	"errors.osu.unreachable": "Não deu pra falar com o osu!, tente de novo daqui a pouco",
+	"errors.drive.outside_skins": "Esse arquivo não está na pasta de skins",
 	"errors.drive.not_configured": "O Google Drive não está configurado",
 
 	// --- Devices ---
@@ -54,6 +61,7 @@ export default {
 	"errors.device.model_empty": "O modelo está vazio",
 
 	// --- Deleted page ---
+	"errors.inbox.not_found": "Essa mensagem não existe mais.",
 	"errors.deleted.not_deleted": "Isso não está excluído",
 
 	// --- Reports ---

@@ -5,12 +5,12 @@ const ids = (role: Parameters<typeof visibleSections>[0], translator = false) =>
 	visibleSections(role, translator).map((s) => s.id);
 
 describe("dashboard sections", () => {
-	it("shows a moderator only Home", () => {
-		expect(ids("moderator")).toEqual(["home"]);
+	it("shows a moderator Home and Requests", () => {
+		expect(ids("moderator")).toEqual(["home", "requests"]);
 	});
 
-	it("shows an admin content and the roadmap, not the Owner's pages", () => {
-		expect(ids("admin")).toEqual(["home", "players", "skins", "devices", "roadmap"]);
+	it("shows an admin content, Requests after Skins and the roadmap, not the Owner's pages", () => {
+		expect(ids("admin")).toEqual(["home", "players", "skins", "requests", "devices", "roadmap"]);
 	});
 
 	it("shows the Owner everything, Team and Deleted included", () => {
@@ -31,5 +31,6 @@ describe("dashboard sections", () => {
 		expect(sectionAt("/dashboard/players/abc")?.id).toBe("players");
 		expect(sectionAt("/dashboard")?.id).toBe("home");
 		expect(sectionAt("/dashboard/deleted")?.id).toBe("deleted");
+		expect(sectionAt("/dashboard/requests/abc")?.id).toBe("requests");
 	});
 });

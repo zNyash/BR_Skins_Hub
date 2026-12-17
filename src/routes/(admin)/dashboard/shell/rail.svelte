@@ -4,6 +4,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
 	import { t } from "$lib/i18n/t.svelte";
+	import InboxBell from "$comp/inbox-bell.svelte";
 	import LanguageSwitch from "$comp/language-switch.svelte";
 	import { resizable } from "../resizable";
 	import { visibleSections, type SectionId } from "../sections";
@@ -107,6 +108,11 @@
 					{pinned ? t("dashboard.rail.unpin") : t("dashboard.rail.pin")}
 				</span>
 			</button>
+			<InboxBell
+				rail
+				class="{row} w-full"
+				labelClass="transition-opacity duration-base ease-out group-has-[:focus-visible]:transition-none {label}"
+			/>
 			<LanguageSwitch
 				rail
 				class="h-12 justify-start gap-4 px-4 text-body"

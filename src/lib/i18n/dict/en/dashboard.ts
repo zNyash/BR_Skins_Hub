@@ -30,6 +30,10 @@ export default {
 	"dashboard.section.home": { text: "Home", note: "Dashboard section: the start page." },
 	"dashboard.section.players": { text: "Players", note: "Dashboard section: the player editor." },
 	"dashboard.section.skins": { text: "Skins", note: "Dashboard section: the skin editor." },
+	"dashboard.section.requests": {
+		text: "Requests",
+		note: "Dashboard section: skins players asked to add, to approve or decline."
+	},
 	"dashboard.section.devices": {
 		text: "Devices",
 		note: "Dashboard section: the catalog of tablets, keyboards, mice and monitors."
@@ -1871,5 +1875,131 @@ export default {
 	"dashboard.osk.invalid": {
 		text: "That file isn't a valid .osk",
 		note: "Error toast when a dropped .osk can't be opened."
+	},
+
+	// --- Requests: players' skin requests and the review screen ---
+	"dashboard.home.skin_requests": {
+		text: "Skin requests",
+		note: "Home card title: skins players asked to add, waiting for review."
+	},
+	"dashboard.home.skin_requests_count.one": {
+		text: "{count} request waiting",
+		note: "Home card row linking to the Requests section, singular."
+	},
+	"dashboard.home.skin_requests_count.other": {
+		text: "{count} requests waiting",
+		note: "Home card row linking to the Requests section, plural."
+	},
+	"dashboard.requests.empty": {
+		text: "No requests waiting",
+		note: "Requests section: empty state when no player request is pending."
+	},
+	"dashboard.requests.empty_text": {
+		text: "When a player asks for a new skin, it shows up here.",
+		note: "Requests section: text under the empty state."
+	},
+	"dashboard.requests.select": {
+		text: "Pick a request to review",
+		note: "Requests section: editor area before a request is picked."
+	},
+	"dashboard.requests.gone": {
+		text: "This request isn't waiting anymore",
+		note: "Review screen: the request was handled, cancelled or never existed."
+	},
+	"dashboard.requests.back": {
+		text: "Back to requests",
+		note: "Review screen: link back to the list from the 'not waiting anymore' state."
+	},
+	"dashboard.requests.by": {
+		text: "{name} · {when}",
+		note: "Requests list row and review header: who sent it and how long ago, e.g. 'nyash · 2 hours ago'."
+	},
+	"dashboard.requests.sent": {
+		text: "Sent by {name} on {date}",
+		note: "Review screen header: the requester and the date the request was sent."
+	},
+	"dashboard.requests.download": {
+		text: "Download from player's link",
+		note: "Review screen: button that opens the player's download link in a new tab."
+	},
+	"dashboard.requests.view_profile": {
+		text: "View profile",
+		note: "Review screen header: link to the requester's public profile."
+	},
+	"dashboard.requests.duplicate": {
+		text: "Already on the site?",
+		note: "Review screen: warning title when a live skin has the same name as the request or its .osk."
+	},
+	"dashboard.requests.duplicate_text": {
+		text: "A skin with this name exists: {name}. If it's the same skin, decline and point the player to it.",
+		note: "Review screen: duplicate warning text; {name} is the existing skin, shown as a link."
+	},
+	"dashboard.requests.duplicate_reason": {
+		text: "This skin is already on the site: add {name} from your Skins tab",
+		note: "Decline dialog: reason filled in when the requested skin matches one on the site; {name} is that skin."
+	},
+	"dashboard.requests.screenshots": {
+		text: "Screenshots",
+		note: "Review screen: heading of the request's screenshots."
+	},
+	"dashboard.requests.screenshots_hint": {
+		text: "Kept screenshots become the skin's images, in this order. Drag to reorder.",
+		note: "Review screen: hint under the screenshots heading."
+	},
+	"dashboard.requests.keep": {
+		text: "Keep",
+		note: "Review screen: label of the switch that keeps a screenshot as a skin image."
+	},
+	"dashboard.requests.keep_slot": {
+		text: "Keep {slot}",
+		note: "Review screen: screen-reader name of a screenshot's keep switch; {slot} is the slot label."
+	},
+	"dashboard.requests.from_player": {
+		text: "Player: {value}",
+		note: "Review screen: choice that uses the value the player typed for a name or author."
+	},
+	"dashboard.requests.from_file": {
+		text: "From file: {value}",
+		note: "Review screen: choice that uses the value read from the .osk for a name or author."
+	},
+	"dashboard.requests.osk_required": {
+		text: "Drop the .osk to approve. Download it from the player's link first.",
+		note: "Review screen: note under the .osk drop zone while no file is picked."
+	},
+	"dashboard.requests.approve": {
+		text: "Approve",
+		note: "Review screen: button that creates the skin and puts it on the player's profile."
+	},
+	"dashboard.requests.approving": {
+		text: "Approving…",
+		note: "Review screen: approve button while it runs."
+	},
+	"dashboard.requests.approved": {
+		text: "Approved {name}",
+		note: "Toast after approving a request; {name} is the new skin."
+	},
+	"dashboard.requests.decline": {
+		text: "Decline",
+		note: "Review screen: button that opens the decline dialog."
+	},
+	"dashboard.requests.decline_title": {
+		text: "Decline {name}?",
+		note: "Decline dialog title; {name} is the requested skin."
+	},
+	"dashboard.requests.decline_text": {
+		text: "The player gets a message with your reason, and the screenshots are deleted.",
+		note: "Decline dialog description."
+	},
+	"dashboard.requests.reason": {
+		text: "Reason",
+		note: "Decline dialog: label of the optional reason field."
+	},
+	"dashboard.requests.declining": {
+		text: "Declining…",
+		note: "Decline dialog: confirm button while it runs."
+	},
+	"dashboard.requests.declined": {
+		text: "Declined {name}",
+		note: "Toast after declining a request; {name} is the requested skin."
 	}
 } as const satisfies Record<string, Entry>;
