@@ -79,7 +79,7 @@
 	<div class="section flex flex-col gap-4">
 		<!-- Banner: one of the images, with the name and the download over its bottom. -->
 		<div
-			class="group relative flex h-[clamp(14rem,30vw,20rem)] items-end overflow-hidden rounded-lg bg-layer-1"
+			class="group relative flex min-h-[clamp(14rem,30vw,20rem)] items-end overflow-hidden rounded-lg bg-layer-1"
 		>
 			{#if banner !== null}
 				{@const image = data.skin.preview_images[banner]}
