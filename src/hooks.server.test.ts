@@ -1,8 +1,12 @@
 import { env as privateEnv } from "$env/dynamic/private";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
 import { createSessionToken } from "$lib/server/auth";
+import { clearCache } from "$lib/server/cache";
 import { handle, handleError } from "./hooks.server";
+
+// Each test sets up its own Convex answers.
+beforeEach(clearCache);
 
 const env = vi.hoisted(() => ({ dev: false }));
 vi.mock("$app/environment", () => env);

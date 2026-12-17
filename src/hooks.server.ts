@@ -1,7 +1,8 @@
 import type { Handle, HandleServerError } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
 import { SESSION_COOKIE, devUser, verifySessionToken } from "$lib/server/auth";
-import { convex, queryAsServer } from "$lib/server/convex";
+import { queryAsServer } from "$lib/server/convex";
+import { cachedQuery, clearCache } from "$lib/server/cache";
 import { htmlLang, mergeDictionary, pickLocale, type Override } from "$lib/i18n/core";
 import { english } from "$lib/i18n/english";
 import { tFor } from "$lib/i18n/server";
@@ -12,7 +13,7 @@ let overridesFailing = false;
 /** The dictionary fixes; without them the site still works in the repo's wording. */
 async function loadOverrides(): Promise<Override[]> {
 	try {
-		const overrides = await convex.query(api.translations.overrides, {});
+		const overrides = await cachedQuery(api.translations.overrides, {});
 		overridesFailing = false;
 		return overrides;
 	} catch (e) {
@@ -49,9 +50,12 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.locale = locale;
 	event.locals.dict = mergeDictionary(locale, overrides);
 
-	return resolve(event, {
+	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace("%lang%", htmlLang(locale))
 	});
+	// A write may change what the cached public reads return.
+	if (event.request.method !== "GET" && event.url.pathname.startsWith("/api/")) clearCache();
+	return response;
 };
 
 // Runs only for unexpected errors (not error()/redirect()). `error` is the original thrown value,
