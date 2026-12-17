@@ -223,6 +223,25 @@ export default {
 	// --- Settings tab ---
 	"profile.colors.title": "Cores",
 	"profile.colors.hint": "Quem visita sua página vê ela nessa cor. Salve pela barra aqui embaixo.",
+	"profile.page.title": "Sua página",
+	"profile.page.hide": "Esconder minha página",
+	"profile.page.show": "Mostrar minha página",
+	"profile.page.hide_hint": "Páginas escondidas parecem não existir para todos menos você.",
+	"profile.page.hidden_hint": "Sua página está escondida. Só você consegue vê-la.",
+	"profile.page.hidden_banner": "Sua página está escondida. Só você consegue vê-la.",
+	"profile.page.hidden_toast": "Sua página está escondida",
+	"profile.page.shown_toast": "Sua página está visível de novo",
+	"profile.page.delete": "Apagar minha página",
+	"profile.page.delete_hint":
+		"Para recuperá-la depois de apagar, mande uma mensagem para o dono do site em até {days} dias.",
+	"profile.page.delete_confirm_title": "Apagar sua página?",
+	"profile.page.delete_confirm_body":
+		"Suas skins, setup e links saem do site. Você tem {days} dias para pedir ao dono do site que a traga de volta.",
+	"profile.page.delete_continue": "Continuar",
+	"profile.page.delete_type_title": "Digite seu nome de usuário para apagar",
+	"profile.page.delete_type_body": "Digite {name} para confirmar.",
+	"profile.page.delete_type_label": "Seu nome de usuário no osu!",
+	"profile.page.deleted_toast": "Sua página foi apagada",
 	"profile.prefs.title": "Preferências",
 	"profile.prefs.my_color": "Minha cor em todo lugar",
 	"profile.prefs.my_color_hint":

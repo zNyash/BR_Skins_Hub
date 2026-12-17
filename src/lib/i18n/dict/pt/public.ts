@@ -15,6 +15,17 @@ export default {
 
 	"public.update.available": "Saiu uma nova versão do site",
 	"public.update.refresh": "Atualizar",
+	"public.login_notice.checks":
+		"As páginas são para jogadores brasileiros com conta no osu! de pelo menos um ano, 20 horas jogadas e partidas em 6 meses diferentes.",
+	"public.login_notice.paused":
+		"As páginas novas estão pausadas por enquanto. Entre de novo mais tarde para ganhar a sua.",
+	"public.login_notice.self_deleted":
+		"Sua página foi apagada. Mande uma mensagem para o dono do site no osu! até {date} para recuperá-la.",
+	"public.login_notice.message_owner": "Mandar mensagem no osu!",
+	"public.login_notice.rate_limited":
+		"Muitos logins vindos da sua conexão. Espere um minuto e tente de novo.",
+	"public.login_notice.logins_paused":
+		"Os logins estão pausados por enquanto. Tente de novo mais tarde.",
 
 	// --- Error page ---
 	"public.error.not_found_title": "Não encontrada",

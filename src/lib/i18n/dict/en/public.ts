@@ -49,6 +49,31 @@ export default {
 		note: "Button in the new-version toast that reloads the page."
 	},
 
+	"public.login_notice.checks": {
+		text: "Pages are for Brazilian players with an osu! account at least a year old, 20 hours played and plays in 6 different months.",
+		note: "Toast after a login that got no player page because the account didn't pass the checks."
+	},
+	"public.login_notice.paused": {
+		text: "New pages are paused for now. Log in again later to get yours.",
+		note: "Toast after a login that got no player page because new pages are paused or the hourly limit was hit."
+	},
+	"public.login_notice.self_deleted": {
+		text: "Your page was deleted. Message the site owner on osu! by {date} to get it back.",
+		note: "Toast when a player who deleted their own page logs in again; {date} is the last day to ask for it back."
+	},
+	"public.login_notice.message_owner": {
+		text: "Message on osu!",
+		note: "Button in the deleted-page toast; opens the site owner's osu! profile."
+	},
+	"public.login_notice.rate_limited": {
+		text: "Too many logins from your connection. Wait a minute and try again.",
+		note: "Toast when a connection tried to log in too many times in a minute."
+	},
+	"public.login_notice.logins_paused": {
+		text: "Logins are paused for now. Try again later.",
+		note: "Toast when the Owner paused new logins and the visitor tried to sign in."
+	},
+
 	// --- Error page ---
 	"public.error.not_found_title": {
 		text: "Not found",

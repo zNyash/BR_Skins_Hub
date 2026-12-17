@@ -5,6 +5,7 @@
 	import LinksCard from "./links-card.svelte";
 	import PreferencesCard from "./preferences-card.svelte";
 	import TabOrderCard from "./tab-order-card.svelte";
+	import YourPageCard from "./your-page-card.svelte";
 	import type { ProfileTab } from "../profile-tabs";
 
 	let {
@@ -27,5 +28,6 @@
 		<LinksCard {player} />
 		<TabOrderCard {order} {visible} {onReorder} />
 		<PreferencesCard />
+		<YourPageCard {player} />
 	</div>
 </div>

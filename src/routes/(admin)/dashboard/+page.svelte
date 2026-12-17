@@ -15,6 +15,7 @@
 	import { getDashboardLayout } from "./context";
 	import EmptyState from "./components/empty-state.svelte";
 	import ReportsCard from "./components/reports-card.svelte";
+	import SignupsCard from "./components/signups-card.svelte";
 	import { can } from "$convex/lib/roles";
 	import { DASHBOARD_PLAYER_LIST, DASHBOARD_SKIN_LIST, skinCountByPlayer } from "./lists";
 	import { PLAYER_CHIPS, SKIN_CHIPS, countMatches } from "./chips";
@@ -170,6 +171,10 @@
 <div class="h-full overflow-y-auto p-4 md:p-6">
 	<div class="mx-auto flex max-w-3xl flex-col gap-6">
 		<h1 class="text-page-title">{t("dashboard.section.home")}</h1>
+
+		{#if data.signups}
+			<SignupsCard signups={data.signups} />
+		{/if}
 
 		{#if data.reports.open}
 			<ReportsCard reports={data.reports.open} review />

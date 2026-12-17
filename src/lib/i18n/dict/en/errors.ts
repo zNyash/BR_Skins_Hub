@@ -38,6 +38,14 @@ export default {
 		text: "Invalid server secret",
 		note: "Server misconfiguration: the site and the database disagree on the shared secret. Rarely seen."
 	},
+	"errors.player.no_own_page": {
+		text: "You don't have a page to change",
+		note: "Error toast when someone without a player page tries to hide or delete one."
+	},
+	"errors.player.username_mismatch": {
+		text: "That's not your osu! username",
+		note: "Error toast when the name typed to confirm deleting a page doesn't match."
+	},
 	"errors.access.own_profile": {
 		text: "You can only edit your own profile",
 		note: "Error toast when someone saves a profile that isn't theirs."

@@ -9,6 +9,7 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import EmptyState from "../components/empty-state.svelte";
 	import { timeAgo } from "../format";
+	import { DAY_MS, SELF_DELETE_PURGE_DAYS } from "$convex/lib/autoProfile";
 
 	let { data } = $props();
 
@@ -85,10 +86,19 @@
 								<div class="flex min-w-0 flex-1 flex-col">
 									<span class="truncate text-body-strong">{item.name}</span>
 									<span class="text-caption text-text-muted">
-										{t("dashboard.deleted.by", {
-											name: nameOf(item.deleted_by),
-											ago: timeAgo(item.deleted_at, Date.now(), locale(), t("common.just_now"))
-										})}
+										{#if "deleted_self" in item && item.deleted_self}
+											{t("dashboard.deleted.by_player", {
+												ago: timeAgo(item.deleted_at, Date.now(), locale(), t("common.just_now")),
+												date: new Date(
+													item.deleted_at + SELF_DELETE_PURGE_DAYS * DAY_MS
+												).toLocaleDateString(locale())
+											})}
+										{:else}
+											{t("dashboard.deleted.by", {
+												name: nameOf(item.deleted_by),
+												ago: timeAgo(item.deleted_at, Date.now(), locale(), t("common.just_now"))
+											})}
+										{/if}
 									</span>
 								</div>
 								<Button

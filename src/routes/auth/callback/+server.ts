@@ -6,14 +6,52 @@ import { api } from "$convex/_generated/api";
 import {
 	COOKIE_OPTIONS,
 	createSessionToken,
+	LOGIN_NOTICE_COOKIE,
 	OAUTH_STATE_COOKIE,
 	POST_LOGIN_REDIRECT_COOKIE,
 	SESSION_COOKIE
 } from "$lib/server/auth";
 import { safeRedirectTarget } from "$lib/server/redirect";
 import { mutateAsServer } from "$lib/server/convex";
+import { createRateLimiter } from "$lib/server/rate-limit";
+import { encodeNotice, noticeFor } from "$lib/login-notice";
+
+const rateLimiter = createRateLimiter({ key: "oauth-callback", maxRequests: 10, windowMs: 60_000 });
+
+/** The parts of the /me profile the page checks read; osu! leaves the stats out for some accounts. */
+type MeProfile = {
+	country_code?: string;
+	is_bot?: boolean;
+	is_restricted?: boolean;
+	join_date?: string;
+	statistics?: { play_time?: number | null } | null;
+	monthly_playcounts?: { start_date: string; count: number }[] | null;
+};
+
+function accountOf(profile: MeProfile) {
+	return {
+		country_code: profile.country_code ?? "",
+		is_bot: profile.is_bot ?? false,
+		is_restricted: profile.is_restricted ?? false,
+		join_date: profile.join_date ?? "",
+		play_time: profile.statistics?.play_time ?? null,
+		monthly_playcounts:
+			profile.monthly_playcounts?.map(({ start_date, count }) => ({ start_date, count })) ?? null
+	};
+}
 
 export async function GET(event: RequestEvent) {
+	// Before anything reaches osu!, so a flood of callbacks costs nothing but this check.
+	// Home with a notice, not back to /auth/login: osu! sends an app it already approved straight
+	// back here, so that would loop. Many Brazilian phones share one carrier IP, hence the notice.
+	if (!rateLimiter.allow(event)) {
+		event.cookies.set(LOGIN_NOTICE_COOKIE, encodeNotice({ kind: "rate_limited" }), {
+			...COOKIE_OPTIONS,
+			maxAge: 120
+		});
+		redirect(302, "/");
+	}
+
 	const code = event.url.searchParams.get("code");
 	if (!code) redirect(302, "/auth/login");
 
@@ -31,25 +69,37 @@ export async function GET(event: RequestEvent) {
 	});
 	if (!profile) redirect(302, "/auth/login");
 
-	await mutateAsServer(api.auth.upsertUser, {
+	// Decides the session and the player page in one go: logins paused, the BR checks, the cap.
+	const result = await mutateAsServer(api.auth.login, {
 		osu_id: profile.id,
 		username: profile.username,
-		locale: event.locals.locale
-	});
-
-	// Logging in is a free, fresh osu! profile, so fully sync the player if they have a page.
-	// Never create one here: players are only added by admins.
-	await mutateAsServer(api.players.syncFromOsu, {
-		osu_id: profile.id,
-		name: profile.username,
+		locale: event.locals.locale,
 		cover_url: profile.cover_url,
 		previous_usernames: profile.previous_usernames ?? [],
-		only_if_exists: true
+		account: accountOf(profile as MeProfile)
 	});
+
+	const notice = noticeFor(result);
+	if (notice) {
+		event.cookies.set(LOGIN_NOTICE_COOKIE, encodeNotice(notice), {
+			...COOKIE_OPTIONS,
+			maxAge: 120
+		});
+	}
+	if (!result.session) {
+		event.cookies.delete(POST_LOGIN_REDIRECT_COOKIE, COOKIE_OPTIONS);
+		redirect(302, "/");
+	}
 
 	const token = await createSessionToken({ osu_id: profile.id });
 
 	event.cookies.set(SESSION_COOKIE, token, { ...COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 30 });
+
+	// A new page is where a new player goes first.
+	if (result.outcome === "created") {
+		event.cookies.delete(POST_LOGIN_REDIRECT_COOKIE, COOKIE_OPTIONS);
+		redirect(302, `/player/${result.player_osu_id}`);
+	}
 
 	// Go back where the login started. Checked again here: a cookie isn't proof /auth/login set it.
 	const redirectTo = safeRedirectTarget(

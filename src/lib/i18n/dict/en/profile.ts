@@ -749,6 +749,74 @@ export default {
 		text: "Visitors see your page in this color. Save it from the bar below.",
 		note: "Settings tab, Colors card: under the color picker."
 	},
+	"profile.page.title": {
+		text: "Your page",
+		note: "Settings card for hiding or deleting the player's own page."
+	},
+	"profile.page.hide": {
+		text: "Hide my page",
+		note: "Button: hides the page from everyone but the player."
+	},
+	"profile.page.show": {
+		text: "Show my page",
+		note: "Button: makes a hidden page visible again."
+	},
+	"profile.page.hide_hint": {
+		text: "Hidden pages look like they don't exist to everyone but you.",
+		note: "Text next to the Hide my page button."
+	},
+	"profile.page.hidden_hint": {
+		text: "Your page is hidden. Only you can see it.",
+		note: "Text next to the Show my page button while the page is hidden."
+	},
+	"profile.page.hidden_banner": {
+		text: "Your page is hidden. Only you can see it.",
+		note: "Banner on top of the player's own page while it's hidden."
+	},
+	"profile.page.hidden_toast": {
+		text: "Your page is hidden",
+		note: "Toast after hiding the page."
+	},
+	"profile.page.shown_toast": {
+		text: "Your page is visible again",
+		note: "Toast after showing a hidden page."
+	},
+	"profile.page.delete": {
+		text: "Delete my page",
+		note: "Destructive button that starts deleting the player's own page."
+	},
+	"profile.page.delete_hint": {
+		text: "To get it back after deleting, message the site owner within {days} days.",
+		note: "Text next to the Delete my page button; {days} is the number of days."
+	},
+	"profile.page.delete_confirm_title": {
+		text: "Delete your page?",
+		note: "First confirmation before deleting the page."
+	},
+	"profile.page.delete_confirm_body": {
+		text: "Your skins, setup and links leave the site. You have {days} days to ask the site owner to bring it back.",
+		note: "Body of the first delete confirmation; {days} is the number of days."
+	},
+	"profile.page.delete_continue": {
+		text: "Continue",
+		note: "Button in the first delete confirmation that leads to the second step."
+	},
+	"profile.page.delete_type_title": {
+		text: "Type your username to delete",
+		note: "Title of the second delete step."
+	},
+	"profile.page.delete_type_body": {
+		text: "Type {name} to confirm.",
+		note: "Body of the second delete step; {name} is the player's osu! username."
+	},
+	"profile.page.delete_type_label": {
+		text: "Your osu! username",
+		note: "Accessible label of the username field in the second delete step."
+	},
+	"profile.page.deleted_toast": {
+		text: "Your page was deleted",
+		note: "Toast after the page was deleted."
+	},
 	"profile.prefs.title": {
 		text: "Preferences",
 		note: "Settings tab: card with switches that save at once."

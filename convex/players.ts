@@ -1,13 +1,13 @@
 import { v } from "convex/values";
-import { query, type QueryCtx } from "./_generated/server";
-import { fail, serverMutation, staffMutation } from "./lib/functions";
+import { query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
 import { can, roleOf } from "./lib/roles";
-import { isLive, live } from "./lib/live";
+import { isLive, isPublic, live } from "./lib/live";
 import { addViews, viewsOf } from "./lib/counters";
 import { appendPlayerSkin, reorderSkins, setPlayerSkins } from "./lib/relations";
 import { sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
-import { applySetupPatch, sameValue } from "./lib/setup";
+import { applySetupPatch, hasSetupData, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
 import { ownPlayer } from "./lib/ownPlayer";
@@ -17,7 +17,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-function findByOsuId(ctx: QueryCtx, osuId: number) {
+export function findByOsuId(ctx: QueryCtx, osuId: number) {
 	return ctx.db
 		.query("players")
 		.withIndex("by_osu_id", (q) => q.eq("osu_id", osuId))
@@ -51,6 +51,12 @@ async function livePlayer(ctx: QueryCtx, id: string) {
 
 export const list = query({
 	args: {},
+	handler: async (ctx) => (await ctx.db.query("players").collect()).filter(isPublic)
+});
+
+/** The dashboard's player list: hidden pages included (marked by disabled_at). */
+export const listForStaff = serverQuery({
+	args: {},
 	handler: async (ctx) => live(await ctx.db.query("players").collect())
 });
 
@@ -70,7 +76,11 @@ export const listWithSkinCounts = query({
 			if (r.hidden || !liveSkins.has(r.skin_id)) continue;
 			counts.set(r.player_id, (counts.get(r.player_id) ?? 0) + 1);
 		}
-		return live(players).map((p) => ({ ...p, skin_count: counts.get(p._id) ?? 0 }));
+		// A page with nothing on it stays off the list until it gets a skin or a setup.
+		return players
+			.filter(isPublic)
+			.map((p) => ({ ...p, skin_count: counts.get(p._id) ?? 0 }))
+			.filter((p) => p.skin_count > 0 || hasSetupData(p.setup));
 	}
 });
 
@@ -88,78 +98,157 @@ export const viewsFor = query({
 	handler: (ctx, { id }) => viewsOf(ctx, id)
 });
 
+/** A player's page as the profile shows it: their skins in order, with who else uses each. */
+async function playerPage(ctx: QueryCtx, player: Doc<"players">) {
+	const relations = await ctx.db
+		.query("playerSkins")
+		.withIndex("by_player", (q) => q.eq("player_id", player._id))
+		.collect();
+	const entries = await Promise.all(
+		relations.map(async (r) => {
+			const users = await ctx.db
+				.query("playerSkins")
+				.withIndex("by_skin", (q) => q.eq("skin_id", r.skin_id))
+				.collect();
+			const people = await Promise.all(
+				users.filter((u) => u.player_id !== player._id).map((u) => ctx.db.get(u.player_id))
+			);
+			const byId = new Map(people.flatMap((p) => (isPublic(p) ? [[p._id as string, p]] : [])));
+			return {
+				skin: await ctx.db.get(r.skin_id),
+				position: r.position,
+				hidden: r.hidden ?? false,
+				main: r.main ?? false,
+				mods: r.mods ?? [],
+				others: otherPlayers(users, byId, player._id).map((p) => ({
+					osu_id: p.osu_id,
+					name: p.name
+				}))
+			};
+		})
+	);
+	const existing = entries.filter((e): e is typeof e & { skin: Doc<"skins"> } => isLive(e.skin));
+
+	// Already in display order; `order` lets the page's "Custom" sort (and its reverse) use it.
+	const skins = sortPlayerSkins(existing).map((e, order) => ({
+		...e.skin,
+		hidden: e.hidden,
+		main: e.main,
+		mods: e.mods,
+		others: e.others,
+		order
+	}));
+
+	const devices: Partial<
+		Record<
+			LinkableCard,
+			{
+				_id: Id<"devices">;
+				name: string;
+				image_url?: string;
+				full_w?: number;
+				full_h?: number;
+				colors?: DeviceColor[];
+			}
+		>
+	> = {};
+	for (const card of LINKABLE_CARDS) {
+		const id = player.setup?.[card]?.device_id;
+		const device = id ? await ctx.db.get(id) : null;
+		// A deleted device shows as unlinked: the typed model is still in the setup.
+		if (isLive(device)) {
+			const { _id, name, image_url, full_w, full_h, colors } = device;
+			devices[card] = { _id, name, image_url, full_w, full_h, colors };
+		}
+	}
+	return { ...player, skins, devices };
+}
+
 export const get = query({
 	args: { osu_id: v.number() },
 	handler: async (ctx, { osu_id }) => {
 		const player = await findByOsuId(ctx, osu_id);
-		if (!isLive(player)) return null;
+		return isPublic(player) ? await playerPage(ctx, player) : null;
+	}
+});
 
-		const relations = await ctx.db
-			.query("playerSkins")
-			.withIndex("by_player", (q) => q.eq("player_id", player._id))
-			.collect();
-		const entries = await Promise.all(
-			relations.map(async (r) => {
-				const users = await ctx.db
-					.query("playerSkins")
-					.withIndex("by_skin", (q) => q.eq("skin_id", r.skin_id))
-					.collect();
-				const people = await Promise.all(
-					users.filter((u) => u.player_id !== player._id).map((u) => ctx.db.get(u.player_id))
-				);
-				const byId = new Map(people.flatMap((p) => (isLive(p) ? [[p._id as string, p]] : [])));
-				return {
-					skin: await ctx.db.get(r.skin_id),
-					position: r.position,
-					hidden: r.hidden ?? false,
-					main: r.main ?? false,
-					mods: r.mods ?? [],
-					others: otherPlayers(users, byId, player._id).map((p) => ({
-						osu_id: p.osu_id,
-						name: p.name
-					}))
-				};
-			})
-		);
-		const existing = entries.filter((e): e is typeof e & { skin: Doc<"skins"> } => isLive(e.skin));
+/** The signed-in player's own page, shown to them even while they've hidden it. */
+export const getOwn = serverQuery({
+	args: { actor_osu_id: v.number() },
+	handler: async (ctx, { actor_osu_id }) => {
+		const player = await ownPlayer(ctx, actor_osu_id);
+		return player ? await playerPage(ctx, player) : null;
+	}
+});
 
-		// Already in display order; `order` lets the page's "Custom" sort (and its reverse) use it.
-		const skins = sortPlayerSkins(existing).map((e, order) => ({
-			...e.skin,
-			hidden: e.hidden,
-			main: e.main,
-			mods: e.mods,
-			others: e.others,
-			order
-		}));
+/** The player hides their page (visitors get "not found") or shows it again. */
+export const setOwnDisabled = serverMutation({
+	args: { actor_osu_id: v.number(), disabled: v.boolean() },
+	handler: async (ctx, { actor_osu_id, disabled }) => {
+		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.player.no_own_page");
+		await ctx.db.patch(player._id, { disabled_at: disabled ? Date.now() : undefined });
+	}
+});
 
-		const devices: Partial<
-			Record<
-				LinkableCard,
-				{
-					_id: Id<"devices">;
-					name: string;
-					image_url?: string;
-					full_w?: number;
-					full_h?: number;
-					colors?: DeviceColor[];
-				}
-			>
-		> = {};
-		for (const card of LINKABLE_CARDS) {
-			const id = player.setup?.[card]?.device_id;
-			const device = id ? await ctx.db.get(id) : null;
-			// A deleted device shows as unlinked: the typed model is still in the setup.
-			if (isLive(device)) {
-				const { _id, name, image_url, full_w, full_h, colors } = device;
-				devices[card] = { _id, name, image_url, full_w, full_h, colors };
-			}
+/**
+ * The player deletes their own page, typing their osu! username to confirm. A soft delete like
+ * any other: only the Owner can restore it, and it's purged for good after SELF_DELETE_PURGE_DAYS.
+ */
+export const deleteOwn = serverMutation({
+	args: { actor_osu_id: v.number(), username: v.string() },
+	handler: async (ctx, { actor_osu_id, username }) => {
+		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.player.no_own_page");
+		const user = await ctx.db
+			.query("authUsers")
+			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
+			.unique();
+		const typed = username.trim().toLowerCase();
+		if (!user || typed !== user.username.toLowerCase()) {
+			fail(400, "errors.player.username_mismatch");
 		}
-		return { ...player, skins, devices };
+		await ctx.db.patch(player._id, {
+			deleted_at: Date.now(),
+			deleted_by: actor_osu_id,
+			deleted_self: true
+		});
 	}
 });
 
 // Previous usernames are curated by admins, so new ones are added but none are dropped.
+type OsuFields = { name: string; cover_url?: string; previous_usernames: string[] };
+
+/** Brings a live player up to date with their osu! profile. */
+export async function syncExisting(ctx: MutationCtx, existing: Doc<"players">, fields: OsuFields) {
+	const { name, cover_url, previous_usernames } = fields;
+	const now = Date.now();
+	const usernames = mergeUsernames(existing.previous_usernames ?? [], previous_usernames);
+	const changed =
+		existing.name !== name ||
+		existing.cover_url !== cover_url ||
+		!sameValue(usernames, existing.previous_usernames ?? []);
+	// Every write here makes the cached whole-table queries read all players again, so a
+	// login that changes nothing only refreshes synced_at, and at most once a day.
+	if (changed) {
+		await ctx.db.patch(existing._id, {
+			name,
+			cover_url,
+			previous_usernames: usernames,
+			updated_at: now,
+			synced_at: now
+		});
+	} else if (existing.synced_at === undefined || now - existing.synced_at > ONE_DAY_MS) {
+		await ctx.db.patch(existing._id, { synced_at: now });
+	} else {
+		return existing;
+	}
+	return await ctx.db.get(existing._id);
+}
+
+export async function insertFromOsu(ctx: MutationCtx, fields: OsuFields & { osu_id: number }) {
+	const now = Date.now();
+	return await ctx.db.insert("players", { ...fields, updated_at: now, synced_at: now });
+}
+
 // With only_if_exists (logins, refreshes) a missing player is not created and null is returned.
 export const syncFromOsu = serverMutation({
 	args: {
@@ -170,46 +259,15 @@ export const syncFromOsu = serverMutation({
 		only_if_exists: v.boolean()
 	},
 	handler: async (ctx, { osu_id, name, cover_url, previous_usernames, only_if_exists }) => {
-		const now = Date.now();
 		const existing = await findByOsuId(ctx, osu_id);
 		// A deleted player stays deleted: logging in again neither restores nor re-creates it.
 		if (existing?.deleted_at !== undefined) return null;
 
-		if (existing) {
-			const usernames = mergeUsernames(existing.previous_usernames ?? [], previous_usernames);
-			const changed =
-				existing.name !== name ||
-				existing.cover_url !== cover_url ||
-				!sameValue(usernames, existing.previous_usernames ?? []);
-			// Every write here makes the cached whole-table queries read all players again, so a
-			// login that changes nothing only refreshes synced_at, and at most once a day.
-			if (changed) {
-				await ctx.db.patch(existing._id, {
-					name,
-					cover_url,
-					previous_usernames: usernames,
-					updated_at: now,
-					synced_at: now
-				});
-			} else if (existing.synced_at === undefined || now - existing.synced_at > ONE_DAY_MS) {
-				await ctx.db.patch(existing._id, { synced_at: now });
-			} else {
-				return existing;
-			}
-			return await ctx.db.get(existing._id);
-		}
-
+		if (existing) return await syncExisting(ctx, existing, { name, cover_url, previous_usernames });
 		if (only_if_exists) return null;
-
-		const id = await ctx.db.insert("players", {
-			osu_id,
-			name,
-			cover_url,
-			previous_usernames,
-			updated_at: now,
-			synced_at: now
-		});
-		return await ctx.db.get(id);
+		return await ctx.db.get(
+			await insertFromOsu(ctx, { osu_id, name, cover_url, previous_usernames })
+		);
 	}
 });
 
@@ -389,6 +447,11 @@ export const remove = staffMutation("content.delete")({
 	handler: async (ctx, { id }) => {
 		const playerId = (await livePlayer(ctx, id))._id;
 		// Soft: skin links, setup and the login link stay, so the Owner can restore it.
-		await ctx.db.patch(playerId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
+		// deleted_self cleared: a staff delete waits for the Owner, never for the 60-day purge.
+		await ctx.db.patch(playerId, {
+			deleted_at: Date.now(),
+			deleted_by: ctx.actorOsuId,
+			deleted_self: undefined
+		});
 	}
 });

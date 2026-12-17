@@ -16,6 +16,7 @@
 	import { hasDescription } from "./profile-tabs";
 	import { viewsLabel } from "./skin-card-meta";
 	import ProfileSidebar from "./components/profile-sidebar.svelte";
+	import HiddenBanner from "./components/hidden-banner.svelte";
 	import ProfileTabs from "./components/profile-tabs.svelte";
 	import { invalidate } from "$app/navigation";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
@@ -75,6 +76,9 @@
 
 <PageMeta meta={playerMeta(player, page.url)} />
 <main class="main">
+	{#if player.disabled_at !== undefined && data.user?.osu_id === player.osu_id}
+		<HiddenBanner />
+	{/if}
 	<!-- Named so it stays put while the tabs below dissolve (see layout.css). The data-morph parts
 	     grow out of the player's row on the players list (see $lib/morph). -->
 	<header

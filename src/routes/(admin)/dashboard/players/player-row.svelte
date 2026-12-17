@@ -32,6 +32,11 @@
 		{#if caption}
 			<span class="shrink-0 text-caption text-text-muted">{caption}</span>
 		{/if}
+		{#if player.disabled_at !== undefined}
+			<span class="shrink-0 rounded-sm bg-layer-3 px-1 text-caption text-text-muted">
+				{t("dashboard.players.page_hidden")}
+			</span>
+		{/if}
 	</p>
 	{#snippet trailing()}
 		<div class="flex flex-col items-end gap-1">

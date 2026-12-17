@@ -6,7 +6,7 @@ import { setSkinPlayers } from "./lib/relations";
 import { skinFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
 import { authorParts } from "./lib/authors";
-import { isLive, live } from "./lib/live";
+import { isLive, isPublic, live } from "./lib/live";
 import { addDownloads, downloadsOf } from "./lib/counters";
 import { alignHashes } from "./lib/previews";
 import { insertSkin } from "./lib/insertSkin";
@@ -33,29 +33,39 @@ export const downloadLinks = serverQuery({
 	handler: async (ctx) => (await ctx.db.query("skins").collect()).map((s) => s.download_url)
 });
 
+/** Every live skin with its players; `keep` picks which players count. */
+async function skinsWithPlayers(ctx: QueryCtx, keep: (p: Doc<"players">) => boolean) {
+	const [skins, relations, players] = await Promise.all([
+		ctx.db.query("skins").collect(),
+		ctx.db.query("playerSkins").collect(),
+		ctx.db.query("players").collect()
+	]);
+
+	const playersById = new Map(players.filter(keep).map((p) => [p._id, p]));
+	const relationsBySkin = new Map<Id<"skins">, Doc<"playerSkins">[]>();
+	for (const r of relations) {
+		relationsBySkin.set(r.skin_id, [...(relationsBySkin.get(r.skin_id) ?? []), r]);
+	}
+
+	return live(skins).map((skin) => ({
+		...skin,
+		players: (relationsBySkin.get(skin._id) ?? []).flatMap((r) => {
+			const player = playersById.get(r.player_id);
+			return player ? [{ ...player, position: r.position, hidden: r.hidden ?? false }] : [];
+		})
+	}));
+}
+
+/** The public skins list: players who hid their page aren't shown as using a skin. */
 export const listWithPlayers = query({
 	args: {},
-	handler: async (ctx) => {
-		const [skins, relations, players] = await Promise.all([
-			ctx.db.query("skins").collect(),
-			ctx.db.query("playerSkins").collect(),
-			ctx.db.query("players").collect()
-		]);
+	handler: (ctx) => skinsWithPlayers(ctx, isPublic)
+});
 
-		const playersById = new Map(live(players).map((p) => [p._id, p]));
-		const relationsBySkin = new Map<Id<"skins">, Doc<"playerSkins">[]>();
-		for (const r of relations) {
-			relationsBySkin.set(r.skin_id, [...(relationsBySkin.get(r.skin_id) ?? []), r]);
-		}
-
-		return live(skins).map((skin) => ({
-			...skin,
-			players: (relationsBySkin.get(skin._id) ?? []).flatMap((r) => {
-				const player = playersById.get(r.player_id);
-				return player ? [{ ...player, position: r.position, hidden: r.hidden ?? false }] : [];
-			})
-		}));
-	}
+/** The dashboard's: hidden players included, so a skin save keeps their links. */
+export const listWithPlayersForStaff = serverQuery({
+	args: {},
+	handler: (ctx) => skinsWithPlayers(ctx, isLive)
 });
 
 export const get = query({
@@ -72,7 +82,7 @@ export const get = query({
 		const players = await Promise.all(relations.map((r) => ctx.db.get(r.player_id)));
 		// The author links come from skins.authorLinks: reading every player here would do it
 		// again for each skin page, each time any player changes.
-		return { ...skin, players: players.filter(isLive) };
+		return { ...skin, players: players.filter(isPublic) };
 	}
 });
 
@@ -88,7 +98,7 @@ export const authorLinks = query({
 			ctx.db.query("skins").collect(),
 			ctx.db.query("players").collect()
 		]);
-		const livePlayers = live(players);
+		const livePlayers = players.filter(isPublic);
 		return live(skins).flatMap((s) =>
 			s.author ? [{ id: s._id, parts: authorParts(s.author, livePlayers) }] : []
 		);

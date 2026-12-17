@@ -22,6 +22,11 @@ export function applySetupPatch(current: Setup | undefined, patch: SetupPatch): 
 	return Object.keys(next).length > 0 ? (next as Setup) : undefined;
 }
 
+/** Any setup card filled in (main_input alone isn't a card). Empty cards are never stored. */
+export function hasSetupData(setup?: Setup | null): boolean {
+	return Object.entries(setup ?? {}).some(([key, value]) => key !== "main_input" && !!value);
+}
+
 /** Deep equality for stored values: object key order doesn't matter, array order does. */
 export function sameValue(a: unknown, b: unknown): boolean {
 	const sorted = (value: unknown): unknown =>

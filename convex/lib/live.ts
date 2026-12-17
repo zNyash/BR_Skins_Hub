@@ -11,3 +11,10 @@ export function isLive<T extends Deletable>(doc: T | null | undefined): doc is T
 export function live<T extends Deletable>(docs: T[]): T[] {
 	return docs.filter(isLive);
 }
+
+/** Live and not hidden by its player: what visitors may see. Only players have disabled_at. */
+export function isPublic<T extends Deletable & { disabled_at?: number }>(
+	doc: T | null | undefined
+): doc is T {
+	return isLive(doc) && doc.disabled_at === undefined;
+}

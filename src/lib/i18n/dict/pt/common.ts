@@ -17,5 +17,9 @@ export default {
 	"inbox.empty": "Nenhuma mensagem ainda",
 	"inbox.approved": "Aprovada: {skin}",
 	"inbox.declined": "Recusada: {skin}",
+	"inbox.profile_created":
+		"Bem-vindo! Sua página está pronta. Ligue o modo de edição para adicionar suas skins e seu setup.",
+	"inbox.signup_cap":
+		"O limite de páginas novas por hora foi atingido. Alguns jogadores entraram sem ganhar uma.",
 	"inbox.delete": "Apagar mensagem"
 } satisfies Partial<Record<keyof typeof enCommon, string>>;
