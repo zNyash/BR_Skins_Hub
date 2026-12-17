@@ -4,6 +4,7 @@
 	import { request } from "$lib/api";
 	import { locale, t } from "$lib/i18n/t.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
+	import { cn } from "@brskins/ui/utils";
 	import IFlagBr from "$comp/icons/i-flag-br.svelte";
 	import IFlagUs from "$comp/icons/i-flag-us.svelte";
 
@@ -51,7 +52,7 @@
 	<button
 		{...rest}
 		type="button"
-		class={className}
+		class={cn("w-full", className)}
 		title={t("lang.switch_label")}
 		disabled={busy}
 		onclick={switchTo}
