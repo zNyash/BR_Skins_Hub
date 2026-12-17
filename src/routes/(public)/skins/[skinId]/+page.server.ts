@@ -1,19 +1,21 @@
 import { error } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
-import { convex, mutateAsServer } from "$lib/server/convex";
+import { mutateAsServer } from "$lib/server/convex";
+import { FIVE_MINUTES, browserCache, cachedQuery, clearCache } from "$lib/server/cache";
 import { withDownloads } from "$lib/server/counts";
 import { directDownloadUrl, driveFileSize } from "$lib/server/drive";
 import { tFor } from "$lib/i18n/server";
 import { sourceName, sourcesOf } from "$convex/lib/sources";
 
-export async function load({ params, depends, locals }) {
+export async function load({ params, depends, locals, setHeaders }) {
 	depends("app:skin:" + params.skinId);
+	if (!locals.user) setHeaders(browserCache(FIVE_MINUTES));
 
-	const found = await convex.query(api.skins.get, { id: params.skinId });
+	const found = await cachedQuery(api.skins.get, { id: params.skinId }, FIVE_MINUTES);
 	if (!found) error(404, tFor(locals)("public.error.skin_not_found"));
 	const [downloads, authorLinks] = await Promise.all([
-		convex.query(api.skins.downloadsFor, { id: found._id }),
-		convex.query(api.skins.authorLinks, {})
+		cachedQuery(api.skins.downloadsFor, { id: found._id }),
+		cachedQuery(api.skins.authorLinks, {}, FIVE_MINUTES)
 	]);
 	// The author is free text; names in it that are players on the site link to them.
 	const author_parts = found.author
@@ -31,9 +33,10 @@ export async function load({ params, depends, locals }) {
 		return size === null || size === undefined ? [] : [{ url: s.url, size }];
 	});
 	if (sizes.length > 0) {
-		await mutateAsServer(api.skins.setSourceSizes, { id: skin._id, sizes }).catch((e) =>
-			console.error("[skins] failed to save the sizes", e)
-		);
+		await mutateAsServer(api.skins.setSourceSizes, { id: skin._id, sizes })
+			// The cached skin still lacks the sizes; without this every visit would ask Drive again.
+			.then(clearCache)
+			.catch((e) => console.error("[skins] failed to save the sizes", e));
 	}
 
 	// Drive files download in place; any other host may be a web page, so it opens in a new tab.

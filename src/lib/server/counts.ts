@@ -1,5 +1,5 @@
 import { api } from "$convex/_generated/api";
-import { convex } from "$lib/server/convex";
+import { cachedQuery } from "$lib/server/cache";
 
 // Views and downloads live in their own Convex tables (see convex/schema.ts, "Counters"), so a
 // hit doesn't invalidate the cached list queries. These put them back on the documents. Until
@@ -10,8 +10,8 @@ type Counts = Map<string, number>;
 const toMap = (rows: { id: string; count: number }[]): Counts =>
 	new Map(rows.map((r) => [r.id, r.count]));
 
-export const viewCounts = async () => toMap(await convex.query(api.players.viewCounts, {}));
-export const downloadCounts = async () => toMap(await convex.query(api.skins.downloadCounts, {}));
+export const viewCounts = async () => toMap(await cachedQuery(api.players.viewCounts, {}));
+export const downloadCounts = async () => toMap(await cachedQuery(api.skins.downloadCounts, {}));
 
 export function withViews<T extends { _id: string; views?: number }>(
 	player: T,
