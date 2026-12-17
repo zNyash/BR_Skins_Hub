@@ -59,6 +59,16 @@ export function mergeDictionary(locale: Locale, overrides: Override[]): Record<s
 	return dict;
 }
 
+/** Lines only the dashboard and the translation editor show, about half the dictionary. */
+const STAFF_GROUPS = ["dashboard.", "translations."];
+
+/** The dictionary every page gets: without the staff lines, which the (admin) layout adds back. */
+export function publicDictionary(dict: Record<string, string>): Record<string, string> {
+	return Object.fromEntries(
+		Object.entries(dict).filter(([key]) => !STAFF_GROUPS.some((g) => key.startsWith(g)))
+	);
+}
+
 export function formatNumber(n: number, l: Locale): string {
 	return new Intl.NumberFormat(intlLocale(l)).format(n);
 }

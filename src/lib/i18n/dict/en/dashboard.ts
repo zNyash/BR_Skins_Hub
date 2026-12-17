@@ -31,10 +31,6 @@ export default {
 		text: "Account menu",
 		note: "Screen-reader name of the profile row at the bottom of the dashboard sidebar, which opens a menu."
 	},
-	"dashboard.lang_item": {
-		text: "Language: {name}",
-		note: "Profile menu row that switches the site language; {name} is the current language's own name (English, Português)."
-	},
 	"dashboard.role.owner": {
 		text: "Owner",
 		note: "Role shown under the user's name in the dashboard sidebar."

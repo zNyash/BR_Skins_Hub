@@ -9,7 +9,6 @@ export default {
 	"dashboard.rail.expand": "Expandir barra lateral",
 	"dashboard.you": "Você",
 	"dashboard.profile_menu": "Menu da conta",
-	"dashboard.lang_item": "Idioma: {name}",
 	"dashboard.role.owner": "Dono",
 	"dashboard.role.admin": "Admin",
 	"dashboard.role.moderator": "Moderador",

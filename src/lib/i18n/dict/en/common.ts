@@ -5,6 +5,10 @@ export default {
 	"common.cancel": { text: "Cancel", note: "Button that closes a dialog without saving." },
 	"common.close": { text: "Close", note: "Button or label that closes a dialog or panel." },
 	"common.confirm": { text: "Confirm", note: "Button that accepts a confirmation dialog." },
+	"lang.item": {
+		text: "Language: {name}",
+		note: "Profile menu row that switches the site language; {name} is the current language's own name (English, Português)."
+	},
 	"lang.switch_label": {
 		text: "Language",
 		note: "Accessible label of the language switch in the navbar."

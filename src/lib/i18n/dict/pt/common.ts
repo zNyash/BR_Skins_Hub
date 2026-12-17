@@ -5,6 +5,7 @@ export default {
 	"common.cancel": "Cancelar",
 	"common.close": "Fechar",
 	"common.confirm": "Confirmar",
+	"lang.item": "Idioma: {name}",
 	"lang.switch_label": "Idioma",
 	"common.hue": "Matiz",
 	"common.hue_value": "Valor da matiz",

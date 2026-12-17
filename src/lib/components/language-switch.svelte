@@ -57,7 +57,7 @@
 		onclick={switchTo}
 	>
 		<span class="flex w-5 shrink-0 justify-center">{@render flag()}</span>
-		<span class="flex-1 text-left">{t("dashboard.lang_item", { name: NAMES[current] })}</span>
+		<span class="flex-1 text-left">{t("lang.item", { name: NAMES[current] })}</span>
 	</button>
 {:else}
 	<Button
