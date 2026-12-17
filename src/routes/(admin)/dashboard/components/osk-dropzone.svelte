@@ -29,7 +29,7 @@
 
 	let dragging = $state(false);
 
-	function pick(next: File | undefined) {
+	async function pick(next: File | undefined) {
 		if (!next) return;
 		if (!/\.osk$/i.test(next.name)) {
 			toast.error(t("dashboard.osk.not_osk"));
@@ -39,8 +39,21 @@
 			toast.error(t("dashboard.osk.too_big"));
 			return;
 		}
-		file = next;
-		onpick?.(next);
+		// A picked File only points at the file on disk, and the browser reads it again on
+		// upload. If it was moved or deleted meanwhile (osu! deletes an .osk once it imports
+		// it), that read fails, so keep our own copy in memory from the start.
+		let copy: File;
+		try {
+			copy = new File([await next.arrayBuffer()], next.name, {
+				type: next.type,
+				lastModified: next.lastModified
+			});
+		} catch {
+			toast.error(t("dashboard.osk.unreadable"));
+			return;
+		}
+		file = copy;
+		onpick?.(copy);
 	}
 
 	const megabytes = (bytes: number) =>

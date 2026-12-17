@@ -242,6 +242,10 @@ export default {
 		text: "That .osk is over 300 MB.",
 		note: "Error toast when the dropped .osk is too big."
 	},
+	"dashboard.osk.unreadable": {
+		text: "Couldn't read that file. Download it again and drop the new copy.",
+		note: "Error toast when the browser can't read the dropped .osk (moved, deleted or still downloading)."
+	},
 	"dashboard.osk.megabytes": {
 		text: "{size} MB",
 		note: "A file's size in megabytes, e.g. '41.2 MB'."

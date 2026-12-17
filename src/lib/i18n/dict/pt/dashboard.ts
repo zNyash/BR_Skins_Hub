@@ -75,6 +75,7 @@ export default {
 		"Solte um .osk pra adicionar como link principal, ou clique pra escolher",
 	"dashboard.osk.not_osk": "Esse arquivo não é um .osk.",
 	"dashboard.osk.too_big": "Esse .osk passa de 300 MB.",
+	"dashboard.osk.unreadable": "Não deu pra ler esse arquivo. Baixe de novo e solte a cópia nova.",
 	"dashboard.osk.megabytes": "{size} MB",
 	"dashboard.osk.remove": "Remover arquivo",
 	"dashboard.osk.optimize": "Otimizar antes de enviar",
