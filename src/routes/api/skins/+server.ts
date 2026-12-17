@@ -11,6 +11,7 @@ const CreateSkinBody = v.object({
 	name: trimmedString,
 	author: v.optional(v.pipe(v.string(), v.trim())),
 	sources: skinSources,
+	extras: v.optional(v.object({ url: httpUrl })),
 	preview_images: v.optional(v.array(httpUrl), []),
 	preview_hashes: v.optional(previewHashes),
 	tags: v.optional(tags)

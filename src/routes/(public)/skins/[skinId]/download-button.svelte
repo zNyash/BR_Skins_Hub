@@ -33,7 +33,8 @@
 			<Icon name="download" class="size-4 {drops > 0 ? 'download-drop' : ''}" />
 		{/key}
 		{t("public.skin.download")}
-		{#if main.size}
+		<!-- With several sources the menu shows each size; the split button has no room for it. -->
+		{#if main.size && sources.length <= 1}
 			<span class="font-normal tabular-nums opacity-80">· {formatBytes(main.size)}</span>
 		{/if}
 	</Button>
@@ -42,8 +43,8 @@
 {#if sources.length <= 1}
 	{@render mainButton(className)}
 {:else}
-	<ButtonGroup class={cn("w-auto", className)}>
-		{@render mainButton("flex-1")}
+	<ButtonGroup class={cn("w-auto min-w-0", className)}>
+		{@render mainButton("min-w-0 flex-1")}
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}

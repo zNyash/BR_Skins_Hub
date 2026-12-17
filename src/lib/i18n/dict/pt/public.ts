@@ -59,6 +59,7 @@ export default {
 
 	// --- Skin page ---
 	"public.skin.download": "Baixar .osk",
+	"public.skin.extras": "Extras",
 	"public.skin.more_sources": "Outras fontes de download",
 	"public.skin.main_source": "Principal",
 	"public.skin.by_prefix": "por",

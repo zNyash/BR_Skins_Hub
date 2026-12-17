@@ -181,6 +181,10 @@ export default {
 		text: "Download .osk",
 		note: "Main button on a skin page (and in its image viewer) that downloads the skin file."
 	},
+	"public.skin.extras": {
+		text: "Extras",
+		note: "Button on a skin page next to Download: downloads the skin's extra elements (other cursors, hitsounds), a separate file."
+	},
 	"public.skin.more_sources": {
 		text: "Other download sources",
 		note: "Screen-reader label of the arrow next to Download on a skin page, when the skin has several download links."

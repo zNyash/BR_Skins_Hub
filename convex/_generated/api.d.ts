@@ -12,6 +12,7 @@ import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
 import type * as deleted from "../deleted.js";
 import type * as devices from "../devices.js";
+import type * as importSkins from "../importSkins.js";
 import type * as inbox from "../inbox.js";
 import type * as lib_authors from "../lib/authors.js";
 import type * as lib_autoProfile from "../lib/autoProfile.js";
@@ -63,6 +64,7 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   deleted: typeof deleted;
   devices: typeof devices;
+  importSkins: typeof importSkins;
   inbox: typeof inbox;
   "lib/authors": typeof lib_authors;
   "lib/autoProfile": typeof lib_autoProfile;

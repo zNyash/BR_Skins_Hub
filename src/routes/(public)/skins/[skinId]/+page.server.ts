@@ -22,11 +22,11 @@ export async function load({ params, depends, locals }) {
 	const skin = { ...withDownloads(found, downloads), author_parts };
 
 	// The first visit after an upload (or a link change) asks Drive for each missing size and keeps it.
-	const sources = sourcesOf(skin);
+	const links = [...sourcesOf(skin), ...(skin.extras ? [skin.extras] : [])];
 	const looked = await Promise.all(
-		sources.map(async (s) => (s.size === undefined ? await driveFileSize(s.url) : null))
+		links.map(async (s) => (s.size === undefined ? await driveFileSize(s.url) : null))
 	);
-	const sizes = sources.flatMap((s, i) => {
+	const sizes = links.flatMap((s, i) => {
 		const size = looked[i];
 		return size === null || size === undefined ? [] : [{ url: s.url, size }];
 	});
@@ -37,7 +37,7 @@ export async function load({ params, depends, locals }) {
 	}
 
 	// Drive files download in place; any other host may be a web page, so it opens in a new tab.
-	const shown = sources.map((s, i) => {
+	const shown = links.map((s, i) => {
 		const direct = directDownloadUrl(s.url);
 		return {
 			url: direct ?? s.url,
@@ -46,5 +46,6 @@ export async function load({ params, depends, locals }) {
 			inPlace: direct !== null
 		};
 	});
-	return { skin: { ...skin, sources: shown } };
+	const extras = skin.extras ? shown.pop() : undefined;
+	return { skin: { ...skin, sources: shown, extras } };
 }

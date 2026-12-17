@@ -4,7 +4,7 @@ import type { Id } from "$convex/_generated/dataModel";
 import { requirePermission } from "$lib/server/auth";
 import { convex, mutateAsServer } from "$lib/server/convex";
 import { trashDriveFile } from "$lib/server/drive";
-import { sourcesOf } from "$convex/lib/sources";
+import { linksOf } from "$convex/lib/sources";
 import {
 	convexId,
 	httpUrl,
@@ -22,6 +22,7 @@ const SkinBody = v.object({
 	name: trimmedString,
 	author: v.optional(v.pipe(v.string(), v.trim())),
 	sources: skinSources,
+	extras: v.optional(v.object({ url: httpUrl })),
 	preview_images: v.array(httpUrl),
 	preview_hashes: v.optional(previewHashes),
 	tags: v.optional(tags),
@@ -43,11 +44,13 @@ export const PATCH: RequestHandler = async (event) => {
 	const kept = new Set(fields.preview_images);
 	await deleteUploadThingImages(before?.preview_images.filter((url) => !kept.has(url)) ?? []);
 	// A removed .osk goes to the Drive trash, unless this or another skin still links to it.
-	const saved = new Set(fields.sources.map((s) => s.url));
-	const removed = before ? sourcesOf(before).filter((s) => !saved.has(s.url)) : [];
+	const saved = new Set(
+		[...fields.sources, ...(fields.extras ? [fields.extras] : [])].map((s) => s.url)
+	);
+	const removed = before ? linksOf(before).filter((url) => !saved.has(url)) : [];
 	if (removed.length > 0) {
 		const links = await skinLinks();
-		for (const { url } of removed) await trashDriveFile(url, links);
+		for (const url of removed) await trashDriveFile(url, links);
 	}
 
 	return new Response(null, { status: 204 });

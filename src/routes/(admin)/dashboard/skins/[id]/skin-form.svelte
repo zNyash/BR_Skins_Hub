@@ -137,6 +137,20 @@
 			{/if}
 		</div>
 
+		<div class="full flex flex-col gap-2">
+			<label for="skin-extras" class="text-label">
+				{t("dashboard.skins.extras")}
+				<span class="text-caption text-text-muted">{t("dashboard.skins.extras_hint")}</span>
+			</label>
+			<Input
+				id="skin-extras"
+				type="url"
+				class={field}
+				aria-invalid={draft.skin.extras.trim() !== "" && !URL.canParse(draft.skin.extras.trim())}
+				bind:value={draft.skin.extras}
+			/>
+		</div>
+
 		<div class="full">
 			<TagInput id="skin-tags" bind:tags={draft.skin.tags} suggestions={tagSuggestions} />
 		</div>

@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { sourcesOf } from "./lib/sources";
+import { linksOf } from "./lib/sources";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
@@ -113,7 +113,7 @@ export const purge = staffMutation("deleted.manage")({
 			const skin = doc as Doc<"skins">;
 			return {
 				images: skin.preview_images,
-				download_urls: sourcesOf(skin).map((s) => s.url)
+				download_urls: linksOf(skin)
 			};
 		}
 		if (t === "players") {

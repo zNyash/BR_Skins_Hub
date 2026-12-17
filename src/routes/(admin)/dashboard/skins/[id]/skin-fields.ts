@@ -6,7 +6,7 @@ import { sourcesOf } from "$convex/lib/sources";
 
 export type SkinDraft = {
 	/** `sources` are the download links in order, main one first; blank rows are dropped on save. */
-	skin: { name: string; author: string; sources: string[]; tags: string[] };
+	skin: { name: string; author: string; sources: string[]; extras: string; tags: string[] };
 	images: ImageItem[];
 	player_ids: Id<"players">[];
 	/** A dropped .osk, uploaded to Google Drive on save; its link becomes the first source. */
@@ -19,6 +19,7 @@ export function snapshotFromSkin(s: SkinWithPlayers): SkinDraft {
 			name: s.name,
 			author: s.author ?? "",
 			sources: sourcesOf(s).map((source) => source.url),
+			extras: s.extras?.url ?? "",
 			tags: s.tags ?? []
 		},
 		images: s.preview_images.map((url, i) => {
@@ -57,6 +58,8 @@ export function draftError(draft: SkinDraft, t: Translate = english): string | n
 	if (links.some((url) => !URL.canParse(url)) || (!draft.osk && links.length === 0)) {
 		return t("dashboard.skins.needs_link");
 	}
+	const extras = draft.skin.extras.trim();
+	if (extras && !URL.canParse(extras)) return t("dashboard.skins.needs_extras_link");
 	return null;
 }
 
@@ -71,6 +74,7 @@ export function skinBody(draft: SkinDraft, preview_images: string[]) {
 		name: draft.skin.name.trim(),
 		author: draft.skin.author.trim(),
 		sources: filledLinks(draft).map((url) => ({ url })),
+		extras: draft.skin.extras.trim() ? { url: draft.skin.extras.trim() } : undefined,
 		tags: draft.skin.tags,
 		preview_images,
 		preview_hashes: preview_images.map((url) => hashes.get(url) ?? ""),

@@ -17,6 +17,7 @@
 	import { page } from "$app/state";
 	import { ListRow } from "@brskins/ui/list-row";
 	import { Button } from "@brskins/ui/primitives/button";
+	import { formatBytes } from "$lib/bytes";
 	import DownloadButton from "./download-button.svelte";
 
 	let { data } = $props();
@@ -129,6 +130,20 @@
 					<Icon name={clipboard.copied ? "check" : "link"} class="size-4" />
 				</Button>
 			</div>
+			{#if data.skin.extras}
+				{@const extras = data.skin.extras}
+				<Button
+					variant="secondary"
+					href={extras.url}
+					target={extras.inPlace ? undefined : "_blank"}
+				>
+					<Icon name="package" class="size-4" />
+					{t("public.skin.extras")}
+					{#if extras.size}
+						<span class="font-normal tabular-nums opacity-80">· {formatBytes(extras.size)}</span>
+					{/if}
+				</Button>
+			{/if}
 
 			<section aria-labelledby="used-by" class="flex flex-col gap-2">
 				<h2 id="used-by" class="text-caption text-text-muted">

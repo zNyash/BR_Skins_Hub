@@ -128,3 +128,20 @@ describe("pending .osk", () => {
 		expect(draftError(d)).toBeNull();
 	});
 });
+
+describe("extras link", () => {
+	it("is sent trimmed when filled in, and left out when blank", () => {
+		const filled = edit((d) => (d.skin.extras = " https://e.test "));
+		expect(skinBody(filled, []).extras).toEqual({ url: "https://e.test" });
+		expect(
+			skinBody(
+				edit((d) => (d.skin.extras = "  ")),
+				[]
+			).extras
+		).toBeUndefined();
+	});
+
+	it("blocks saving when it isn't a link", () => {
+		expect(draftError(edit((d) => (d.skin.extras = "nope")))).toBe("Enter a valid extras link.");
+	});
+});

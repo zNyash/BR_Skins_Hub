@@ -916,6 +916,18 @@ export default {
 		text: "Enter a valid URL.",
 		note: "Under the download link when it isn't a link."
 	},
+	"dashboard.skins.extras": {
+		text: "Extras link",
+		note: "Skin editor: optional link to a separate download with the skin's extra elements (other cursors, hitsounds). Shown as an Extras button on the skin page."
+	},
+	"dashboard.skins.extras_hint": {
+		text: "(optional, its own button on the skin page)",
+		note: "Skin editor: small hint after the Extras link label."
+	},
+	"dashboard.skins.needs_extras_link": {
+		text: "Enter a valid extras link.",
+		note: "Error toast when saving a skin whose extras link isn't a link."
+	},
 	"dashboard.skins.add_source": {
 		text: "Add link",
 		note: "Skin editor: adds another download link (a mirror) under the existing ones."

@@ -50,6 +50,7 @@ export const skinFields = {
 	name: v.string(),
 	author: v.optional(v.string()),
 	sources: v.array(sourceInput),
+	extras: v.optional(sourceInput),
 	preview_images: v.array(v.string()),
 	preview_hashes: v.optional(v.array(v.string())),
 	tags: v.optional(v.array(v.string()))

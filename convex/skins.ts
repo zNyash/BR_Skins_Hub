@@ -9,7 +9,7 @@ import { isLive, isPublic, live } from "./lib/live";
 import { addDownloads, downloadsOf } from "./lib/counters";
 import { alignHashes } from "./lib/previews";
 import { checkSourceCount, insertSkin } from "./lib/insertSkin";
-import { mergeSources, sourcesOf } from "./lib/sources";
+import { linksOf, mergeExtras, mergeSources, sourcesOf } from "./lib/sources";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
 	return ctx.db.normalizeId("skins", id) ?? fail(404, "errors.skin.not_found");
@@ -30,8 +30,7 @@ export const list = query({
 /** Every skin's download link, deleted skins included: a file one of them links must stay. */
 export const downloadLinks = serverQuery({
 	args: {},
-	handler: async (ctx) =>
-		(await ctx.db.query("skins").collect()).flatMap((s) => sourcesOf(s).map((d) => d.url))
+	handler: async (ctx) => (await ctx.db.query("skins").collect()).flatMap(linksOf)
 });
 
 /** Every live skin with its players; `keep` picks which players count. */
@@ -144,6 +143,8 @@ export const upsert = staffMutation("content.edit")({
 			await ctx.db.patch(skinId, {
 				...fields,
 				sources,
+				// Left out of the save = no extras.
+				extras: mergeExtras(rest.extras, current.extras),
 				download_url: undefined,
 				download_size: undefined,
 				updated_at: now
@@ -170,7 +171,14 @@ export const setSourceSizes = serverMutation({
 			const size = found.get(s.url);
 			return size === undefined ? s : { ...s, size };
 		});
-		await ctx.db.patch(id, { sources, download_url: undefined, download_size: undefined });
+		const extrasSize = skin.extras && found.get(skin.extras.url);
+		const extras = extrasSize ? { ...skin.extras!, size: extrasSize } : skin.extras;
+		await ctx.db.patch(id, {
+			sources,
+			extras,
+			download_url: undefined,
+			download_size: undefined
+		});
 	}
 });
 

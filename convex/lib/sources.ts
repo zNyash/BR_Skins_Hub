@@ -43,6 +43,20 @@ export function mergeSources(next: { url: string }[], current: Source[]): Source
 	});
 }
 
+/** A skin's extras link, made direct like the sources, keeping the size it already had. */
+export function mergeExtras(
+	next: { url: string } | undefined,
+	current: Source | undefined
+): Source | undefined {
+	return next ? mergeSources([next], current ? [current] : [])[0] : undefined;
+}
+
+/** Every link a skin downloads from, extras included. */
+export const linksOf = (skin: Parameters<typeof sourcesOf>[0] & { extras?: Source }) => [
+	...sourcesOf(skin).map((s) => s.url),
+	...(skin.extras ? [skin.extras.url] : [])
+];
+
 const NAMES: [host: string, name: string][] = [
 	["drive.google.com", "Google Drive"],
 	["drive.usercontent.google.com", "Google Drive"],

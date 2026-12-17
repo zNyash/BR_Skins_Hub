@@ -64,6 +64,8 @@ export default defineSchema({
 		author: v.optional(v.string()),
 		/** Where the .osk downloads from, main one first. Optional until migrations:skinSources runs. */
 		sources: v.optional(v.array(sourceValidator)),
+		/** An optional separate download with the skin's extra elements (other cursors, hitsounds…). */
+		extras: v.optional(sourceValidator),
 		/** Legacy: the single link before `sources`. Moved into it by migrations:skinSources. */
 		download_url: v.optional(v.string()),
 		/** Legacy: downloads now count in skinDownloads. Left until migrations:moveCounters runs. */

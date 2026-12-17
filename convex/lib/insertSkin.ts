@@ -3,7 +3,7 @@ import type { DatabaseWriter } from "../_generated/server";
 import { skinFields } from "../validators";
 import { fail } from "./functions";
 import { alignHashes } from "./previews";
-import { MAX_SOURCES, mergeSources } from "./sources";
+import { MAX_SOURCES, mergeExtras, mergeSources } from "./sources";
 
 /** A skin needs at least one place to download it from. */
 export function checkSourceCount(sources: unknown[]) {
@@ -17,6 +17,7 @@ export async function insertSkin(db: DatabaseWriter, fields: ObjectType<typeof s
 	return await db.insert("skins", {
 		...fields,
 		sources: mergeSources(fields.sources, []),
+		extras: mergeExtras(fields.extras, undefined),
 		preview_hashes,
 		updated_at: Date.now()
 	});

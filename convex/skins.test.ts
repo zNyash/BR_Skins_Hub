@@ -27,6 +27,7 @@ async function setup(preview_images: string[], preview_hashes?: string[]) {
 		preview_images: string[];
 		preview_hashes?: string[];
 		sources?: { url: string }[];
+		extras?: { url: string };
 	}) => t.mutation(api.skins.upsert, { secret, actor_osu_id: OWNER, id, ...base, ...fields });
 	return { t, id, skin, save };
 }
@@ -199,5 +200,37 @@ describe("migrations.skinSources", () => {
 		expect(after?.download_url).toBeUndefined();
 		expect(after?.download_size).toBeUndefined();
 		expect(after?.updated_at).toBe(5);
+	});
+});
+
+describe("extras link", () => {
+	it("is saved with its Drive link made direct, keeps its size, and clears when left out", async () => {
+		const { t, id, skin, save } = await setup([]);
+		const direct = "https://drive.google.com/uc?export=download&id=E";
+		await save({ preview_images: [], extras: { url: "https://drive.google.com/file/d/E/view" } });
+		expect((await skin())?.extras).toEqual({ url: direct });
+
+		await t.mutation(api.skins.setSourceSizes, { secret, id, sizes: [{ url: direct, size: 4 }] });
+		await save({ preview_images: [], extras: { url: direct } });
+		expect((await skin())?.extras).toEqual({ url: direct, size: 4 });
+
+		await save({ preview_images: [] });
+		expect((await skin())?.extras).toBeUndefined();
+	});
+
+	it("counts as a download link, so its file is never trashed while in use", async () => {
+		const t = convexTest(schema, modules);
+		await t.run((ctx) =>
+			ctx.db.insert("skins", {
+				name: "a",
+				preview_images: [],
+				sources: [{ url: "https://a.test" }],
+				extras: { url: "https://e.test" }
+			})
+		);
+		expect(await t.query(api.skins.downloadLinks, { secret })).toEqual([
+			"https://a.test",
+			"https://e.test"
+		]);
 	});
 });
