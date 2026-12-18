@@ -7,6 +7,7 @@ import {
 	RADIUS_STEPS,
 	type Bezier,
 	type PaletteName,
+	type PlayerTheme,
 	type Theme
 } from "./model";
 import { resolvePalette, tokenCss } from "./resolve";
@@ -18,17 +19,24 @@ const bezierCss = (curve: Bezier) =>
 
 const DURATIONS = ["fast", "base", "slow"] as const;
 
-// Every variable the theme owns, so a preview scope can redeclare all of them. --hue is left to the
-// caller: the site and each preview set their own.
-export function themeDeclarations(theme: Theme): Declaration[] {
+// The palette and alias variables: the part of a theme a player can set.
+export function colorDeclarations(theme: PlayerTheme): Declaration[] {
 	const palette = resolvePalette(theme);
-	const radius = sampleSeries(theme.radius, RADIUS_STEPS, RADIUS_RANGE);
 	return [
 		...PALETTE_NAMES.map((name): Declaration => [name, tokenCss(palette[name])]),
 		...ALIAS_NAMES.map((name): Declaration => {
 			const alias = theme.aliases[name];
 			return [name, "ref" in alias ? `var(--${alias.ref})` : tokenCss(alias.custom)];
-		}),
+		})
+	];
+}
+
+// Every variable the theme owns, so a preview scope can redeclare all of them. --hue is left to the
+// caller: the site and each preview set their own.
+export function themeDeclarations(theme: Theme): Declaration[] {
+	const radius = sampleSeries(theme.radius, RADIUS_STEPS, RADIUS_RANGE);
+	return [
+		...colorDeclarations(theme),
 		["radius", "var(--radius-md)"],
 		...RADIUS_STEPS.map((step): Declaration => [`radius-${step}`, `${radius[step]}px`]),
 		["ease-out", bezierCss(theme.motion.easeOut)],

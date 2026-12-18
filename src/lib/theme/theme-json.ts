@@ -58,8 +58,8 @@ const aliasValue = v.union([
 const keyed = <const K extends readonly string[], S extends v.GenericSchema>(keys: K, value: S) =>
 	v.object(Object.fromEntries(keys.map((k) => [k, value])) as Record<K[number], S>);
 
-const themeSchema = v.object({
-	version: v.literal(1),
+// Everything a player can set; the generator adds radius and motion on top.
+export const colorFields = {
 	layers: v.object({
 		l: series,
 		chroma: v.union([v.object({ kind: v.literal("series"), series }), chroma]),
@@ -72,7 +72,12 @@ const themeSchema = v.object({
 	onAccent: token,
 	status: keyed(STATUS_NAMES, statusEntry),
 	overlay: token,
-	aliases: keyed(ALIAS_NAMES, aliasValue),
+	aliases: keyed(ALIAS_NAMES, aliasValue)
+};
+
+const themeSchema = v.object({
+	version: v.literal(1),
+	...colorFields,
 	radius: series,
 	motion: v.object({
 		easeOut: bezier,
@@ -80,6 +85,15 @@ const themeSchema = v.object({
 		durations: v.object({ fast: nonNegative, base: nonNegative, slow: nonNegative })
 	})
 });
+
+/** The first problem of a failed parse, as a line for the user. */
+export function describeIssue(issue: v.BaseIssue<unknown>, t: Translate): string {
+	const path = v.getDotPath(issue);
+	// Our own checks carry a dictionary key; valibot's built-in messages stay English.
+	const message =
+		issue.message === "dashboard.theme.invalid_color" ? t(issue.message) : issue.message;
+	return path ? `${path}: ${message}` : message;
+}
 
 export function parseThemeJson(
 	text: string,
@@ -93,10 +107,5 @@ export function parseThemeJson(
 	}
 	const result = v.safeParse(themeSchema, raw);
 	if (result.success) return { ok: true, theme: result.output as Theme };
-	const issue = result.issues[0];
-	const path = v.getDotPath(issue);
-	// Our own checks carry a dictionary key; valibot's built-in messages stay English.
-	const message =
-		issue.message === "dashboard.theme.invalid_color" ? t(issue.message) : issue.message;
-	return { ok: false, error: path ? `${path}: ${message}` : message };
+	return { ok: false, error: describeIssue(result.issues[0], t) };
 }

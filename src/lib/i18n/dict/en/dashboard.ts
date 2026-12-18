@@ -1626,6 +1626,10 @@ export default {
 		text: "Not valid JSON",
 		note: "Import JSON error when the pasted text isn't JSON."
 	},
+	"dashboard.theme.too_large": {
+		text: "Theme is too large",
+		note: "Theme import error when the JSON is over 32 KB."
+	},
 	"dashboard.theme.invalid_color": {
 		text: "Invalid color",
 		note: "Import JSON error for a color that can't be read, after the field's path."

@@ -112,3 +112,6 @@ export type Theme = {
 		durations: { fast: number; base: number; slow: number };
 	};
 };
+
+// What a player can set: the generator's colors, without the site-wide radius and motion.
+export type PlayerTheme = Omit<Theme, "radius" | "motion">;

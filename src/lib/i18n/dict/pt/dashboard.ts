@@ -485,6 +485,7 @@ export default {
 	"dashboard.theme.import": "Importar",
 	"dashboard.theme.imported": "Tema importado",
 	"dashboard.theme.not_json": "Não é um JSON válido",
+	"dashboard.theme.too_large": "O tema é grande demais",
 	"dashboard.theme.invalid_color": "Cor inválida",
 	"dashboard.theme.copy_json": "Copiar JSON",
 	"dashboard.theme.copy_css": "Copiar CSS",

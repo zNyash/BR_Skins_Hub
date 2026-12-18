@@ -8,7 +8,7 @@ import {
 	type Chroma,
 	type HueSource,
 	type PaletteName,
-	type Theme,
+	type PlayerTheme,
 	type Token
 } from "./model";
 
@@ -51,7 +51,7 @@ function linked(source: Token, deg: number): Token {
 	return { kind: "derived", l, chroma: { kind: "fixed", c }, hue: { kind: "fixed", deg } };
 }
 
-export function resolvePalette(theme: Theme): Record<PaletteName, Token> {
+export function resolvePalette(theme: PlayerTheme): Record<PaletteName, Token> {
 	const { layers } = theme;
 	const ls = sampleSeries(layers.l, LAYER_NAMES, LIGHTNESS_RANGE);
 	const cs =
