@@ -17,15 +17,15 @@
 	const OPTIONS = $derived([
 		{
 			value: "page" as const,
-			label: t("dashboard.theme.page_hue"),
-			short: t("dashboard.theme.page_hue_short")
+			label: t("theme.page_hue"),
+			short: t("theme.page_hue_short")
 		},
 		{
 			value: "offset" as const,
-			label: t("dashboard.theme.page_offset"),
-			short: t("dashboard.theme.page_offset_short")
+			label: t("theme.page_offset"),
+			short: t("theme.page_offset_short")
 		},
-		{ value: "fixed" as const, label: t("dashboard.theme.fixed") }
+		{ value: "fixed" as const, label: t("theme.fixed") }
 	]);
 
 	// A fixed hue starts where the token is now, so switching doesn't change its look.
@@ -40,10 +40,10 @@
 	<Segmented {label} options={OPTIONS} value={value.kind} onchange={change} />
 	{#if value.kind === "offset"}
 		<label class="flex items-center gap-2 text-caption text-text-muted">
-			{t("dashboard.theme.offset")}
+			{t("theme.offset")}
 			<NumberInput
 				bind:value={value.deg}
-				label={t("dashboard.theme.offset_degrees", { label })}
+				label={t("theme.offset_degrees", { label })}
 				min={-180}
 				max={180}
 			/>
@@ -54,7 +54,7 @@
 			{t("common.hue")}
 			<NumberInput
 				bind:value={value.deg}
-				label={t("dashboard.theme.in_degrees", { label })}
+				label={t("theme.in_degrees", { label })}
 				min={0}
 				max={360}
 				wrap

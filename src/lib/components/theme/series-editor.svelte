@@ -29,30 +29,30 @@
 		<span class="text-body-strong">{label}</span>
 		<span class="flex flex-wrap items-center gap-2 text-caption text-text-muted">
 			<label class="flex items-center gap-2">
-				{t("dashboard.theme.from")}
+				{t("theme.from")}
 				<NumberInput
 					bind:value={series.from}
-					label={t("dashboard.theme.from_label", { label, unit: suffix })}
+					label={t("theme.from_label", { label, unit: suffix })}
 					min={range[0]}
 					max={range[1]}
 					{step}
 				/>
 			</label>
 			<label class="flex items-center gap-2">
-				{t("dashboard.theme.to")}
+				{t("theme.to")}
 				<NumberInput
 					bind:value={series.to}
-					label={t("dashboard.theme.to_label", { label, unit: suffix })}
+					label={t("theme.to_label", { label, unit: suffix })}
 					min={range[0]}
 					max={range[1]}
 					{step}
 				/>
 			</label>
 			<label class="flex items-center gap-2">
-				{t("dashboard.theme.round")}
+				{t("theme.round")}
 				<NumberInput
 					bind:value={series.round}
-					label={t("dashboard.theme.round_label", { label })}
+					label={t("theme.round_label", { label })}
 					min={step}
 					max={range[1] - range[0]}
 					{step}
@@ -63,9 +63,9 @@
 	<div class="flex flex-wrap items-end gap-3">
 		<CurveEditor
 			bind:value={series.curve}
-			label={t("dashboard.theme.curve_label", { label })}
-			startLabel={t("dashboard.theme.start_handle")}
-			endLabel={t("dashboard.theme.end_handle")}
+			label={t("theme.curve_label", { label })}
+			startLabel={t("theme.start_handle")}
+			endLabel={t("theme.end_handle")}
 			{samples}
 			class="flex-wrap"
 		/>
@@ -75,7 +75,7 @@
 			class="h-11 min-[900px]:h-8"
 			onclick={() => (series.curve = [0, 0, 1, 1])}
 		>
-			{t("dashboard.theme.linear")}
+			{t("theme.linear")}
 		</Button>
 	</div>
 </div>

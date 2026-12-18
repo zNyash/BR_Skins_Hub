@@ -9,7 +9,7 @@
 </script>
 
 <div class="flex flex-col gap-2">
-	<span class="text-label text-text-muted">{t("dashboard.theme.across_hues")}</span>
+	<span class="text-label text-text-muted">{t("theme.across_hues")}</span>
 	<div class="grid grid-cols-6 gap-1 @min-[480px]:gap-2">
 		<!-- Each mini preview is its own scope: the same variables, its own hue. -->
 		{#each hues as hue (hue)}

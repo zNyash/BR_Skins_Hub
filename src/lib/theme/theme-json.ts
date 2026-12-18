@@ -10,7 +10,7 @@ const unit = v.pipe(num, v.minValue(0), v.maxValue(1));
 const bezier = v.tuple([unit, num, unit, num]);
 const cssColor = v.pipe(
 	v.string(),
-	v.check((s) => parseColor(s) !== null, "dashboard.theme.invalid_color")
+	v.check((s) => parseColor(s) !== null, "theme.invalid_color")
 );
 
 const series = v.object({
@@ -90,8 +90,7 @@ const themeSchema = v.object({
 export function describeIssue(issue: v.BaseIssue<unknown>, t: Translate): string {
 	const path = v.getDotPath(issue);
 	// Our own checks carry a dictionary key; valibot's built-in messages stay English.
-	const message =
-		issue.message === "dashboard.theme.invalid_color" ? t(issue.message) : issue.message;
+	const message = issue.message === "theme.invalid_color" ? t(issue.message) : issue.message;
 	return path ? `${path}: ${message}` : message;
 }
 
@@ -103,7 +102,7 @@ export function parseThemeJson(
 	try {
 		raw = JSON.parse(text);
 	} catch {
-		return { ok: false, error: t("dashboard.theme.not_json") };
+		return { ok: false, error: t("theme.not_json") };
 	}
 	const result = v.safeParse(themeSchema, raw);
 	if (result.success) return { ok: true, theme: result.output as Theme };

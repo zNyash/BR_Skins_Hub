@@ -52,7 +52,7 @@
 				L
 				<NumberInput
 					bind:value={token.l}
-					label={t("dashboard.theme.color_lightness", { name })}
+					label={t("theme.color_lightness", { name })}
 					min={0}
 					max={100}
 					step={0.5}
@@ -63,7 +63,7 @@
 					α
 					<NumberInput
 						bind:value={token.alpha}
-						label={t("dashboard.theme.color_alpha", { name })}
+						label={t("theme.color_alpha", { name })}
 						min={0}
 						max={1}
 						step={0.05}
@@ -71,14 +71,14 @@
 				</label>
 			{/if}
 			<Button variant="secondary" size="sm" class="h-11 min-[900px]:h-8" onclick={handPick}>
-				{t("dashboard.theme.hand_picked")}
+				{t("theme.hand_picked")}
 			</Button>
 		{:else}
 			<span class="rounded-xs bg-layer-3 px-2 text-caption font-medium text-accent-color">
-				{t("dashboard.theme.hand_picked_tag")}
+				{t("theme.hand_picked_tag")}
 			</span>
 			<Button variant="secondary" size="sm" class="h-11 min-[900px]:h-8" onclick={derive}>
-				{t("dashboard.theme.derive")}
+				{t("theme.derive")}
 			</Button>
 		{/if}
 	</div>
@@ -86,13 +86,9 @@
 		<ChromaControl
 			bind:value={token.chroma}
 			l={token.l}
-			label={t("dashboard.theme.color_chroma", { name })}
+			label={t("theme.color_chroma", { name })}
 		/>
-		<HueSourceControl
-			bind:value={token.hue}
-			{pageHue}
-			label={t("dashboard.theme.color_hue", { name })}
-		/>
+		<HueSourceControl bind:value={token.hue} {pageHue} label={t("theme.color_hue", { name })} />
 	{:else}
 		<ColorInput bind:css={token.css} label={name} />
 	{/if}

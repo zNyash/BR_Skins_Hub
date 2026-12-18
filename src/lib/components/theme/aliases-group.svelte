@@ -59,16 +59,16 @@
 					bind:value={() => ("ref" in value ? value.ref : CUSTOM), (next) => select(name, next)}
 				>
 					<Select.Trigger
-						aria-label={t("dashboard.theme.maps_to", { name })}
+						aria-label={t("theme.maps_to", { name })}
 						class="h-11 w-40 bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3 min-[900px]:h-8"
 					>
-						{"ref" in value ? value.ref : t("dashboard.theme.custom")}
+						{"ref" in value ? value.ref : t("theme.custom")}
 					</Select.Trigger>
 					<Select.Content>
 						{#each PALETTE_NAMES as option (option)}
 							<Select.Item value={option}>{option}</Select.Item>
 						{/each}
-						<Select.Item value={CUSTOM}>{t("dashboard.theme.custom")}</Select.Item>
+						<Select.Item value={CUSTOM}>{t("theme.custom")}</Select.Item>
 					</Select.Content>
 				</Select.Root>
 			</div>
@@ -92,7 +92,5 @@
 	aria-expanded={showAll}
 	onclick={() => (showAll = !showAll)}
 >
-	{showAll
-		? t("dashboard.theme.show_fewer")
-		: t("dashboard.theme.show_all", { count: ALIAS_NAMES.length })}
+	{showAll ? t("theme.show_fewer") : t("theme.show_all", { count: ALIAS_NAMES.length })}
 </Button>

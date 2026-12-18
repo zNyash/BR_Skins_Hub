@@ -29,11 +29,11 @@
 	const CHROMA_OPTIONS = $derived([
 		{
 			value: "follow" as const,
-			label: t("dashboard.theme.follows_l"),
-			short: t("dashboard.theme.follows_l_short")
+			label: t("theme.follows_l"),
+			short: t("theme.follows_l_short")
 		},
-		{ value: "series" as const, label: t("dashboard.theme.curve") },
-		{ value: "fixed" as const, label: t("dashboard.theme.fixed") }
+		{ value: "series" as const, label: t("theme.curve") },
+		{ value: "fixed" as const, label: t("theme.fixed") }
 	]);
 
 	const cAt = (name: LayerName) => tokenAt(palette[name], pageHue).c;
@@ -68,18 +68,18 @@
 	names={LAYER_NAMES}
 	unit="%"
 	range={LIGHTNESS_RANGE}
-	label={t("dashboard.theme.lightness")}
+	label={t("theme.lightness")}
 />
 
 <div class="flex flex-col gap-2">
 	<div class="flex flex-wrap items-center justify-between gap-2">
-		<span class="text-body-strong">{t("dashboard.theme.chroma")}</span>
+		<span class="text-body-strong">{t("theme.chroma")}</span>
 		{#if theme.layers.chroma.kind === "follow"}
 			<label class="flex items-center gap-2 text-caption text-text-muted">
 				L ×
 				<NumberInput
 					bind:value={theme.layers.chroma.factor}
-					label={t("dashboard.theme.chroma_factor")}
+					label={t("theme.chroma_factor")}
 					min={0}
 					max={0.01}
 					step={0.0001}
@@ -91,7 +91,7 @@
 				C
 				<NumberInput
 					bind:value={theme.layers.chroma.c}
-					label={t("dashboard.theme.layer_chroma")}
+					label={t("theme.layer_chroma")}
 					min={0}
 					max={CHROMA_RANGE[1]}
 					step={0.001}
@@ -101,7 +101,7 @@
 		{/if}
 	</div>
 	<Segmented
-		label={t("dashboard.theme.chroma_mode")}
+		label={t("theme.chroma_mode")}
 		options={CHROMA_OPTIONS}
 		value={theme.layers.chroma.kind}
 		onchange={setChromaMode}
@@ -111,22 +111,18 @@
 			bind:series={theme.layers.chroma.series}
 			names={LAYER_NAMES}
 			range={CHROMA_RANGE}
-			label={t("dashboard.theme.chroma_curve")}
+			label={t("theme.chroma_curve")}
 		/>
 	{/if}
 </div>
 
 <div class="flex flex-col gap-2">
 	<span class="text-body-strong">{t("common.hue")}</span>
-	<HueSourceControl
-		bind:value={theme.layers.hue}
-		{pageHue}
-		label={t("dashboard.theme.layer_hue")}
-	/>
+	<HueSourceControl bind:value={theme.layers.hue} {pageHue} label={t("theme.layer_hue")} />
 </div>
 
 <div class="flex flex-col gap-1">
-	<span class="pb-1 text-body-strong">{t("dashboard.theme.steps")}</span>
+	<span class="pb-1 text-body-strong">{t("theme.steps")}</span>
 	{#each LAYER_NAMES as name (name)}
 		{@const token = palette[name]}
 		{@const pinned = theme.layers.overrides[name] !== undefined}
@@ -146,7 +142,7 @@
 					{name}
 					{#if pinned}
 						<span class="rounded-xs bg-layer-4 px-2 text-caption font-medium text-accent-color">
-							{t("dashboard.theme.pinned")}
+							{t("theme.pinned")}
 						</span>
 					{/if}
 				</span>
@@ -157,7 +153,7 @@
 					variant="ghost"
 					size="icon"
 					class={cn("min-[900px]:size-8", pinned && "text-accent-color hover:text-accent-color")}
-					aria-label={t("dashboard.theme.pin", { name })}
+					aria-label={t("theme.pin", { name })}
 					aria-pressed={pinned}
 					onclick={() => togglePin(name)}
 				>

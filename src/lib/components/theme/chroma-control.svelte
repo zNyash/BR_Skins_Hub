@@ -11,15 +11,15 @@
 	}: { value: Chroma; l?: number; label?: string } = $props();
 
 	// The default reads here, not in $props(), so it follows a language switch.
-	const label = $derived(labelProp ?? t("dashboard.theme.chroma"));
+	const label = $derived(labelProp ?? t("theme.chroma"));
 
 	const OPTIONS = $derived([
 		{
 			value: "follow" as const,
-			label: t("dashboard.theme.follows_l"),
-			short: t("dashboard.theme.follows_l_short")
+			label: t("theme.follows_l"),
+			short: t("theme.follows_l_short")
 		},
-		{ value: "fixed" as const, label: t("dashboard.theme.fixed") }
+		{ value: "fixed" as const, label: t("theme.fixed") }
 	]);
 
 	// Each switch keeps the current C at this lightness, so the color doesn't jump.
@@ -38,7 +38,7 @@
 			C = L ×
 			<NumberInput
 				bind:value={value.factor}
-				label={t("dashboard.theme.factor", { label })}
+				label={t("theme.factor", { label })}
 				min={0}
 				max={0.01}
 				step={0.0001}
@@ -48,7 +48,7 @@
 			C
 			<NumberInput
 				bind:value={value.c}
-				label={t("dashboard.theme.c_value", { label })}
+				label={t("theme.c_value", { label })}
 				min={0}
 				max={CHROMA_RANGE[1]}
 				step={0.001}

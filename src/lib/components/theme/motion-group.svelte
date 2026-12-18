@@ -12,14 +12,14 @@
 	const CURVE_DEMO_MS = 800;
 
 	const EASES = [
-		{ key: "easeOut", label: "--ease-out", sample: "dashboard.theme.sample.chip" },
-		{ key: "easeDrawer", label: "--ease-drawer", sample: "dashboard.theme.sample.drawer" }
+		{ key: "easeOut", label: "--ease-out", sample: "theme.sample.chip" },
+		{ key: "easeDrawer", label: "--ease-drawer", sample: "theme.sample.drawer" }
 	] as const;
 
 	const DURATIONS = [
-		{ key: "fast", use: "dashboard.theme.use.fast" },
-		{ key: "base", use: "dashboard.theme.use.base" },
-		{ key: "slow", use: "dashboard.theme.use.slow" }
+		{ key: "fast", use: "theme.use.fast" },
+		{ key: "base", use: "theme.use.base" },
+		{ key: "slow", use: "theme.use.slow" }
 	] as const;
 
 	type Track = { at: boolean; ms: number; curve: Bezier };
@@ -58,18 +58,18 @@
 				variant="secondary"
 				size="sm"
 				class="h-11 min-[900px]:h-8"
-				aria-label={t("dashboard.theme.play_name", { name: ease.label })}
+				aria-label={t("theme.play_name", { name: ease.label })}
 				onclick={() => play(ease.key, CURVE_DEMO_MS, motion[ease.key])}
 			>
 				<Icon name="play" class="size-4" />
-				{t("dashboard.theme.play")}
+				{t("theme.play")}
 			</Button>
 		</div>
 		<CurveEditor
 			bind:value={motion[ease.key]}
-			label={t("dashboard.theme.curve_label", { label: ease.label })}
-			startLabel={t("dashboard.theme.start_handle")}
-			endLabel={t("dashboard.theme.end_handle")}
+			label={t("theme.curve_label", { label: ease.label })}
+			startLabel={t("theme.start_handle")}
+			endLabel={t("theme.end_handle")}
 			yRange={[-0.5, 1.5]}
 			class="flex-wrap"
 		/>
@@ -78,7 +78,7 @@
 {/each}
 
 <div class="flex flex-col gap-2">
-	<span class="text-body-strong">{t("dashboard.theme.durations")}</span>
+	<span class="text-body-strong">{t("theme.durations")}</span>
 	{#each DURATIONS as duration (duration.key)}
 		<div class="flex items-center gap-3">
 			<span class="min-w-0 flex-1">{duration.key}</span>
@@ -86,7 +86,7 @@
 			<label class="flex items-center gap-2 text-caption text-text-muted">
 				<NumberInput
 					bind:value={motion.durations[duration.key]}
-					label={t("dashboard.theme.duration_ms", { name: duration.key })}
+					label={t("theme.duration_ms", { name: duration.key })}
 					min={0}
 					max={2000}
 					step={10}
@@ -98,12 +98,12 @@
 				variant="secondary"
 				size="icon"
 				class="min-[900px]:size-8"
-				aria-label={t("dashboard.theme.play_name", { name: duration.key })}
+				aria-label={t("theme.play_name", { name: duration.key })}
 				onclick={() => play("durations", motion.durations[duration.key], motion.easeOut)}
 			>
 				<Icon name="play" class="size-4" />
 			</Button>
 		</div>
 	{/each}
-	{@render bar(tracks.durations, t("dashboard.theme.with_ease_out"))}
+	{@render bar(tracks.durations, t("theme.with_ease_out"))}
 </div>

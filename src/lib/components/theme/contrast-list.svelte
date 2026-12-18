@@ -10,9 +10,9 @@
 
 <div class="flex flex-col gap-1 border-t border-layer-2 pt-3">
 	<span class="flex justify-between text-label text-text-muted">
-		<span>{t("dashboard.theme.contrast")}</span>
+		<span>{t("theme.contrast")}</span>
 		<span class="tabular-nums"
-			>{t("dashboard.theme.contrast_pass", {
+			>{t("theme.contrast_pass", {
 				pass: rows.length - failing.length,
 				total: rows.length
 			})}</span
@@ -23,10 +23,10 @@
 			<li class="flex items-center gap-2 text-caption">
 				<Icon name="triangle-alert" class="size-4 text-warning" />
 				<span class="min-w-0 flex-1"
-					>{t("dashboard.theme.contrast_pair", { text: row.text, bg: row.bg })}</span
+					>{t("theme.contrast_pair", { text: row.text, bg: row.bg })}</span
 				>
 				<span class="tabular-nums"
-					>{t("dashboard.theme.contrast_needs", { lc: String(row.lc), min: String(row.min) })}</span
+					>{t("theme.contrast_needs", { lc: String(row.lc), min: String(row.min) })}</span
 				>
 			</li>
 		{/each}

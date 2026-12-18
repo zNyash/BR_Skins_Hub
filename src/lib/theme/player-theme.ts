@@ -22,13 +22,13 @@ export function parseThemeFile(
 	t: Translate = english
 ): { ok: true; file: ThemeFile } | { ok: false; error: string } {
 	if (new TextEncoder().encode(raw).length > THEME_MAX_BYTES) {
-		return { ok: false, error: t("dashboard.theme.too_large") };
+		return { ok: false, error: t("theme.too_large") };
 	}
 	let json: unknown;
 	try {
 		json = JSON.parse(raw);
 	} catch {
-		return { ok: false, error: t("dashboard.theme.not_json") };
+		return { ok: false, error: t("theme.not_json") };
 	}
 	if (typeof json === "object" && json !== null && "theme" in json) {
 		const result = v.safeParse(fileSchema, json);

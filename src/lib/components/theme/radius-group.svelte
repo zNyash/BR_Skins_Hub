@@ -23,7 +23,7 @@
 	names={RADIUS_STEPS}
 	unit="px"
 	range={RADIUS_RANGE}
-	label={t("dashboard.theme.scale")}
+	label={t("theme.scale")}
 />
 
 <div class="grid grid-cols-5 gap-2">
@@ -40,7 +40,7 @@
 			{#if pinned}
 				<NumberInput
 					bind:value={() => radius.pins[step]!, (v) => (radius.pins[step] = v)}
-					label={t("dashboard.theme.radius_px", { step })}
+					label={t("theme.radius_px", { step })}
 					min={RADIUS_RANGE[0]}
 					max={RADIUS_RANGE[1]}
 					class="w-full max-w-14"
@@ -52,7 +52,7 @@
 				variant="ghost"
 				size="icon"
 				class={cn("min-[900px]:size-8", pinned && "text-accent-color hover:text-accent-color")}
-				aria-label={t("dashboard.theme.pin", { name: step })}
+				aria-label={t("theme.pin", { name: step })}
 				aria-pressed={pinned}
 				onclick={() => togglePin(step)}
 			>

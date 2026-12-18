@@ -5,6 +5,8 @@ import enPublic from "./en/public";
 import ptPublic from "./pt/public";
 import enProfile from "./en/profile";
 import ptProfile from "./pt/profile";
+import enTheme from "./en/theme";
+import ptTheme from "./pt/theme";
 import enErrors from "./en/errors";
 import ptErrors from "./pt/errors";
 import enTranslations from "./en/translations";
@@ -17,6 +19,7 @@ export const en = {
 	...enCommon,
 	...enPublic,
 	...enProfile,
+	...enTheme,
 	...enErrors,
 	...enTranslations,
 	...enDashboard
@@ -30,6 +33,7 @@ export const pt: Partial<Record<Key, string>> = {
 	...ptCommon,
 	...ptPublic,
 	...ptProfile,
+	...ptTheme,
 	...ptErrors,
 	...ptTranslations,
 	...ptDashboard

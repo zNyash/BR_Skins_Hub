@@ -30,7 +30,7 @@
 			class="relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-md shadow-[inset_0_0_0_1px_var(--layer-4)] min-[900px]:size-8"
 			style:background={parseColor(css) ? css : "transparent"}
 		>
-			<span class="sr-only">{t("dashboard.theme.pick", { label })}</span>
+			<span class="sr-only">{t("theme.pick", { label })}</span>
 			<input
 				type="color"
 				class="absolute inset-0 size-full cursor-pointer opacity-0"
@@ -39,7 +39,7 @@
 			/>
 		</label>
 		<Input
-			aria-label={t("dashboard.theme.color_value", { label })}
+			aria-label={t("theme.color_value", { label })}
 			aria-invalid={parsed ? undefined : true}
 			aria-describedby={parsed ? undefined : errorId}
 			spellcheck="false"
@@ -57,13 +57,13 @@
 		{#if !inSrgbGamut(parsed)}
 			<span class="flex items-center gap-2 text-caption text-warning">
 				<Icon name="triangle-alert" class="size-4" />
-				{t("dashboard.theme.out_of_gamut")}
+				{t("theme.out_of_gamut")}
 			</span>
 		{/if}
 	{:else}
 		<span id={errorId} role="alert" class="flex items-center gap-2 text-caption text-error">
 			<Icon name="circle-x" class="size-4" />
-			{t("dashboard.theme.not_a_color")}
+			{t("theme.not_a_color")}
 		</span>
 	{/if}
 </div>
