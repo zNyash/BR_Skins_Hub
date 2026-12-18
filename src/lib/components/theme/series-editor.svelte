@@ -2,7 +2,7 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { CurveEditor } from "@brskins/ui/curve-editor";
 	import { Button } from "@brskins/ui/primitives/button";
-	import type { Series } from "../model";
+	import type { Series } from "$lib/theme/model";
 	import NumberInput from "./number-input.svelte";
 
 	let {

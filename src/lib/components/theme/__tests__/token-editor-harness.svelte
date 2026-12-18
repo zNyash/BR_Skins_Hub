@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Token } from "../../model";
+	import type { Token } from "$lib/theme/model";
 	import TokenEditor from "../token-editor.svelte";
 
 	let { token = $bindable(), ontoken }: { token: Token; ontoken?: (token: Token) => void } =

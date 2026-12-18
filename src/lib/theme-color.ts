@@ -1,10 +1,10 @@
 // Site colors as hex, for places that can't read oklch: the browser's theme-color (Discord paints
 // the embed stripe with it) and the share images. Computed from the theme generator's DEFAULT_THEME,
 // so they match tokens.css at any hue.
-import { oklchToHex } from "../routes/(admin)/dashboard/theme/color";
-import { DEFAULT_THEME } from "../routes/(admin)/dashboard/theme/default-theme";
-import { resolvePalette, tokenAt } from "../routes/(admin)/dashboard/theme/resolve";
-import type { PaletteName } from "../routes/(admin)/dashboard/theme/model";
+import { oklchToHex } from "./theme/color";
+import { DEFAULT_THEME } from "./theme/default-theme";
+import { resolvePalette, tokenAt } from "./theme/resolve";
+import type { PaletteName } from "./theme/model";
 
 /** tokens.css's default --hue. */
 export const SITE_HUE = 0;

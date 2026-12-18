@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
-	import { hueValue } from "../resolve";
-	import type { HueSource } from "../model";
+	import { hueValue } from "$lib/theme/resolve";
+	import type { HueSource } from "$lib/theme/model";
 	import NumberInput from "./number-input.svelte";
 	import Segmented from "./segmented.svelte";
 

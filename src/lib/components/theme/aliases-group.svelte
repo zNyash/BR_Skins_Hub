@@ -2,8 +2,8 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Select from "@brskins/ui/primitives/select";
-	import { swatchCss, tokenAt } from "../resolve";
-	import { fmtH, formatOklch } from "../color";
+	import { swatchCss, tokenAt } from "$lib/theme/resolve";
+	import { fmtH, formatOklch } from "$lib/theme/color";
 	import {
 		ALIAS_NAMES,
 		PALETTE_NAMES,
@@ -11,7 +11,7 @@
 		type PaletteName,
 		type Theme,
 		type Token
-	} from "../model";
+	} from "$lib/theme/model";
 	import ColorInput from "./color-input.svelte";
 	import TokenEditor from "./token-editor.svelte";
 

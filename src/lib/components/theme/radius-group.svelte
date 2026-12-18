@@ -3,8 +3,8 @@
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { sampleSeries } from "../bezier";
-	import { RADIUS_RANGE, RADIUS_STEPS, type RadiusStep, type Series } from "../model";
+	import { sampleSeries } from "$lib/theme/bezier";
+	import { RADIUS_RANGE, RADIUS_STEPS, type RadiusStep, type Series } from "$lib/theme/model";
 	import NumberInput from "./number-input.svelte";
 	import SeriesEditor from "./series-editor.svelte";
 

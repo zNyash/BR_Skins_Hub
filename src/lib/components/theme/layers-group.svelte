@@ -3,7 +3,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { fmtC } from "../color";
+	import { fmtC } from "$lib/theme/color";
 	import {
 		CHROMA_RANGE,
 		LAYER_NAMES,
@@ -12,8 +12,8 @@
 		type PaletteName,
 		type Theme,
 		type Token
-	} from "../model";
-	import { swatchCss, tokenAt } from "../resolve";
+	} from "$lib/theme/model";
+	import { swatchCss, tokenAt } from "$lib/theme/resolve";
 	import HueSourceControl from "./hue-source-control.svelte";
 	import NumberInput from "./number-input.svelte";
 	import Segmented from "./segmented.svelte";

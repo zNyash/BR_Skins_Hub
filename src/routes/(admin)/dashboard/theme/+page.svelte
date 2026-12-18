@@ -7,19 +7,19 @@
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 	import { Textarea } from "@brskins/ui/primitives/textarea";
-	import AliasesGroup from "./components/aliases-group.svelte";
-	import GroupCard from "./components/group-card.svelte";
-	import LayersGroup from "./components/layers-group.svelte";
-	import MotionGroup from "./components/motion-group.svelte";
+	import AliasesGroup from "$comp/theme/aliases-group.svelte";
+	import GroupCard from "$comp/theme/group-card.svelte";
+	import LayersGroup from "$comp/theme/layers-group.svelte";
+	import MotionGroup from "$comp/theme/motion-group.svelte";
 	import Preview from "./components/preview.svelte";
-	import RadiusGroup from "./components/radius-group.svelte";
-	import StatusGroup from "./components/status-group.svelte";
-	import TokenEditor from "./components/token-editor.svelte";
-	import { sampleSeries } from "./bezier";
-	import { fmtC } from "./color";
-	import { DEFAULT_THEME } from "./default-theme";
-	import { loadDraft, saveDraft } from "./draft";
-	import { themeToCss } from "./emit";
+	import RadiusGroup from "$comp/theme/radius-group.svelte";
+	import StatusGroup from "$comp/theme/status-group.svelte";
+	import TokenEditor from "$comp/theme/token-editor.svelte";
+	import { sampleSeries } from "$lib/theme/bezier";
+	import { fmtC } from "$lib/theme/color";
+	import { DEFAULT_THEME } from "$lib/theme/default-theme";
+	import { loadDraft, saveDraft } from "$lib/theme/draft";
+	import { themeToCss } from "$lib/theme/emit";
 	import {
 		ALIAS_NAMES,
 		RADIUS_RANGE,
@@ -27,9 +27,9 @@
 		STATUS_NAMES,
 		type PaletteName,
 		type Token
-	} from "./model";
-	import { resolvePalette, swatchCss } from "./resolve";
-	import { parseThemeJson } from "./theme-json";
+	} from "$lib/theme/model";
+	import { resolvePalette, swatchCss } from "$lib/theme/resolve";
+	import { parseThemeJson } from "$lib/theme/theme-json";
 
 	let theme = $state(loadDraft());
 	let hue = $state(250);

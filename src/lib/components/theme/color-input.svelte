@@ -2,7 +2,7 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Input } from "@brskins/ui/primitives/input";
-	import { fmtH, formatOklch, inSrgbGamut, oklchToHex, parseColor } from "../color";
+	import { fmtH, formatOklch, inSrgbGamut, oklchToHex, parseColor } from "$lib/theme/color";
 
 	let { css = $bindable(), label }: { css: string; label: string } = $props();
 

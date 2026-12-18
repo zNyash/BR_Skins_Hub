@@ -1,6 +1,6 @@
 import { page as appPage } from "$app/state";
 import { mergeDictionary } from "$lib/i18n/core";
-import "../../../../layout.css";
+import "../../../routes/layout.css";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
