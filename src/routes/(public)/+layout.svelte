@@ -14,7 +14,7 @@
 
 <div class="h-11"></div>
 
-<header class="fixed top-0 right-0 left-0 z-50 flex justify-center">
+<header class="fixed top-0 right-[var(--theme-editor-inset,0px)] left-0 z-50 flex justify-center">
 	<Navbar {isFloating} />
 </header>
 

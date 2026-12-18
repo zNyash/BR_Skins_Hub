@@ -4,7 +4,7 @@ import "../../../../layout.css";
 import { afterEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import { DEFAULT_THEME } from "../default-theme";
+import { DEFAULT_THEME } from "$lib/theme/default-theme";
 import Preview from "./preview.svelte";
 
 // Rendered without the root layout, so the page carries no dictionary.

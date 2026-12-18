@@ -26,6 +26,13 @@ export default {
 	"errors.request.too_long": "Isso está longo demais.",
 	"errors.request.not_found": "Esse pedido não existe mais.",
 
+	// --- Themes ---
+	"errors.theme.too_large": "Esse tema é grande demais para salvar",
+	"errors.theme.not_found": "Esse tema não pode ser copiado",
+	"errors.theme.copy_self": "Você não pode copiar o seu próprio tema",
+	"errors.theme.bad_chroma": "Essa intensidade de cor não é um número válido",
+	"errors.prefs.needs_site_theme": "Ative primeiro a sua cor no site todo",
+
 	// --- Players and skins ---
 	"errors.player.not_found": "Jogador não encontrado",
 	"errors.player.deleted": "Esse jogador foi excluído. O Dono pode restaurar em Excluídos.",

@@ -6,6 +6,7 @@ import { env } from "$env/dynamic/private";
 import { ownerOsuId } from "$convex/lib/roles";
 import { decodeNotice } from "$lib/login-notice";
 import { COOKIE_OPTIONS, LOGIN_NOTICE_COOKIE } from "$lib/server/auth";
+import { lookFromStored } from "$lib/look";
 import { publicDictionary } from "$lib/i18n/core";
 
 export async function load({ locals, depends, cookies }) {
@@ -36,8 +37,9 @@ export async function load({ locals, depends, cookies }) {
 			username: authUser?.username ?? null,
 			player_id: authUser?.player_id ?? null,
 			avatar_url: osuAvatar(locals.user.osu_id),
-			hue: authUser?.hue ?? null,
-			use_my_color: !authUser?.site_hue_off
+			look: lookFromStored(authUser?.hue, authUser?.chroma_scale ?? undefined, authUser?.theme),
+			use_my_color: !authUser?.site_hue_off,
+			replace_others: authUser?.replace_others ?? false
 		} satisfies AuthUser,
 		inbox,
 		locale,

@@ -4,6 +4,14 @@
 /* Tailwind only generates classes it finds: scan the UI library too. */
 @source "../../packages/ui/src";
 
+/* A profile's theme editor panel takes the right edge on wide screens (theme-editor-shell sets the
+   width), so the page makes room instead of hiding under it. */
+@layer base {
+	body {
+		padding-right: var(--theme-editor-inset, 0px);
+	}
+}
+
 @utility main {
 	@apply mt-12 flex w-full flex-col items-center justify-center;
 }

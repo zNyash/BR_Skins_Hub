@@ -44,6 +44,7 @@
 		canEdit,
 		siteSkins,
 		requests = [],
+		onEditTheme,
 		editing = $bindable(false)
 	}: {
 		player: PlayerWithSkins;
@@ -53,6 +54,7 @@
 		siteSkins: Skin[] | null;
 		/** The player's own pending skin requests; empty for everyone else. */
 		requests?: Doc<"skinRequests">[];
+		onEditTheme: () => void;
 		editing?: boolean;
 	} = $props();
 
@@ -321,6 +323,6 @@
 	{:else if active === "setup"}
 		<SetupPanel {player} editing={editorEditing} />
 	{:else if active === "settings"}
-		<SettingsTab {player} {order} {visible} onReorder={reorder} />
+		<SettingsTab {player} {order} {visible} onReorder={reorder} {onEditTheme} />
 	{/if}
 </section>

@@ -741,13 +741,145 @@ export default {
 	},
 
 	// --- Settings tab ---
-	"profile.colors.title": {
-		text: "Colors",
-		note: "Settings tab: card where the player picks their page color."
+	"profile.theme.title": {
+		text: "Theme",
+		note: "Settings tab: card where the player picks their page color and theme."
 	},
-	"profile.colors.hint": {
-		text: "Visitors see your page in this color. Save it from the bar below.",
-		note: "Settings tab, Colors card: under the color picker."
+	"profile.theme.hint": {
+		text: "Visitors see your page in these colors. Save the color from the bar below.",
+		note: "Settings tab, Theme card: under the color picker."
+	},
+	"profile.theme.intensity": {
+		text: "Intensity",
+		note: "Theme card: slider for how strong the page color is. 0% is grey, 100% is normal."
+	},
+	"profile.theme.based_on": {
+		text: "Based on {name}'s theme",
+		note: "Theme card: shown when the theme was copied from another player. {name} is their osu! username."
+	},
+	"profile.theme.create": {
+		text: "Build a theme",
+		note: "Theme card button: opens the theme editor when the player has no theme yet."
+	},
+	"profile.theme.edit": {
+		text: "Edit theme",
+		note: "Theme card button: opens the theme editor."
+	},
+	"profile.theme.remove": {
+		text: "Remove theme",
+		note: "Theme card button, and the confirm button of its dialog."
+	},
+	"profile.theme.remove_title": {
+		text: "Remove your theme?",
+		note: "Title of the confirmation before removing the player's theme."
+	},
+	"profile.theme.remove_text": {
+		text: "Your page goes back to a single color. You can build a theme again later.",
+		note: "Body of the confirmation before removing the player's theme."
+	},
+	"profile.theme.copy": {
+		text: "Use this theme",
+		note: "Button on another player's profile: copies their theme to your page. Also the confirm button."
+	},
+	"profile.theme.copy_title": {
+		text: "Use {name}'s theme?",
+		note: "Title of the confirmation before copying a theme. {name} is the player whose theme it is."
+	},
+	"profile.theme.copy_text": {
+		text: "Your theme and your hue will be replaced by {name}'s. Later changes they make won't follow.",
+		note: "Body of the confirmation before copying a theme. {name} is the player whose theme it is."
+	},
+	"profile.theme.copied": {
+		text: "Theme copied to your page",
+		note: "Success toast after copying another player's theme."
+	},
+	"profile.theme.copied_view": {
+		text: "View my page",
+		note: "Action on the copy success toast: opens the player's own profile."
+	},
+	"profile.theme.copy_failed": {
+		text: "Couldn't copy the theme",
+		note: "Error toast when copying a theme failed without a specific reason."
+	},
+	"profile.theme.copyable": {
+		text: "Allow others to copy my theme",
+		note: "Theme card: switch that lets other players copy this theme. Saves at once."
+	},
+	"profile.theme.save_failed": {
+		text: "Couldn't save your theme",
+		note: "Error toast when the copy switch didn't save."
+	},
+	"profile.theme.remove_failed": {
+		text: "Couldn't remove your theme",
+		note: "Error toast when removing the theme failed."
+	},
+	"profile.theme.contrast_notice": {
+		text: "Saved. Some text may be hard to read.",
+		note: "Warning toast after saving a theme where some text/background pairs have low contrast."
+	},
+	"profile.theme_editor.title": {
+		text: "Theme editor",
+		note: "Heading of the theme editor panel on the profile page."
+	},
+	"profile.theme_editor.title_staff": {
+		text: "{name}'s theme",
+		note: "Theme editor heading when staff edit another player's theme. {name} is their osu! username."
+	},
+	"profile.theme_editor.hint": {
+		text: "The page behind is the preview. It stays open while you switch tabs.",
+		note: "Under the theme editor's heading."
+	},
+	"profile.theme_editor.hue": {
+		text: "Page color",
+		note: "Theme editor: label of the hue picker that sets the player's page color."
+	},
+	"profile.theme_editor.overlay": {
+		text: "Overlay",
+		note: "Theme editor group: the dimming color behind dialogs."
+	},
+	"profile.theme_editor.reset": {
+		text: "Reset to site default",
+		note: "Theme editor menu item: replace the draft with the site's colors."
+	},
+	"profile.theme_editor.reset_text": {
+		text: "The draft goes back to the site's colors. Nothing changes until you save.",
+		note: "Body of the confirmation before resetting the theme draft."
+	},
+	"profile.theme_editor.import_text": {
+		text: "Paste a theme exported with Copy JSON. It replaces the draft, page color included.",
+		note: "Under the theme editor's Import JSON dialog title."
+	},
+	"profile.theme_editor.discard_title": {
+		text: "Discard your theme changes?",
+		note: "Confirmation when closing or leaving the theme editor with unsaved changes."
+	},
+	"profile.theme_editor.discard_text": {
+		text: "Your edits to the theme haven't been saved.",
+		note: "Body of the discard confirmation."
+	},
+	"profile.theme_editor.discard": {
+		text: "Discard",
+		note: "Confirm button of the discard confirmation."
+	},
+	"profile.theme_editor.minimize": {
+		text: "Minimize the theme editor",
+		note: "Screen-reader name of the phone drawer's handle; tapping it shrinks the editor to a pill."
+	},
+	"profile.theme_editor.restore": {
+		text: "Theme editor",
+		note: "The small pill at the bottom of the screen on phones; tapping it reopens the editor."
+	},
+	"profile.theme_editor.more": {
+		text: "More: import, copy JSON, reset",
+		note: "Screen-reader name of the theme editor's ⋯ menu."
+	},
+	"profile.theme_editor.saved": {
+		text: "Theme saved",
+		note: "Toast after saving a theme."
+	},
+	"profile.theme_editor.save_failed": {
+		text: "Couldn't save the theme",
+		note: "Error toast when saving from the theme editor failed."
 	},
 	"profile.page.title": {
 		text: "Your page",
@@ -822,12 +954,20 @@ export default {
 		note: "Settings tab: card with switches that save at once."
 	},
 	"profile.prefs.my_color": {
-		text: "My color everywhere",
-		note: "Preferences card: switch to use your page color on the whole site."
+		text: "My theme is my site theme",
+		note: "Preferences card: switch to use your page's theme on the whole site."
 	},
 	"profile.prefs.my_color_hint": {
-		text: "Use your profile color on every page, except other players' profiles.",
-		note: "Preferences card: under 'My color everywhere'."
+		text: "Use your theme on every page, except other players' profiles.",
+		note: "Preferences card: under 'My theme is my site theme'."
+	},
+	"profile.prefs.replace_others": {
+		text: "Replace other players' themes",
+		note: "Preferences card: switch to show your theme on other players' pages too."
+	},
+	"profile.prefs.replace_others_hint": {
+		text: "Other players' pages show your theme instead of theirs. Needs the switch above.",
+		note: "Preferences card: under 'Replace other players' themes'."
 	},
 	"profile.prefs.saves_at_once": {
 		text: "Toggles save as soon as you flip them.",

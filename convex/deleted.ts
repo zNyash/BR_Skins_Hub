@@ -81,7 +81,11 @@ async function purgePlayer(ctx: MutationCtx, player: Doc<"players">) {
 		.query("inbox")
 		.withIndex("by_recipient", (q) => q.eq("osu_id", player.osu_id))
 		.collect();
-	for (const row of [...requests, ...inbox]) await ctx.db.delete(row._id);
+	const themes = await ctx.db
+		.query("playerThemes")
+		.withIndex("by_player", (q) => q.eq("player_id", player._id))
+		.collect();
+	for (const row of [...requests, ...inbox, ...themes]) await ctx.db.delete(row._id);
 	await ctx.db.delete(player._id);
 	return { images: requests.flatMap((r) => imageUrls(r.images)) };
 }

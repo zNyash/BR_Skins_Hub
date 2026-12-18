@@ -87,6 +87,28 @@ export default {
 		note: "Error toast when a skin request was already handled or cancelled."
 	},
 
+	// --- Themes ---
+	"errors.theme.too_large": {
+		text: "That theme is too big to save",
+		note: "Error toast when a saved or imported color theme goes over the size limit (32 KB)."
+	},
+	"errors.theme.not_found": {
+		text: "That theme can't be copied",
+		note: "Error toast when copying another player's theme, but they hid their page, have no theme or stopped allowing copies."
+	},
+	"errors.theme.copy_self": {
+		text: "You can't copy your own theme",
+		note: "Error toast when someone tries to copy a theme from their own page."
+	},
+	"errors.theme.bad_chroma": {
+		text: "That color strength isn't a valid number",
+		note: "Error toast when the color strength slider sends something that isn't a number."
+	},
+	"errors.prefs.needs_site_theme": {
+		text: "Turn on your color across the site first",
+		note: "Error toast when someone tries to show their theme on other players' pages while their own color across the site is off."
+	},
+
 	// --- Players and skins ---
 	"errors.player.not_found": {
 		text: "Player not found",

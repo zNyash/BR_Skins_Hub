@@ -45,6 +45,13 @@ async function setup() {
 			deleted_by: OWNER
 		});
 		await ctx.db.insert("playerSkins", { player_id: old, skin_id: skin, position: 0 });
+		await ctx.db.insert("playerThemes", {
+			player_id: old,
+			theme: "{}",
+			copyable: false,
+			updated_at: now,
+			updated_by: 10
+		});
 		await ctx.db.insert("skinRequests", {
 			player_id: old,
 			name: "req",
@@ -70,6 +77,7 @@ describe("purgeExpiredSelfDeleted", () => {
 			expect(await ctx.db.get(ids.skin)).not.toBeNull();
 			expect(await ctx.db.query("playerSkins").collect()).toHaveLength(0);
 			expect(await ctx.db.query("skinRequests").collect()).toHaveLength(0);
+			expect(await ctx.db.query("playerThemes").collect()).toHaveLength(0);
 		});
 	});
 

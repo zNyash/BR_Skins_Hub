@@ -11,6 +11,7 @@ import { MAX_OSK_BYTES } from "$lib/osk/osk";
 import { normalizeTags } from "$lib/tags";
 import type { TKey } from "$lib/i18n/dict";
 import { tRequest } from "$lib/i18n/server";
+import { parseThemeFile } from "$lib/theme/player-theme";
 
 /** A message read when the check fails, so it's in that request's language. */
 const msg = (key: TKey, params?: Record<string, string | number>) => (): string =>
@@ -67,13 +68,33 @@ export const osuId = v.pipe(
 
 export const convexId = v.pipe(v.string(), v.minLength(1, msg("errors.field.required")));
 
-export const hue = v.nullish(
-	v.pipe(
-		v.number(msg("errors.field.between", { min: 0, max: 360 })),
-		v.integer(msg("errors.field.between", { min: 0, max: 360 })),
-		v.minValue(0, msg("errors.field.between", { min: 0, max: 360 })),
-		v.maxValue(360, msg("errors.field.between", { min: 0, max: 360 }))
-	)
+const hueDegrees = v.pipe(
+	v.number(msg("errors.field.between", { min: 0, max: 360 })),
+	v.integer(msg("errors.field.between", { min: 0, max: 360 })),
+	v.minValue(0, msg("errors.field.between", { min: 0, max: 360 })),
+	v.maxValue(360, msg("errors.field.between", { min: 0, max: 360 }))
+);
+
+export const hue = v.nullish(hueDegrees);
+/** For a body that always names the hue; null clears it. */
+export const requiredHue = v.nullable(hueDegrees);
+
+/** A player theme as the editor sends it. Parsed here, and what comes out is the canonical JSON to store. */
+export const themeBody = v.pipe(
+	v.string(msg("errors.field.required")),
+	v.rawTransform(({ dataset, addIssue, NEVER }) => {
+		const parsed = parseThemeFile(dataset.value, tRequest());
+		if (parsed.ok) return JSON.stringify(parsed.file.theme);
+		addIssue({ message: parsed.error });
+		return NEVER;
+	})
+);
+
+/** 0 to 2, 1 being the site's own color strength. */
+export const chromaScale = v.pipe(
+	v.number(msg("errors.field.between", { min: 0, max: 2 })),
+	v.minValue(0, msg("errors.field.between", { min: 0, max: 2 })),
+	v.maxValue(2, msg("errors.field.between", { min: 0, max: 2 }))
 );
 
 const playerLink = v.object({

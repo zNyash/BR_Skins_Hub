@@ -13,6 +13,7 @@ export const PERMISSIONS = {
 	"reports.review": "admin",
 	"content.edit": "admin",
 	"content.delete": "admin",
+	"themes.edit": "admin",
 	"roadmap.view": "admin",
 	"deleted.manage": "owner",
 	"signups.manage": "owner",

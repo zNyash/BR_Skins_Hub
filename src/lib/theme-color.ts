@@ -1,10 +1,12 @@
 // Site colors as hex, for places that can't read oklch: the browser's theme-color (Discord paints
 // the embed stripe with it) and the share images. Computed from the theme generator's DEFAULT_THEME,
 // so they match tokens.css at any hue.
-import { oklchToHex } from "../routes/(admin)/dashboard/theme/color";
-import { DEFAULT_THEME } from "../routes/(admin)/dashboard/theme/default-theme";
-import { resolvePalette, tokenAt } from "../routes/(admin)/dashboard/theme/resolve";
-import type { PaletteName } from "../routes/(admin)/dashboard/theme/model";
+import { oklchToHex } from "./theme/color";
+import { DEFAULT_THEME } from "./theme/default-theme";
+import { resolvePalette, tokenAt } from "./theme/resolve";
+import type { PaletteName } from "./theme/model";
+import { scaleChroma } from "./theme/player-theme";
+import { isEmptyLook, type Look } from "./look";
 
 /** tokens.css's default --hue. */
 export const SITE_HUE = 0;
@@ -23,8 +25,12 @@ export type OgPalette = {
 	onAccent: string;
 };
 
-export function themeColor(hue: number | null): string {
-	return hex("accent-color", hue);
+export function themeColor(look: Look | null): string {
+	if (isEmptyLook(look)) return hex("accent-color", null);
+	const palette = look!.theme
+		? resolvePalette(look!.theme)
+		: resolvePalette(scaleChroma(DEFAULT_THEME, Math.min(2, Math.max(0, look!.chroma))));
+	return oklchToHex(tokenAt(palette["accent-color"], look!.hue ?? SITE_HUE));
 }
 
 export function ogPalette(hue: number | null): OgPalette {

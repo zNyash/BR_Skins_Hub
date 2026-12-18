@@ -266,6 +266,7 @@
 						<Slider
 							type="single"
 							bind:value={tol}
+							thumbLabel={t("dashboard.devices.tolerance")}
 							min={0}
 							max={200}
 							step={1}
@@ -284,6 +285,7 @@
 						<Slider
 							type="single"
 							bind:value={pad}
+							thumbLabel={t("dashboard.devices.margin")}
 							min={0}
 							max={100}
 							step={1}
@@ -299,6 +301,7 @@
 						<Slider
 							type="single"
 							bind:value={edge}
+							thumbLabel={t("dashboard.devices.edge")}
 							min={0}
 							max={6}
 							step={1}

@@ -4,6 +4,7 @@ import { convex, queryAsServer } from "$lib/server/convex";
 import { FIVE_MINUTES, browserCache, cachedQuery } from "$lib/server/cache";
 import { downloadCounts, withDownloads, withViews } from "$lib/server/counts";
 import { tFor } from "$lib/i18n/server";
+import { lookFromStored } from "$lib/look";
 import { EDIT_MODE_COOKIE } from "./edit-mode";
 
 export async function load({ params, depends, cookies, locals, setHeaders }) {
@@ -36,7 +37,13 @@ export async function load({ params, depends, cookies, locals, setHeaders }) {
 		player,
 		// The staff badge comes from the person's role, never from the player's data.
 		staff: staffRoles.find((r) => r.osu_id === player.osu_id)?.role ?? null,
-		page_hue: player.hue ?? null,
+		// The theme travels parsed, inside page_look; only what the credit needs comes with it.
+		page_look: lookFromStored(player.hue, player.chroma_scale, player.theme?.json),
+		page_theme: player.theme && {
+			copyable: player.theme.copyable,
+			copied_from_name: player.theme.copied_from_name,
+			copied_from_osu_id: player.theme.copied_from_osu_id
+		},
 		site_skins: siteSkins?.map((s) => withDownloads(s, downloads)) ?? null,
 		requests,
 		edit_mode: cookies.get(EDIT_MODE_COOKIE) === "1"

@@ -128,6 +128,25 @@ describe("ProfileTabs", () => {
 		guard.reset();
 	});
 
+	it("names the intensity slider", async () => {
+		fakePage.url.searchParams.set("tab", "settings");
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await expect.element(page.getByRole("slider", { name: "Intensity" })).toBeInTheDocument();
+	});
+
+	it("hides the copy switch when the stored theme couldn't be read", async () => {
+		fakePage.url.searchParams.set("tab", "settings");
+		const data = fakePage.data as Record<string, unknown>;
+		const before = data.page_theme;
+		data.page_theme = { copyable: false, copied_from_name: null, copied_from_osu_id: null };
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await expect.element(page.getByText("Intensity")).toBeInTheDocument();
+		expect(page.getByRole("switch", { name: "Allow others to copy my theme" }).query()).toBeNull();
+		data.page_theme = before;
+	});
+
 	it("gives admins the toggle but not the Settings tab", async () => {
 		show({ player, isOwner: false, canEdit: true });
 
