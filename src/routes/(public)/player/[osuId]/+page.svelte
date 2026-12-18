@@ -22,6 +22,8 @@
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
 	import { provideGuard } from "$lib/unsaved/context.svelte";
 	import { rememberEditMode } from "./edit-mode";
+	import ThemeEditorShell from "./components/theme-editor-shell.svelte";
+	import { openThemeEditor, themeEditor } from "./theme-editor.svelte";
 
 	let { data } = $props();
 
@@ -62,8 +64,24 @@
 			(player.links?.length ?? 0) > 0 ||
 			ownerEditing
 	);
+	// Staff edit other players' themes; on their own page they use the Theme card like anyone.
+	const canEditTheme = $derived(!isOwner && can(data.user?.role, "themes.edit"));
 	const views = $derived(viewsLabel(player.views, t));
 	const showCover = $derived(Boolean(player.cover_url) && player.cover_url !== failedCover);
+
+	function editTheme() {
+		// Already open (e.g. shrunk to the pill): bring it back without dropping the draft.
+		if (themeEditor.open) {
+			themeEditor.minimized = false;
+			return;
+		}
+		const look = data.page_look;
+		openThemeEditor(
+			{ player_id: player._id, osu_id: player.osu_id, hue: look.hue, staff: !isOwner },
+			look.theme ? { theme: look.theme, hue: look.hue } : null,
+			data.page_theme?.copyable ?? false
+		);
+	}
 
 	// Re-runs when navigating to another player (same component, new data). The owner check
 	// lives on the server; a failed count is ignored since the visitor can't act on it.
@@ -97,6 +115,7 @@
 					dashboardHref={can(data.user?.role, "content.edit")
 						? resolve(`/dashboard/players/${player._id}`)
 						: undefined}
+					onEditTheme={canEditTheme ? editTheme : undefined}
 				/>
 			{/if}
 			{#if showCover}
@@ -199,10 +218,10 @@
 			{canEdit}
 			siteSkins={data.site_skins}
 			requests={data.requests}
-			// The theme editor arrives in a later step.
-			onEditTheme={() => {}}
+			onEditTheme={editTheme}
 			bind:editing
 		/>
 	</div>
 </main>
 <UnsavedBar class="fixed" reserve />
+<ThemeEditorShell />

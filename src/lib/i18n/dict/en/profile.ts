@@ -789,6 +789,74 @@ export default {
 		text: "Couldn't remove your theme",
 		note: "Error toast when removing the theme failed."
 	},
+	"profile.theme.contrast_notice": {
+		text: "Saved. Some text may be hard to read.",
+		note: "Warning toast after saving a theme where some text/background pairs have low contrast."
+	},
+	"profile.theme_editor.title": {
+		text: "Theme editor",
+		note: "Heading of the theme editor panel on the profile page."
+	},
+	"profile.theme_editor.title_staff": {
+		text: "{name}'s theme",
+		note: "Theme editor heading when staff edit another player's theme. {name} is their osu! username."
+	},
+	"profile.theme_editor.hint": {
+		text: "The page behind is the preview. It stays open while you switch tabs.",
+		note: "Under the theme editor's heading."
+	},
+	"profile.theme_editor.hue": {
+		text: "Page color",
+		note: "Theme editor: label of the hue picker that sets the player's page color."
+	},
+	"profile.theme_editor.overlay": {
+		text: "Overlay",
+		note: "Theme editor group: the dimming color behind dialogs."
+	},
+	"profile.theme_editor.reset": {
+		text: "Reset to site default",
+		note: "Theme editor menu item: replace the draft with the site's colors."
+	},
+	"profile.theme_editor.reset_text": {
+		text: "The draft goes back to the site's colors. Nothing changes until you save.",
+		note: "Body of the confirmation before resetting the theme draft."
+	},
+	"profile.theme_editor.import_text": {
+		text: "Paste a theme exported with Copy JSON. It replaces the draft, page color included.",
+		note: "Under the theme editor's Import JSON dialog title."
+	},
+	"profile.theme_editor.discard_title": {
+		text: "Discard your theme changes?",
+		note: "Confirmation when closing or leaving the theme editor with unsaved changes."
+	},
+	"profile.theme_editor.discard_text": {
+		text: "Your edits to the theme haven't been saved.",
+		note: "Body of the discard confirmation."
+	},
+	"profile.theme_editor.discard": {
+		text: "Discard",
+		note: "Confirm button of the discard confirmation."
+	},
+	"profile.theme_editor.minimize": {
+		text: "Minimize the theme editor",
+		note: "Screen-reader name of the phone drawer's handle; tapping it shrinks the editor to a pill."
+	},
+	"profile.theme_editor.restore": {
+		text: "Theme editor",
+		note: "The small pill at the bottom of the screen on phones; tapping it reopens the editor."
+	},
+	"profile.theme_editor.more": {
+		text: "More: import, copy JSON, reset",
+		note: "Screen-reader name of the theme editor's ⋯ menu."
+	},
+	"profile.theme_editor.saved": {
+		text: "Theme saved",
+		note: "Toast after saving a theme."
+	},
+	"profile.theme_editor.save_failed": {
+		text: "Couldn't save the theme",
+		note: "Error toast when saving from the theme editor failed."
+	},
 	"profile.page.title": {
 		text: "Your page",
 		note: "Settings card for hiding or deleting the player's own page."

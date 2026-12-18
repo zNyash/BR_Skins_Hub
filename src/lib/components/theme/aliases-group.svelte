@@ -9,7 +9,7 @@
 		PALETTE_NAMES,
 		type AliasName,
 		type PaletteName,
-		type Theme,
+		type PlayerTheme,
 		type Token
 	} from "$lib/theme/model";
 	import ColorInput from "./color-input.svelte";
@@ -19,7 +19,7 @@
 		theme = $bindable(),
 		palette,
 		pageHue
-	}: { theme: Theme; palette: Record<PaletteName, Token>; pageHue: number } = $props();
+	}: { theme: PlayerTheme; palette: Record<PaletteName, Token>; pageHue: number } = $props();
 
 	const CUSTOM = "custom";
 	const FIRST = 6;

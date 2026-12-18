@@ -7,7 +7,7 @@
 		STATUS_NAMES,
 		type PaletteName,
 		type StatusName,
-		type Theme,
+		type PlayerTheme,
 		type Token
 	} from "$lib/theme/model";
 	import { swatchCss } from "$lib/theme/resolve";
@@ -18,7 +18,7 @@
 		theme = $bindable(),
 		palette,
 		pageHue
-	}: { theme: Theme; palette: Record<PaletteName, Token>; pageHue: number } = $props();
+	}: { theme: PlayerTheme; palette: Record<PaletteName, Token>; pageHue: number } = $props();
 
 	const onName = (name: StatusName) => `on-${name}` as PaletteName;
 

@@ -13,6 +13,7 @@
 	import { HuePicker } from "@brskins/ui/hue-picker";
 	import { Card } from "@brskins/ui/card";
 	import { errorMessage, sendProfile } from "../save-profile";
+	import { themeEditor } from "../theme-editor.svelte";
 
 	let { onEditTheme }: { onEditTheme: () => void } = $props();
 
@@ -26,17 +27,23 @@
 
 	// The edits recolor the site at once (the root layout shows lookPreview); they're only sent
 	// from the unsaved bar. A theme keeps its own colors, so only the hue previews then.
-	const preview = (nextHue: number | null, nextChroma: number) =>
-		(lookPreview.value = {
-			hue: nextHue,
-			chroma: hasTheme ? 1 : nextChroma,
-			theme: saved.theme
-		});
+	// While the theme editor is open it owns lookPreview, so the hue goes into its draft instead.
+	function preview(nextHue: number | null, nextChroma: number) {
+		if (themeEditor.draft) {
+			themeEditor.draft.hue = nextHue;
+			return;
+		}
+		lookPreview.value = { hue: nextHue, chroma: hasTheme ? 1 : nextChroma, theme: saved.theme };
+	}
 
 	registerEditor({
 		isDirty: () =>
-			lookPreview.value !== null && (hue !== saved.hue || (!hasTheme && chroma !== saved.chroma)),
-		reset: () => (lookPreview.value = null),
+			!themeEditor.open &&
+			lookPreview.value !== null &&
+			(hue !== saved.hue || (!hasTheme && chroma !== saved.chroma)),
+		reset: () => {
+			if (!themeEditor.open) lookPreview.value = null;
+		},
 		save: async () => {
 			await sendProfile(hasTheme ? { hue } : { hue, chroma_scale: chroma });
 		}
@@ -44,6 +51,7 @@
 
 	// Once the saved look is the one being previewed (after the save's reload), drop the preview.
 	$effect(() => {
+		if (themeEditor.open) return;
 		if (lookPreview.value && hue === saved.hue && (hasTheme || chroma === saved.chroma)) {
 			lookPreview.value = null;
 		}
@@ -98,7 +106,7 @@
 		onPreview={(next) => preview(next, chroma)}
 		onPick={(next) => preview(next, chroma)}
 	/>
-	{#if !hasTheme}
+	{#if !hasTheme && !themeEditor.open}
 		<div class="flex flex-col gap-2">
 			<div class="flex justify-between text-caption">
 				<span id="theme-intensity">{t("profile.theme.intensity")}</span>

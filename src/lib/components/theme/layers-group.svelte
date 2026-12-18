@@ -10,7 +10,7 @@
 		LIGHTNESS_RANGE,
 		type LayerName,
 		type PaletteName,
-		type Theme,
+		type PlayerTheme,
 		type Token
 	} from "$lib/theme/model";
 	import { swatchCss, tokenAt } from "$lib/theme/resolve";
@@ -24,7 +24,7 @@
 		theme = $bindable(),
 		palette,
 		pageHue
-	}: { theme: Theme; palette: Record<PaletteName, Token>; pageHue: number } = $props();
+	}: { theme: PlayerTheme; palette: Record<PaletteName, Token>; pageHue: number } = $props();
 
 	const CHROMA_OPTIONS = $derived([
 		{

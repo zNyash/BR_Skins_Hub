@@ -8,8 +8,13 @@
 
 	// Staff's "…" at the top right of a profile banner or a skin preview. The parent is the
 	// positioned `group`; the button shows on its hover (always on touch, where there's no hover).
-	// `dashboardHref` only for staff who may open the target's dashboard editor.
-	let { target, dashboardHref }: { target: ReportTarget; dashboardHref?: string } = $props();
+	// `dashboardHref` only for staff who may open the target's dashboard editor, `onEditTheme` only
+	// for staff who may edit the player's theme.
+	let {
+		target,
+		dashboardHref,
+		onEditTheme
+	}: { target: ReportTarget; dashboardHref?: string; onEditTheme?: () => void } = $props();
 
 	let reporting = $state(false);
 </script>
@@ -42,6 +47,12 @@
 							<span class="whitespace-nowrap">{t("errors.report_form.dashboard")}</span>
 						</a>
 					{/snippet}
+				</DropdownMenu.Item>
+			{/if}
+			{#if onEditTheme}
+				<DropdownMenu.Item onSelect={onEditTheme}>
+					<Icon name="palette" class="size-4" />
+					<span class="whitespace-nowrap">{t("profile.theme.edit")}</span>
 				</DropdownMenu.Item>
 			{/if}
 			<DropdownMenu.Item onSelect={() => (reporting = true)}>
