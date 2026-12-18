@@ -165,6 +165,28 @@ describe("saveFor", () => {
 	});
 });
 
+describe("staff edits on a deleted player", () => {
+	it("fail 404 and change nothing", async () => {
+		const { t, sourceId, row, hue } = await setup();
+		await t.run((ctx) => ctx.db.patch(sourceId, { deleted_at: 1, deleted_by: OWNER }));
+		await expect(
+			t.mutation(api.themes.saveFor, {
+				secret,
+				actor_osu_id: ADMIN,
+				player_id: sourceId,
+				theme: "{}",
+				hue: 50,
+				copyable: false
+			})
+		).rejects.toEqual(status(404));
+		await expect(
+			t.mutation(api.themes.removeFor, { secret, actor_osu_id: ADMIN, player_id: sourceId })
+		).rejects.toEqual(status(404));
+		expect((await row(sourceId))?.theme).toBe('{"source":true}');
+		expect(await hue(sourceId)).toBe(200);
+	});
+});
+
 describe("removeOwn", () => {
 	it("deletes the row", async () => {
 		const { t, sourceId, row } = await setup();
