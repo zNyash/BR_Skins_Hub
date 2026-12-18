@@ -6,6 +6,7 @@ import { convex } from "$lib/server/convex";
 import { fetchImage } from "$lib/server/og/fetch-image";
 import { backgroundCandidates, playerCard } from "$lib/server/og/player-card";
 import { pngResponse, renderPng } from "$lib/server/og/render";
+import { lookFromStored } from "$lib/look";
 import { ogPalette } from "$lib/theme-color";
 
 // An hour, not a day: a deleted or edited player or skin shouldn't keep its old card for long.
@@ -37,7 +38,8 @@ export async function GET({ params }) {
 		firstImage(candidates),
 		fetchImage(osuAvatar(player.osu_id))
 	]);
-	const palette = ogPalette(player.hue ?? null);
+	// Same look the profile page shows: their theme, or the site colors at their hue.
+	const palette = ogPalette(lookFromStored(player.hue, player.chroma_scale, player.theme?.json));
 	const card = playerCard(
 		{
 			name: player.name,

@@ -6,14 +6,22 @@ import { DEFAULT_THEME } from "./theme/default-theme";
 import { resolvePalette, tokenAt } from "./theme/resolve";
 import type { PaletteName } from "./theme/model";
 import { scaleChroma } from "./theme/player-theme";
+import { clampHue } from "@brskins/ui/hue";
 import { isEmptyLook, type Look } from "./look";
 
 /** tokens.css's default --hue. */
 export const SITE_HUE = 0;
 
-const PALETTE = resolvePalette(DEFAULT_THEME);
-const hex = (name: PaletteName, hue: number | null) =>
-	oklchToHex(tokenAt(PALETTE[name], hue ?? SITE_HUE));
+const SITE_PALETTE = resolvePalette(DEFAULT_THEME);
+
+// The palette a look resolves to, with the hue its page-hue tokens use.
+function lookColors(look: Look | null): { palette: typeof SITE_PALETTE; hue: number } {
+	if (!look || isEmptyLook(look)) return { palette: SITE_PALETTE, hue: SITE_HUE };
+	const palette = look.theme
+		? resolvePalette(look.theme)
+		: resolvePalette(scaleChroma(DEFAULT_THEME, Math.min(2, Math.max(0, look.chroma))));
+	return { palette, hue: clampHue(look.hue) ?? SITE_HUE };
+}
 
 export type OgPalette = {
 	crust: string;
@@ -26,21 +34,21 @@ export type OgPalette = {
 };
 
 export function themeColor(look: Look | null): string {
-	if (isEmptyLook(look)) return hex("accent-color", null);
-	const palette = look!.theme
-		? resolvePalette(look!.theme)
-		: resolvePalette(scaleChroma(DEFAULT_THEME, Math.min(2, Math.max(0, look!.chroma))));
-	return oklchToHex(tokenAt(palette["accent-color"], look!.hue ?? SITE_HUE));
+	const { palette, hue } = lookColors(look);
+	return oklchToHex(tokenAt(palette["accent-color"], hue));
 }
 
-export function ogPalette(hue: number | null): OgPalette {
+/** The share images' colors: the player's theme when they have one, else the site's at their hue. */
+export function ogPalette(look: Look | null): OgPalette {
+	const { palette, hue } = lookColors(look);
+	const hex = (name: PaletteName) => oklchToHex(tokenAt(palette[name], hue));
 	return {
-		crust: hex("crust", hue),
-		surface: hex("surface", hue),
-		layer1: hex("layer-1", hue),
-		text: hex("text", hue),
-		muted: hex("text-muted", hue),
-		accent: hex("accent-color", hue),
-		onAccent: hex("on-accent-color", hue)
+		crust: hex("crust"),
+		surface: hex("surface"),
+		layer1: hex("layer-1"),
+		text: hex("text"),
+		muted: hex("text-muted"),
+		accent: hex("accent-color"),
+		onAccent: hex("on-accent-color")
 	};
 }

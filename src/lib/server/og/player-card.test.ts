@@ -11,7 +11,7 @@ function nodes(node: OgNode | string | null | false | undefined): (OgNode | stri
 }
 const texts = (node: OgNode) => nodes(node).filter((n): n is string => typeof n === "string");
 
-const p = ogPalette(280);
+const p = ogPalette({ hue: 280, chroma: 1, theme: null });
 const base = {
 	name: "NYASH",
 	skinCount: 13,
