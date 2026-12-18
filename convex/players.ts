@@ -117,7 +117,8 @@ async function themeOf(ctx: QueryCtx, player: Doc<"players">) {
 	return {
 		json: row.theme,
 		copyable: row.copyable,
-		copied_from_name: isPublic(source) ? source.name : null
+		copied_from_name: isPublic(source) ? source.name : null,
+		copied_from_osu_id: isPublic(source) ? source.osu_id : null
 	};
 }
 

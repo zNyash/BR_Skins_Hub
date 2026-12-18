@@ -61,7 +61,13 @@
 
 {#snippet who()}
 	<span class="relative shrink-0">
-		<Avatar osuId={user.osu_id} name={user.username} hue={user.hue} size="xs" class="size-8!" />
+		<Avatar
+			osuId={user.osu_id}
+			name={user.username}
+			hue={user.look.hue}
+			size="xs"
+			class="size-8!"
+		/>
 		{#if compact && unread > 0}
 			<span
 				class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-accent-color ring-2 ring-layer-1"

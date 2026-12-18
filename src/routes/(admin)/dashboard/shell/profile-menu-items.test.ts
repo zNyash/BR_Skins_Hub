@@ -9,8 +9,9 @@ const user = (over: Partial<AuthUser> = {}): AuthUser => ({
 	username: "nyash",
 	player_id: "p1" as AuthUser["player_id"],
 	avatar_url: "",
-	hue: null,
+	look: { hue: null, chroma: 1, theme: null },
 	use_my_color: false,
+	replace_others: false,
 	...over
 });
 

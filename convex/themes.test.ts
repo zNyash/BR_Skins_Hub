@@ -236,7 +236,8 @@ describe("player page theme", () => {
 		expect((await t.query(api.players.get, { osu_id: SELF }))?.theme).toEqual({
 			json: '{"source":true}',
 			copyable: false,
-			copied_from_name: "source"
+			copied_from_name: "source",
+			copied_from_osu_id: SOURCE
 		});
 
 		await t.run(async (ctx) => {
@@ -246,7 +247,8 @@ describe("player page theme", () => {
 				.unique();
 			await ctx.db.patch(source!._id, { disabled_at: 1 });
 		});
-		expect((await t.query(api.players.get, { osu_id: SELF }))?.theme?.copied_from_name).toBeNull();
+		const hidden = (await t.query(api.players.get, { osu_id: SELF }))?.theme;
+		expect([hidden?.copied_from_name, hidden?.copied_from_osu_id]).toEqual([null, null]);
 	});
 
 	it("get returns null theme when the player has none", async () => {

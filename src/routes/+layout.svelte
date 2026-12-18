@@ -16,21 +16,15 @@
 
 	let { data, children } = $props();
 
-	// Until profile pages send a full look, a profile's hue is its whole look (no hue: site default).
-	const pageHue: number | null | undefined = $derived(page.data.page_hue);
-	const pageLook: Look | null | undefined = $derived(
-		pageHue === undefined ? undefined : { hue: pageHue, chroma: 1, theme: null }
-	);
-	const viewerLook: Look | null = $derived(
-		data.user ? { hue: data.user.hue ?? null, chroma: 1, theme: null } : null
-	);
+	// page.data.page_look is only there on a profile.
+	const pageLook: Look | undefined = $derived(page.data.page_look);
 	const look = $derived(
 		pickLook({
 			preview: lookPreview.value,
 			page: pageLook,
-			viewer: viewerLook,
+			viewer: data.user?.look ?? null,
 			useMine: data.user?.use_my_color ?? false,
-			replaceOthers: false
+			replaceOthers: data.user?.replace_others ?? false
 		})
 	);
 	// lookStyle only emits re-formatted numbers and picklist var refs, so writing it into the style

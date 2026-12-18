@@ -1,5 +1,6 @@
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "$convex/_generated/api";
+import type { Look } from "$lib/look";
 import type { Doc, Id } from "$convex/_generated/dataModel";
 
 export type AuthUser = {
@@ -10,8 +11,10 @@ export type AuthUser = {
 	username: string | null;
 	player_id: Id<"players"> | null;
 	avatar_url: string;
-	hue: number | null;
+	/** The viewer's own look: their page's hue, color strength and theme. */
+	look: Look;
 	use_my_color: boolean;
+	replace_others: boolean;
 };
 
 /** The counts live in their own tables; pages get them added back (src/lib/server/counts.ts). */
