@@ -31,6 +31,11 @@ describe("parseThemeFile", () => {
 		expect(parsed).toEqual({ ok: true, file: { theme: playerTheme, hue: 120 } });
 	});
 
+	it("rounds a fractional hue, since the profile stores whole degrees", () => {
+		const parsed = parseThemeFile(exportThemeFile({ theme: playerTheme, hue: 359.6 }));
+		expect(parsed.ok && parsed.file.hue).toBe(360);
+	});
+
 	it("rejects a hand-picked color carrying CSS", () => {
 		const bad = structuredClone(playerTheme);
 		bad.text = { kind: "manual", css: "red;}body{display:none}" };

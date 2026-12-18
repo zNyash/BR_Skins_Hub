@@ -34,7 +34,11 @@ export function parseThemeFile(
 		const result = v.safeParse(fileSchema, json);
 		if (!result.success) return { ok: false, error: describeIssue(result.issues[0], t) };
 		const { theme, hue } = result.output;
-		return { ok: true, file: { theme: theme as PlayerTheme, hue } };
+		// The schema keeps it within 0–360, and the profile stores whole degrees.
+		return {
+			ok: true,
+			file: { theme: theme as PlayerTheme, hue: hue === null ? null : Math.round(hue) }
+		};
 	}
 	const result = v.safeParse(playerThemeSchema, json);
 	if (!result.success) return { ok: false, error: describeIssue(result.issues[0], t) };
