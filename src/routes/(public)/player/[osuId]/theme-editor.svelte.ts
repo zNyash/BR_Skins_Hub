@@ -17,8 +17,7 @@ export const themeEditor = $state<{
 	target: ThemeEditorTarget | null;
 	draft: ThemeFile | null;
 	saved: ThemeFile | null;
-	copyable: boolean;
-}>({ open: false, minimized: false, target: null, draft: null, saved: null, copyable: false });
+}>({ open: false, minimized: false, target: null, draft: null, saved: null });
 
 // What the draft was when the editor opened; a draft equal to it has nothing to lose.
 let start = "";
@@ -30,14 +29,10 @@ export function siteDefaultTheme(): PlayerTheme {
 	return colors;
 }
 
-export function openThemeEditor(
-	target: ThemeEditorTarget,
-	saved: ThemeFile | null,
-	copyable: boolean
-) {
+export function openThemeEditor(target: ThemeEditorTarget, saved: ThemeFile | null) {
 	const draft = saved ? structuredClone(saved) : { theme: siteDefaultTheme(), hue: target.hue };
 	start = JSON.stringify(draft);
-	Object.assign(themeEditor, { open: true, minimized: false, target, draft, saved, copyable });
+	Object.assign(themeEditor, { open: true, minimized: false, target, draft, saved });
 }
 
 export function closeThemeEditor() {

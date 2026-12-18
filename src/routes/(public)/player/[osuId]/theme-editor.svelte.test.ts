@@ -6,7 +6,7 @@ const target = { player_id: "p1", osu_id: 1, hue: 120, staff: false };
 
 describe("theme editor state", () => {
 	it("opening without a saved theme seeds the site default with the player's hue", () => {
-		openThemeEditor(target, null, false);
+		openThemeEditor(target, null);
 		const { radius, motion, ...colors } = DEFAULT_THEME;
 		void radius;
 		void motion;
@@ -16,7 +16,7 @@ describe("theme editor state", () => {
 	});
 
 	it("isDirty is false right after opening and true after a draft change", () => {
-		openThemeEditor(target, null, false);
+		openThemeEditor(target, null);
 		expect(isDirty()).toBe(false);
 		themeEditor.draft!.hue = 200;
 		expect(isDirty()).toBe(true);

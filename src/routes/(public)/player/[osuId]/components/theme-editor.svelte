@@ -74,7 +74,8 @@
 				body: {
 					theme: JSON.stringify(draft.theme),
 					hue: draft.hue,
-					copyable: themeEditor.copyable
+					// Read now, not at open: the Theme card's switch saves on its own while the editor is open.
+					copyable: page.data.page_theme?.copyable ?? false
 				}
 			});
 		} catch (err) {

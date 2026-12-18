@@ -78,8 +78,7 @@
 		const look = data.page_look;
 		openThemeEditor(
 			{ player_id: player._id, osu_id: player.osu_id, hue: look.hue, staff: !isOwner },
-			look.theme ? { theme: look.theme, hue: look.hue } : null,
-			data.page_theme?.copyable ?? false
+			look.theme ? { theme: look.theme, hue: look.hue } : null
 		);
 	}
 
