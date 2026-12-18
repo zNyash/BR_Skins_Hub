@@ -133,7 +133,7 @@
 	{#if wide.current}
 		<aside
 			aria-label={t("profile.theme_editor.title")}
-			class="fixed top-0 right-0 bottom-0 z-40 flex flex-col border-l border-layer-2 bg-layer-1 shadow-float"
+			class="fixed top-0 right-0 bottom-0 z-40 flex flex-col border-l border-layer-2 bg-surface shadow-float"
 			style:width="{PANEL_WIDTH}px"
 		>
 			<ThemeEditor />
@@ -144,7 +144,7 @@
 			aria-label={t("profile.theme_editor.title")}
 			inert={themeEditor.minimized && dragY === null}
 			class={cn(
-				"fixed inset-x-0 bottom-0 z-40 flex h-[70dvh] flex-col rounded-t-xl bg-layer-1 pb-[env(safe-area-inset-bottom)] shadow-float",
+				"fixed inset-x-0 bottom-0 z-40 flex h-[70dvh] flex-col rounded-t-xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-float",
 				dragY === null &&
 					"transition-transform duration-slow ease-(--ease-drawer) motion-reduce:transition-none"
 			)}
