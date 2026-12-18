@@ -4,22 +4,20 @@
 	import { invalidateAll } from "$app/navigation";
 	import { page } from "$app/state";
 	import { request } from "$lib/api";
-	import { cn } from "@brskins/ui/utils";
 	import { Card } from "@brskins/ui/card";
+	import { Switch } from "@brskins/ui/primitives/switch";
 	import { errorMessage } from "../save-profile";
 
 	let saving = $state(false);
 
 	const useMyColor = $derived(page.data.user?.use_my_color ?? true);
+	const replaceOthers = $derived(page.data.user?.replace_others ?? false);
 
-	// Saved right away; reloading all data applies it to the site color (and restores it on failure).
-	async function toggle() {
+	// Saved right away; reloading all data applies it to the site look (and restores it on failure).
+	async function save(body: { use_my_color: boolean } | { replace_others: boolean }) {
 		saving = true;
 		try {
-			await request("/api/me/preferences", {
-				method: "PATCH",
-				body: { use_my_color: !useMyColor }
-			});
+			await request("/api/me/preferences", { method: "PATCH", body });
 		} catch (err) {
 			toast.error(errorMessage(err, t("profile.prefs.save_failed")));
 		}
@@ -36,25 +34,26 @@
 				{t("profile.prefs.my_color_hint")}
 			</span>
 		</div>
-		<button
-			type="button"
-			role="switch"
-			aria-checked={useMyColor}
+		<Switch
 			aria-labelledby="pref-my-color"
+			checked={useMyColor}
 			disabled={saving}
-			class={cn(
-				"relative h-7 w-12 shrink-0 rounded-full transition-colors duration-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color disabled:opacity-60",
-				useMyColor ? "bg-accent-color" : "bg-layer-3"
-			)}
-			onclick={toggle}
-		>
-			<span
-				class={cn(
-					"absolute top-1 left-1 size-5 rounded-full bg-text transition-[translate] duration-fast ease-out",
-					useMyColor ? "translate-x-5" : "translate-x-0"
-				)}
-			></span>
-		</button>
+			onCheckedChange={(on) => save({ use_my_color: on })}
+		/>
+	</div>
+	<div class="flex items-center gap-4">
+		<div class="flex flex-1 flex-col gap-1">
+			<span id="pref-replace" class="text-body-strong">{t("profile.prefs.replace_others")}</span>
+			<span class="text-body text-text-muted">
+				{t("profile.prefs.replace_others_hint")}
+			</span>
+		</div>
+		<Switch
+			aria-labelledby="pref-replace"
+			checked={replaceOthers}
+			disabled={saving || !useMyColor}
+			onCheckedChange={(on) => save({ replace_others: on })}
+		/>
 	</div>
 	<p class="text-caption text-text-muted">{t("profile.prefs.saves_at_once")}</p>
 </Card>

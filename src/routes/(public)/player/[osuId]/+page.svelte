@@ -199,6 +199,8 @@
 			{canEdit}
 			siteSkins={data.site_skins}
 			requests={data.requests}
+			// The theme editor arrives in a later step.
+			onEditTheme={() => {}}
 			bind:editing
 		/>
 	</div>

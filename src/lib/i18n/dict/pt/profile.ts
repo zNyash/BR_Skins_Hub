@@ -221,8 +221,20 @@ export default {
 	"profile.description.too_long": "Sua descrição tá muito longa",
 
 	// --- Settings tab ---
-	"profile.colors.title": "Cores",
-	"profile.colors.hint": "Quem visita sua página vê ela nessa cor. Salve pela barra aqui embaixo.",
+	"profile.theme.title": "Tema",
+	"profile.theme.hint":
+		"Quem visita sua página vê ela nessas cores. Salve a cor pela barra aqui embaixo.",
+	"profile.theme.intensity": "Intensidade",
+	"profile.theme.based_on": "Baseado no tema de {name}",
+	"profile.theme.create": "Criar um tema",
+	"profile.theme.edit": "Editar tema",
+	"profile.theme.remove": "Remover tema",
+	"profile.theme.remove_title": "Remover seu tema?",
+	"profile.theme.remove_text":
+		"Sua página volta a ter uma cor só. Você pode criar um tema de novo depois.",
+	"profile.theme.copyable": "Deixar outros copiarem meu tema",
+	"profile.theme.save_failed": "Não deu pra salvar seu tema",
+	"profile.theme.remove_failed": "Não deu pra remover seu tema",
 	"profile.page.title": "Sua página",
 	"profile.page.hide": "Esconder minha página",
 	"profile.page.show": "Mostrar minha página",
@@ -243,9 +255,12 @@ export default {
 	"profile.page.delete_type_label": "Seu nome de usuário no osu!",
 	"profile.page.deleted_toast": "Sua página foi apagada",
 	"profile.prefs.title": "Preferências",
-	"profile.prefs.my_color": "Minha cor em todo lugar",
+	"profile.prefs.my_color": "Meu tema é o tema do site",
 	"profile.prefs.my_color_hint":
-		"Usa a cor do seu perfil em todas as páginas, menos no perfil de outros jogadores.",
+		"Usa seu tema em todas as páginas, menos no perfil de outros jogadores.",
+	"profile.prefs.replace_others": "Trocar os temas de outros jogadores",
+	"profile.prefs.replace_others_hint":
+		"As páginas de outros jogadores aparecem com o seu tema em vez do deles. Precisa da opção de cima.",
 	"profile.prefs.saves_at_once": "As opções salvam assim que você muda.",
 	"profile.prefs.save_failed": "Não deu pra salvar essa opção",
 	"profile.tab_order.title": "Ordem das abas",

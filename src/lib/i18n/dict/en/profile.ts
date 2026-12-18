@@ -741,13 +741,53 @@ export default {
 	},
 
 	// --- Settings tab ---
-	"profile.colors.title": {
-		text: "Colors",
-		note: "Settings tab: card where the player picks their page color."
+	"profile.theme.title": {
+		text: "Theme",
+		note: "Settings tab: card where the player picks their page color and theme."
 	},
-	"profile.colors.hint": {
-		text: "Visitors see your page in this color. Save it from the bar below.",
-		note: "Settings tab, Colors card: under the color picker."
+	"profile.theme.hint": {
+		text: "Visitors see your page in these colors. Save the color from the bar below.",
+		note: "Settings tab, Theme card: under the color picker."
+	},
+	"profile.theme.intensity": {
+		text: "Intensity",
+		note: "Theme card: slider for how strong the page color is. 0% is grey, 100% is normal."
+	},
+	"profile.theme.based_on": {
+		text: "Based on {name}'s theme",
+		note: "Theme card: shown when the theme was copied from another player. {name} is their osu! username."
+	},
+	"profile.theme.create": {
+		text: "Build a theme",
+		note: "Theme card button: opens the theme editor when the player has no theme yet."
+	},
+	"profile.theme.edit": {
+		text: "Edit theme",
+		note: "Theme card button: opens the theme editor."
+	},
+	"profile.theme.remove": {
+		text: "Remove theme",
+		note: "Theme card button, and the confirm button of its dialog."
+	},
+	"profile.theme.remove_title": {
+		text: "Remove your theme?",
+		note: "Title of the confirmation before removing the player's theme."
+	},
+	"profile.theme.remove_text": {
+		text: "Your page goes back to a single color. You can build a theme again later.",
+		note: "Body of the confirmation before removing the player's theme."
+	},
+	"profile.theme.copyable": {
+		text: "Allow others to copy my theme",
+		note: "Theme card: switch that lets other players copy this theme. Saves at once."
+	},
+	"profile.theme.save_failed": {
+		text: "Couldn't save your theme",
+		note: "Error toast when the copy switch didn't save."
+	},
+	"profile.theme.remove_failed": {
+		text: "Couldn't remove your theme",
+		note: "Error toast when removing the theme failed."
 	},
 	"profile.page.title": {
 		text: "Your page",
@@ -822,12 +862,20 @@ export default {
 		note: "Settings tab: card with switches that save at once."
 	},
 	"profile.prefs.my_color": {
-		text: "My color everywhere",
-		note: "Preferences card: switch to use your page color on the whole site."
+		text: "My theme is my site theme",
+		note: "Preferences card: switch to use your page's theme on the whole site."
 	},
 	"profile.prefs.my_color_hint": {
-		text: "Use your profile color on every page, except other players' profiles.",
-		note: "Preferences card: under 'My color everywhere'."
+		text: "Use your theme on every page, except other players' profiles.",
+		note: "Preferences card: under 'My theme is my site theme'."
+	},
+	"profile.prefs.replace_others": {
+		text: "Replace other players' themes",
+		note: "Preferences card: switch to show your theme on other players' pages too."
+	},
+	"profile.prefs.replace_others_hint": {
+		text: "Other players' pages show your theme instead of theirs. Needs the switch above.",
+		note: "Preferences card: under 'Replace other players' themes'."
 	},
 	"profile.prefs.saves_at_once": {
 		text: "Toggles save as soon as you flip them.",
