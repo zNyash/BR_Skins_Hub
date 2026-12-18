@@ -107,6 +107,20 @@ export const viewsFor = query({
 	handler: (ctx, { id }) => viewsOf(ctx, id)
 });
 
+async function themeOf(ctx: QueryCtx, player: Doc<"players">) {
+	const row = await ctx.db
+		.query("playerThemes")
+		.withIndex("by_player", (q) => q.eq("player_id", player._id))
+		.unique();
+	if (!row) return null;
+	const source = row.copied_from ? await ctx.db.get(row.copied_from) : null;
+	return {
+		json: row.theme,
+		copyable: row.copyable,
+		copied_from_name: isPublic(source) ? source.name : null
+	};
+}
+
 /** A player's page as the profile shows it: their skins in order, with who else uses each. */
 async function playerPage(ctx: QueryCtx, player: Doc<"players">) {
 	const relations = await ctx.db
@@ -170,7 +184,13 @@ async function playerPage(ctx: QueryCtx, player: Doc<"players">) {
 			devices[card] = { _id, name, image_url, full_w, full_h, colors };
 		}
 	}
-	return { ...player, description: await descriptionOf(ctx, player), skins, devices };
+	return {
+		...player,
+		description: await descriptionOf(ctx, player),
+		skins,
+		devices,
+		theme: await themeOf(ctx, player)
+	};
 }
 
 export const get = query({
@@ -316,9 +336,16 @@ export const updateOwnProfile = serverMutation({
 		links_base: v.optional(v.array(playerLink)),
 		tab_order: v.optional(v.array(profileTab)),
 		/** null clears it (JSON drops undefined, so null is how "remove" reaches Convex). */
-		hue: v.optional(v.union(v.number(), v.null()))
+		hue: v.optional(v.union(v.number(), v.null())),
+		chroma_scale: v.optional(v.number())
 	},
-	handler: async (ctx, { actor_osu_id, description, bio, links, links_base, tab_order, hue }) => {
+	handler: async (
+		ctx,
+		{ actor_osu_id, description, bio, links, links_base, tab_order, hue, chroma_scale }
+	) => {
+		if (chroma_scale !== undefined && !Number.isFinite(chroma_scale)) {
+			fail(400, "errors.theme.bad_chroma");
+		}
 		const playerId =
 			(await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_profile");
 
@@ -326,6 +353,7 @@ export const updateOwnProfile = serverMutation({
 			...(bio !== undefined && { bio }),
 			...(tab_order !== undefined && { tab_order }),
 			...(hue !== undefined && { hue: hue ?? undefined }),
+			...(chroma_scale !== undefined && { chroma_scale: Math.min(2, Math.max(0, chroma_scale)) }),
 			...(links !== undefined && { links: links.filter((link) => link.value.trim() !== "") })
 		};
 		const player = (await ctx.db.get(playerId)) ?? fail(403, "errors.access.own_profile");

@@ -28,6 +28,8 @@ export default defineSchema({
 		osu_id: v.number(),
 		cover_url: v.optional(v.string()),
 		hue: v.optional(v.number()),
+		/** Scales the generated colors' chroma, 0 to 2. Missing = 1. Only used when the player has no theme. */
+		chroma_scale: v.optional(v.number()),
 		previous_usernames: v.optional(v.array(v.string())),
 		/** Legacy: descriptions now live in playerDescriptions. Left until
 		 * migrations:moveDescriptions runs. */
@@ -162,9 +164,26 @@ export default defineSchema({
 		player_id: v.optional(v.id("players")),
 		/** "Use my color across the site" turned off. Missing = on (the default). */
 		site_hue_off: v.optional(v.boolean()),
+		/** Show my theme on other players' pages too. Missing = off; needs site_hue_off off. */
+		replace_others: v.optional(v.boolean()),
 		/** The saved site language. Missing = follow the cookie or the browser. */
 		locale: v.optional(locale)
 	}).index("by_osu_id", ["osu_id"]),
+
+	/* ------------- */
+	/* Player themes */
+	/* ------------- */
+	/** A player's color theme as JSON text; the API route validates the content (32 KB at most). */
+	playerThemes: defineTable({
+		player_id: v.id("players"),
+		theme: v.string(),
+		/** Other players may copy it. */
+		copyable: v.boolean(),
+		/** Set by a copy, cleared by the copier's next save. */
+		copied_from: v.optional(v.id("players")),
+		updated_at: v.number(),
+		updated_by: v.number()
+	}).index("by_player", ["player_id"]),
 
 	/* ------------ */
 	/* Translations */

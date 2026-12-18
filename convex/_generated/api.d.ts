@@ -50,6 +50,7 @@ import type * as setupLinks from "../setupLinks.js";
 import type * as siteSettings from "../siteSettings.js";
 import type * as skinRequests from "../skinRequests.js";
 import type * as skins from "../skins.js";
+import type * as themes from "../themes.js";
 import type * as translations from "../translations.js";
 import type * as validators from "../validators.js";
 
@@ -102,6 +103,7 @@ declare const fullApi: ApiFromModules<{
   siteSettings: typeof siteSettings;
   skinRequests: typeof skinRequests;
   skins: typeof skins;
+  themes: typeof themes;
   translations: typeof translations;
   validators: typeof validators;
 }>;

@@ -30,7 +30,20 @@ export const getUser = serverQuery({
 		]);
 		if (!user) return null;
 
-		return { ...user, player_id: player?._id ?? null, hue: player?.hue ?? null };
+		const theme = player
+			? await ctx.db
+					.query("playerThemes")
+					.withIndex("by_player", (q) => q.eq("player_id", player._id))
+					.unique()
+			: null;
+
+		return {
+			...user,
+			player_id: player?._id ?? null,
+			hue: player?.hue ?? null,
+			chroma_scale: player?.chroma_scale ?? null,
+			theme: theme?.theme ?? null
+		};
 	}
 });
 
@@ -152,16 +165,29 @@ async function tellOwnerCapReached(ctx: MutationCtx, now: number) {
 	await ctx.db.insert("inbox", { osu_id: owner, kind: "signup_cap_reached", created_at: now });
 }
 
-export const setUseMyColor = serverMutation({
-	args: { actor_osu_id: v.number(), use_my_color: v.boolean() },
-	handler: async (ctx, { actor_osu_id, use_my_color }) => {
+export const setPreferences = serverMutation({
+	args: {
+		actor_osu_id: v.number(),
+		use_my_color: v.optional(v.boolean()),
+		replace_others: v.optional(v.boolean())
+	},
+	handler: async (ctx, { actor_osu_id, use_my_color, replace_others }) => {
 		const user = await ctx.db
 			.query("authUsers")
 			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
 			.unique();
 		if (!user) fail(404, "errors.user.not_found");
 
-		await ctx.db.patch(user._id, { site_hue_off: !use_my_color });
+		const siteThemeOff = use_my_color !== undefined ? !use_my_color : user.site_hue_off === true;
+		if (replace_others === true && siteThemeOff) fail(400, "errors.prefs.needs_site_theme");
+
+		await ctx.db.patch(user._id, {
+			...(use_my_color !== undefined && { site_hue_off: !use_my_color }),
+			// replacing other pages only makes sense while the site theme is on
+			...(siteThemeOff
+				? { replace_others: false }
+				: replace_others !== undefined && { replace_others })
+		});
 	}
 });
 

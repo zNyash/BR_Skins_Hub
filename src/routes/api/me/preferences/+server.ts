@@ -11,6 +11,6 @@ export const PATCH: RequestHandler = async (event) => {
 	const user = requireUser(event);
 	const body = await parseBody(event.request, PreferencesBody);
 
-	await mutateAsServer(api.auth.setUseMyColor, { ...body, actor_osu_id: user.osu_id });
+	await mutateAsServer(api.auth.setPreferences, { ...body, actor_osu_id: user.osu_id });
 	return new Response(null, { status: 204 });
 };
