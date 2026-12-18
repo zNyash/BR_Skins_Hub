@@ -31,18 +31,22 @@
 	// Leaving the page closes the editor; it's module state, so it would otherwise follow the
 	// visitor to the next profile.
 	$effect(() => () => closeThemeEditor());
+	// Set once the visitor agreed to discard, so the navigation that follows isn't asked again.
+	let confirmedLeave = false;
 	afterNavigate((n) => {
+		confirmedLeave = false;
 		if (n.from && n.from.url.pathname !== n.to?.url.pathname) closeThemeEditor();
 	});
 
 	// Tabs keep the pathname, so only leaving the profile asks about unsaved edits.
-	let confirmedLeave = false;
 	beforeNavigate((n) => {
 		if (confirmedLeave || !isDirty()) return;
 		if (n.type === "leave") return n.cancel(); // the browser shows its own warning
 		if (!n.to || n.to.url.pathname === n.from?.url.pathname) return;
 		n.cancel();
+		// Read now: the navigation object is done with once the dialog resolves.
 		const to = n.to.url;
+		const delta = n.type === "popstate" ? n.delta : null;
 		askConfirm({
 			title: t("profile.theme_editor.discard_title"),
 			description: t("profile.theme_editor.discard_text"),
@@ -53,9 +57,13 @@
 			if (!confirmed) return;
 			confirmedLeave = true;
 			closeThemeEditor();
+			// The cancelled Back/Forward was undone, so replaying it keeps the history as it was;
+			// goto would push a new entry. goto also refuses other sites.
+			if (to.origin !== location.origin) location.href = to.href;
+			else if (delta !== null) history.go(delta);
 			// `to` is a URL SvelteKit already resolved for this navigation.
 			// eslint-disable-next-line svelte/no-navigation-without-resolve
-			await goto(to).finally(() => (confirmedLeave = false));
+			else await goto(to);
 		});
 	});
 
