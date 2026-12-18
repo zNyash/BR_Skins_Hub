@@ -140,7 +140,8 @@
 			</Button>
 		{/if}
 	</div>
-	{#if themeInfo}
+	<!-- A stored theme that no longer parses has nothing to resend, so it can't be toggled. -->
+	{#if themeInfo && hasTheme}
 		<div class="flex items-center gap-4">
 			<span id="theme-copyable" class="flex-1 text-body-strong">{t("profile.theme.copyable")}</span>
 			<Switch
