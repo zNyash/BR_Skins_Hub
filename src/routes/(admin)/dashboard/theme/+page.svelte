@@ -282,7 +282,7 @@
 					aria-label={t("theme.import_field")}
 					aria-invalid={importError ? true : undefined}
 					aria-describedby={importError ? "import-error" : undefined}
-					class="h-48 font-mono text-caption"
+					class="h-48 bg-layer-2 font-mono text-caption"
 					oninput={() => (importError = null)}
 				/>
 				{#if importError}

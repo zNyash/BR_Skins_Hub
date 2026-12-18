@@ -203,46 +203,63 @@
 			onSlide={setHue}
 			onPick={setHue}
 		/>
-		<GroupCard title={t("theme.group.layers")} icon="layers" bind:open={open.layers}>
-			{#snippet summary()}crust → layer-5{/snippet}
-			<LayersGroup bind:theme={draft.theme} {palette} {pageHue} />
-		</GroupCard>
-		<GroupCard title={t("theme.group.text")} icon="type" bind:open={open.text}>
-			{#snippet summary()}{@render swatches(["text", "text-muted"])}{/snippet}
-			<TokenEditor bind:token={draft.theme.text} name="text" {pageHue} />
-			<TokenEditor bind:token={draft.theme.textMuted} name="text-muted" {pageHue} />
-		</GroupCard>
-		<GroupCard title={t("theme.group.accent")} icon="paintbrush" bind:open={open.accent}>
-			{#snippet summary()}
-				{@render swatches(["accent-color", "on-accent-color"])}
-				{tokenSummary(draft.theme.accent)}
-			{/snippet}
-			<TokenEditor bind:token={draft.theme.accent} name="accent-color" {pageHue} />
-			<TokenEditor bind:token={draft.theme.onAccent} name="on-accent-color" {pageHue} />
-		</GroupCard>
-		<GroupCard title={t("theme.group.status")} icon="circle-check" bind:open={open.status}>
-			{#snippet summary()}
-				{@render swatches(["success", "error"])}
-				{unlinked === 0 ? t("theme.linked_all") : t("theme.unlinked", { count: unlinked })}
-			{/snippet}
-			<p class="text-caption text-text-muted">{t("theme.status_text")}</p>
-			<StatusGroup bind:theme={draft.theme} {palette} {pageHue} />
-		</GroupCard>
-		<GroupCard title={t("profile.theme_editor.overlay")} icon="layers-2" bind:open={open.overlay}>
-			{#snippet summary()}{tokenSummary(draft.theme.overlay)}{/snippet}
-			<TokenEditor bind:token={draft.theme.overlay} name="overlay" {pageHue} />
-		</GroupCard>
-		<GroupCard title={t("theme.group.aliases")} icon="link" bind:open={open.aliases}>
-			{#snippet summary()}
-				{customAliases
-					? t("theme.mapped_custom", {
-							count: ALIAS_NAMES.length - customAliases,
-							custom: customAliases
-						})
-					: t("theme.mapped", { count: ALIAS_NAMES.length })}
-			{/snippet}
-			<AliasesGroup bind:theme={draft.theme} {palette} {pageHue} />
-		</GroupCard>
+		<!-- The group cards are built for a card on layer-1 over the page. Here they sit on the
+		     layer-1 panel, so everything inside moves one layer up. The first box keeps the real values,
+		     because a variable defined from another one on the same element would read the moved value. -->
+		<div
+			class="contents"
+			style="--up-1: var(--layer-2); --up-2: var(--layer-3); --up-3: var(--layer-4); --up-4: var(--layer-5)"
+		>
+			<div
+				class="contents"
+				style="--layer-1: var(--up-1); --layer-2: var(--up-2); --layer-3: var(--up-3); --layer-4: var(--up-4)"
+			>
+				<GroupCard title={t("theme.group.layers")} icon="layers" bind:open={open.layers}>
+					{#snippet summary()}crust → layer-5{/snippet}
+					<LayersGroup bind:theme={draft.theme} {palette} {pageHue} />
+				</GroupCard>
+				<GroupCard title={t("theme.group.text")} icon="type" bind:open={open.text}>
+					{#snippet summary()}{@render swatches(["text", "text-muted"])}{/snippet}
+					<TokenEditor bind:token={draft.theme.text} name="text" {pageHue} />
+					<TokenEditor bind:token={draft.theme.textMuted} name="text-muted" {pageHue} />
+				</GroupCard>
+				<GroupCard title={t("theme.group.accent")} icon="paintbrush" bind:open={open.accent}>
+					{#snippet summary()}
+						{@render swatches(["accent-color", "on-accent-color"])}
+						{tokenSummary(draft.theme.accent)}
+					{/snippet}
+					<TokenEditor bind:token={draft.theme.accent} name="accent-color" {pageHue} />
+					<TokenEditor bind:token={draft.theme.onAccent} name="on-accent-color" {pageHue} />
+				</GroupCard>
+				<GroupCard title={t("theme.group.status")} icon="circle-check" bind:open={open.status}>
+					{#snippet summary()}
+						{@render swatches(["success", "error"])}
+						{unlinked === 0 ? t("theme.linked_all") : t("theme.unlinked", { count: unlinked })}
+					{/snippet}
+					<p class="text-caption text-text-muted">{t("theme.status_text")}</p>
+					<StatusGroup bind:theme={draft.theme} {palette} {pageHue} />
+				</GroupCard>
+				<GroupCard
+					title={t("profile.theme_editor.overlay")}
+					icon="layers-2"
+					bind:open={open.overlay}
+				>
+					{#snippet summary()}{tokenSummary(draft.theme.overlay)}{/snippet}
+					<TokenEditor bind:token={draft.theme.overlay} name="overlay" {pageHue} />
+				</GroupCard>
+				<GroupCard title={t("theme.group.aliases")} icon="link" bind:open={open.aliases}>
+					{#snippet summary()}
+						{customAliases
+							? t("theme.mapped_custom", {
+									count: ALIAS_NAMES.length - customAliases,
+									custom: customAliases
+								})
+							: t("theme.mapped", { count: ALIAS_NAMES.length })}
+					{/snippet}
+					<AliasesGroup bind:theme={draft.theme} {palette} {pageHue} />
+				</GroupCard>
+			</div>
+		</div>
 		<ContrastList rows={contrast} />
 	</div>
 
@@ -265,7 +282,7 @@
 					aria-label={t("theme.import_field")}
 					aria-invalid={importError ? true : undefined}
 					aria-describedby={importError ? "theme-import-error" : undefined}
-					class="h-48 font-mono text-caption"
+					class="h-48 bg-layer-2 font-mono text-caption"
 					oninput={() => (importError = null)}
 				/>
 				{#if importError}
