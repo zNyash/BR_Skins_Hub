@@ -4,7 +4,13 @@ import type { TabId } from "./profile-tabs";
 
 export const fakePage = {
 	url: new SvelteURL("http://localhost/player/1?tab=skins"),
-	data: { locale: "en", dict: mergeDictionary("en", []) }
+	data: {
+		locale: "en",
+		dict: mergeDictionary("en", []),
+		// A player with no saved color and no theme.
+		page_look: { hue: null, chroma: 1, theme: null },
+		page_theme: null
+	}
 };
 export const navigation = $state({ cancelled: false });
 
