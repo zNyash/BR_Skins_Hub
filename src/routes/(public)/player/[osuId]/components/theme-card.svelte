@@ -109,12 +109,12 @@
 	{#if !hasTheme && !themeEditor.open}
 		<div class="flex flex-col gap-2">
 			<div class="flex justify-between text-caption">
-				<span id="theme-intensity">{t("profile.theme.intensity")}</span>
+				<span>{t("profile.theme.intensity")}</span>
 				<span class="text-text-muted tabular-nums">{Math.round(chroma * 100)}%</span>
 			</div>
 			<Slider
 				type="single"
-				aria-labelledby="theme-intensity"
+				thumbLabel={t("profile.theme.intensity")}
 				value={Math.round(chroma * 100)}
 				min={0}
 				max={200}

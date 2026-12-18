@@ -128,6 +128,13 @@ describe("ProfileTabs", () => {
 		guard.reset();
 	});
 
+	it("names the intensity slider", async () => {
+		fakePage.url.searchParams.set("tab", "settings");
+		show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await expect.element(page.getByRole("slider", { name: "Intensity" })).toBeInTheDocument();
+	});
+
 	it("gives admins the toggle but not the Settings tab", async () => {
 		show({ player, isOwner: false, canEdit: true });
 
