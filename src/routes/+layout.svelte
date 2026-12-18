@@ -4,11 +4,11 @@
 	import favicon from "$lib/assets/favicon.svg";
 	import { t } from "$lib/i18n/t.svelte";
 	import { htmlLang } from "$lib/i18n/core";
-	import { pickHue } from "$lib/hue";
+	import { lookStyle, pickLook, type Look } from "$lib/look";
 	import { themeColor } from "$lib/theme-color";
 	import { transitionKind } from "$lib/transition";
 	import { startMorph } from "$lib/morph";
-	import { huePreview } from "$lib/hue-preview.svelte";
+	import { lookPreview } from "$lib/look-preview.svelte";
 	import { ConfirmDialog } from "@brskins/ui/confirm-dialog";
 	import { Toaster } from "@brskins/ui/primitives/sonner";
 	import { toast } from "svelte-sonner";
@@ -16,11 +16,26 @@
 
 	let { data, children } = $props();
 
-	// pickHue only ever returns a number, so writing it into the style tag below is safe.
-	// `html:root` is more specific than layout.css's default `--hue`, so this one always wins.
-	const hue = $derived(
-		pickHue(page.data.page_hue, data.user?.hue, data.user?.use_my_color ?? false, huePreview.value)
+	// Until profile pages send a full look, a profile's hue is its whole look (no hue: site default).
+	const pageHue: number | null | undefined = $derived(page.data.page_hue);
+	const pageLook: Look | null | undefined = $derived(
+		pageHue === undefined ? undefined : { hue: pageHue, chroma: 1, theme: null }
 	);
+	const viewerLook: Look | null = $derived(
+		data.user ? { hue: data.user.hue ?? null, chroma: 1, theme: null } : null
+	);
+	const look = $derived(
+		pickLook({
+			preview: lookPreview.value,
+			page: pageLook,
+			viewer: viewerLook,
+			useMine: data.user?.use_my_color ?? false,
+			replaceOthers: false
+		})
+	);
+	// lookStyle only emits re-formatted numbers and picklist var refs, so writing it into the style
+	// tag below is safe. `html:root` is more specific than layout.css's defaults, so this one always wins.
+	const style = $derived(lookStyle(look));
 
 	// SSR sets <html lang>; after a switch without a reload this keeps it in step.
 	$effect(() => {
@@ -31,7 +46,7 @@
 	// Only when the page changes: a link to the page you're on (the Settings tab you're already on)
 	// would otherwise drop a color being tried out, with no warning since the guard lets it through.
 	afterNavigate((n) => {
-		if (n.from?.url.pathname !== n.to?.url.pathname) huePreview.value = null;
+		if (n.from?.url.pathname !== n.to?.url.pathname) lookPreview.value = null;
 	});
 
 	// Pages and profile tabs change with the browser's View Transitions: it animates snapshots of the
@@ -109,10 +124,10 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 	<!-- Discord paints a link embed's stripe with this. -->
-	<meta name="theme-color" content={themeColor(hue)} />
-	{#if hue !== null}
+	<meta name="theme-color" content={themeColor(look)} />
+	{#if style !== null}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		{@html `<style>html:root{--hue:${hue}}</style>`}
+		{@html `<style>${style}</style>`}
 	{/if}
 </svelte:head>
 <Toaster toastOptions={{ class: "shadow-float!" }} />

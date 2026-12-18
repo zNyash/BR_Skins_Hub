@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
-	import { huePreview } from "$lib/hue-preview.svelte";
+	import { lookPreview } from "$lib/look-preview.svelte";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor } from "$lib/unsaved/context.svelte";
 	import { HuePicker } from "@brskins/ui/hue-picker";
@@ -11,24 +11,25 @@
 
 	// No saved color is not hue 0 (the site default shows), so picking red still counts as a change.
 	const saved = $derived(player.hue ?? null);
-	const shown = $derived(huePreview.value ?? saved ?? 0);
+	const shown = $derived(lookPreview.value?.hue ?? saved ?? 0);
+	const previewedHue = () => lookPreview.value?.hue ?? null;
 
-	// The picked color recolors the site at once (the root layout shows huePreview); it's only sent
+	// The picked color recolors the site at once (the root layout shows lookPreview); it's only sent
 	// from the unsaved bar.
 	registerEditor({
-		isDirty: () => huePreview.value !== null && huePreview.value !== saved,
-		reset: () => (huePreview.value = null),
+		isDirty: () => lookPreview.value !== null && previewedHue() !== saved,
+		reset: () => (lookPreview.value = null),
 		save: async () => {
-			await sendProfile({ hue: huePreview.value });
+			await sendProfile({ hue: previewedHue() });
 		}
 	});
 
 	// Once the saved color is the one being previewed (after the save's reload), drop the preview.
 	$effect(() => {
-		if (huePreview.value === saved) huePreview.value = null;
+		if (lookPreview.value && previewedHue() === saved) lookPreview.value = null;
 	});
 
-	const preview = (hue: number) => (huePreview.value = hue);
+	const preview = (hue: number) => (lookPreview.value = { hue, chroma: 1, theme: null });
 </script>
 
 <Card title={t("profile.colors.title")} level={2}>
