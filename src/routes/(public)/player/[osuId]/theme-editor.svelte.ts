@@ -32,6 +32,8 @@ export function siteDefaultTheme(): PlayerTheme {
 export function openThemeEditor(target: ThemeEditorTarget, saved: ThemeFile | null) {
 	const draft = saved ? structuredClone(saved) : { theme: siteDefaultTheme(), hue: target.hue };
 	start = JSON.stringify(draft);
+	// A hue picked on the Theme card but not saved yet carries over, still unsaved.
+	if (lookPreview.value) draft.hue = lookPreview.value.hue;
 	Object.assign(themeEditor, { open: true, minimized: false, target, draft, saved });
 }
 

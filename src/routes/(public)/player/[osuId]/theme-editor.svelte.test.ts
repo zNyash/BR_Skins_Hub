@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { lookPreview } from "$lib/look-preview.svelte";
 import { DEFAULT_THEME } from "$lib/theme/default-theme";
 import { closeThemeEditor, isDirty, openThemeEditor, themeEditor } from "./theme-editor.svelte";
 
@@ -22,5 +23,13 @@ describe("theme editor state", () => {
 		expect(isDirty()).toBe(true);
 		closeThemeEditor();
 		expect(isDirty()).toBe(false);
+	});
+
+	it("a hue picked on the Theme card but not saved carries into the draft as a change", () => {
+		lookPreview.value = { hue: 300, chroma: 1, theme: null };
+		openThemeEditor(target, null);
+		expect(themeEditor.draft?.hue).toBe(300);
+		expect(isDirty()).toBe(true);
+		closeThemeEditor();
 	});
 });
