@@ -83,7 +83,8 @@
 		const user = data.user;
 		if (!user || copying) return;
 		// A copy replaces the viewer's theme and hue, so only ask when there is something to lose.
-		if (user.look.theme !== null) {
+		const losesHue = user.look.hue !== null && user.look.hue !== data.page_look.hue;
+		if (user.look.theme !== null || losesHue) {
 			const ok = await askConfirm({
 				title: t("profile.theme.copy_title", { name: player.name }),
 				description: t("profile.theme.copy_text", { name: player.name }),
