@@ -23,7 +23,10 @@ async function putTheme(
 ) {
 	if (row.theme.length > MAX_THEME_LENGTH) fail(413, "errors.theme.too_large");
 	const existing = await themeRow(ctx, playerId);
-	const doc = { player_id: playerId, ...row, updated_at: Date.now() };
+	// A save that leaves the theme as it was (only copyable or the hue changed) keeps the credit.
+	const copied_from =
+		row.copied_from ?? (existing?.theme === row.theme ? existing.copied_from : undefined);
+	const doc = { player_id: playerId, ...row, copied_from, updated_at: Date.now() };
 	if (existing) await ctx.db.replace(existing._id, doc);
 	else await ctx.db.insert("playerThemes", doc);
 }

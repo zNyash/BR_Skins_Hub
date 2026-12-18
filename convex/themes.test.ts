@@ -73,6 +73,19 @@ describe("saveOwn", () => {
 		expect(await hue(selfId)).toBe(99);
 	});
 
+	it("keeps copied_from when only copyable or the hue changes", async () => {
+		const { t, selfId, sourceId, row } = await setup();
+		await t.mutation(api.themes.copy, { secret, actor_osu_id: SELF, from_osu_id: SOURCE });
+		await t.mutation(api.themes.saveOwn, {
+			secret,
+			actor_osu_id: SELF,
+			theme: '{"source":true}',
+			hue: 5,
+			copyable: true
+		});
+		expect(await row(selfId)).toMatchObject({ copyable: true, copied_from: sourceId });
+	});
+
 	it("rejects a theme over 32 KB and clears the hue on null", async () => {
 		const { t, selfId, hue } = await setup();
 		await expect(
@@ -162,6 +175,17 @@ describe("saveFor", () => {
 
 		await t.mutation(api.themes.saveFor, { ...args, actor_osu_id: ADMIN });
 		expect(await row(selfId)).toMatchObject({ theme: "{}", updated_by: ADMIN });
+	});
+
+	it("keeps copied_from for the same theme and clears it for a new one", async () => {
+		const { t, selfId, sourceId, row } = await setup();
+		await t.mutation(api.themes.copy, { secret, actor_osu_id: SELF, from_osu_id: SOURCE });
+		const args = { secret, actor_osu_id: ADMIN, player_id: selfId, hue: 5, copyable: true };
+		await t.mutation(api.themes.saveFor, { ...args, theme: '{"source":true}' });
+		expect((await row(selfId))?.copied_from).toBe(sourceId);
+
+		await t.mutation(api.themes.saveFor, { ...args, theme: "{}" });
+		expect((await row(selfId))?.copied_from).toBeUndefined();
 	});
 });
 
