@@ -777,6 +777,30 @@ export default {
 		text: "Your page goes back to a single color. You can build a theme again later.",
 		note: "Body of the confirmation before removing the player's theme."
 	},
+	"profile.theme.copy": {
+		text: "Use this theme",
+		note: "Button on another player's profile: copies their theme to your page. Also the confirm button."
+	},
+	"profile.theme.copy_title": {
+		text: "Use {name}'s theme?",
+		note: "Title of the confirmation before copying a theme. {name} is the player whose theme it is."
+	},
+	"profile.theme.copy_text": {
+		text: "Your theme and your hue will be replaced by {name}'s. Later changes they make won't follow.",
+		note: "Body of the confirmation before copying a theme. {name} is the player whose theme it is."
+	},
+	"profile.theme.copied": {
+		text: "Theme copied to your page",
+		note: "Success toast after copying another player's theme."
+	},
+	"profile.theme.copied_view": {
+		text: "View my page",
+		note: "Action on the copy success toast: opens the player's own profile."
+	},
+	"profile.theme.copy_failed": {
+		text: "Couldn't copy the theme",
+		note: "Error toast when copying a theme failed without a specific reason."
+	},
 	"profile.theme.copyable": {
 		text: "Allow others to copy my theme",
 		note: "Theme card: switch that lets other players copy this theme. Saves at once."

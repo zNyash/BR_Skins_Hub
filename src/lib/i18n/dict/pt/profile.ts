@@ -232,6 +232,13 @@ export default {
 	"profile.theme.remove_title": "Remover seu tema?",
 	"profile.theme.remove_text":
 		"Sua página volta a ter uma cor só. Você pode criar um tema de novo depois.",
+	"profile.theme.copy": "Usar este tema",
+	"profile.theme.copy_title": "Usar o tema de {name}?",
+	"profile.theme.copy_text":
+		"Seu tema e sua cor serão trocados pelos de {name}. Mudanças que ele fizer depois não acompanham.",
+	"profile.theme.copied": "Tema copiado pra sua página",
+	"profile.theme.copied_view": "Ver minha página",
+	"profile.theme.copy_failed": "Não deu pra copiar o tema",
 	"profile.theme.copyable": "Deixar outros copiarem meu tema",
 	"profile.theme.save_failed": "Não deu pra salvar seu tema",
 	"profile.theme.remove_failed": "Não deu pra remover seu tema",

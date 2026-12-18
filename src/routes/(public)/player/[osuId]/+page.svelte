@@ -18,7 +18,11 @@
 	import ProfileSidebar from "./components/profile-sidebar.svelte";
 	import HiddenBanner from "./components/hidden-banner.svelte";
 	import ProfileTabs from "./components/profile-tabs.svelte";
-	import { invalidate } from "$app/navigation";
+	import { goto, invalidate, invalidateAll } from "$app/navigation";
+	import { toast } from "svelte-sonner";
+	import { request } from "$lib/api";
+	import { askConfirm } from "@brskins/ui/confirm-dialog";
+	import { Button } from "@brskins/ui/primitives/button";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
 	import { provideGuard } from "$lib/unsaved/context.svelte";
 	import { rememberEditMode } from "./edit-mode";
@@ -66,6 +70,44 @@
 	);
 	// Staff edit other players' themes; on their own page they use the Theme card like anyone.
 	const canEditTheme = $derived(!isOwner && can(data.user?.role, "themes.edit"));
+	const themeInfo = $derived(data.page_theme);
+	const canCopyTheme = $derived(Boolean(themeInfo?.copyable && data.user?.player_id && !isOwner));
+	const credit = $derived(
+		themeInfo?.copied_from_name
+			? t("profile.theme.based_on", { name: themeInfo.copied_from_name })
+			: null
+	);
+	let copying = $state(false);
+
+	async function copyTheme() {
+		const user = data.user;
+		if (!user || copying) return;
+		// A copy replaces the viewer's theme and hue, so only ask when there is something to lose.
+		if (user.look.theme !== null) {
+			const ok = await askConfirm({
+				title: t("profile.theme.copy_title", { name: player.name }),
+				description: t("profile.theme.copy_text", { name: player.name }),
+				confirmLabel: t("profile.theme.copy"),
+				cancelLabel: t("common.cancel")
+			});
+			if (!ok) return;
+		}
+		copying = true;
+		try {
+			await request("/api/me/theme/copy", { method: "POST", body: { osu_id: player.osu_id } });
+			toast.success(t("profile.theme.copied"), {
+				action: {
+					label: t("profile.theme.copied_view"),
+					onClick: () => goto(resolve(`/player/${user.osu_id}`))
+				}
+			});
+			await invalidateAll();
+		} catch (e) {
+			toast.error(e instanceof Error ? e.message : t("profile.theme.copy_failed"));
+		} finally {
+			copying = false;
+		}
+	}
 	const views = $derived(viewsLabel(player.views, t));
 	const showCover = $derived(Boolean(player.cover_url) && player.cover_url !== failedCover);
 
@@ -184,11 +226,18 @@
 						</Popover>
 					{/if}
 				</div>
-				{#if views}
-					<p class="flex shrink-0 items-center gap-1 text-caption text-text-muted tabular-nums">
-						<Icon name="eye" class="size-4" />{views}
-					</p>
-				{/if}
+				<div class="flex shrink-0 items-center gap-3">
+					{#if canCopyTheme}
+						<Button variant="secondary" disabled={copying} onclick={copyTheme}>
+							<Icon name="palette" class="size-4" />{t("profile.theme.copy")}
+						</Button>
+					{/if}
+					{#if views}
+						<p class="flex items-center gap-1 text-caption text-text-muted tabular-nums">
+							<Icon name="eye" class="size-4" />{views}
+						</p>
+					{/if}
+				</div>
 			</div>
 			{#if data.staff || badges.length > 0}
 				<!-- What the player is or did for the site; each one opens to say what it means. -->
@@ -221,6 +270,18 @@
 			bind:editing
 		/>
 	</div>
+	{#if credit}
+		<p class="mt-6 w-full max-w-6xl px-2 text-caption text-text-muted max-sm:px-4">
+			{#if themeInfo?.copied_from_osu_id}
+				<a
+					href={resolve(`/player/${themeInfo.copied_from_osu_id}`)}
+					class="hover:text-text hover:underline">{credit}</a
+				>
+			{:else}
+				{credit}
+			{/if}
+		</p>
+	{/if}
 </main>
 <UnsavedBar class="fixed" reserve />
 <ThemeEditorShell />
