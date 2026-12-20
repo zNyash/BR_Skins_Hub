@@ -17,7 +17,19 @@ export const themeEditor = $state<{
 	target: ThemeEditorTarget | null;
 	draft: ThemeFile | null;
 	saved: ThemeFile | null;
-}>({ open: false, minimized: false, target: null, draft: null, saved: null });
+	// Intensity (0-2) of the page being edited; saved with the theme on the own page.
+	chroma: number;
+	// Bumped after every successful save, so a window that handed off to the sheet can react.
+	saves: number;
+}>({
+	open: false,
+	minimized: false,
+	target: null,
+	draft: null,
+	saved: null,
+	chroma: 1,
+	saves: 0
+});
 
 // What the draft was when the editor opened; a draft equal to it has nothing to lose.
 let start = "";
@@ -29,12 +41,22 @@ export function siteDefaultTheme(): PlayerTheme {
 	return colors;
 }
 
-export function openThemeEditor(target: ThemeEditorTarget, saved: ThemeFile | null) {
+const snapshot = () => JSON.stringify([themeEditor.draft, themeEditor.chroma]);
+
+export function openThemeEditor(
+	target: ThemeEditorTarget,
+	saved: ThemeFile | null,
+	chroma: number
+) {
 	const draft = saved ? structuredClone(saved) : { theme: siteDefaultTheme(), hue: target.hue };
-	start = JSON.stringify(draft);
-	// A hue picked on the Theme card but not saved yet carries over, still unsaved.
-	if (lookPreview.value) draft.hue = lookPreview.value.hue;
-	Object.assign(themeEditor, { open: true, minimized: false, target, draft, saved });
+	start = JSON.stringify([draft, chroma]);
+	// A hue or intensity picked on the Theme card or settings window but not saved yet carries
+	// over, still unsaved.
+	if (lookPreview.value) {
+		draft.hue = lookPreview.value.hue;
+		chroma = lookPreview.value.chroma;
+	}
+	Object.assign(themeEditor, { open: true, minimized: false, target, draft, saved, chroma });
 }
 
 export function closeThemeEditor() {
@@ -44,5 +66,5 @@ export function closeThemeEditor() {
 }
 
 export function isDirty(): boolean {
-	return themeEditor.open && JSON.stringify(themeEditor.draft) !== start;
+	return themeEditor.open && snapshot() !== start;
 }

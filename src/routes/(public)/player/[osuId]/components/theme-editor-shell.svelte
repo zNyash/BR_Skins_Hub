@@ -15,8 +15,9 @@
 	// The page behind is the preview. The editor owns lookPreview while it's open.
 	$effect(() => {
 		const draft = themeEditor.draft;
+		const chroma = themeEditor.chroma;
 		if (!themeEditor.open || !draft) return;
-		lookPreview.value = { hue: draft.hue, chroma: 1, theme: $state.snapshot(draft.theme) };
+		lookPreview.value = { hue: draft.hue, chroma, theme: $state.snapshot(draft.theme) };
 	});
 
 	// Wide screens make room for the panel, so nothing on the page sits under it (the public

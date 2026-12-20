@@ -74,6 +74,7 @@
 				body: {
 					theme: JSON.stringify(draft.theme),
 					hue: draft.hue,
+					...(target.staff ? {} : { chroma_scale: themeEditor.chroma }),
 					// Read now, not at open: the Theme card's switch saves on its own while the editor is open.
 					copyable: page.data.page_theme?.copyable ?? false
 				}
@@ -88,6 +89,7 @@
 		else toast.success(t("profile.theme_editor.saved"));
 		// The own theme is also the viewer's look (root data); a staff edit only touches this page.
 		await (target.staff ? invalidate(`app:player:${target.osu_id}`) : invalidateAll());
+		themeEditor.saves += 1;
 		// Closed only now, so the preview gives way to the saved look without a flash of the old one.
 		closeThemeEditor();
 		busy = false;

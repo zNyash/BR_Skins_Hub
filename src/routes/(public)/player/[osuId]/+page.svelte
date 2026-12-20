@@ -112,7 +112,7 @@
 	const views = $derived(viewsLabel(player.views, t));
 	const showCover = $derived(Boolean(player.cover_url) && player.cover_url !== failedCover);
 
-	function editTheme() {
+	function editTheme({ fresh = false }: { fresh?: boolean } = {}) {
 		// Already open (e.g. shrunk to the pill): bring it back without dropping the draft.
 		if (themeEditor.open) {
 			themeEditor.minimized = false;
@@ -121,7 +121,8 @@
 		const look = data.page_look;
 		openThemeEditor(
 			{ player_id: player._id, osu_id: player.osu_id, hue: look.hue, staff: !isOwner },
-			look.theme ? { theme: look.theme, hue: look.hue } : null
+			!fresh && look.theme ? { theme: look.theme, hue: look.hue } : null,
+			look.chroma
 		);
 	}
 
