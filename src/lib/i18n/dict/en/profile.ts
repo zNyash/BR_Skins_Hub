@@ -78,6 +78,62 @@ export default {
 		text: "Back to settings",
 		note: "Screen-reader name of the back arrow inside a settings section on phones; it goes back to the list of sections."
 	},
+	"profile.settings.links.title": {
+		text: "Your links",
+		note: "Settings window, Links section: title of the group with the links editor."
+	},
+	"profile.settings.links.text": {
+		text: "Shown on your profile under your bio.",
+		note: "Settings window, Links section: under the group title."
+	},
+	"profile.settings.danger.title": {
+		text: "Danger zone",
+		note: "Settings window, Visibility section: title of the group with hide and delete, shown in the error color."
+	},
+	"profile.settings.danger.text": {
+		text: "These happen right away, after you confirm.",
+		note: "Settings window, Visibility section: under 'Danger zone'. Hide and delete don't wait for the save bar."
+	},
+	"profile.settings.color.title": {
+		text: "Page color",
+		note: "Settings window, Appearance section: title of the group with hue and intensity."
+	},
+	"profile.settings.color.text": {
+		text: "What visitors see on your page. Previews on the page as you change it.",
+		note: "Settings window, Appearance section: under 'Page color'."
+	},
+	"profile.settings.intensity_text": {
+		text: "How much color the backgrounds and text get. 0% is black and white.",
+		note: "Settings window, Appearance section: under the Intensity slider's label."
+	},
+	"profile.settings.theme.title": {
+		text: "Your theme",
+		note: "Settings window, Appearance section: title of the group about the player's custom theme."
+	},
+	"profile.settings.theme.text": {
+		text: "Full control over every color, in the theme editor over your page.",
+		note: "Settings window, Appearance section: under 'Your theme'."
+	},
+	"profile.settings.theme.custom": {
+		text: "Custom theme",
+		note: "Settings window, Appearance section: label of the row with the button that opens the theme editor."
+	},
+	"profile.settings.theme.none": {
+		text: "You don't have one yet.",
+		note: "Settings window, Appearance section: under 'Custom theme' when the player has no theme."
+	},
+	"profile.settings.theme.remove_text": {
+		text: "Goes back to hue and intensity only.",
+		note: "Settings window, Appearance section: under 'Remove theme'. The removal waits for the save bar."
+	},
+	"profile.settings.theme.copy_text": {
+		text: 'Shows a "Use this theme" button on your page.',
+		note: "Settings window, Appearance section: under the switch that lets others copy the theme."
+	},
+	"profile.settings.others.title": {
+		text: "When you visit other pages",
+		note: "Settings window, Other players' pages section: title of the group with the two look switches."
+	},
 	"profile.drag.title": {
 		text: "Drag to reorder",
 		note: "Tooltip of a tab or a skin's drag handle while editing your player page."

@@ -21,6 +21,22 @@ export default {
 	"profile.settings.close": "Fechar configurações",
 	"profile.settings.saved": "Configurações salvas",
 	"profile.settings.back": "Voltar pras configurações",
+	"profile.settings.links.title": "Seus links",
+	"profile.settings.links.text": "Aparecem no seu perfil, embaixo da bio.",
+	"profile.settings.danger.title": "Zona de perigo",
+	"profile.settings.danger.text": "Acontecem na hora, depois que você confirma.",
+	"profile.settings.color.title": "Cor da página",
+	"profile.settings.color.text":
+		"O que os visitantes veem na sua página. A prévia aparece na página enquanto você muda.",
+	"profile.settings.intensity_text": "Quanta cor os fundos e o texto recebem. 0% é preto e branco.",
+	"profile.settings.theme.title": "Seu tema",
+	"profile.settings.theme.text":
+		"Controle total de cada cor, no editor de tema em cima da sua página.",
+	"profile.settings.theme.custom": "Tema personalizado",
+	"profile.settings.theme.none": "Você ainda não tem um.",
+	"profile.settings.theme.remove_text": "Volta pra só tom e intensidade.",
+	"profile.settings.theme.copy_text": 'Mostra um botão "Usar este tema" na sua página.',
+	"profile.settings.others.title": "Quando você visita outras páginas",
 	"profile.drag.title": "Arraste pra reordenar",
 	"profile.drag.skin": "Arraste {name} pra reordenar",
 	"profile.drag.skins_hint":

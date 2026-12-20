@@ -32,7 +32,6 @@
 </script>
 
 <script lang="ts">
-	import type { Snippet } from "svelte";
 	import { untrack } from "svelte";
 	import { invalidateAll, replaceState } from "$app/navigation";
 	import { page } from "$app/state";
@@ -45,20 +44,20 @@
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { cn } from "@brskins/ui/utils";
 	import { themeEditor } from "../theme-editor.svelte";
+	import AppearanceSection from "./appearance-section.svelte";
+	import { createSettingsDrafts } from "./drafts.svelte";
+	import LinksSection from "./links-section.svelte";
+	import OthersSection from "./others-section.svelte";
 	import { openSection } from "./settings-url";
+	import VisibilitySection from "./visibility-section.svelte";
 
 	let {
 		player,
-		onEditTheme,
-		children
+		onEditTheme
 	}: {
 		player: PlayerWithSkins;
 		/** "Build a theme" / "Edit full theme". `fresh`: the sheet starts on the site default. */
 		onEditTheme: (opts: { fresh: boolean }) => void;
-		/** The open section's content. */
-		children?: Snippet<
-			[{ section: SettingsSection; player: PlayerWithSkins; onEditTheme: typeof onEditTheme }]
-		>;
 	} = $props();
 
 	const guard = provideGuard({
@@ -67,6 +66,10 @@
 		savedMessage: t("profile.settings.saved"),
 		failedMessage: t("profile.save_failed")
 	});
+
+	// Made here, not in the sections: the content unmounts while the theme sheet is open, and the
+	// pending changes wait for it.
+	const drafts = createSettingsDrafts(() => player, guard);
 
 	const section = $derived(openSection(page.state, currentUrl()));
 	// The section open before the last change, so Back with pending changes can bring it back.
@@ -265,8 +268,14 @@
 						<span class="sr-only">{t("profile.settings.close")}</span>
 					</button>
 				</div>
-				{#if shown}
-					{@render children?.({ section: shown, player, onEditTheme })}
+				{#if shown === "links"}
+					<LinksSection links={drafts.links} />
+				{:else if shown === "visibility"}
+					<VisibilitySection {player} />
+				{:else if shown === "appearance"}
+					<AppearanceSection appearance={drafts.appearance} {onEditTheme} />
+				{:else if shown === "others"}
+					<OthersSection prefs={drafts.prefs} />
 				{/if}
 				<!-- Wide screens: inside the scroll so its spacer adds room at the end; placed against
 				     the section column, so it floats over the content without scrolling. On phones
