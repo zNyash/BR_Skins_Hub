@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME } from "./theme/default-theme";
+import { DEFAULT_THEME } from "./theme/v1/default-theme";
 import { isEmptyLook, lookFromStored, lookStyle, pickLook, type Look } from "./look";
 
 const A: Look = { hue: 100, chroma: 1, theme: null };

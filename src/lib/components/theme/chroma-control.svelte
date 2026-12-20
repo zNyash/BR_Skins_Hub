@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
-	import { CHROMA_RANGE, type Chroma } from "$lib/theme/model";
+	import { CHROMA_RANGE, type Chroma } from "$lib/theme/v1/model";
 	import NumberInput from "./number-input.svelte";
 	import Segmented from "./segmented.svelte";
 

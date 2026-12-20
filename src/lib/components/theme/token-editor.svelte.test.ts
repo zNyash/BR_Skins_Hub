@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import { parseColor } from "$lib/theme/color";
-import { DEFAULT_THEME } from "$lib/theme/default-theme";
-import type { Token } from "$lib/theme/model";
+import { DEFAULT_THEME } from "$lib/theme/v1/default-theme";
+import type { Token } from "$lib/theme/v1/model";
 import Harness from "./__tests__/token-editor-harness.svelte";
 
 // Rendered without the root layout, so the page carries no dictionary.

@@ -1,4 +1,4 @@
-import { sampleSeries } from "./bezier";
+import { sampleSeries } from "../bezier";
 import {
 	ALIAS_NAMES,
 	LAYER_NAMES,

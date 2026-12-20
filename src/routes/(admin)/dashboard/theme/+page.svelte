@@ -17,9 +17,9 @@
 	import TokenEditor from "$comp/theme/token-editor.svelte";
 	import { sampleSeries } from "$lib/theme/bezier";
 	import { fmtC } from "$lib/theme/color";
-	import { DEFAULT_THEME } from "$lib/theme/default-theme";
-	import { loadDraft, saveDraft } from "$lib/theme/draft";
-	import { themeToCss } from "$lib/theme/emit";
+	import { DEFAULT_THEME } from "$lib/theme/v1/default-theme";
+	import { loadDraft, saveDraft } from "$lib/theme/v1/draft";
+	import { themeToCss } from "$lib/theme/v1/emit";
 	import {
 		ALIAS_NAMES,
 		RADIUS_RANGE,
@@ -27,9 +27,9 @@
 		STATUS_NAMES,
 		type PaletteName,
 		type Token
-	} from "$lib/theme/model";
-	import { resolvePalette, swatchCss } from "$lib/theme/resolve";
-	import { parseThemeJson } from "$lib/theme/theme-json";
+	} from "$lib/theme/v1/model";
+	import { resolvePalette, swatchCss } from "$lib/theme/v1/resolve";
+	import { parseThemeJson } from "$lib/theme/v1/theme-json";
 
 	let theme = $state(loadDraft());
 	let hue = $state(250);

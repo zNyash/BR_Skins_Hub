@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME } from "./theme/default-theme";
-import type { PlayerTheme } from "./theme/model";
+import { DEFAULT_THEME } from "./theme/v1/default-theme";
+import type { PlayerTheme } from "./theme/v1/model";
 import { ogPalette, themeColor } from "./theme-color";
 
 const { radius: _radius, motion: _motion, ...colors } = DEFAULT_THEME;

@@ -9,8 +9,8 @@
 		type StatusName,
 		type PlayerTheme,
 		type Token
-	} from "$lib/theme/model";
-	import { swatchCss } from "$lib/theme/resolve";
+	} from "$lib/theme/v1/model";
+	import { swatchCss } from "$lib/theme/v1/resolve";
 	import NumberInput from "./number-input.svelte";
 	import TokenEditor from "./token-editor.svelte";
 

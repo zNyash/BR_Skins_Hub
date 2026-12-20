@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
-	import type { ContrastRow } from "$lib/theme/contrast";
+	import type { ContrastRow } from "$lib/theme/v1/contrast";
 
 	let { rows }: { rows: ContrastRow[] } = $props();
 

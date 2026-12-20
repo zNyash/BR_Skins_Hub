@@ -1,5 +1,5 @@
-import { sampleSeries } from "./bezier";
-import { fmtH, formatOklch, parseColor, type Oklch } from "./color";
+import { sampleSeries } from "../bezier";
+import { fmtH, formatOklch, parseColor, type Oklch } from "../color";
 import {
 	CHROMA_RANGE,
 	LAYER_NAMES,

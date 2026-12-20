@@ -2,9 +2,9 @@
 // the embed stripe with it) and the share images. Computed from the theme generator's DEFAULT_THEME,
 // so they match tokens.css at any hue.
 import { oklchToHex } from "./theme/color";
-import { DEFAULT_THEME } from "./theme/default-theme";
-import { resolvePalette, tokenAt } from "./theme/resolve";
-import type { PaletteName } from "./theme/model";
+import { DEFAULT_THEME } from "./theme/v1/default-theme";
+import { resolvePalette, tokenAt } from "./theme/v1/resolve";
+import type { PaletteName } from "./theme/v1/model";
 import { clampHue } from "@brskins/ui/hue";
 import { isEmptyLook, themeOf, type Look } from "./look";
 

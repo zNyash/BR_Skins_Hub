@@ -1,6 +1,6 @@
 import { lookPreview } from "$lib/look-preview.svelte";
-import { DEFAULT_THEME } from "$lib/theme/default-theme";
-import type { PlayerTheme, ThemeFile } from "$lib/theme/player-theme";
+import { DEFAULT_THEME } from "$lib/theme/v1/default-theme";
+import type { PlayerTheme, ThemeFile } from "$lib/theme/v1/player-theme";
 
 // `staff` is an admin editing someone else's page; it saves through the staff route.
 export type ThemeEditorTarget = {

@@ -5,11 +5,11 @@
 	import { request } from "$lib/api";
 	import { t } from "$lib/i18n/t.svelte";
 	import { SITE_HUE } from "$lib/theme-color";
-	import { contrastReport } from "$lib/theme/contrast";
+	import { contrastReport } from "$lib/theme/v1/contrast";
 	import { fmtC } from "$lib/theme/color";
-	import { ALIAS_NAMES, STATUS_NAMES, type PaletteName, type Token } from "$lib/theme/model";
-	import { exportThemeFile, parseThemeFile } from "$lib/theme/player-theme";
-	import { resolvePalette, swatchCss } from "$lib/theme/resolve";
+	import { ALIAS_NAMES, STATUS_NAMES, type PaletteName, type Token } from "$lib/theme/v1/model";
+	import { exportThemeFile, parseThemeFile } from "$lib/theme/v1/player-theme";
+	import { resolvePalette, swatchCss } from "$lib/theme/v1/resolve";
 	import AliasesGroup from "$comp/theme/aliases-group.svelte";
 	import ContrastList from "$comp/theme/contrast-list.svelte";
 	import GroupCard from "$comp/theme/group-card.svelte";

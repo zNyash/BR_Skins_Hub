@@ -1,4 +1,4 @@
-import type { PlayerTheme } from "$lib/theme/model";
+import type { PlayerTheme } from "$lib/theme/v1/model";
 
 export type Appearance = {
 	hue: number | null;

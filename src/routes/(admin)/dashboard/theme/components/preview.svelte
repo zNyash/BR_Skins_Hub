@@ -8,9 +8,9 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import * as Popover from "@brskins/ui/primitives/popover";
 	import * as Tabs from "@brskins/ui/primitives/tabs";
-	import { contrastReport } from "$lib/theme/contrast";
-	import { declarationsToStyle, themeDeclarations } from "$lib/theme/emit";
-	import { LAYER_NAMES, type Theme } from "$lib/theme/model";
+	import { contrastReport } from "$lib/theme/v1/contrast";
+	import { declarationsToStyle, themeDeclarations } from "$lib/theme/v1/emit";
+	import { LAYER_NAMES, type Theme } from "$lib/theme/v1/model";
 	import ContrastList from "$comp/theme/contrast-list.svelte";
 	import HueStrip from "$comp/theme/hue-strip.svelte";
 

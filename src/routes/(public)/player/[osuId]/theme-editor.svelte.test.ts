@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lookPreview } from "$lib/look-preview.svelte";
-import { DEFAULT_THEME } from "$lib/theme/default-theme";
+import { DEFAULT_THEME } from "$lib/theme/v1/default-theme";
 import { closeThemeEditor, isDirty, openThemeEditor, themeEditor } from "./theme-editor.svelte";
 
 const target = { player_id: "p1", osu_id: 1, hue: 120, staff: false };

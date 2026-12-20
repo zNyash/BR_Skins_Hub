@@ -4,7 +4,7 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { sampleSeries } from "$lib/theme/bezier";
-	import { RADIUS_RANGE, RADIUS_STEPS, type RadiusStep, type Series } from "$lib/theme/model";
+	import { RADIUS_RANGE, RADIUS_STEPS, type RadiusStep, type Series } from "$lib/theme/v1/model";
 	import NumberInput from "./number-input.svelte";
 	import SeriesEditor from "./series-editor.svelte";
 

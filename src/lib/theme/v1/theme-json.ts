@@ -1,6 +1,6 @@
 import { english, type Translate } from "$lib/i18n/english";
 import * as v from "valibot";
-import { parseColor } from "./color";
+import { parseColor } from "../color";
 import { ALIAS_NAMES, LAYER_NAMES, PALETTE_NAMES, STATUS_NAMES, type Theme } from "./model";
 
 const num = v.pipe(v.number(), v.finite());

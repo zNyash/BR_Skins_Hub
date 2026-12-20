@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { hueValue, swatchCss, tokenAt, tokenCss } from "$lib/theme/resolve";
-	import { CHROMA_RANGE, type Token } from "$lib/theme/model";
+	import { hueValue, swatchCss, tokenAt, tokenCss } from "$lib/theme/v1/resolve";
+	import { CHROMA_RANGE, type Token } from "$lib/theme/v1/model";
 	import ChromaControl from "./chroma-control.svelte";
 	import ColorInput from "./color-input.svelte";
 	import HueSourceControl from "./hue-source-control.svelte";

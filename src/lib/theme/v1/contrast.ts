@@ -1,5 +1,5 @@
-import { apcaContrast } from "./apca";
-import { clampRgb, oklchToRgb, type Rgb } from "./color";
+import { apcaContrast } from "../apca";
+import { clampRgb, oklchToRgb, type Rgb } from "../color";
 import { LAYER_NAMES, type PaletteName, type PlayerTheme } from "./model";
 import { resolvePalette, tokenAt } from "./resolve";
 

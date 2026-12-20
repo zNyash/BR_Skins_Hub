@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { PlayerTheme } from "$lib/theme/model";
+import type { PlayerTheme } from "$lib/theme/v1/model";
 import {
 	afterThemeSaved,
 	appearanceChanged,

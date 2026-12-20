@@ -12,8 +12,8 @@
 		type PaletteName,
 		type PlayerTheme,
 		type Token
-	} from "$lib/theme/model";
-	import { swatchCss, tokenAt } from "$lib/theme/resolve";
+	} from "$lib/theme/v1/model";
+	import { swatchCss, tokenAt } from "$lib/theme/v1/resolve";
 	import HueSourceControl from "./hue-source-control.svelte";
 	import NumberInput from "./number-input.svelte";
 	import Segmented from "./segmented.svelte";

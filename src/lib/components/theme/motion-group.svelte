@@ -3,7 +3,7 @@
 	import { CurveEditor } from "@brskins/ui/curve-editor";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
-	import type { Bezier, Theme } from "$lib/theme/model";
+	import type { Bezier, Theme } from "$lib/theme/v1/model";
 	import NumberInput from "./number-input.svelte";
 
 	let { motion = $bindable() }: { motion: Theme["motion"] } = $props();
