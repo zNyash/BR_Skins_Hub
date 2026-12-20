@@ -440,5 +440,73 @@ export default {
 	"theme.sample.popover_text": {
 		text: "Rendered inside the preview, so it picks up the draft variables.",
 		note: "Text of the sample floating panel."
+	},
+	"theme.picker.before_now": {
+		text: "Before and now",
+		note: "Color picker: tooltip of the small split swatch showing the color when the picker opened and the color now."
+	},
+	"theme.picker.square": {
+		text: "{name} lightness and chroma",
+		note: "Screen-reader name of the picker's square, where up is lighter and right is more colorful."
+	},
+	"theme.picker.gamut_note": {
+		text: "Striped: most screens can't show it.",
+		note: "Under the picker's square: the striped area holds colors most screens can't display."
+	},
+	"theme.picker.out_of_gamut": {
+		text: "This color is outside most screens.",
+		note: "Under the picker's square, when the current color (typed or imported) can't be shown on most screens."
+	},
+	"theme.picker.lightness": {
+		text: "Lightness",
+		note: "Color picker: label of the lightness slider and field."
+	},
+	"theme.picker.chroma": {
+		text: "Chroma",
+		note: "Color picker: label of the chroma (colorfulness) slider and field."
+	},
+	"theme.picker.alpha": {
+		text: "Opacity",
+		note: "Color picker: label of the opacity slider and field."
+	},
+	"theme.picker.from_theme": {
+		text: "From this theme",
+		note: "Color picker: title over swatches of the theme's own colors; clicking one copies it."
+	},
+	"theme.picker.css": {
+		text: "Any CSS color",
+		note: "Color picker: name of the text box that takes hex, rgb(), hsl() or oklch()."
+	},
+	"theme.picker.follow": {
+		text: "Follows my page",
+		note: "Color picker: the color moves with the page hue."
+	},
+	"theme.picker.exact": {
+		text: "Exact color",
+		note: "Color picker: the color stays exactly as picked."
+	},
+	"theme.picker.follow_scaled": {
+		text: "Moves with your page hue. Intensity scales it.",
+		note: "Under 'Follows my page' for layer and text colors."
+	},
+	"theme.picker.follow_hue": {
+		text: "Moves with your page hue.",
+		note: "Under 'Follows my page' for colors intensity doesn't touch (accent, status, overlay)."
+	},
+	"theme.picker.exact_text": {
+		text: "Stays exactly as picked.",
+		note: "Under 'Exact color'."
+	},
+	"theme.picker.match_accent": {
+		text: "Match accent",
+		note: "Status color picker: switch that copies the accent's lightness and chroma, keeping its own hue."
+	},
+	"theme.picker.match_accent_text": {
+		text: "Uses the accent's lightness and chroma at its own hue.",
+		note: "Under 'Match accent'."
+	},
+	"theme.picker.back_to_curve": {
+		text: "Back to curve",
+		note: "Color picker for a layer set by hand: button that returns the layer to the curve."
 	}
 } as const satisfies Record<string, Entry>;

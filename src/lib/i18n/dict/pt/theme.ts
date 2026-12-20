@@ -122,5 +122,22 @@ export default {
 	"theme.sample.hover": "hover",
 	"theme.sample.open_popover": "Abrir popover",
 	"theme.sample.popover": "Popover",
-	"theme.sample.popover_text": "Desenhado dentro da prévia, então pega as variáveis do rascunho."
+	"theme.sample.popover_text": "Desenhado dentro da prévia, então pega as variáveis do rascunho.",
+	"theme.picker.before_now": "Antes e agora",
+	"theme.picker.square": "Claridade e croma de {name}",
+	"theme.picker.gamut_note": "Listrado: a maioria das telas não mostra.",
+	"theme.picker.out_of_gamut": "Essa cor fica fora da maioria das telas.",
+	"theme.picker.lightness": "Claridade",
+	"theme.picker.chroma": "Croma",
+	"theme.picker.alpha": "Opacidade",
+	"theme.picker.from_theme": "Deste tema",
+	"theme.picker.css": "Qualquer cor CSS",
+	"theme.picker.follow": "Segue minha página",
+	"theme.picker.exact": "Cor exata",
+	"theme.picker.follow_scaled": "Muda com o tom da sua página. A intensidade age nela.",
+	"theme.picker.follow_hue": "Muda com o tom da sua página.",
+	"theme.picker.exact_text": "Fica exatamente como foi escolhida.",
+	"theme.picker.match_accent": "Igual ao destaque",
+	"theme.picker.match_accent_text": "Usa a claridade e o croma do destaque, com o próprio tom.",
+	"theme.picker.back_to_curve": "Voltar pra curva"
 } satisfies Partial<Record<keyof typeof enTheme, string>>;

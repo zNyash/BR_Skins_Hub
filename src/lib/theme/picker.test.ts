@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inSrgbGamut } from "./color";
-import { clampToGamut, colorFromCss, maxChroma, toExact, toFollow } from "./picker";
+import { clampToGamut, colorFromCss, maxChroma, toExact, toFollow, withAbsolute } from "./picker";
 import { colorAt } from "./resolve";
 
 describe("maxChroma", () => {
@@ -39,5 +39,16 @@ describe("colorFromCss", () => {
 
 	it("keeps alpha from an 8-digit hex", () => {
 		expect(colorFromCss("#ff000080")?.alpha).toBe(0.502);
+	});
+});
+
+describe("withAbsolute", () => {
+	it("keeps a following color following, as an offset", () => {
+		const out = withAbsolute(
+			{ l: 50, c: 0.1, h: 0, follow: true },
+			{ l: 60, c: 0.1, h: 10, alpha: 1 },
+			350
+		);
+		expect(out).toEqual({ l: 60, c: 0.1, h: 20, follow: true });
 	});
 });

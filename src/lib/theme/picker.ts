@@ -55,3 +55,29 @@ export function colorFromCss(css: string): Color | null {
 	if (parsed.alpha < 1) color.alpha = round(parsed.alpha, 3);
 	return color;
 }
+
+export type Absolute = { l: number; c: number; h: number; alpha: number };
+
+/** Puts plain numbers from the controls back into a color, keeping whether it follows the page. */
+export function withAbsolute(color: Color, abs: Absolute, pageHue: number): Color {
+	const next: Color = {
+		l: round(abs.l, 1),
+		c: round(abs.c, 3),
+		h: Math.round(wrapHue(abs.h)),
+		follow: false
+	};
+	if (abs.alpha < 1) next.alpha = round(abs.alpha, 3);
+	return color.follow ? toFollow(next, pageHue) : next;
+}
+
+/** The lightness range sRGB can show at this chroma and hue, in steps of 0.5. */
+export function lightnessRange(c: number, h: number): [lo: number, hi: number] {
+	let lo = -1;
+	let hi = -1;
+	for (let l = 0; l <= 100; l += 0.5) {
+		if (!inSrgbGamut({ l, c, h })) continue;
+		if (lo < 0) lo = l;
+		hi = l;
+	}
+	return lo < 0 ? [0, 0] : [lo, hi];
+}
