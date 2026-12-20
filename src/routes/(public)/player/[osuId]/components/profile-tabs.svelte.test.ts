@@ -68,10 +68,10 @@ describe("ProfileTabs", () => {
 
 		const toggle = page.getByRole("button", { name: "Edit" });
 		await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
-		// Off: no empty tabs to fill in, no dragging, but Settings stays.
+		// Off: no empty tabs to fill in, no dragging, but the Settings button stays.
 		await expect.element(page.getByRole("tab", { name: "About" })).not.toBeInTheDocument();
 		await expect.element(page.getByRole("tab", { name: "Setup" })).not.toBeInTheDocument();
-		await expect.element(page.getByRole("tab", { name: "Settings" })).toBeVisible();
+		await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
 		for (const tab of page.getByRole("tab").elements()) {
 			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
 		}
@@ -95,64 +95,12 @@ describe("ProfileTabs", () => {
 		expect(guard.shakes).toBe(1);
 	});
 
-	it("keeps a moved tab through a reload of the player", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
-		const view = show({ player, isOwner: true, canEdit: true, editing: true });
-
-		await page.getByRole("button", { name: "Move About down" }).click();
-		await view.rerender({ player: { ...player, tab_order: [...(player.tab_order ?? [])] } });
-		expect(guard.dirty).toBe(true);
-		guard.reset();
-		expect(guard.dirty).toBe(false);
-	});
-
-	it("a moved tab doesn't follow the owner to another player's page", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
-		const view = show({ player, isOwner: true, canEdit: true, editing: true });
-
-		await page.getByRole("button", { name: "Move About down" }).click();
-		await view.rerender({
-			player: { ...player, _id: "p2" } as unknown as PlayerWithSkins,
-			isOwner: false,
-			canEdit: false
-		});
-		expect(guard.dirty).toBe(false);
-	});
-
-	it("a player with no saved color can pick red", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
-		show({ player, isOwner: true, canEdit: true, editing: true });
-
-		await page.getByRole("radio", { name: "Hue 0", exact: true }).click();
-		expect(guard.dirty).toBe(true);
-		guard.reset();
-	});
-
-	it("names the intensity slider", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
-		show({ player, isOwner: true, canEdit: true, editing: true });
-
-		await expect.element(page.getByRole("slider", { name: "Intensity" })).toBeInTheDocument();
-	});
-
-	it("hides the copy switch when the stored theme couldn't be read", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
-		const data = fakePage.data as Record<string, unknown>;
-		const before = data.page_theme;
-		data.page_theme = { copyable: false, copied_from_name: null, copied_from_osu_id: null };
-		show({ player, isOwner: true, canEdit: true, editing: true });
-
-		await expect.element(page.getByText("Intensity")).toBeInTheDocument();
-		expect(page.getByRole("switch", { name: "Allow others to copy my theme" }).query()).toBeNull();
-		data.page_theme = before;
-	});
-
 	it("gives admins the toggle but not the Settings tab", async () => {
 		show({ player, isOwner: false, canEdit: true });
 
 		await page.getByRole("button", { name: "Edit" }).click();
 		await expect.element(page.getByRole("tab", { name: "Setup" })).toBeVisible();
-		await expect.element(page.getByRole("tab", { name: "Settings" })).not.toBeInTheDocument();
+		await expect.element(page.getByRole("button", { name: "Settings" })).not.toBeInTheDocument();
 		for (const tab of page.getByRole("tab").elements()) {
 			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
 		}

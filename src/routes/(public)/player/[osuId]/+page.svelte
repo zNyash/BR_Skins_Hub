@@ -18,7 +18,7 @@
 	import ProfileSidebar from "./components/profile-sidebar.svelte";
 	import HiddenBanner from "./components/hidden-banner.svelte";
 	import ProfileTabs from "./components/profile-tabs.svelte";
-	import { goto, invalidate, invalidateAll } from "$app/navigation";
+	import { afterNavigate, goto, invalidate, invalidateAll, replaceState } from "$app/navigation";
 	import { toast } from "svelte-sonner";
 	import { request } from "$lib/api";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
@@ -28,6 +28,8 @@
 	import { rememberEditMode } from "./edit-mode";
 	import ThemeEditorShell from "./components/theme-editor-shell.svelte";
 	import { openThemeEditor, themeEditor } from "./theme-editor.svelte";
+	import SettingsWindow from "./settings/settings-window.svelte";
+	import { legacySettingsRedirect } from "./settings/settings-url";
 
 	let { data } = $props();
 
@@ -111,6 +113,16 @@
 	}
 	const views = $derived(viewsLabel(player.views, t));
 	const showCover = $derived(Boolean(player.cover_url) && player.cover_url !== failedCover);
+
+	// The old Settings tab's address (?tab=settings) opens the window instead. The router is only
+	// ready a tick after the first navigation finishes, so the change waits for it.
+	afterNavigate(({ type }) => {
+		if (type !== "enter" || !isOwner) return;
+		const next = legacySettingsRedirect(page.url);
+		// Only this page's query string changes; there's no route to resolve().
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		if (next) setTimeout(() => replaceState(next, { settings: "links" }));
+	});
 
 	function editTheme({ fresh = false }: { fresh?: boolean } = {}) {
 		// Already open (e.g. shrunk to the pill): bring it back without dropping the draft.
@@ -268,7 +280,6 @@
 			{canEdit}
 			siteSkins={data.site_skins}
 			requests={data.requests}
-			onEditTheme={editTheme}
 			bind:editing
 		/>
 	</div>
@@ -286,4 +297,7 @@
 	{/if}
 </main>
 <UnsavedBar class="fixed" reserve />
+{#if isOwner}
+	<SettingsWindow {player} onEditTheme={editTheme} />
+{/if}
 <ThemeEditorShell />

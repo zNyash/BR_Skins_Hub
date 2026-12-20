@@ -28,7 +28,7 @@
 	import ProfileSkinCard from "./profile-skin-card.svelte";
 	import { canDragSkins } from "../skin-drag";
 	import { sendProfile } from "../save-profile";
-	import SettingsTab from "./settings-tab.svelte";
+	import { openSettings } from "../settings/settings-window.svelte";
 	import SetupPanel from "./setup-panel.svelte";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 
@@ -44,7 +44,6 @@
 		canEdit,
 		siteSkins,
 		requests = [],
-		onEditTheme,
 		editing = $bindable(false)
 	}: {
 		player: PlayerWithSkins;
@@ -54,7 +53,6 @@
 		siteSkins: Skin[] | null;
 		/** The player's own pending skin requests; empty for everyone else. */
 		requests?: Doc<"skinRequests">[];
-		onEditTheme: () => void;
 		editing?: boolean;
 	} = $props();
 
@@ -104,7 +102,6 @@
 				about: hasDescription(player.description),
 				setup: editorEditing || hasSetup(player.setup)
 			},
-			isOwner,
 			showAll: ownerEditing
 		})
 	);
@@ -138,10 +135,6 @@
 	// The bar shows only the visible tabs, but the stored order has all of them.
 	function moveTab(from: number, to: number) {
 		pendingTabsOf = { player: player._id, tabs: moveVisible(order, visible, from, to) };
-	}
-
-	function reorder(next: ProfileTab[]) {
-		pendingTabsOf = { player: player._id, tabs: next };
 	}
 
 	registerEditor({
@@ -214,14 +207,10 @@
 							{#if editing}<span class="size-2 rounded-full bg-accent-color"></span>{/if}
 						</Toggle>
 						{#if isOwner}
-							<Tabs.Trigger
-								value="settings"
-								title={t("profile.tab.settings_title")}
-								class="flex-none"
-							>
+							<Button variant="ghost" onclick={openSettings}>
 								<Icon name="settings" />
 								{t("profile.tab.settings")}
-							</Tabs.Trigger>
+							</Button>
 						{/if}
 					</div>
 				{/if}
@@ -322,7 +311,5 @@
 		<AboutPanel {player} editable={ownerEditing} />
 	{:else if active === "setup"}
 		<SetupPanel {player} editing={editorEditing} />
-	{:else if active === "settings"}
-		<SettingsTab {player} {order} {visible} onReorder={reorder} {onEditTheme} />
 	{/if}
 </section>

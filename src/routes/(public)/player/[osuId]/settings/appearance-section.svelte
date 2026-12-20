@@ -75,7 +75,7 @@
 			: t("profile.settings.theme.none")}
 	>
 		<Button onclick={() => onEditTheme({ fresh: draft.removed })}>
-			{showTheme ? t("profile.theme.edit") : t("profile.theme.create")}
+			{showTheme ? t("profile.settings.theme.edit") : t("profile.theme.create")}
 		</Button>
 	</SettingsRow>
 	{#if showTheme}

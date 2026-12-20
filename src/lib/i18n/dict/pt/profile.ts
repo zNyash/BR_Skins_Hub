@@ -9,8 +9,6 @@ export default {
 	"profile.edit.on": "Editando",
 	"profile.edit.title": "Mostrar os controles de edição nesta página",
 	"profile.tab.settings": "Configurações",
-	"profile.tab.settings_title": "Só você vê esta aba",
-	"profile.settings.only_you": "Só você vê esta aba.",
 	"profile.settings.group.page": "Sua página",
 	"profile.settings.group.appearance": "Aparência",
 	"profile.settings.section.links": "Links",
@@ -32,6 +30,7 @@ export default {
 	"profile.settings.theme.title": "Seu tema",
 	"profile.settings.theme.text":
 		"Controle total de cada cor, no editor de tema em cima da sua página.",
+	"profile.settings.theme.edit": "Editar tema completo",
 	"profile.settings.theme.custom": "Tema personalizado",
 	"profile.settings.theme.none": "Você ainda não tem um.",
 	"profile.settings.theme.remove_text": "Volta pra só tom e intensidade.",
@@ -247,9 +246,6 @@ export default {
 	"profile.description.too_long": "Sua descrição tá muito longa",
 
 	// --- Settings tab ---
-	"profile.theme.title": "Tema",
-	"profile.theme.hint":
-		"Quem visita sua página vê ela nessas cores. Salve a cor pela barra aqui embaixo.",
 	"profile.theme.intensity": "Intensidade",
 	"profile.theme.based_on": "Baseado no tema de {name}",
 	"profile.theme.create": "Criar um tema",
@@ -288,7 +284,6 @@ export default {
 	"profile.theme_editor.more": "Mais: importar, copiar JSON, redefinir",
 	"profile.theme_editor.saved": "Tema salvo",
 	"profile.theme_editor.save_failed": "Não deu pra salvar o tema",
-	"profile.page.title": "Sua página",
 	"profile.page.hide": "Esconder minha página",
 	"profile.page.show": "Mostrar minha página",
 	"profile.page.hide_hint": "Páginas escondidas parecem não existir para todos menos você.",
@@ -307,20 +302,13 @@ export default {
 	"profile.page.delete_type_body": "Digite {name} para confirmar.",
 	"profile.page.delete_type_label": "Seu nome de usuário no osu!",
 	"profile.page.deleted_toast": "Sua página foi apagada",
-	"profile.prefs.title": "Preferências",
 	"profile.prefs.my_color": "Meu tema é o tema do site",
 	"profile.prefs.my_color_hint":
 		"Usa seu tema em todas as páginas, menos no perfil de outros jogadores.",
 	"profile.prefs.replace_others": "Trocar os temas de outros jogadores",
 	"profile.prefs.replace_others_hint":
 		"As páginas de outros jogadores aparecem com o seu tema em vez do deles. Precisa da opção de cima.",
-	"profile.prefs.saves_at_once": "As opções salvam assim que você muda.",
 	"profile.prefs.save_failed": "Não deu pra salvar essa opção",
-	"profile.tab_order.title": "Ordem das abas",
-	"profile.tab_order.hint":
-		"Mova as abas aqui ou arraste elas na barra de abas. A primeira abre por padrão.",
-	"profile.tab_order.up": "Mover {tab} pra cima",
-	"profile.tab_order.down": "Mover {tab} pra baixo",
 
 	// --- Links editor (also the dashboard's player page) ---
 	"profile.links.blank": "Preencha ou remova o link vazio",

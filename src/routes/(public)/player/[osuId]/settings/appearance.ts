@@ -60,7 +60,8 @@ function profilePatch(draft: Appearance, hueChanged: boolean, chromaChanged: boo
 	return [{ url: "/api/me/profile", method: "PATCH", body }];
 }
 
-// A save inside the theme sheet settles everything, so a pending removal is gone.
-export function afterThemeSaved(_draft: Appearance, saved: Appearance): Appearance {
-	return { hue: saved.hue, chroma: saved.chroma, copyable: saved.copyable, removed: false };
+// A save inside the theme sheet settles hue, intensity and any removal. A pending "let others
+// copy it" switch isn't part of the sheet, so it stays pending.
+export function afterThemeSaved(draft: Appearance, saved: Appearance): Appearance {
+	return { hue: saved.hue, chroma: saved.chroma, copyable: draft.copyable, removed: false };
 }

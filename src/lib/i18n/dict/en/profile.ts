@@ -30,14 +30,6 @@ export default {
 		text: "Settings",
 		note: "Tab on your own player page with your color, links, tab order and preferences."
 	},
-	"profile.tab.settings_title": {
-		text: "Only you can see this tab",
-		note: "Tooltip of the Settings tab on your own player page."
-	},
-	"profile.settings.only_you": {
-		text: "Only you can see this tab.",
-		note: "First line of the Settings tab on your own player page."
-	},
 	"profile.settings.group.page": {
 		text: "Your page",
 		note: "Heading of the first group in the settings window's sidebar; the sections under it are about your profile page."
@@ -113,6 +105,10 @@ export default {
 	"profile.settings.theme.text": {
 		text: "Full control over every color, in the theme editor over your page.",
 		note: "Settings window, Appearance section: under 'Your theme'."
+	},
+	"profile.settings.theme.edit": {
+		text: "Edit full theme",
+		note: "Button in Settings → Appearance that opens the theme editor on your page."
 	},
 	"profile.settings.theme.custom": {
 		text: "Custom theme",
@@ -837,14 +833,6 @@ export default {
 	},
 
 	// --- Settings tab ---
-	"profile.theme.title": {
-		text: "Theme",
-		note: "Settings tab: card where the player picks their page color and theme."
-	},
-	"profile.theme.hint": {
-		text: "Visitors see your page in these colors. Save the color from the bar below.",
-		note: "Settings tab, Theme card: under the color picker."
-	},
 	"profile.theme.intensity": {
 		text: "Intensity",
 		note: "Theme card: slider for how strong the page color is. 0% is grey, 100% is normal."
@@ -977,10 +965,6 @@ export default {
 		text: "Couldn't save the theme",
 		note: "Error toast when saving from the theme editor failed."
 	},
-	"profile.page.title": {
-		text: "Your page",
-		note: "Settings card for hiding or deleting the player's own page."
-	},
 	"profile.page.hide": {
 		text: "Hide my page",
 		note: "Button: hides the page from everyone but the player."
@@ -1045,10 +1029,6 @@ export default {
 		text: "Your page was deleted",
 		note: "Toast after the page was deleted."
 	},
-	"profile.prefs.title": {
-		text: "Preferences",
-		note: "Settings tab: card with switches that save at once."
-	},
 	"profile.prefs.my_color": {
 		text: "My theme is my site theme",
 		note: "Preferences card: switch to use your page's theme on the whole site."
@@ -1065,29 +1045,9 @@ export default {
 		text: "Other players' pages show your theme instead of theirs. Needs the switch above.",
 		note: "Preferences card: under 'Replace other players' themes'."
 	},
-	"profile.prefs.saves_at_once": {
-		text: "Toggles save as soon as you flip them.",
-		note: "Preferences card: last line."
-	},
 	"profile.prefs.save_failed": {
 		text: "Couldn't save that setting",
 		note: "Error toast when a preference switch didn't save."
-	},
-	"profile.tab_order.title": {
-		text: "Tab order",
-		note: "Settings tab: card for ordering the page's tabs."
-	},
-	"profile.tab_order.hint": {
-		text: "Move tabs here or drag them on the tab bar. The first one opens by default.",
-		note: "Tab order card: first line."
-	},
-	"profile.tab_order.up": {
-		text: "Move {tab} up",
-		note: "Screen-reader name of the up arrow next to a tab name; {tab} is Skins, About or Setup."
-	},
-	"profile.tab_order.down": {
-		text: "Move {tab} down",
-		note: "Screen-reader name of the down arrow next to a tab name."
 	},
 
 	// --- Links editor (also the dashboard's player page) ---

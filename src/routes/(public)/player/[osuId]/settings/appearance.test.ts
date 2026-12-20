@@ -60,8 +60,14 @@ describe("appearanceChanged", () => {
 });
 
 describe("afterThemeSaved", () => {
-	it("takes the saved value and drops a pending removal", () => {
+	it("takes the saved hue and intensity and drops a pending removal", () => {
 		const saved: Appearance = { hue: 200, chroma: 1, copyable: false, removed: false };
 		expect(afterThemeSaved({ ...base, removed: true, hue: 10 }, saved)).toEqual(saved);
+	});
+
+	it("keeps a pending copyable switch", () => {
+		const saved: Appearance = { hue: 50, chroma: 1.5, copyable: false, removed: false };
+		const draft: Appearance = { hue: 10, chroma: 0.5, copyable: true, removed: true };
+		expect(afterThemeSaved(draft, saved)).toEqual({ ...saved, copyable: true });
 	});
 });
