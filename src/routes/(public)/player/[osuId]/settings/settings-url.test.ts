@@ -39,6 +39,11 @@ describe("settingsUrl", () => {
 		expect(next.searchParams.get("q")).toBe("x");
 	});
 
+	it("keeps another profile tab", () => {
+		const next = settingsUrl(url("?tab=setup"), "links");
+		expect(next.searchParams.get("tab")).toBe("setup");
+	});
+
 	it("drops tab=settings", () => {
 		const next = settingsUrl(url("?tab=settings"), "links");
 		expect(next.searchParams.has("tab")).toBe(false);

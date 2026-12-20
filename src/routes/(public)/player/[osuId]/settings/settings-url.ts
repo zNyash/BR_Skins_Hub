@@ -35,10 +35,10 @@ export function openSection(state: App.PageState, url: URL): SettingsSection | n
 	return SECTION_IDS.find((id) => id === value) ?? SECTION_IDS[0];
 }
 
-/** The address with `?settings=` set or removed, and the old `tab=settings` dropped. */
+/** The address with `?settings=` set or removed, and the old `tab=settings` dropped (other tabs stay). */
 export function settingsUrl(url: URL, section: SettingsSection | null): URL {
 	const next = new URL(url);
-	next.searchParams.delete("tab");
+	if (next.searchParams.get("tab") === "settings") next.searchParams.delete("tab");
 	if (section === null) next.searchParams.delete("settings");
 	else next.searchParams.set("settings", section);
 	return next;

@@ -24,9 +24,8 @@ describe("profileTabs", () => {
 	});
 
 	it("has no settings tab: a request for it opens the first tab", () => {
+		expect(tabs(true).visible).not.toContain("settings");
 		expect(tabs().pick("settings")).toBe("skins");
-		expect(tabs().pick("settings")).toBe("skins");
-		expect(tabs().visible).not.toContain("settings");
 	});
 });
 

@@ -28,7 +28,7 @@ export default {
 	},
 	"profile.tab.settings": {
 		text: "Settings",
-		note: "Tab on your own player page with your color, links, tab order and preferences."
+		note: "Button on your own player page that opens the settings window."
 	},
 	"profile.settings.group.page": {
 		text: "Your page",
@@ -852,14 +852,6 @@ export default {
 	"profile.theme.remove": {
 		text: "Remove theme",
 		note: "Theme card button, and the confirm button of its dialog."
-	},
-	"profile.theme.remove_title": {
-		text: "Remove your theme?",
-		note: "Title of the confirmation before removing the player's theme."
-	},
-	"profile.theme.remove_text": {
-		text: "Your page goes back to a single color. You can build a theme again later.",
-		note: "Body of the confirmation before removing the player's theme."
 	},
 	"profile.theme.copy": {
 		text: "Use this theme",

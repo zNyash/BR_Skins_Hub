@@ -48,6 +48,43 @@ beforeEach(() => {
 	openTab.mockImplementation(fakeOpenTab);
 });
 
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+
+function pointer(type: string, target: EventTarget, x: number, y: number) {
+	target.dispatchEvent(
+		new PointerEvent(type, {
+			bubbles: true,
+			cancelable: true,
+			clientX: x,
+			clientY: y,
+			button: 0,
+			pointerId: 1,
+			pointerType: "mouse",
+			isPrimary: true
+		})
+	);
+}
+
+/** Drags the first tab past the last one through the sortable, like a mouse would. */
+async function dragFirstTabToEnd() {
+	const items = [...document.querySelectorAll<HTMLElement>("[data-sortable-item]")];
+	const from = items[0].getBoundingClientRect();
+	const to = items[items.length - 1].getBoundingClientRect();
+	const fx = from.left + from.width / 2;
+	const fy = from.top + from.height / 2;
+	const tx = to.right - 2;
+	const ty = to.top + to.height / 2;
+	pointer("pointerdown", items[0].querySelector("[data-sortable-handle]")!, fx, fy);
+	for (let i = 1; i <= 6; i++) {
+		pointer("pointermove", window, fx + ((tx - fx) * i) / 6, fy + ((ty - fy) * i) / 6);
+		await frame();
+	}
+	await wait(100);
+	pointer("pointerup", window, tx, ty);
+	await wait(300);
+}
+
 describe("ProfileTabs", () => {
 	it("stays on the current tab when the navigation is cancelled", async () => {
 		navigation.cancelled = true; // e.g. "Keep editing" on the unsaved-changes prompt
@@ -93,6 +130,30 @@ describe("ProfileTabs", () => {
 			.element(page.getByRole("button", { name: "Editing" }))
 			.toHaveAttribute("aria-pressed", "true");
 		expect(guard.shakes).toBe(1);
+	});
+
+	it("keeps a moved tab through a reload of the player", async () => {
+		const view = show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await dragFirstTabToEnd();
+		expect(guard.dirty).toBe(true);
+		await view.rerender({ player: { ...player, tab_order: [...(player.tab_order ?? [])] } });
+		expect(guard.dirty).toBe(true);
+		guard.reset();
+		expect(guard.dirty).toBe(false);
+	});
+
+	it("a moved tab doesn't follow the owner to another player's page", async () => {
+		const view = show({ player, isOwner: true, canEdit: true, editing: true });
+
+		await dragFirstTabToEnd();
+		expect(guard.dirty).toBe(true);
+		await view.rerender({
+			player: { ...player, _id: "p2" } as unknown as PlayerWithSkins,
+			isOwner: false,
+			canEdit: false
+		});
+		expect(guard.dirty).toBe(false);
 	});
 
 	it("gives admins the toggle but not the Settings tab", async () => {

@@ -251,9 +251,6 @@ export default {
 	"profile.theme.create": "Criar um tema",
 	"profile.theme.edit": "Editar tema",
 	"profile.theme.remove": "Remover tema",
-	"profile.theme.remove_title": "Remover seu tema?",
-	"profile.theme.remove_text":
-		"Sua página volta a ter uma cor só. Você pode criar um tema de novo depois.",
 	"profile.theme.copy": "Usar este tema",
 	"profile.theme.copy_title": "Usar o tema de {name}?",
 	"profile.theme.copy_text":

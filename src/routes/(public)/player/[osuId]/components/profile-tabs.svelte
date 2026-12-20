@@ -57,7 +57,7 @@
 	} = $props();
 
 	// A moved order waits for the unsaved bar. It's kept apart from the player data, so a reload
-	// (a Preferences switch saves at once) doesn't throw it away.
+	// (something else saved) doesn't throw it away.
 	// It belongs to the player it was made on: the page is reused when moving to another profile.
 	let pendingTabsOf = $state<{ player: string; tabs: ProfileTab[] } | null>(null);
 	const pendingTabs = $derived(pendingTabsOf?.player === player._id ? pendingTabsOf.tabs : null);
