@@ -26,6 +26,7 @@
 		colorOf,
 		isByHand,
 		isScaled,
+		nameOf,
 		pathOfPalette,
 		setLayersByHand,
 		withColor,
@@ -203,9 +204,7 @@
 		{@const layer = path.startsWith("layer:") ? (path.slice(6) as LayerName) : null}
 		{@const status = path.startsWith("status:") ? (path.slice(7) as StatusName) : null}
 		<ColorPicker
-			name={path.includes(":")
-				? path.split(":")[1] + (path.startsWith("statusOn:") ? " (on)" : "")
-				: path}
+			name={nameOf(path)}
 			value={colorOf(theme, path)}
 			before={current.before}
 			{pageHue}

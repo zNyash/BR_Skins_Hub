@@ -4,6 +4,7 @@ import { LAYER_NAMES, type Color } from "./model";
 import {
 	colorOf,
 	isByHand,
+	nameOf,
 	pathOfPalette,
 	setLayersByHand,
 	withColor,
@@ -43,6 +44,8 @@ describe("color paths", () => {
 		expect(pathOfPalette("on-success")).toBe("statusOn:success");
 		expect(pathOfPalette("on-accent-color")).toBe("onAccent");
 		expect(pathOfPalette("text-muted")).toBe("textMuted");
+		expect(nameOf("accent")).toBe("accent-color");
+		expect(nameOf("statusOn:error")).toBe("on-error");
 	});
 });
 
