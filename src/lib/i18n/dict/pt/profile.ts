@@ -11,6 +11,12 @@ export default {
 	"profile.tab.settings": "Configurações",
 	"profile.tab.settings_title": "Só você vê esta aba",
 	"profile.settings.only_you": "Só você vê esta aba.",
+	"profile.settings.group.page": "Sua página",
+	"profile.settings.group.appearance": "Aparência",
+	"profile.settings.section.links": "Links",
+	"profile.settings.section.visibility": "Visibilidade",
+	"profile.settings.section.appearance": "Aparência",
+	"profile.settings.section.others": "Páginas de outros jogadores",
 	"profile.drag.title": "Arraste pra reordenar",
 	"profile.drag.skin": "Arraste {name} pra reordenar",
 	"profile.drag.skins_hint":

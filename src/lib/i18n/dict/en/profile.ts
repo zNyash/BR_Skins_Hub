@@ -38,6 +38,30 @@ export default {
 		text: "Only you can see this tab.",
 		note: "First line of the Settings tab on your own player page."
 	},
+	"profile.settings.group.page": {
+		text: "Your page",
+		note: "Heading of the first group in the settings window's sidebar; the sections under it are about your profile page."
+	},
+	"profile.settings.group.appearance": {
+		text: "Appearance",
+		note: "Heading of the second group in the settings window's sidebar; the sections under it are about how the site looks to you."
+	},
+	"profile.settings.section.links": {
+		text: "Links",
+		note: "Settings window sidebar: the section for your links."
+	},
+	"profile.settings.section.visibility": {
+		text: "Visibility",
+		note: "Settings window sidebar: the section for whether your page is shown."
+	},
+	"profile.settings.section.appearance": {
+		text: "Appearance",
+		note: "Settings window sidebar: the section for your colors and intensity."
+	},
+	"profile.settings.section.others": {
+		text: "Other players' pages",
+		note: "Settings window sidebar: the section for how you see other players' pages."
+	},
 	"profile.drag.title": {
 		text: "Drag to reorder",
 		note: "Tooltip of a tab or a skin's drag handle while editing your player page."
