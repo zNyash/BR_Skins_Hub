@@ -4,6 +4,8 @@ import { directDriveLink } from "./lib/links";
 import { addDownloads, addViews } from "./lib/counters";
 import { setDescription } from "./lib/descriptions";
 import { sourcesOf } from "./lib/sources";
+import { upgradePlayerTheme } from "../src/lib/theme/upgrade";
+import type { PlayerTheme as PlayerThemeV1 } from "../src/lib/theme/v1/model";
 
 /**
  * One-off: rewrites Google Drive share links (`/file/d/<id>/view`) as direct downloads. Run with
@@ -112,5 +114,40 @@ export const resetThemedIntensity = internalMutation({
 			if (!dry) await ctx.db.patch(player._id, { chroma_scale: undefined });
 		}
 		return { dry, changed };
+	}
+});
+
+/**
+ * One-off: rewrites every saved player theme as version 2 (the theme editor redesign). Run it
+ * right after the deploy that reads both versions. `bunx convex run migrations:themesToV2
+ * '{"dry": true}'` counts first. Rows already on version 2 are skipped; a row that doesn't parse
+ * as a theme is left as is and listed (the site already shows it as no theme). `updated_at` and
+ * `updated_by` stay: the theme looks the same.
+ */
+export const themesToV2 = internalMutation({
+	args: { dry: v.boolean() },
+	handler: async (ctx, { dry }) => {
+		let changed = 0;
+		let skipped = 0;
+		const failed = [];
+		for (const row of await ctx.db.query("playerThemes").collect()) {
+			let next: string;
+			try {
+				const json = JSON.parse(row.theme);
+				if (json?.version === 2) {
+					skipped += 1;
+					continue;
+				}
+				if (json?.version !== 1) throw new Error("not a version 1 theme");
+				// Saved rows went through the version 1 schema when they were saved.
+				next = JSON.stringify(upgradePlayerTheme(json as PlayerThemeV1));
+			} catch (err) {
+				failed.push({ player_id: row.player_id, error: (err as Error).message });
+				continue;
+			}
+			changed += 1;
+			if (!dry) await ctx.db.patch(row._id, { theme: next });
+		}
+		return { dry, changed, skipped, failed };
 	}
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bezierY, sampleSeries } from "./bezier";
-import { LAYER_NAMES, RADIUS_STEPS, type Bezier } from "./model";
+import { LAYER_NAMES, RADIUS_STEPS, type Bezier } from "./names";
 
 describe("bezierY", () => {
 	it("hits the endpoints for any curve", () => {

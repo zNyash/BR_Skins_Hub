@@ -6,63 +6,52 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { SITE_HUE } from "$lib/theme-color";
 	import { contrastReport } from "$lib/theme/contrast";
-	import { fmtC } from "$lib/theme/color";
-	import { ALIAS_NAMES, STATUS_NAMES, type PaletteName, type Token } from "$lib/theme/model";
+	import { siteDefaultPlayerTheme } from "$lib/theme/default-theme";
 	import { exportThemeFile, parseThemeFile } from "$lib/theme/player-theme";
-	import { resolvePalette, swatchCss } from "$lib/theme/resolve";
-	import AliasesGroup from "$comp/theme/aliases-group.svelte";
-	import ContrastList from "$comp/theme/contrast-list.svelte";
-	import GroupCard from "$comp/theme/group-card.svelte";
-	import LayersGroup from "$comp/theme/layers-group.svelte";
-	import StatusGroup from "$comp/theme/status-group.svelte";
-	import TokenEditor from "$comp/theme/token-editor.svelte";
+	import ThemePanel, { type PanelState } from "$comp/theme/theme-panel.svelte";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
-	import { HuePicker } from "@brskins/ui/hue-picker";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import { errorMessage } from "../save-profile";
-	import { closeThemeEditor, isDirty, siteDefaultTheme, themeEditor } from "../theme-editor.svelte";
+	import {
+		closeThemeEditor,
+		editTheme,
+		isDirty,
+		redoTheme,
+		settleThemeEditor,
+		themeEditor,
+		undoTheme
+	} from "../theme-editor.svelte";
 
 	// The shell only mounts this while the editor is open, so the draft is there.
 	const draft = $derived(themeEditor.draft!);
 	const pageHue = $derived(draft.hue ?? SITE_HUE);
-	const palette = $derived(resolvePalette(draft.theme));
 	const contrast = $derived(contrastReport(draft.theme, pageHue));
-	const unlinked = $derived(
-		STATUS_NAMES.filter((n) => n !== "destructive" && !draft.theme.status[n].linked).length
-	);
-	const customAliases = $derived(
-		ALIAS_NAMES.filter((n) => "custom" in draft.theme.aliases[n]).length
-	);
+	const panel = $derived<PanelState>({
+		theme: draft.theme,
+		hue: pageHue,
+		chroma: themeEditor.chroma
+	});
+	// The dashboard's panel has no intensity; staff edits keep the page's own.
+	function onchange(next: PanelState, group?: string) {
+		editTheme(
+			{ draft: { theme: next.theme, hue: next.hue }, chroma: next.chroma ?? themeEditor.chroma },
+			group
+		);
+	}
 	const title = $derived(
 		themeEditor.target?.staff
 			? t("profile.theme_editor.title_staff", { name: page.data.player?.name ?? "" })
 			: t("profile.theme_editor.title")
 	);
 
-	const tokenSummary = (token: Token) =>
-		token.kind === "manual"
-			? t("theme.hand_picked_tag")
-			: `L ${token.l} · C ${fmtC(token.chroma.kind === "fixed" ? token.chroma.c : token.l * token.chroma.factor)}`;
-
-	let open = $state({
-		layers: true,
-		text: false,
-		accent: false,
-		status: false,
-		overlay: false,
-		aliases: false
-	});
-
 	let busy = $state(false);
 	let importOpen = $state(false);
 	let importText = $state("");
 	let importError = $state<string | null>(null);
-
-	const setHue = (hue: number) => (draft.hue = hue);
 
 	async function save() {
 		const target = themeEditor.target;
@@ -117,7 +106,11 @@
 			cancelLabel: t("common.cancel"),
 			destructive: true
 		});
-		if (confirmed) draft.theme = siteDefaultTheme();
+		if (confirmed)
+			editTheme({
+				draft: { ...draft, theme: siteDefaultPlayerTheme() },
+				chroma: themeEditor.chroma
+			});
 	}
 
 	async function exportJson() {
@@ -143,24 +136,36 @@
 			return;
 		}
 		// A plain generator theme carries no hue, so the page keeps its own.
-		draft.theme = result.file.theme;
-		if (result.file.hue !== null) draft.hue = result.file.hue;
+		editTheme({
+			draft: { theme: result.file.theme, hue: result.file.hue ?? draft.hue },
+			chroma: themeEditor.chroma
+		});
 		importOpen = false;
 		toast.success(t("theme.imported"));
 	}
 </script>
 
-{#snippet swatches(names: PaletteName[])}
-	<span class="inline-flex gap-1 align-middle">
-		{#each names as name (name)}
-			<span class="size-4 rounded-xs" style:background={swatchCss(palette[name], pageHue)}></span>
-		{/each}
-	</span>
-{/snippet}
-
 <div class="flex min-h-0 flex-1 flex-col">
 	<header class="flex items-center gap-2 border-b border-layer-2 px-4 py-3">
 		<h2 class="min-w-0 flex-1 truncate text-section-title">{title}</h2>
+		<Button
+			variant="ghost"
+			size="icon"
+			aria-label={t("theme.panel.undo")}
+			disabled={!themeEditor.canUndo}
+			onclick={undoTheme}
+		>
+			<Icon name="undo-2" />
+		</Button>
+		<Button
+			variant="ghost"
+			size="icon"
+			aria-label={t("theme.panel.redo")}
+			disabled={!themeEditor.canRedo}
+			onclick={redoTheme}
+		>
+			<Icon name="redo-2" />
+		</Button>
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger>
 				{#snippet child({ props })}
@@ -194,81 +199,18 @@
 		</Button>
 	</header>
 
-	<div class="@container flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-4">
-		<p class="text-caption text-text-muted">{t("profile.theme_editor.hint")}</p>
-		<HuePicker
-			label={t("profile.theme_editor.hue")}
-			hueLabel={t("common.hue")}
-			hueValueLabel={t("common.hue_value")}
-			value={pageHue}
-			onPreview={setHue}
-			onSlide={setHue}
-			onPick={setHue}
-		/>
-		<!-- The group cards are built for a card on layer-1 over the page. Here they sit on the
-		     layer-1 panel, so everything inside moves one layer up. The first box keeps the real values,
-		     because a variable defined from another one on the same element would read the moved value. -->
-		<div
-			class="contents"
-			style="--up-1: var(--layer-2); --up-2: var(--layer-3); --up-3: var(--layer-4); --up-4: var(--layer-5)"
-		>
-			<div
-				class="contents"
-				style="--layer-1: var(--up-1); --layer-2: var(--up-2); --layer-3: var(--up-3); --layer-4: var(--up-4)"
-			>
-				<GroupCard title={t("theme.group.layers")} icon="layers" bind:open={open.layers}>
-					{#snippet summary()}crust → layer-5{/snippet}
-					<LayersGroup bind:theme={draft.theme} {palette} {pageHue} />
-				</GroupCard>
-				<GroupCard title={t("theme.group.text")} icon="type" bind:open={open.text}>
-					{#snippet summary()}{@render swatches(["text", "text-muted"])}{/snippet}
-					<TokenEditor bind:token={draft.theme.text} name="text" {pageHue} />
-					<TokenEditor bind:token={draft.theme.textMuted} name="text-muted" {pageHue} />
-				</GroupCard>
-				<GroupCard title={t("theme.group.accent")} icon="paintbrush" bind:open={open.accent}>
-					{#snippet summary()}
-						{@render swatches(["accent-color", "on-accent-color"])}
-						{tokenSummary(draft.theme.accent)}
-					{/snippet}
-					<TokenEditor bind:token={draft.theme.accent} name="accent-color" {pageHue} />
-					<TokenEditor bind:token={draft.theme.onAccent} name="on-accent-color" {pageHue} />
-				</GroupCard>
-				<GroupCard title={t("theme.group.status")} icon="circle-check" bind:open={open.status}>
-					{#snippet summary()}
-						{@render swatches(["success", "error"])}
-						{unlinked === 0 ? t("theme.linked_all") : t("theme.unlinked", { count: unlinked })}
-					{/snippet}
-					<p class="text-caption text-text-muted">{t("theme.status_text")}</p>
-					<StatusGroup bind:theme={draft.theme} {palette} {pageHue} />
-				</GroupCard>
-				<GroupCard
-					title={t("profile.theme_editor.overlay")}
-					icon="layers-2"
-					bind:open={open.overlay}
-				>
-					{#snippet summary()}{tokenSummary(draft.theme.overlay)}{/snippet}
-					<TokenEditor bind:token={draft.theme.overlay} name="overlay" {pageHue} />
-				</GroupCard>
-				<GroupCard title={t("theme.group.aliases")} icon="link" bind:open={open.aliases}>
-					{#snippet summary()}
-						{customAliases
-							? t("theme.mapped_custom", {
-									count: ALIAS_NAMES.length - customAliases,
-									custom: customAliases
-								})
-							: t("theme.mapped", { count: ALIAS_NAMES.length })}
-					{/snippet}
-					<AliasesGroup bind:theme={draft.theme} {palette} {pageHue} />
-				</GroupCard>
-			</div>
-		</div>
-		<ContrastList rows={contrast} />
-	</div>
-
-	<footer class="flex justify-end gap-2 border-t border-layer-2 px-4 py-3">
-		<Button variant="secondary" disabled={busy} onclick={cancel}>{t("common.cancel")}</Button>
-		<Button disabled={busy} onclick={save}>{t("common.save")}</Button>
-	</footer>
+	<ThemePanel
+		value={panel}
+		{onchange}
+		onsettle={settleThemeEditor}
+		onundo={undoTheme}
+		onredo={redoTheme}
+	>
+		{#snippet actions()}
+			<Button variant="secondary" disabled={busy} onclick={cancel}>{t("common.cancel")}</Button>
+			<Button disabled={busy} onclick={save}>{t("common.save")}</Button>
+		{/snippet}
+	</ThemePanel>
 </div>
 
 <Dialog.Root bind:open={importOpen}>

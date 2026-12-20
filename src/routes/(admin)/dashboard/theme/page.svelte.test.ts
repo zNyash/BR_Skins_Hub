@@ -10,34 +10,18 @@ import Page from "./+page.svelte";
 // Rendered without the root layout, so the page carries no dictionary.
 Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
+const saved = () => JSON.parse(localStorage.getItem(DRAFT_KEY)!);
+
 describe("Theme page", () => {
-	it("pins a layer into an editable override and unpins it", async () => {
+	it("sets every layer by hand in one step, and undo brings the curve back", async () => {
 		localStorage.removeItem(DRAFT_KEY);
 		render(Page);
-		const pin = page.getByRole("button", { name: "Pin layer-3" });
-		await pin.click();
-		await expect.element(pin).toHaveAttribute("aria-pressed", "true");
-		await expect
-			.element(page.getByRole("spinbutton", { name: "layer-3 lightness" }))
-			.toHaveValue(32);
-		await pin.click();
-		await expect
-			.element(page.getByRole("spinbutton", { name: "layer-3 lightness" }))
-			.not.toBeInTheDocument();
-	});
+		await page.getByRole("radio", { name: "By hand" }).click();
+		await expect.poll(() => Object.keys(saved().layers.overrides)).toHaveLength(7);
+		expect(saved().version).toBe(2);
 
-	it("turns an alias into a custom color that only commits valid input", async () => {
-		localStorage.removeItem(DRAFT_KEY);
-		render(Page);
-		await page.getByRole("button", { name: /^Aliases/ }).click();
-		await page.getByRole("combobox", { name: "card maps to" }).click();
-		await page.getByRole("option", { name: "Custom…" }).click();
-
-		const field = page.getByRole("textbox", { name: "card value" });
-		await expect.element(field).toBeVisible();
-		await field.fill("rgb(300 0 0");
-		await expect.element(page.getByRole("alert")).toBeVisible();
-		const saved = JSON.parse(localStorage.getItem(DRAFT_KEY)!);
-		expect(saved.aliases.card.custom.css).toMatch(/^oklch\(/);
+		await page.getByRole("button", { name: "Undo" }).click();
+		await expect.poll(() => saved().layers.overrides).toEqual({});
+		await expect.element(page.getByRole("button", { name: "Undo" })).toBeDisabled();
 	});
 });

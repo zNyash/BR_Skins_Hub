@@ -10,7 +10,7 @@ import {
 	type PlayerTheme,
 	type Theme
 } from "./model";
-import { resolvePalette, tokenCss } from "./resolve";
+import { colorCss, resolvePalette } from "./resolve";
 
 type Declaration = [name: string, value: string];
 
@@ -23,10 +23,10 @@ const DURATIONS = ["fast", "base", "slow"] as const;
 export function colorDeclarations(theme: PlayerTheme): Declaration[] {
 	const palette = resolvePalette(theme);
 	return [
-		...PALETTE_NAMES.map((name): Declaration => [name, tokenCss(palette[name])]),
+		...PALETTE_NAMES.map((name): Declaration => [name, colorCss(palette[name])]),
 		...ALIAS_NAMES.map((name): Declaration => {
 			const alias = theme.aliases[name];
-			return [name, "ref" in alias ? `var(--${alias.ref})` : tokenCss(alias.custom)];
+			return [name, "ref" in alias ? `var(--${alias.ref})` : colorCss(alias.custom)];
 		})
 	];
 }

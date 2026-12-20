@@ -1,60 +1,37 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_THEME } from "./default-theme";
-import type { Theme } from "./model";
-import { resolvePalette, swatchCss, tokenCss } from "./resolve";
+import { colorAt, colorCss, resolvePalette } from "./resolve";
 
-const clone = (): Theme => structuredClone(DEFAULT_THEME);
+describe("colorCss", () => {
+	it.each([
+		[{ l: 50, c: 0.1, h: 0, follow: true }, "oklch(50% 0.1 var(--hue))"],
+		[{ l: 50, c: 0.1, h: -30, follow: true }, "oklch(50% 0.1 calc(var(--hue) - 30))"],
+		[{ l: 50, c: 0.1, h: 120, follow: false }, "oklch(50% 0.1 120)"],
+		[{ l: 50, c: 0.1, h: 120, alpha: 0.5, follow: false }, "oklch(50% 0.1 120 / 0.5)"]
+	])("%o → %s", (color, css) => {
+		expect(colorCss(color)).toBe(css);
+	});
+});
+
+describe("colorAt", () => {
+	it("turns a following offset into degrees, wrapped", () => {
+		expect(colorAt({ l: 50, c: 0.1, h: 20, follow: true }, 350).h).toBe(10);
+	});
+});
 
 describe("resolvePalette", () => {
-	it("resolves the default layers and linked status colors", () => {
-		const p = resolvePalette(DEFAULT_THEME);
-		expect(p["layer-3"]).toEqual({
-			kind: "derived",
-			l: 32,
-			chroma: { kind: "fixed", c: 0.035 },
-			hue: { kind: "page" }
-		});
-		expect(p["on-success"]).toEqual({
-			kind: "derived",
-			l: 13,
-			chroma: { kind: "fixed", c: 0.1 },
-			hue: { kind: "fixed", deg: 145 }
-		});
+	it("gives a status matching the accent the accent's L and C at its own hue", () => {
+		const palette = resolvePalette(DEFAULT_THEME);
+		expect(palette.success).toEqual({ l: 75, c: 0.16, h: 145, follow: false });
+		expect(palette["on-error"]).toEqual({ l: 13, c: 0.1, h: 25, follow: false });
 	});
 
-	it("changes only an unlinked status color", () => {
-		const before = resolvePalette(DEFAULT_THEME);
-		const theme = clone();
-		theme.status.warning.linked = false;
-		theme.status.warning.color = {
-			kind: "derived",
-			l: 60,
-			chroma: { kind: "fixed", c: 0.16 },
-			hue: { kind: "fixed", deg: 90 }
+	it("lets a layer set by hand win over the curve", () => {
+		const color = { l: 30, c: 0.05, h: 200, follow: false };
+		const theme = {
+			...DEFAULT_THEME,
+			layers: { ...DEFAULT_THEME.layers, overrides: { "layer-2": color } }
 		};
-		const after = resolvePalette(theme);
-		expect(after.warning).toMatchObject({ l: 60 });
-		expect({ ...after, warning: before.warning }).toEqual(before);
-	});
-
-	it("replaces only the overridden layer", () => {
-		const before = resolvePalette(DEFAULT_THEME);
-		const theme = clone();
-		theme.layers.overrides["layer-2"] = { kind: "manual", css: "#000" };
-		const after = resolvePalette(theme);
-		expect(after["layer-2"]).toEqual({ kind: "manual", css: "#000" });
-		expect({ ...after, "layer-2": before["layer-2"] }).toEqual(before);
-	});
-});
-
-describe("tokenCss", () => {
-	it("throws on an invalid hand-picked color", () => {
-		expect(() => tokenCss({ kind: "manual", css: "banana" })).toThrow("Invalid color: banana");
-	});
-});
-
-describe("swatchCss", () => {
-	it("shows nothing for an invalid hand-picked color instead of throwing", () => {
-		expect(swatchCss({ kind: "manual", css: "banana" }, 250)).toBe("transparent");
+		expect(resolvePalette(theme)["layer-2"]).toEqual(color);
 	});
 });

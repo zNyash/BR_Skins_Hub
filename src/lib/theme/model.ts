@@ -1,109 +1,42 @@
-export type Bezier = [x1: number, y1: number, x2: number, y2: number];
+import type { AliasName, Bezier, LayerName, PaletteName, Series, StatusName } from "./names";
 
-export type Series = {
-	from: number;
-	to: number;
-	curve: Bezier;
-	round: number;
-	pins: Partial<Record<string, number>>;
-};
+export * from "./names";
 
-export type HueSource =
-	{ kind: "page" } | { kind: "offset"; deg: number } | { kind: "fixed"; deg: number };
+/**
+ * One color. `follow` colors move with the page: `h` is an offset from the page hue, and intensity
+ * scales them where intensity applies (layers and text). Exact colors keep `h` in degrees and stay
+ * as picked.
+ */
+export type Color = { l: number; c: number; h: number; alpha?: number; follow: boolean };
 
-export type Chroma = { kind: "fixed"; c: number } | { kind: "follow"; factor: number };
+/** The layer curve's hue, read the same way as a color's. */
+export type LayerHue = { follow: boolean; h: number };
 
-export type Token =
-	| { kind: "derived"; l: number; chroma: Chroma; hue: HueSource; alpha?: number }
-	| { kind: "manual"; css: string };
+export type LayerChroma =
+	| { kind: "series"; series: Series }
+	| { kind: "fixed"; c: number }
+	| { kind: "follow"; factor: number };
 
-// The allowed range of each series, shared by the editors, the summary and the emitter.
-export const LIGHTNESS_RANGE: [min: number, max: number] = [0, 100];
-export const CHROMA_RANGE: [min: number, max: number] = [0, 0.4];
-export const RADIUS_RANGE: [min: number, max: number] = [0, 64];
+/** `h` is always degrees. With `matchAccent`, the color copies the accent's L and C at `h`. */
+export type StatusEntry = { matchAccent: boolean; h: number; color: Color; on: Color | null };
 
-export const LAYER_NAMES = [
-	"crust",
-	"surface",
-	"layer-1",
-	"layer-2",
-	"layer-3",
-	"layer-4",
-	"layer-5"
-] as const;
-
-export const STATUS_NAMES = ["success", "warning", "error", "destructive"] as const;
-
-export const RADIUS_STEPS = ["xs", "sm", "md", "lg", "xl"] as const;
-
-export const ALIAS_NAMES = [
-	"background",
-	"foreground",
-	"card",
-	"card-foreground",
-	"popover",
-	"popover-foreground",
-	"primary",
-	"primary-foreground",
-	"secondary",
-	"secondary-foreground",
-	"muted",
-	"muted-foreground",
-	"accent",
-	"accent-foreground",
-	"border",
-	"input",
-	"ring",
-	"sidebar",
-	"sidebar-foreground",
-	"sidebar-primary",
-	"sidebar-primary-foreground",
-	"sidebar-accent",
-	"sidebar-accent-foreground",
-	"sidebar-border",
-	"sidebar-ring"
-] as const;
-
-export const PALETTE_NAMES = [
-	...LAYER_NAMES,
-	"text",
-	"text-muted",
-	"accent-color",
-	"on-accent-color",
-	"success",
-	"on-success",
-	"warning",
-	"on-warning",
-	"error",
-	"on-error",
-	"destructive",
-	"overlay"
-] as const;
-
-export type LayerName = (typeof LAYER_NAMES)[number];
-export type StatusName = (typeof STATUS_NAMES)[number];
-export type RadiusStep = (typeof RADIUS_STEPS)[number];
-export type AliasName = (typeof ALIAS_NAMES)[number];
-export type PaletteName = (typeof PALETTE_NAMES)[number];
-
-export type StatusEntry = { hue: number; linked: boolean; color: Token; on: Token | null };
-
-export type AliasValue = { ref: PaletteName } | { custom: Token };
+export type AliasValue = { ref: PaletteName } | { custom: Color };
 
 export type Theme = {
-	version: 1;
+	version: 2;
 	layers: {
 		l: Series;
-		chroma: { kind: "series"; series: Series } | Chroma;
-		hue: HueSource;
-		overrides: Partial<Record<LayerName, Token>>;
+		chroma: LayerChroma;
+		hue: LayerHue;
+		/** Layers set by hand; the rest come from the curve. */
+		overrides: Partial<Record<LayerName, Color>>;
 	};
-	text: Token;
-	textMuted: Token;
-	accent: Token;
-	onAccent: Token;
+	text: Color;
+	textMuted: Color;
+	accent: Color;
+	onAccent: Color;
 	status: Record<StatusName, StatusEntry>;
-	overlay: Token;
+	overlay: Color;
 	aliases: Record<AliasName, AliasValue>;
 	radius: Series;
 	motion: {

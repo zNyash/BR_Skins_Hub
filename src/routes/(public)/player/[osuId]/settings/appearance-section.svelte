@@ -6,7 +6,7 @@
 	import { Slider } from "@brskins/ui/primitives/slider";
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import { SettingsGroup, SettingsRow } from "@brskins/ui/settings";
-	import { hasManualColors } from "./appearance";
+	import { intensityEffect } from "$lib/theme/player-theme";
 	import type { AppearanceDraft } from "./drafts.svelte";
 
 	let {
@@ -23,7 +23,7 @@
 	// start from the site default.
 	const showTheme = $derived(page.data.page_look.theme !== null && !draft.removed);
 	const percent = $derived(Math.round(draft.chroma * 100));
-	const manual = $derived(showTheme && hasManualColors(page.data.page_look.theme!));
+	const effect = $derived(showTheme ? intensityEffect(page.data.page_look.theme!) : "all");
 </script>
 
 <SettingsGroup
@@ -47,8 +47,10 @@
 		<div class="flex flex-col gap-1">
 			<span class="text-body-strong">{t("profile.theme.intensity")}</span>
 			<span class="text-caption text-text-muted">{t("profile.settings.intensity_text")}</span>
-			{#if manual}
+			{#if effect === "some"}
 				<span class="text-caption text-text-muted">{t("profile.settings.intensity_manual")}</span>
+			{:else if effect === "none"}
+				<span class="text-caption text-text-muted">{t("profile.settings.intensity_none")}</span>
 			{/if}
 		</div>
 		<div class="flex items-center gap-4">

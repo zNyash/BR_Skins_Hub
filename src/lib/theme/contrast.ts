@@ -1,7 +1,7 @@
 import { apcaContrast } from "./apca";
 import { clampRgb, oklchToRgb, type Rgb } from "./color";
 import { LAYER_NAMES, type PaletteName, type PlayerTheme } from "./model";
-import { resolvePalette, tokenAt } from "./resolve";
+import { resolvePalette, colorAt } from "./resolve";
 
 export type ContrastRow = {
 	text: PaletteName;
@@ -22,7 +22,7 @@ const PAIRS: [text: PaletteName, bg: PaletteName, min: number][] = [
 
 export function contrastReport(theme: PlayerTheme, pageHue: number): ContrastRow[] {
 	const palette = resolvePalette(theme);
-	const rgb = (name: PaletteName): Rgb => clampRgb(oklchToRgb(tokenAt(palette[name], pageHue)));
+	const rgb = (name: PaletteName): Rgb => clampRgb(oklchToRgb(colorAt(palette[name], pageHue)));
 	return PAIRS.map(([text, bg, min]) => {
 		const lc = Math.round(Math.abs(apcaContrast(rgb(text), rgb(bg))) * 10) / 10;
 		return { text, bg, lc, min, pass: lc >= min };

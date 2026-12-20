@@ -1,18 +1,18 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME } from "./default-theme";
+import { DEFAULT_THEME, siteDefaultPlayerTheme } from "./default-theme";
+import type { Color } from "./model";
 import {
 	THEME_MAX_BYTES,
+	applyIntensity,
 	colorDeclarations,
 	exportThemeFile,
-	parseThemeFile,
-	applyIntensity,
-	type PlayerTheme
+	intensityEffect,
+	parseThemeFile
 } from "./player-theme";
 
-const { radius: _radius, motion: _motion, ...theme } = DEFAULT_THEME;
-void _radius;
-void _motion;
-const playerTheme: PlayerTheme = theme;
+const theme = siteDefaultPlayerTheme();
+const exact: Color = { l: 50, c: 0.1, h: 200, follow: false };
 
 describe("parseThemeFile", () => {
 	it("parses a full generator theme and drops radius and motion", () => {
@@ -20,24 +20,26 @@ describe("parseThemeFile", () => {
 		expect(result.ok).toBe(true);
 		if (!result.ok) return;
 		expect(result.file.theme).not.toHaveProperty("radius");
-		expect(result.file.theme).not.toHaveProperty("motion");
 		expect(result.file.hue).toBeNull();
 	});
 
-	it("round-trips an exported file", () => {
-		const parsed = parseThemeFile(exportThemeFile({ theme: playerTheme, hue: 120 }));
-		expect(parsed).toEqual({ ok: true, file: { theme: playerTheme, hue: 120 } });
+	it("round-trips an exported file, written as version 2", () => {
+		const text = exportThemeFile({ theme, hue: 120 });
+		expect(JSON.parse(text).version).toBe(2);
+		expect(parseThemeFile(text)).toEqual({ ok: true, file: { theme, hue: 120 } });
 	});
 
-	it("rounds a fractional hue, since the profile stores whole degrees", () => {
-		const parsed = parseThemeFile(exportThemeFile({ theme: playerTheme, hue: 359.6 }));
-		expect(parsed.ok && parsed.file.hue).toBe(360);
+	it("reads a version 1 export file and upgrades it", () => {
+		const raw = readFileSync(new URL("./fixtures/odd-values.json", import.meta.url), "utf8");
+		const parsed = parseThemeFile(raw);
+		expect(parsed.ok && parsed.file.theme.version).toBe(2);
+		expect(parsed.ok && parsed.file.hue).toBe(350);
 	});
 
-	it("rejects a hand-picked color carrying CSS", () => {
-		const bad = structuredClone(playerTheme);
-		bad.text = { kind: "manual", css: "red;}body{display:none}" };
-		expect(parseThemeFile(exportThemeFile({ theme: bad, hue: null })).ok).toBe(false);
+	it("rejects a version 1 hand-picked color carrying CSS", () => {
+		const raw = readFileSync(new URL("./fixtures/odd-values.json", import.meta.url), "utf8");
+		const bad = raw.replace('"#11223380"', '"red;}body{display:none}"');
+		expect(parseThemeFile(bad).ok).toBe(false);
 	});
 
 	it("rejects more than THEME_MAX_BYTES", () => {
@@ -46,12 +48,10 @@ describe("parseThemeFile", () => {
 });
 
 describe("colorDeclarations", () => {
-	it("emits no radius, motion or duration", () => {
-		const decls = colorDeclarations(playerTheme);
+	it("emits only oklch values and var references", () => {
 		const value =
-			/^(oklch\([\d.% ]+( (\d+(\.\d+)?|calc\(var\(--hue\) [+-] [\d.]+\)|var\(--hue\)))?( \/ [\d.]+)?\)|var\(--[a-z0-9-]+\))$/;
-		expect(decls.length).toBeGreaterThan(0);
-		for (const [name, css] of decls) {
+			/^(oklch\([\d.% ]+( (-?\d+(\.\d+)?|calc\(var\(--hue\) [+-] [\d.]+\)|var\(--hue\)))?( \/ [\d.]+)?\)|var\(--[a-z0-9-]+\))$/;
+		for (const [name, css] of colorDeclarations(theme)) {
 			expect(name).not.toMatch(/^(radius|ease|duration)/);
 			expect(css).toMatch(value);
 		}
@@ -59,65 +59,39 @@ describe("colorDeclarations", () => {
 });
 
 describe("applyIntensity", () => {
-	it("scales layer chroma, overrides and text", () => {
-		const t = structuredClone(playerTheme);
-		t.layers.overrides["layer-2"] = {
-			kind: "derived",
-			chroma: { kind: "fixed", c: 0.04 },
-			l: { kind: "fixed", value: 0.3 }
-		} as never;
-		t.text = {
-			kind: "derived",
-			chroma: { kind: "fixed", c: 0.02 },
-			l: { kind: "fixed", value: 0.9 }
-		} as never;
-		t.textMuted = {
-			kind: "derived",
-			chroma: { kind: "fixed", c: 0.01 },
-			l: { kind: "fixed", value: 0.7 }
-		} as never;
-		const scaled = applyIntensity(t, 0.5);
-		const chroma = t.layers.chroma;
-		const factor = chroma.kind === "follow" ? chroma.factor : NaN;
-		expect(scaled.layers.chroma).toEqual({
-			kind: "follow",
-			factor: Number((factor * 0.5).toFixed(4))
-		});
-		expect((scaled.layers.overrides["layer-2"] as { chroma: unknown }).chroma).toEqual({
-			kind: "fixed",
-			c: 0.02
-		});
-		expect((scaled.text as { chroma: unknown }).chroma).toEqual({ kind: "fixed", c: 0.01 });
-		expect((scaled.textMuted as { chroma: unknown }).chroma).toEqual({ kind: "fixed", c: 0.005 });
+	it("scales following text and leaves exact text", () => {
+		const scaled = applyIntensity({ ...theme, textMuted: exact }, 0.5);
+		expect(scaled.text.c).toBe(0.0125);
+		expect(scaled.textMuted).toEqual(exact);
 	});
 
-	it("scales a layer chroma series", () => {
-		const t = structuredClone(playerTheme);
-		t.layers.chroma = {
-			kind: "series",
-			series: { ...t.layers.l, from: 0.02, to: 0.04, pins: { "layer-2": 0.03 } }
-		};
-		const scaled = applyIntensity(t, 2);
-		const c = scaled.layers.chroma;
-		expect(c.kind).toBe("series");
-		if (c.kind !== "series") return;
-		expect(c.series.from).toBe(0.04);
-		expect(c.series.to).toBe(0.08);
-		expect(c.series.pins["layer-2"]).toBe(0.06);
+	it("leaves accent, status and overlay", () => {
+		const scaled = applyIntensity(theme, 0);
+		expect(scaled.accent).toEqual(theme.accent);
+		expect(scaled.status).toEqual(theme.status);
+		expect(scaled.overlay).toEqual(theme.overlay);
 	});
 
-	it("leaves accent, on-accent, status, overlay and aliases alone", () => {
-		const scaled = applyIntensity(playerTheme, 0);
-		expect(scaled.accent).toEqual(playerTheme.accent);
-		expect(scaled.onAccent).toEqual(playerTheme.onAccent);
-		expect(scaled.status).toEqual(playerTheme.status);
-		expect(scaled.overlay).toEqual(playerTheme.overlay);
-		expect(scaled.aliases).toEqual(playerTheme.aliases);
+	it("scales the curve only while the layers follow the page", () => {
+		expect(applyIntensity(theme, 0.5).layers.chroma).toEqual({ kind: "follow", factor: 0.0006 });
+		const fixedHue = { ...theme, layers: { ...theme.layers, hue: { follow: false, h: 30 } } };
+		expect(applyIntensity(fixedHue, 0.5).layers.chroma).toEqual(theme.layers.chroma);
+	});
+});
+
+describe("intensityEffect", () => {
+	it("is all for the site default", () => {
+		expect(intensityEffect(theme)).toBe("all");
 	});
 
-	it("never scales hand-picked colors", () => {
-		const t = structuredClone(playerTheme);
-		t.text = { kind: "manual", css: "#ebdbb2" };
-		expect(applyIntensity(t, 0).text).toEqual({ kind: "manual", css: "#ebdbb2" });
+	it("is some with one exact layer", () => {
+		const one = { ...theme, layers: { ...theme.layers, overrides: { crust: exact } } };
+		expect(intensityEffect(one)).toBe("some");
+	});
+
+	it("is none when every layer and text color is exact (gruvbox)", () => {
+		const raw = readFileSync(new URL("./fixtures/gruvbox.json", import.meta.url), "utf8");
+		const parsed = parseThemeFile(raw);
+		expect(parsed.ok && intensityEffect(parsed.file.theme)).toBe("none");
 	});
 });

@@ -16,7 +16,7 @@ const isRed = (color: string) =>
 
 function redLayerTheme() {
 	const theme = structuredClone(DEFAULT_THEME);
-	theme.layers.overrides["layer-1"] = { kind: "manual", css: "#ff0000" };
+	theme.layers.overrides["layer-1"] = { l: 62.8, c: 0.258, h: 29, follow: false };
 	return theme;
 }
 

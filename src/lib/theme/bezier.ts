@@ -1,4 +1,4 @@
-import type { Bezier, Series } from "./model";
+import type { Bezier, Series } from "./names";
 
 // One axis of a cubic bezier whose end points are fixed at 0 and 1.
 function axis(a: number, b: number, t: number) {

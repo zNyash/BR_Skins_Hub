@@ -1,34 +1,28 @@
+import * as v from "valibot";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME } from "./default-theme";
-import { parseThemeJson } from "./theme-json";
+import { siteDefaultPlayerTheme } from "./default-theme";
+import { playerThemeSchema } from "./theme-json";
 
-const parse = (theme: unknown) => parseThemeJson(JSON.stringify(theme));
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const edit = (fn: (t: any) => void) => {
-	const t = structuredClone(DEFAULT_THEME);
-	fn(t);
-	return parse(t);
-};
-
-describe("parseThemeJson", () => {
-	it("accepts the default theme", () => {
-		expect(parse(DEFAULT_THEME)).toEqual({ ok: true, theme: DEFAULT_THEME });
+describe("playerThemeSchema", () => {
+	it("accepts the site default", () => {
+		expect(v.safeParse(playerThemeSchema, siteDefaultPlayerTheme()).success).toBe(true);
 	});
 
-	it("names the bad path", () => {
-		const result = edit((t) => (t.layers.l.round = "x"));
-		expect(!result.ok && result.error).toContain("layers.l.round");
+	it.each([
+		["l above 100", { l: 101, c: 0.1, h: 0, follow: true }],
+		["a negative c", { l: 50, c: -0.1, h: 0, follow: true }],
+		["alpha above 1", { l: 50, c: 0.1, h: 0, alpha: 2, follow: true }],
+		["no follow", { l: 50, c: 0.1, h: 0 }],
+		["a NaN hue", { l: 50, c: 0.1, h: NaN, follow: true }]
+	])("rejects a color with %s", (_, text) => {
+		expect(v.safeParse(playerThemeSchema, { ...siteDefaultPlayerTheme(), text }).success).toBe(
+			false
+		);
 	});
 
-	it("rejects an invalid manual color", () => {
-		const result = edit((t) => (t.text = { kind: "manual", css: "banana" }));
-		expect(!result.ok && result.error).toContain("text.css");
-	});
-
-	it("rejects out-of-range lightness, chroma, alpha and durations", () => {
-		expect(edit((t) => (t.accent.l = 101)).ok).toBe(false);
-		expect(edit((t) => (t.accent.chroma.c = -0.1)).ok).toBe(false);
-		expect(edit((t) => (t.overlay.alpha = 2)).ok).toBe(false);
-		expect(edit((t) => (t.motion.durations.fast = -1)).ok).toBe(false);
+	it("rejects version 1", () => {
+		expect(
+			v.safeParse(playerThemeSchema, { ...siteDefaultPlayerTheme(), version: 1 }).success
+		).toBe(false);
 	});
 });

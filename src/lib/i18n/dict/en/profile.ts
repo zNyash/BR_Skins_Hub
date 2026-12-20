@@ -103,8 +103,12 @@ export default {
 		note: "Settings window, Appearance section: under the Intensity slider's label."
 	},
 	"profile.settings.intensity_manual": {
-		text: "Your theme picks some colors by hand, so intensity doesn't change those.",
-		note: "Settings window, Appearance section: under the Intensity slider, when the player's theme sets some background or text colors by hand."
+		text: "Exact colors in your theme stay as picked.",
+		note: "Settings window, Appearance section: under the Intensity slider, when the player's theme has some exact (not following the page) background or text colors."
+	},
+	"profile.settings.intensity_none": {
+		text: "Your theme picks every color by hand, so intensity doesn't change it.",
+		note: "Settings window, Appearance section: under the Intensity slider, when every background and text color in the player's theme is exact."
 	},
 	"profile.settings.theme.title": {
 		text: "Your theme",
@@ -904,18 +908,6 @@ export default {
 	"profile.theme_editor.title_staff": {
 		text: "{name}'s theme",
 		note: "Theme editor heading when staff edit another player's theme. {name} is their osu! username."
-	},
-	"profile.theme_editor.hint": {
-		text: "The page behind is the preview. It stays open while you switch tabs.",
-		note: "Under the theme editor's heading."
-	},
-	"profile.theme_editor.hue": {
-		text: "Page color",
-		note: "Theme editor: label of the hue picker that sets the player's page color."
-	},
-	"profile.theme_editor.overlay": {
-		text: "Overlay",
-		note: "Theme editor group: the dimming color behind dialogs."
 	},
 	"profile.theme_editor.reset": {
 		text: "Reset to site default",

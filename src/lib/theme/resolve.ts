@@ -1,57 +1,53 @@
 import { sampleSeries } from "./bezier";
-import { fmtH, formatOklch, parseColor, type Oklch } from "./color";
+import { fmtH, formatOklch, type Oklch } from "./color";
 import {
 	CHROMA_RANGE,
 	LAYER_NAMES,
 	LIGHTNESS_RANGE,
 	STATUS_NAMES,
-	type Chroma,
-	type HueSource,
+	type Color,
 	type PaletteName,
-	type PlayerTheme,
-	type Token
+	type PlayerTheme
 } from "./model";
 
-export function hueCss(src: HueSource): string {
-	if (src.kind === "page") return "var(--hue)";
-	if (src.kind === "fixed") return fmtH(src.deg);
-	const sign = src.deg < 0 ? "-" : "+";
-	return `calc(var(--hue) ${sign} ${fmtH(Math.abs(src.deg))})`;
+export const wrapHue = (deg: number) => ((deg % 360) + 360) % 360;
+
+// A following color's hue as CSS: the page hue, or the page hue turned by its offset.
+function followHueCss(offset: number): string {
+	if (offset === 0) return "var(--hue)";
+	const sign = offset < 0 ? "-" : "+";
+	return `calc(var(--hue) ${sign} ${fmtH(Math.abs(offset))})`;
 }
 
-export function hueValue(src: HueSource, pageHue: number): number {
-	if (src.kind === "fixed") return src.deg;
-	const deg = src.kind === "offset" ? pageHue + src.deg : pageHue;
-	return ((deg % 360) + 360) % 360;
+export function colorCss({ l, c, h, alpha, follow }: Color): string {
+	return formatOklch(l, c, follow ? followHueCss(h) : fmtH(h), alpha);
 }
 
-const chromaAt = (chroma: Chroma, l: number) =>
-	chroma.kind === "fixed" ? chroma.c : Number((l * chroma.factor).toFixed(3));
-
-function parseOrThrow(css: string): Oklch {
-	const color = parseColor(css);
-	if (!color) throw new Error(`Invalid color: ${css}`);
-	return color;
+/** The color as plain numbers, with a following hue turned into degrees. */
+export function colorAt(color: Color, pageHue: number): Oklch {
+	return {
+		l: color.l,
+		c: color.c,
+		h: wrapHue(color.follow ? pageHue + color.h : color.h),
+		alpha: color.alpha ?? 1
+	};
 }
 
-// Follow-lightness chroma is applied here, so every derived token comes out with a fixed C.
-function fixChroma(token: Token): Token {
-	if (token.kind === "manual") return token;
-	return { ...token, chroma: { kind: "fixed", c: chromaAt(token.chroma, token.l) } };
+// A swatch for the controls: the hue as a number, so it doesn't depend on where it's drawn.
+export function swatchCss(color: Color, pageHue: number): string {
+	const { l, c, h, alpha } = colorAt(color, pageHue);
+	return formatOklch(l, c, fmtH(h), alpha);
 }
 
-// L and C a linked status color copies from the accent (or on-accent).
-function lightnessAndChroma(token: Token): { l: number; c: number } {
-	if (token.kind === "manual") return parseOrThrow(token.css);
-	return { l: token.l, c: chromaAt(token.chroma, token.l) };
-}
+// L and C copied from the accent (or on-accent) at the status's own hue.
+const matched = (source: Color, h: number): Color => ({
+	l: source.l,
+	c: source.c,
+	h,
+	follow: false
+});
 
-function linked(source: Token, deg: number): Token {
-	const { l, c } = lightnessAndChroma(source);
-	return { kind: "derived", l, chroma: { kind: "fixed", c }, hue: { kind: "fixed", deg } };
-}
-
-export function resolvePalette(theme: PlayerTheme): Record<PaletteName, Token> {
+export function resolvePalette(theme: PlayerTheme): Record<PaletteName, Color> {
 	const { layers } = theme;
 	const ls = sampleSeries(layers.l, LAYER_NAMES, LIGHTNESS_RANGE);
 	const cs =
@@ -59,56 +55,33 @@ export function resolvePalette(theme: PlayerTheme): Record<PaletteName, Token> {
 			? sampleSeries(layers.chroma.series, LAYER_NAMES, CHROMA_RANGE)
 			: null;
 
-	const out = {} as Record<PaletteName, Token>;
+	const out = {} as Record<PaletteName, Color>;
 	for (const name of LAYER_NAMES) {
 		const l = ls[name];
-		const chroma: Chroma = cs ? { kind: "fixed", c: cs[name] } : (layers.chroma as Chroma);
-		out[name] = fixChroma(
-			layers.overrides[name] ?? { kind: "derived", l, chroma, hue: layers.hue }
-		);
+		const chroma = layers.chroma;
+		const c = cs
+			? cs[name]
+			: chroma.kind === "fixed"
+				? chroma.c
+				: chroma.kind === "follow"
+					? Number((l * chroma.factor).toFixed(3))
+					: 0;
+		out[name] = layers.overrides[name] ?? { l, c, h: layers.hue.h, follow: layers.hue.follow };
 	}
 
-	out.text = fixChroma(theme.text);
-	out["text-muted"] = fixChroma(theme.textMuted);
-	out["accent-color"] = fixChroma(theme.accent);
-	out["on-accent-color"] = fixChroma(theme.onAccent);
+	out.text = theme.text;
+	out["text-muted"] = theme.textMuted;
+	out["accent-color"] = theme.accent;
+	out["on-accent-color"] = theme.onAccent;
 
 	for (const name of STATUS_NAMES) {
 		const entry = theme.status[name];
-		out[name] = entry.linked ? linked(theme.accent, entry.hue) : fixChroma(entry.color);
+		out[name] = entry.matchAccent ? matched(theme.accent, entry.h) : entry.color;
 		if (name === "destructive") continue;
 		out[`on-${name}`] =
-			entry.linked || !entry.on ? linked(theme.onAccent, entry.hue) : fixChroma(entry.on);
+			entry.matchAccent || !entry.on ? matched(theme.onAccent, entry.h) : entry.on;
 	}
 
-	out.overlay = fixChroma(theme.overlay);
+	out.overlay = theme.overlay;
 	return out;
-}
-
-export function tokenCss(token: Token): string {
-	if (token.kind === "manual") {
-		const { l, c, h, alpha } = parseOrThrow(token.css);
-		return formatOklch(l, c, fmtH(h), alpha);
-	}
-	return formatOklch(token.l, chromaAt(token.chroma, token.l), hueCss(token.hue), token.alpha);
-}
-
-export function tokenAt(token: Token, pageHue: number): Oklch {
-	if (token.kind === "manual") return parseOrThrow(token.css);
-	return {
-		l: token.l,
-		c: chromaAt(token.chroma, token.l),
-		h: hueValue(token.hue, pageHue),
-		alpha: token.alpha ?? 1
-	};
-}
-
-// A swatch for the controls: the hue as a number, and nothing shown for a color that won't parse.
-export function swatchCss(token: Token, pageHue: number): string {
-	try {
-		const { l, c, h, alpha } = tokenAt(token, pageHue);
-		return formatOklch(l, c, fmtH(h), alpha);
-	} catch {
-		return "transparent";
-	}
 }

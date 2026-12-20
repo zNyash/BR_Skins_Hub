@@ -1,24 +1,18 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
-	import { parseHue } from "@brskins/ui/hue";
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
 	import { Badge } from "@brskins/ui/primitives/badge";
-	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
+	import { Button } from "@brskins/ui/primitives/button";
 	import * as Popover from "@brskins/ui/primitives/popover";
 	import * as Tabs from "@brskins/ui/primitives/tabs";
-	import { contrastReport } from "$lib/theme/contrast";
 	import { declarationsToStyle, themeDeclarations } from "$lib/theme/emit";
 	import { LAYER_NAMES, type Theme } from "$lib/theme/model";
-	import ContrastList from "$comp/theme/contrast-list.svelte";
 	import HueStrip from "$comp/theme/hue-strip.svelte";
 
-	let { theme, hue = $bindable(250) }: { theme: Theme; hue?: number } = $props();
-
-	const TRACK = `linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360]
-		.map((h) => `oklch(72% 0.14 ${h})`)
-		.join(", ")})`;
+	// The hue is set in the theme panel's Page color section.
+	let { theme, hue = 250 }: { theme: Theme; hue?: number } = $props();
 
 	let wrapperEl = $state<HTMLElement>();
 	// Phones only: the preview sits above the controls there, so it can fold away.
@@ -28,18 +22,9 @@
 	// Every theme variable is declared on the wrapper, aliases included: `--card: var(--layer-1)`
 	// resolves where it's declared, so leaving it to :root would show the site's layer-1.
 	const style = $derived(`${declarationsToStyle(themeDeclarations(theme))}; --hue: ${hue}`);
-	const contrast = $derived(contrastReport(theme, hue));
-
-	function fromNumber(event: Event) {
-		const input = event.currentTarget as HTMLInputElement;
-		const next = parseHue(input.value);
-		input.value = String(next ?? hue);
-		if (next !== null) hue = next;
-	}
 </script>
 
-<!-- The card, toolbar and contrast list keep the site's colors, so a draft that hides its own
-     text can't hide the warnings about it. Only the inner scope reads the draft. -->
+<!-- The card and toolbar keep the site's colors. Only the inner scope reads the draft. -->
 <section
 	aria-label={t("theme.preview")}
 	class="@container flex flex-col gap-3 rounded-xl bg-background p-3 text-body text-foreground shadow-[0_0_0_1px_var(--layer-3)] min-[900px]:gap-4 min-[900px]:p-4"
@@ -69,34 +54,6 @@
 			<span class="font-semibold">{t("theme.preview")}</span>
 			<span class="text-caption text-text-muted">{t("theme.draft_theme")}</span>
 		</span>
-		<span class="hidden flex-1 min-[900px]:block"></span>
-		<label
-			class={cn(
-				"flex w-full items-center gap-3 text-caption text-text-muted min-[900px]:w-auto",
-				!open && "max-[899px]:hidden"
-			)}
-		>
-			<span class="hidden min-[900px]:inline">{t("theme.page_hue")}</span>
-			<input
-				type="range"
-				min="0"
-				max="360"
-				step="1"
-				aria-label={t("theme.preview_hue_label")}
-				bind:value={hue}
-				class="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full accent-accent-color min-[900px]:w-48 min-[900px]:flex-none"
-				style:background={TRACK}
-			/>
-			<Input
-				type="number"
-				min="0"
-				max="360"
-				aria-label={t("theme.preview_hue_value")}
-				class="h-11 w-20 bg-layer-2 min-[900px]:h-8 min-[900px]:w-16"
-				value={hue}
-				onchange={fromNumber}
-			/>
-		</label>
 	</div>
 
 	<div class={cn("flex flex-col gap-3 min-[900px]:gap-4", !open && "max-[899px]:hidden")}>
@@ -203,7 +160,5 @@
 
 			<HueStrip {theme} />
 		</div>
-
-		<ContrastList rows={contrast} />
 	</div>
 </section>

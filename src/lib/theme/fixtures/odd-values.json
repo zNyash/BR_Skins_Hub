@@ -1,0 +1,255 @@
+{
+	"version": 1,
+	"theme": {
+		"version": 1,
+		"layers": {
+			"l": {
+				"from": 12,
+				"to": 44,
+				"curve": [0, 0.05, 0.3, 0.15],
+				"round": 1,
+				"pins": {}
+			},
+			"chroma": {
+				"kind": "follow",
+				"factor": 0.0011
+			},
+			"hue": {
+				"kind": "page"
+			},
+			"overrides": {
+				"layer-2": {
+					"kind": "derived",
+					"l": 27.5,
+					"chroma": {
+						"kind": "fixed",
+						"c": 0.031
+					},
+					"hue": {
+						"kind": "page"
+					},
+					"alpha": 0.9
+				}
+			}
+		},
+		"text": {
+			"kind": "derived",
+			"l": 90,
+			"chroma": {
+				"kind": "fixed",
+				"c": 0.025
+			},
+			"hue": {
+				"kind": "offset",
+				"deg": -200
+			}
+		},
+		"textMuted": {
+			"kind": "manual",
+			"css": "hsl(210 20% 70%)"
+		},
+		"accent": {
+			"kind": "derived",
+			"l": 75,
+			"chroma": {
+				"kind": "follow",
+				"factor": 0.002
+			},
+			"hue": {
+				"kind": "page"
+			}
+		},
+		"onAccent": {
+			"kind": "manual",
+			"css": "#11223380"
+		},
+		"status": {
+			"success": {
+				"hue": 145,
+				"linked": true,
+				"color": {
+					"kind": "derived",
+					"l": 75,
+					"chroma": {
+						"kind": "fixed",
+						"c": 0.16
+					},
+					"hue": {
+						"kind": "fixed",
+						"deg": 145
+					}
+				},
+				"on": {
+					"kind": "derived",
+					"l": 13,
+					"chroma": {
+						"kind": "fixed",
+						"c": 0.1
+					},
+					"hue": {
+						"kind": "fixed",
+						"deg": 145
+					}
+				}
+			},
+			"warning": {
+				"hue": 90,
+				"linked": false,
+				"color": {
+					"kind": "manual",
+					"css": "#e0af68"
+				},
+				"on": {
+					"kind": "derived",
+					"l": 15,
+					"chroma": {
+						"kind": "fixed",
+						"c": 0.05
+					},
+					"hue": {
+						"kind": "fixed",
+						"deg": 400
+					}
+				}
+			},
+			"error": {
+				"hue": 25,
+				"linked": true,
+				"color": {
+					"kind": "derived",
+					"l": 75,
+					"chroma": {
+						"kind": "fixed",
+						"c": 0.16
+					},
+					"hue": {
+						"kind": "fixed",
+						"deg": 25
+					}
+				},
+				"on": {
+					"kind": "derived",
+					"l": 13,
+					"chroma": {
+						"kind": "fixed",
+						"c": 0.1
+					},
+					"hue": {
+						"kind": "fixed",
+						"deg": 25
+					}
+				}
+			},
+			"destructive": {
+				"hue": 25,
+				"linked": false,
+				"color": {
+					"kind": "derived",
+					"l": 68,
+					"chroma": {
+						"kind": "fixed",
+						"c": 0.2
+					},
+					"hue": {
+						"kind": "fixed",
+						"deg": 25
+					}
+				},
+				"on": null
+			}
+		},
+		"overlay": {
+			"kind": "manual",
+			"css": "rgb(0 0 0 / 50%)"
+		},
+		"aliases": {
+			"background": {
+				"ref": "surface"
+			},
+			"foreground": {
+				"ref": "text"
+			},
+			"card": {
+				"ref": "layer-1"
+			},
+			"card-foreground": {
+				"ref": "text"
+			},
+			"popover": {
+				"ref": "layer-2"
+			},
+			"popover-foreground": {
+				"ref": "text"
+			},
+			"primary": {
+				"ref": "accent-color"
+			},
+			"primary-foreground": {
+				"ref": "on-accent-color"
+			},
+			"secondary": {
+				"ref": "layer-2"
+			},
+			"secondary-foreground": {
+				"ref": "text"
+			},
+			"muted": {
+				"ref": "layer-1"
+			},
+			"muted-foreground": {
+				"ref": "text-muted"
+			},
+			"accent": {
+				"ref": "layer-3"
+			},
+			"accent-foreground": {
+				"ref": "text"
+			},
+			"border": {
+				"ref": "layer-5"
+			},
+			"input": {
+				"ref": "layer-2"
+			},
+			"ring": {
+				"custom": {
+					"kind": "derived",
+					"l": 60,
+					"chroma": {
+						"kind": "fixed",
+						"c": 0.1
+					},
+					"hue": {
+						"kind": "offset",
+						"deg": 30
+					}
+				}
+			},
+			"sidebar": {
+				"ref": "layer-1"
+			},
+			"sidebar-foreground": {
+				"ref": "text"
+			},
+			"sidebar-primary": {
+				"ref": "accent-color"
+			},
+			"sidebar-primary-foreground": {
+				"ref": "on-accent-color"
+			},
+			"sidebar-accent": {
+				"ref": "layer-3"
+			},
+			"sidebar-accent-foreground": {
+				"ref": "text"
+			},
+			"sidebar-border": {
+				"ref": "layer-5"
+			},
+			"sidebar-ring": {
+				"ref": "accent-color"
+			}
+		}
+	},
+	"hue": 350
+}

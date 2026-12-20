@@ -7,46 +7,67 @@
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 	import { Textarea } from "@brskins/ui/primitives/textarea";
-	import AliasesGroup from "$comp/theme/aliases-group.svelte";
-	import GroupCard from "$comp/theme/group-card.svelte";
-	import LayersGroup from "$comp/theme/layers-group.svelte";
 	import MotionGroup from "$comp/theme/motion-group.svelte";
-	import Preview from "./components/preview.svelte";
 	import RadiusGroup from "$comp/theme/radius-group.svelte";
-	import StatusGroup from "$comp/theme/status-group.svelte";
-	import TokenEditor from "$comp/theme/token-editor.svelte";
-	import { sampleSeries } from "$lib/theme/bezier";
-	import { fmtC } from "$lib/theme/color";
+	import ThemePanel, { type PanelState } from "$comp/theme/theme-panel.svelte";
+	import Preview from "./components/preview.svelte";
 	import { DEFAULT_THEME } from "$lib/theme/default-theme";
 	import { loadDraft, saveDraft } from "$lib/theme/draft";
 	import { themeToCss } from "$lib/theme/emit";
-	import {
-		ALIAS_NAMES,
-		RADIUS_RANGE,
-		RADIUS_STEPS,
-		STATUS_NAMES,
-		type PaletteName,
-		type Token
-	} from "$lib/theme/model";
-	import { resolvePalette, swatchCss } from "$lib/theme/resolve";
+	import { createHistory } from "$lib/theme/history";
+	import type { Theme } from "$lib/theme/model";
 	import { parseThemeJson } from "$lib/theme/theme-json";
 
-	let theme = $state(loadDraft());
-	let hue = $state(250);
+	type Step = { theme: Theme; hue: number };
+
+	// The hue only previews the default on any page hue; it isn't part of the theme.
+	const history = createHistory<Step>({ theme: loadDraft(), hue: 250 });
+	let theme = $state(structuredClone(history.current.theme));
+	let hue = $state(history.current.hue);
+	let canUndo = $state(false);
+	let canRedo = $state(false);
+
+	function show(step: Step) {
+		theme = structuredClone(step.theme);
+		hue = step.hue;
+		canUndo = history.canUndo;
+		canRedo = history.canRedo;
+	}
+
+	function commit(next: Step, group?: string) {
+		// A snapshot: the step can hold pieces of the reactive `theme`.
+		history.commit($state.snapshot(next) as Step, group);
+		show(history.current);
+	}
+
+	const undo = () => history.canUndo && show(history.undo());
+	const redo = () => history.canRedo && show(history.redo());
 
 	$effect(() => saveDraft($state.snapshot(theme)));
 
-	const palette = $derived(resolvePalette(theme));
-	const radii = $derived(sampleSeries(theme.radius, RADIUS_STEPS, RADIUS_RANGE));
-	const unlinked = $derived(
-		STATUS_NAMES.filter((n) => n !== "destructive" && !theme.status[n].linked).length
-	);
-	const customAliases = $derived(ALIAS_NAMES.filter((n) => "custom" in theme.aliases[n]).length);
+	const panel = $derived.by<PanelState>(() => {
+		const { radius, motion, ...colors } = theme;
+		void radius;
+		void motion;
+		return { theme: colors, hue, chroma: null };
+	});
 
-	const tokenSummary = (token: Token) =>
-		token.kind === "manual"
-			? t("theme.hand_picked_tag")
-			: `L ${token.l} · C ${fmtC(token.chroma.kind === "fixed" ? token.chroma.c : token.l * token.chroma.factor)}`;
+	function onchange(next: PanelState, group?: string) {
+		commit(
+			{ theme: { ...next.theme, radius: theme.radius, motion: theme.motion }, hue: next.hue },
+			group
+		);
+	}
+
+	// Radius and Motion edit `theme` in place; each change becomes a step, a drag being one.
+	$effect(() => {
+		const shape = JSON.stringify([theme.radius, theme.motion]);
+		const current = history.current.theme;
+		if (shape === JSON.stringify([current.radius, current.motion])) return;
+		history.commit({ theme: $state.snapshot(theme) as Theme, hue }, "shape");
+		canUndo = history.canUndo;
+		canRedo = history.canRedo;
+	});
 
 	// The preview boundary's reset, kept while it shows the error; any edit to the theme retries.
 	let resetPreview: (() => void) | null = null;
@@ -54,16 +75,6 @@
 		JSON.stringify(theme);
 		resetPreview?.();
 		resetPreview = null;
-	});
-
-	let open = $state({
-		layers: true,
-		text: false,
-		accent: false,
-		status: false,
-		aliases: false,
-		radius: false,
-		motion: false
 	});
 
 	let importOpen = $state(false);
@@ -91,7 +102,7 @@
 			cancelLabel: t("common.cancel"),
 			destructive: true
 		});
-		if (confirmed) theme = structuredClone(DEFAULT_THEME);
+		if (confirmed) commit({ theme: structuredClone(DEFAULT_THEME), hue });
 	}
 
 	function openImport() {
@@ -107,19 +118,11 @@
 			importError = result.error;
 			return;
 		}
-		theme = result.theme;
+		commit({ theme: result.theme, hue });
 		importOpen = false;
 		toast.success(t("theme.imported"));
 	}
 </script>
-
-{#snippet swatches(names: PaletteName[])}
-	<span class="hidden gap-1 align-middle min-[900px]:inline-flex">
-		{#each names as name (name)}
-			<span class="size-4 rounded-xs" style:background={swatchCss(palette[name], hue)}></span>
-		{/each}
-	</span>
-{/snippet}
 
 <div class="@container h-full overflow-y-auto p-4 min-[900px]:p-6">
 	<div class="flex flex-col gap-4 min-[900px]:gap-6">
@@ -131,45 +134,47 @@
 				</p>
 			</div>
 			<div class="flex flex-wrap gap-2">
-				<div class="hidden gap-2 min-[900px]:flex">
-					<Button variant="ghost" onclick={reset}>
-						<Icon name="rotate-ccw" />
-						{t("theme.reset")}
-					</Button>
-					<Button variant="secondary" onclick={openImport}>
-						<Icon name="upload" />
-						{t("theme.import_json")}
-					</Button>
-					<Button variant="secondary" onclick={copyJson}>
-						<Icon name="copy" />
-						{t("theme.copy_json")}
-					</Button>
-				</div>
-				<div class="min-[900px]:hidden">
-					<DropdownMenu.Root>
-						<DropdownMenu.Trigger>
-							{#snippet child({ props })}
-								<Button {...props} variant="secondary" size="icon" aria-label={t("theme.more")}>
-									<Icon name="ellipsis" />
-								</Button>
-							{/snippet}
-						</DropdownMenu.Trigger>
-						<DropdownMenu.Content align="end">
-							<DropdownMenu.Item onSelect={openImport}>
-								<Icon name="upload" class="size-4" />
-								{t("theme.import_json")}
-							</DropdownMenu.Item>
-							<DropdownMenu.Item onSelect={copyJson}>
-								<Icon name="copy" class="size-4" />
-								{t("theme.copy_json")}
-							</DropdownMenu.Item>
-							<DropdownMenu.Item onSelect={reset}>
-								<Icon name="rotate-ccw" class="size-4" />
-								{t("theme.reset")}
-							</DropdownMenu.Item>
-						</DropdownMenu.Content>
-					</DropdownMenu.Root>
-				</div>
+				<Button
+					variant="ghost"
+					size="icon"
+					aria-label={t("theme.panel.undo")}
+					disabled={!canUndo}
+					onclick={undo}
+				>
+					<Icon name="undo-2" />
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon"
+					aria-label={t("theme.panel.redo")}
+					disabled={!canRedo}
+					onclick={redo}
+				>
+					<Icon name="redo-2" />
+				</Button>
+				<DropdownMenu.Root>
+					<DropdownMenu.Trigger>
+						{#snippet child({ props })}
+							<Button {...props} variant="secondary" size="icon" aria-label={t("theme.more")}>
+								<Icon name="ellipsis" />
+							</Button>
+						{/snippet}
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Content align="end">
+						<DropdownMenu.Item onSelect={openImport}>
+							<Icon name="upload" class="size-4" />
+							{t("theme.import_json")}
+						</DropdownMenu.Item>
+						<DropdownMenu.Item onSelect={copyJson}>
+							<Icon name="copy" class="size-4" />
+							{t("theme.copy_json")}
+						</DropdownMenu.Item>
+						<DropdownMenu.Item onSelect={reset}>
+							<Icon name="rotate-ccw" class="size-4" />
+							{t("theme.reset")}
+						</DropdownMenu.Item>
+					</DropdownMenu.Content>
+				</DropdownMenu.Root>
 				<Button onclick={copyCss}>
 					<Icon name="copy" />
 					{t("theme.copy_css")}
@@ -177,93 +182,60 @@
 			</div>
 		</header>
 
-		<!-- Narrow: the preview comes first and folds. Wide: controls left, sticky preview right. -->
+		<!-- Narrow: the preview comes first. Wide: the preview left, the panel as a column on the right. -->
 		<div
 			class="flex flex-col gap-4 @min-[1000px]:flex-row @min-[1000px]:items-start @min-[1000px]:gap-6"
 		>
-			<div
-				class="order-2 flex min-w-0 flex-col gap-3 @min-[1000px]:order-1 @min-[1000px]:max-w-[520px] @min-[1000px]:flex-[1_1_440px]"
-			>
-				<GroupCard title={t("theme.group.layers")} icon="layers" bind:open={open.layers}>
-					{#snippet summary()}crust → layer-5{/snippet}
-					<LayersGroup bind:theme {palette} pageHue={hue} />
-				</GroupCard>
-				<GroupCard title={t("theme.group.text")} icon="type" bind:open={open.text}>
-					{#snippet summary()}
-						{@render swatches(["text", "text-muted"])}
-						<span class="hidden min-[900px]:inline">text · text-muted</span>
-						<span class="min-[900px]:hidden">{t("theme.tokens", { count: 3 })}</span>
-					{/snippet}
-					<TokenEditor bind:token={theme.text} name="text" pageHue={hue} />
-					<TokenEditor bind:token={theme.textMuted} name="text-muted" pageHue={hue} />
-					<TokenEditor bind:token={theme.overlay} name="overlay" pageHue={hue} />
-				</GroupCard>
-				<GroupCard title={t("theme.group.accent")} icon="paintbrush" bind:open={open.accent}>
-					{#snippet summary()}
-						{@render swatches(["accent-color", "on-accent-color"])}
-						{tokenSummary(theme.accent)}
-					{/snippet}
-					<TokenEditor bind:token={theme.accent} name="accent-color" pageHue={hue} />
-					<TokenEditor bind:token={theme.onAccent} name="on-accent-color" pageHue={hue} />
-				</GroupCard>
-				<GroupCard title={t("theme.group.status")} icon="circle-check" bind:open={open.status}>
-					{#snippet summary()}
-						{@render swatches(["success", "error"])}
-						{unlinked === 0 ? t("theme.linked_all") : t("theme.unlinked", { count: unlinked })}
-					{/snippet}
-					<p class="text-caption text-text-muted">
-						{t("theme.status_text")}
-					</p>
-					<StatusGroup bind:theme {palette} pageHue={hue} />
-				</GroupCard>
-				<GroupCard title={t("theme.group.aliases")} icon="link" bind:open={open.aliases}>
-					{#snippet summary()}
-						{customAliases
-							? t("theme.mapped_custom", {
-									count: ALIAS_NAMES.length - customAliases,
-									custom: customAliases
-								})
-							: t("theme.mapped", { count: ALIAS_NAMES.length })}
-					{/snippet}
-					<AliasesGroup bind:theme {palette} pageHue={hue} />
-				</GroupCard>
-				<GroupCard
-					title={t("theme.group.radius")}
-					icon="square-round-corner"
-					bind:open={open.radius}
-				>
-					{#snippet summary()}
-						<span class="hidden min-[900px]:inline">{Object.values(radii).join(" · ")} px</span>
-						<span class="min-[900px]:hidden">{radii.xs}–{radii.xl} px</span>
-					{/snippet}
-					<RadiusGroup bind:radius={theme.radius} />
-				</GroupCard>
-				<GroupCard title={t("theme.group.motion")} icon="activity" bind:open={open.motion}>
-					{#snippet summary()}
-						{@const d = theme.motion.durations}
-						<span class="hidden min-[900px]:inline"
-							>{t("theme.curves_ms", {
-								durations: `${d.fast}/${d.base}/${d.slow}`
-							})}</span
-						>
-						<span class="min-[900px]:hidden">{t("theme.curves")}</span>
-					{/snippet}
-					<MotionGroup bind:motion={theme.motion} />
-				</GroupCard>
-			</div>
-
-			<div
-				class="order-1 min-w-0 @min-[1000px]:sticky @min-[1000px]:top-6 @min-[1000px]:order-2 @min-[1000px]:flex-[999_1_536px]"
-			>
+			<div class="min-w-0 flex-1 @min-[1000px]:sticky @min-[1000px]:top-6">
 				<!-- One bad token mustn't take the controls down with the preview; the next edit retries. -->
 				<svelte:boundary onerror={(_, reset) => (resetPreview = reset)}>
-					<Preview {theme} bind:hue />
+					<Preview {theme} {hue} />
 					{#snippet failed(error)}
 						<p role="alert" class="rounded-xl bg-layer-1 p-4 text-caption text-error">
 							{t("theme.preview_failed", { error: (error as Error).message })}
 						</p>
 					{/snippet}
 				</svelte:boundary>
+			</div>
+
+			<div
+				class="flex max-h-[calc(100dvh-48px)] min-h-0 flex-col overflow-hidden rounded-xl bg-layer-1 @min-[1000px]:sticky @min-[1000px]:top-6 @min-[1000px]:w-[360px] @min-[1000px]:shrink-0"
+			>
+				<ThemePanel
+					value={panel}
+					{onchange}
+					onsettle={() => history.endGroup()}
+					onundo={undo}
+					onredo={redo}
+				>
+					{#snippet extra()}
+						<!-- Pointer up and blur end a drag or an edit: the next change is a new step. -->
+						<!-- svelte-ignore a11y_no_static_element_interactions -->
+						<div
+							class="flex flex-col gap-4"
+							onpointerup={() => history.endGroup()}
+							onfocusout={() => history.endGroup()}
+						>
+							<section class="flex flex-col gap-2">
+								<h3 class="px-2 text-label tracking-wide text-text-muted uppercase">
+									{t("theme.group.radius")}
+								</h3>
+								<div class="flex flex-col gap-3 px-2">
+									<RadiusGroup bind:radius={theme.radius} />
+								</div>
+							</section>
+							<section class="flex flex-col gap-2">
+								<h3 class="px-2 text-label tracking-wide text-text-muted uppercase">
+									{t("theme.group.motion")}
+								</h3>
+								<div class="flex flex-col gap-3 px-2">
+									<MotionGroup bind:motion={theme.motion} />
+								</div>
+							</section>
+						</div>
+					{/snippet}
+					{#snippet actions()}{/snippet}
+				</ThemePanel>
 			</div>
 		</div>
 	</div>

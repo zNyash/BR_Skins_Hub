@@ -3,7 +3,7 @@
 // so they match tokens.css at any hue.
 import { oklchToHex } from "./theme/color";
 import { DEFAULT_THEME } from "./theme/default-theme";
-import { resolvePalette, tokenAt } from "./theme/resolve";
+import { colorAt, resolvePalette } from "./theme/resolve";
 import type { PaletteName } from "./theme/model";
 import { clampHue } from "@brskins/ui/hue";
 import { isEmptyLook, themeOf, type Look } from "./look";
@@ -31,13 +31,13 @@ export type OgPalette = {
 
 export function themeColor(look: Look | null): string {
 	const { palette, hue } = lookColors(look);
-	return oklchToHex(tokenAt(palette["accent-color"], hue));
+	return oklchToHex(colorAt(palette["accent-color"], hue));
 }
 
 /** The share images' colors: the player's theme when they have one, else the site's at their hue. */
 export function ogPalette(look: Look | null): OgPalette {
 	const { palette, hue } = lookColors(look);
-	const hex = (name: PaletteName) => oklchToHex(tokenAt(palette[name], hue));
+	const hex = (name: PaletteName) => oklchToHex(colorAt(palette[name], hue));
 	return {
 		crust: hex("crust"),
 		surface: hex("surface"),

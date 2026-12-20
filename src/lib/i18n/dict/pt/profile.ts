@@ -28,8 +28,9 @@ export default {
 	"profile.settings.color.text":
 		"O que os visitantes veem na sua página. A prévia aparece na página enquanto você muda.",
 	"profile.settings.intensity_text": "Quanta cor os fundos e o texto recebem. 0% tira a cor deles.",
-	"profile.settings.intensity_manual":
-		"Seu tema escolhe algumas cores à mão, então a intensidade não muda essas.",
+	"profile.settings.intensity_manual": "Cores exatas do seu tema ficam como foram escolhidas.",
+	"profile.settings.intensity_none":
+		"Seu tema escolhe todas as cores à mão, então a intensidade não muda ele.",
 	"profile.settings.theme.title": "Seu tema",
 	"profile.settings.theme.text":
 		"Controle total de cada cor, no editor de tema em cima da sua página.",
@@ -266,10 +267,6 @@ export default {
 	"profile.theme.contrast_notice": "Salvo. Algum texto pode ficar difícil de ler.",
 	"profile.theme_editor.title": "Editor de tema",
 	"profile.theme_editor.title_staff": "Tema de {name}",
-	"profile.theme_editor.hint":
-		"A página atrás é a prévia. O editor fica aberto quando você troca de aba.",
-	"profile.theme_editor.hue": "Cor da página",
-	"profile.theme_editor.overlay": "Sobreposição",
 	"profile.theme_editor.reset": "Voltar ao padrão do site",
 	"profile.theme_editor.reset_text":
 		"O rascunho volta às cores do site. Nada muda até você salvar.",

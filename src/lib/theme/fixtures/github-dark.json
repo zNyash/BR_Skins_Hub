@@ -1,0 +1,197 @@
+{
+	"version": 1,
+	"theme": {
+		"version": 1,
+		"layers": {
+			"l": {
+				"from": 12,
+				"to": 44,
+				"curve": [0, 0.05, 0.3, 0.15],
+				"round": 1,
+				"pins": {}
+			},
+			"chroma": {
+				"kind": "follow",
+				"factor": 0.0011
+			},
+			"hue": {
+				"kind": "page"
+			},
+			"overrides": {
+				"crust": {
+					"kind": "manual",
+					"css": "#010409"
+				},
+				"surface": {
+					"kind": "manual",
+					"css": "#05080e"
+				},
+				"layer-1": {
+					"kind": "manual",
+					"css": "#161b22"
+				},
+				"layer-2": {
+					"kind": "manual",
+					"css": "#21262d"
+				},
+				"layer-3": {
+					"kind": "manual",
+					"css": "#262f3b"
+				},
+				"layer-4": {
+					"kind": "manual",
+					"css": "#30363d"
+				},
+				"layer-5": {
+					"kind": "manual",
+					"css": "#555c63"
+				}
+			}
+		},
+		"text": {
+			"kind": "manual",
+			"css": "#c9d1d9"
+		},
+		"textMuted": {
+			"kind": "manual",
+			"css": "#8b949e"
+		},
+		"accent": {
+			"kind": "manual",
+			"css": "#58a6ff"
+		},
+		"onAccent": {
+			"kind": "manual",
+			"css": "#010409"
+		},
+		"status": {
+			"success": {
+				"hue": 145,
+				"linked": false,
+				"color": {
+					"kind": "manual",
+					"css": "#3fb950"
+				},
+				"on": {
+					"kind": "manual",
+					"css": "#010409"
+				}
+			},
+			"warning": {
+				"hue": 90,
+				"linked": false,
+				"color": {
+					"kind": "manual",
+					"css": "#d29922"
+				},
+				"on": {
+					"kind": "manual",
+					"css": "#010409"
+				}
+			},
+			"error": {
+				"hue": 25,
+				"linked": false,
+				"color": {
+					"kind": "manual",
+					"css": "#f85149"
+				},
+				"on": {
+					"kind": "manual",
+					"css": "#010409"
+				}
+			},
+			"destructive": {
+				"hue": 25,
+				"linked": false,
+				"color": {
+					"kind": "manual",
+					"css": "#ff7b72"
+				},
+				"on": null
+			}
+		},
+		"overlay": {
+			"kind": "manual",
+			"css": "#010409b3"
+		},
+		"aliases": {
+			"background": {
+				"ref": "surface"
+			},
+			"foreground": {
+				"ref": "text"
+			},
+			"card": {
+				"ref": "layer-1"
+			},
+			"card-foreground": {
+				"ref": "text"
+			},
+			"popover": {
+				"ref": "layer-2"
+			},
+			"popover-foreground": {
+				"ref": "text"
+			},
+			"primary": {
+				"ref": "accent-color"
+			},
+			"primary-foreground": {
+				"ref": "on-accent-color"
+			},
+			"secondary": {
+				"ref": "layer-2"
+			},
+			"secondary-foreground": {
+				"ref": "text"
+			},
+			"muted": {
+				"ref": "layer-1"
+			},
+			"muted-foreground": {
+				"ref": "text-muted"
+			},
+			"accent": {
+				"ref": "layer-3"
+			},
+			"accent-foreground": {
+				"ref": "text"
+			},
+			"border": {
+				"ref": "layer-5"
+			},
+			"input": {
+				"ref": "layer-2"
+			},
+			"ring": {
+				"ref": "accent-color"
+			},
+			"sidebar": {
+				"ref": "layer-1"
+			},
+			"sidebar-foreground": {
+				"ref": "text"
+			},
+			"sidebar-primary": {
+				"ref": "accent-color"
+			},
+			"sidebar-primary-foreground": {
+				"ref": "on-accent-color"
+			},
+			"sidebar-accent": {
+				"ref": "layer-3"
+			},
+			"sidebar-accent-foreground": {
+				"ref": "text"
+			},
+			"sidebar-border": {
+				"ref": "layer-5"
+			},
+			"sidebar-ring": {
+				"ref": "accent-color"
+			}
+		}
+	},
+	"hue": null
+}

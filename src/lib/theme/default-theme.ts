@@ -1,53 +1,36 @@
-import type { HueSource, StatusEntry, Theme, Token } from "./model";
+import type { Color, PlayerTheme, StatusEntry, Theme } from "./model";
 
-const page: HueSource = { kind: "page" };
+const follow = (l: number, c: number): Color => ({ l, c, h: 0, follow: true });
+const exact = (l: number, c: number, h: number): Color => ({ l, c, h, follow: false });
 
-const derived = (l: number, c: number, hue: HueSource = page): Token => ({
-	kind: "derived",
-	l,
-	chroma: { kind: "fixed", c },
-	hue
-});
-
-// Stored colors match what linking produces, so unlinking an entry starts from the same look.
-const linkedStatus = (hue: number): StatusEntry => ({
-	hue,
-	linked: true,
-	color: derived(75, 0.16, { kind: "fixed", deg: hue }),
-	on: derived(13, 0.1, { kind: "fixed", deg: hue })
+// Stored colors match what matching the accent produces, so unmatching starts from the same look.
+const matchedStatus = (h: number): StatusEntry => ({
+	matchAccent: true,
+	h,
+	color: exact(75, 0.16, h),
+	on: exact(13, 0.1, h)
 });
 
 // Today's site theme. tokens.css is generated from this object; a test keeps the two in sync.
 export const DEFAULT_THEME: Theme = {
-	version: 1,
+	version: 2,
 	layers: {
 		l: { from: 12, to: 44, curve: [0, 0.05, 0.3, 0.15], round: 1, pins: {} },
 		chroma: { kind: "follow", factor: 0.0011 },
-		hue: page,
+		hue: { follow: true, h: 0 },
 		overrides: {}
 	},
-	text: derived(90, 0.025),
-	textMuted: derived(70, 0.025),
-	accent: derived(75, 0.16),
-	onAccent: derived(13, 0.1),
+	text: follow(90, 0.025),
+	textMuted: follow(70, 0.025),
+	accent: follow(75, 0.16),
+	onAccent: follow(13, 0.1),
 	status: {
-		success: linkedStatus(145),
-		warning: linkedStatus(90),
-		error: linkedStatus(25),
-		destructive: {
-			hue: 25,
-			linked: false,
-			color: derived(68, 0.2, { kind: "fixed", deg: 25 }),
-			on: null
-		}
+		success: matchedStatus(145),
+		warning: matchedStatus(90),
+		error: matchedStatus(25),
+		destructive: { matchAccent: false, h: 25, color: exact(68, 0.2, 25), on: null }
 	},
-	overlay: {
-		kind: "derived",
-		l: 0,
-		chroma: { kind: "fixed", c: 0 },
-		hue: { kind: "fixed", deg: 0 },
-		alpha: 0.6
-	},
+	overlay: { ...exact(0, 0, 0), alpha: 0.6 },
 	aliases: {
 		background: { ref: "surface" },
 		foreground: { ref: "text" },
@@ -82,3 +65,11 @@ export const DEFAULT_THEME: Theme = {
 		durations: { fast: 100, base: 150, slow: 200 }
 	}
 };
+
+/** The site default's colors, as a fresh object a player can start from. */
+export function siteDefaultPlayerTheme(): PlayerTheme {
+	const { radius, motion, ...colors } = structuredClone(DEFAULT_THEME);
+	void radius;
+	void motion;
+	return colors;
+}

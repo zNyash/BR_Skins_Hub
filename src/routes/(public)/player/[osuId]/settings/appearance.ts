@@ -13,12 +13,6 @@ export type Req = {
 	body?: Record<string, unknown>;
 };
 
-/** Whether the theme picks any background or text color by hand; intensity leaves those alone. */
-export function hasManualColors(theme: PlayerTheme): boolean {
-	const tokens = [theme.text, theme.textMuted, ...Object.values(theme.layers.overrides)];
-	return tokens.some((token) => token?.kind === "manual");
-}
-
 export function appearanceChanged(draft: Appearance, base: Appearance, hasTheme: boolean): boolean {
 	if (draft.hue !== base.hue || draft.chroma !== base.chroma) return true;
 	return hasTheme && (draft.copyable !== base.copyable || draft.removed !== base.removed);
