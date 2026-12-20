@@ -267,10 +267,6 @@ export default {
 	"profile.theme.contrast_notice": "Salvo. Algum texto pode ficar difícil de ler.",
 	"profile.theme_editor.title": "Editor de tema",
 	"profile.theme_editor.title_staff": "Tema de {name}",
-	"profile.theme_editor.hint":
-		"A página atrás é a prévia. O editor fica aberto quando você troca de aba.",
-	"profile.theme_editor.hue": "Cor da página",
-	"profile.theme_editor.overlay": "Sobreposição",
 	"profile.theme_editor.reset": "Voltar ao padrão do site",
 	"profile.theme_editor.reset_text":
 		"O rascunho volta às cores do site. Nada muda até você salvar.",

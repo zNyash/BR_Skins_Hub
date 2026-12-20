@@ -1,11 +1,10 @@
+// Reads version 1 themes and files, so they can be upgraded. Nothing writes version 1 anymore.
 import { english, type Translate } from "$lib/i18n/english";
 import * as v from "valibot";
-import { colorDeclarations } from "./emit";
-import type { Chroma, PlayerTheme, Series, Token } from "./model";
+import type { PlayerTheme } from "./model";
 import { colorFields, describeIssue } from "./theme-json";
 
 export type { PlayerTheme };
-export { colorDeclarations };
 
 export type ThemeFile = { theme: PlayerTheme; hue: number | null };
 
@@ -44,46 +43,4 @@ export function parseThemeFile(
 	if (!result.success) return { ok: false, error: describeIssue(result.issues[0], t) };
 	const file: ThemeFile = { theme: result.output as PlayerTheme, hue: null };
 	return { ok: true, file };
-}
-
-export function exportThemeFile({ theme, hue }: ThemeFile): string {
-	return JSON.stringify({ version: 1, theme, hue }, null, 2);
-}
-
-const round = (n: number) => Number(n.toFixed(4));
-
-const scaleSeries = (series: Series, scale: number): Series => ({
-	...series,
-	from: round(series.from * scale),
-	to: round(series.to * scale),
-	pins: Object.fromEntries(Object.entries(series.pins).map(([k, n]) => [k, round(n! * scale)]))
-});
-
-const scaleChromaOf = (chroma: Chroma, scale: number): Chroma =>
-	chroma.kind === "fixed"
-		? { kind: "fixed", c: round(chroma.c * scale) }
-		: { kind: "follow", factor: round(chroma.factor * scale) };
-
-const scaleToken = (token: Token, scale: number): Token =>
-	token.kind === "manual" ? token : { ...token, chroma: scaleChromaOf(token.chroma, scale) };
-
-// Intensity: multiplies the chroma of the layers and the text. Accent, status, overlay and aliases
-// keep their color, and hand-picked colors are never touched.
-export function applyIntensity(theme: PlayerTheme, scale: number): PlayerTheme {
-	const { layers } = theme;
-	return {
-		...theme,
-		layers: {
-			...layers,
-			chroma:
-				layers.chroma.kind === "series"
-					? { kind: "series", series: scaleSeries(layers.chroma.series, scale) }
-					: scaleChromaOf(layers.chroma, scale),
-			overrides: Object.fromEntries(
-				Object.entries(layers.overrides).map(([k, token]) => [k, scaleToken(token, scale)])
-			)
-		},
-		text: scaleToken(theme.text, scale),
-		textMuted: scaleToken(theme.textMuted, scale)
-	};
 }

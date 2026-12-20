@@ -909,18 +909,6 @@ export default {
 		text: "{name}'s theme",
 		note: "Theme editor heading when staff edit another player's theme. {name} is their osu! username."
 	},
-	"profile.theme_editor.hint": {
-		text: "The page behind is the preview. It stays open while you switch tabs.",
-		note: "Under the theme editor's heading."
-	},
-	"profile.theme_editor.hue": {
-		text: "Page color",
-		note: "Theme editor: label of the hue picker that sets the player's page color."
-	},
-	"profile.theme_editor.overlay": {
-		text: "Overlay",
-		note: "Theme editor group: the dimming color behind dialogs."
-	},
 	"profile.theme_editor.reset": {
 		text: "Reset to site default",
 		note: "Theme editor menu item: replace the draft with the site's colors."
