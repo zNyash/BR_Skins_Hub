@@ -63,6 +63,14 @@ export function withColor(theme: PlayerTheme, path: ColorPath, color: Color): Pl
 	return next;
 }
 
+/** The color's name as the CSS variable calls it ("accent-color", "on-success"). */
+export function nameOf(path: ColorPath): string {
+	const [kind, name] = split(path);
+	if (kind === "statusOn") return `on-${name}`;
+	if (name) return name;
+	return PALETTE_OF[kind as keyof typeof PALETTE_OF];
+}
+
 /** Intensity applies to the layers and the text. */
 export const isScaled = (path: ColorPath) =>
 	path.startsWith("layer:") || path === "text" || path === "textMuted";

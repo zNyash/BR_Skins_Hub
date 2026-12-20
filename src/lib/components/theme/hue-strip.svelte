@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
-	import { declarationsToStyle, themeDeclarations } from "$lib/theme/v1/emit";
-	import type { Theme } from "$lib/theme/v1/model";
+	import { declarationsToStyle, themeDeclarations } from "$lib/theme/emit";
+	import type { Theme } from "$lib/theme/model";
 
 	let { theme, hues = [0, 60, 120, 180, 240, 300] }: { theme: Theme; hues?: number[] } = $props();
 
