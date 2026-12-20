@@ -17,6 +17,10 @@ export default {
 	"profile.settings.section.visibility": "Visibilidade",
 	"profile.settings.section.appearance": "Aparência",
 	"profile.settings.section.others": "Páginas de outros jogadores",
+	"profile.settings.title": "Configurações",
+	"profile.settings.close": "Fechar configurações",
+	"profile.settings.saved": "Configurações salvas",
+	"profile.settings.back": "Voltar pras configurações",
 	"profile.drag.title": "Arraste pra reordenar",
 	"profile.drag.skin": "Arraste {name} pra reordenar",
 	"profile.drag.skins_hint":

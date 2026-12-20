@@ -62,6 +62,22 @@ export default {
 		text: "Other players' pages",
 		note: "Settings window sidebar: the section for how you see other players' pages."
 	},
+	"profile.settings.title": {
+		text: "Settings",
+		note: "Title of the settings window on your own profile (phone top bar and screen readers)."
+	},
+	"profile.settings.close": {
+		text: "Close settings",
+		note: "Screen-reader name of the settings window's close button."
+	},
+	"profile.settings.saved": {
+		text: "Settings saved",
+		note: "Toast after the settings window's save bar saves every pending change."
+	},
+	"profile.settings.back": {
+		text: "Back to settings",
+		note: "Screen-reader name of the back arrow inside a settings section on phones; it goes back to the list of sections."
+	},
 	"profile.drag.title": {
 		text: "Drag to reorder",
 		note: "Tooltip of a tab or a skin's drag handle while editing your player page."

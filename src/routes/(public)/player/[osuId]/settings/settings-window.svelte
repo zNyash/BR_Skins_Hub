@@ -1,0 +1,274 @@
+<script lang="ts" module>
+	import { pushState } from "$app/navigation";
+	import { currentUrl } from "$lib/page-url.svelte";
+	import { SETTINGS_GROUPS, settingsUrl, type SettingsSection } from "./settings-url";
+
+	const LAST_SECTION_KEY = "brskins:settings-section";
+	const SECTIONS = SETTINGS_GROUPS.flatMap((g) => g.sections);
+
+	// Phones open on the section list when the window comes from the Settings button; a link with
+	// ?settings= (or coming back to it) shows that section.
+	let startOnList = false;
+
+	function lastSection(): SettingsSection {
+		try {
+			const saved = localStorage.getItem(LAST_SECTION_KEY);
+			return SECTIONS.find((s) => s.id === saved)?.id ?? SECTIONS[0].id;
+		} catch {
+			return SECTIONS[0].id;
+		}
+	}
+
+	// Only this page's query string changes; there's no route to resolve().
+	/* eslint-disable svelte/no-navigation-without-resolve */
+
+	/** The Settings button: opens the window on the last section used in this browser. */
+	export function openSettings() {
+		const section = lastSection();
+		startOnList = true;
+		pushState(settingsUrl(currentUrl(), section), { settings: section, settingsOpened: true });
+	}
+	/* eslint-enable svelte/no-navigation-without-resolve */
+</script>
+
+<script lang="ts">
+	import type { Snippet } from "svelte";
+	import { untrack } from "svelte";
+	import { invalidateAll, replaceState } from "$app/navigation";
+	import { page } from "$app/state";
+	import { t } from "$lib/i18n/t.svelte";
+	import type { PlayerWithSkins } from "$lib/types";
+	import UnsavedBar from "$comp/unsaved-bar.svelte";
+	import { provideGuard } from "$lib/unsaved/context.svelte";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import { cn } from "@brskins/ui/utils";
+	import { themeEditor } from "../theme-editor.svelte";
+	import { openSection } from "./settings-url";
+
+	let {
+		player,
+		onEditTheme,
+		children
+	}: {
+		player: PlayerWithSkins;
+		/** "Build a theme" / "Edit full theme". `fresh`: the sheet starts on the site default. */
+		onEditTheme: (opts: { fresh: boolean }) => void;
+		/** The open section's content. */
+		children?: Snippet<
+			[{ section: SettingsSection; player: PlayerWithSkins; onEditTheme: typeof onEditTheme }]
+		>;
+	} = $props();
+
+	const guard = provideGuard({
+		tabSwitchKeepsDrafts: true,
+		reload: () => invalidateAll(),
+		savedMessage: t("profile.settings.saved"),
+		failedMessage: t("profile.save_failed")
+	});
+
+	const section = $derived(openSection(page.state, currentUrl()));
+	// Hidden, not unmounted, while the theme sheet is open, so the pending changes wait for it.
+	const open = $derived(section !== null && !themeEditor.open);
+	const current = $derived(SECTIONS.find((s) => s.id === section));
+
+	// Phones only: the section list in place of a section.
+	let showList = $state(false);
+
+	/* eslint-disable svelte/no-navigation-without-resolve */
+	function show(id: SettingsSection) {
+		showList = false;
+		if (id === section) return;
+		replaceState(settingsUrl(currentUrl(), id), { ...page.state, settings: id });
+	}
+
+	function close() {
+		if (!guard.allow()) return;
+		if (page.state.settingsOpened) history.back();
+		else replaceState(settingsUrl(currentUrl(), null), { settings: null });
+	}
+
+	// The section open before the last change, so Back with pending changes can bring it back.
+	let last: SettingsSection | null = null;
+
+	$effect(() => {
+		const now = section;
+		untrack(() => {
+			if (now !== null) {
+				if (last === null) {
+					showList = startOnList;
+					startOnList = false;
+				}
+				last = now;
+				try {
+					localStorage.setItem(LAST_SECTION_KEY, now);
+				} catch {
+					// Private mode or blocked storage: the window opens on Links next time.
+				}
+				return;
+			}
+			// Back (or the phone's back gesture) is a shallow popstate, which never reaches
+			// beforeNavigate, so the guard can't cancel it. Undo it instead: the same section comes
+			// back and the bar shakes.
+			if (last !== null && (guard.dirty || guard.saving) && !themeEditor.open) {
+				pushState(settingsUrl(currentUrl(), last), { settings: last, settingsOpened: true });
+				guard.shake();
+				return;
+			}
+			last = null;
+		});
+	});
+	/* eslint-enable svelte/no-navigation-without-resolve */
+</script>
+
+<Dialog.Root {open}>
+	<Dialog.Content
+		showCloseButton={false}
+		interactOutsideBehavior="ignore"
+		onEscapeKeydown={(e) => {
+			e.preventDefault();
+			close();
+		}}
+		class={cn(
+			"inset-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:max-w-none",
+			"min-[900px]:inset-auto min-[900px]:top-1/2 min-[900px]:left-1/2 min-[900px]:grid min-[900px]:h-[min(700px,92vh)] min-[900px]:w-[min(1040px,94vw)] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2 min-[900px]:grid-cols-[232px_1fr] min-[900px]:rounded-xl min-[900px]:shadow-float"
+		)}
+	>
+		<Dialog.Title class="sr-only">{t("profile.settings.title")}</Dialog.Title>
+
+		<!-- Wide screens: the sidebar. -->
+		<nav
+			aria-label={t("profile.settings.title")}
+			class="hidden min-h-0 flex-col gap-1 overflow-y-auto px-3 py-6 shadow-[inset_-1px_0_0_0_var(--layer-2)] min-[900px]:flex"
+		>
+			{#each SETTINGS_GROUPS as group (group.label)}
+				<h2
+					class="px-2 pt-3 pb-1 text-caption font-semibold tracking-wide text-text-muted uppercase first:pt-1"
+				>
+					{t(group.label)}
+				</h2>
+				{#each group.sections as item (item.id)}
+					<button
+						type="button"
+						aria-current={item.id === section ? "page" : undefined}
+						class={cn(
+							"flex h-8 items-center gap-2 rounded-md px-2 text-left text-body-strong transition-colors duration-fast",
+							item.id === section
+								? "bg-layer-3 text-text"
+								: "text-text-muted hover:bg-layer-2 hover:text-text"
+						)}
+						onclick={() => show(item.id)}
+					>
+						<Icon name={item.icon} class="size-4 shrink-0" />
+						<span class="truncate">{t(item.label)}</span>
+					</button>
+				{/each}
+			{/each}
+		</nav>
+
+		<!-- Phones: the section list, a full screen of its own. -->
+		{#if showList}
+			<div class="flex min-h-0 flex-1 flex-col min-[900px]:hidden">
+				<div class="flex items-center gap-2 p-4 shadow-[0_1px_0_0_var(--layer-2)]">
+					<span class="size-11 shrink-0" aria-hidden="true"></span>
+					<span class="flex-1 text-center text-card-title" aria-hidden="true">
+						{t("profile.settings.title")}
+					</span>
+					<Button
+						variant="ghost"
+						size="icon"
+						class="size-11"
+						aria-label={t("profile.settings.close")}
+						onclick={close}
+					>
+						<Icon name="x" class="size-5" />
+					</Button>
+				</div>
+				<nav
+					aria-label={t("profile.settings.title")}
+					class="flex flex-1 flex-col gap-6 overflow-y-auto p-4"
+				>
+					{#each SETTINGS_GROUPS as group (group.label)}
+						<div class="flex flex-col gap-2">
+							<h2 class="px-1 text-caption font-semibold tracking-wide text-text-muted uppercase">
+								{t(group.label)}
+							</h2>
+							<div
+								class="flex flex-col overflow-hidden rounded-lg bg-layer-2 [&>*+*]:shadow-[0_-1px_0_0_var(--layer-3)]"
+							>
+								{#each group.sections as item (item.id)}
+									<button
+										type="button"
+										class="flex min-h-12 items-center gap-2 p-3 text-left text-body-strong transition-colors duration-fast hover:bg-layer-3"
+										onclick={() => show(item.id)}
+									>
+										<Icon name={item.icon} class="size-4 shrink-0 text-text-muted" />
+										<span class="flex-1 truncate">{t(item.label)}</span>
+										<Icon name="chevron-right" class="size-4 shrink-0 text-text-muted" />
+									</button>
+								{/each}
+							</div>
+						</div>
+					{/each}
+				</nav>
+			</div>
+		{/if}
+
+		<!-- The open section. -->
+		<div
+			class={cn(
+				"relative min-h-0 min-w-0 flex-1 flex-col",
+				showList ? "hidden min-[900px]:flex" : "flex"
+			)}
+		>
+			<!-- Phones: the top bar, back to the list. -->
+			<div class="flex items-center gap-2 p-4 shadow-[0_1px_0_0_var(--layer-2)] min-[900px]:hidden">
+				<Button
+					variant="ghost"
+					size="icon"
+					class="size-11"
+					aria-label={t("profile.settings.back")}
+					onclick={() => (showList = true)}
+				>
+					<Icon name="chevron-left" class="size-5" />
+				</Button>
+				<span class="flex-1 text-center text-card-title" aria-hidden="true">
+					{current && t(current.label)}
+				</span>
+				<span class="size-11 shrink-0" aria-hidden="true"></span>
+			</div>
+
+			<div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 min-[900px]:p-10">
+				<div class="flex items-start gap-4">
+					<h2 class="flex-1 text-section-title max-[899px]:sr-only">
+						{current && t(current.label)}
+					</h2>
+					<!-- Wide screens: the round close button, ESC under it. -->
+					<button
+						type="button"
+						class="-mt-7 -mr-7 hidden shrink-0 flex-col items-center gap-1 text-text-muted transition-colors duration-fast hover:text-text min-[900px]:flex"
+						onclick={close}
+					>
+						<span
+							class="flex size-8 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_var(--layer-4)]"
+						>
+							<Icon name="x" class="size-4" />
+						</span>
+						<span class="text-label font-semibold" aria-hidden="true">ESC</span>
+						<span class="sr-only">{t("profile.settings.close")}</span>
+					</button>
+				</div>
+				{#if section}
+					{@render children?.({ section, player, onEditTheme })}
+				{/if}
+				<!-- Inside the scroll so its spacer adds room at the end; placed against the section,
+				     so it floats over the content without scrolling. -->
+				<UnsavedBar
+					reserve
+					class="absolute max-[899px]:bottom-[calc(1rem+env(safe-area-inset-bottom))]"
+				/>
+			</div>
+		</div>
+	</Dialog.Content>
+</Dialog.Root>
