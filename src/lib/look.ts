@@ -3,7 +3,7 @@ import { DEFAULT_THEME } from "./theme/default-theme";
 import {
 	colorDeclarations,
 	parseThemeFile,
-	scaleChroma,
+	applyIntensity,
 	type PlayerTheme
 } from "./theme/player-theme";
 
@@ -47,9 +47,8 @@ export function pickLook(args: {
 
 const clampChroma = (chroma: number) => Math.min(2, Math.max(0, chroma));
 
-function themeOf(look: Look): PlayerTheme {
-	return look.theme ?? scaleChroma(DEFAULT_THEME, clampChroma(look.chroma));
-}
+export const themeOf = (look: Look): PlayerTheme =>
+	applyIntensity(look.theme ?? DEFAULT_THEME, clampChroma(look.chroma));
 
 // Only re-formatted numbers and picklist var refs reach this string (see colorDeclarations), so it
 // is safe to write into a <style> tag.

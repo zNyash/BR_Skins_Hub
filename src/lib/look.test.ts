@@ -71,3 +71,19 @@ describe("lookStyle", () => {
 		expect(style).not.toBe(lookStyle({ hue: null, chroma: 1, theme: DEFAULT_THEME }));
 	});
 });
+
+describe("intensity", () => {
+	const T = DEFAULT_THEME as never;
+	it("a theme with intensity differs from the same theme at 1", () => {
+		expect(lookStyle({ hue: null, chroma: 0.5, theme: T })).not.toEqual(
+			lookStyle({ hue: null, chroma: 1, theme: T })
+		);
+	});
+
+	it("intensity 0 keeps the accent's color", () => {
+		const accent = (s: string | null) => s?.match(/--accent-color:[^;}]*/)?.[0];
+		expect(accent(lookStyle({ hue: 200, chroma: 0, theme: null }))).toBe(
+			accent(lookStyle({ hue: 200, chroma: 1, theme: DEFAULT_THEME as never }))
+		);
+	});
+});
