@@ -1,7 +1,8 @@
 // @vitest-environment edge-runtime
 import { convexTest } from "convex-test";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "./_generated/api";
+import { api, internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -278,5 +279,70 @@ describe("player page theme", () => {
 	it("get returns null theme when the player has none", async () => {
 		const { t } = await setup();
 		expect((await t.query(api.players.get, { osu_id: SELF }))?.theme).toBeNull();
+	});
+});
+
+describe("intensity with a theme", () => {
+	const save = (t: Awaited<ReturnType<typeof setup>>["t"], extra: { chroma_scale?: number }) =>
+		t.mutation(api.themes.saveOwn, {
+			secret,
+			actor_osu_id: SELF,
+			theme: '{"mine":true}',
+			hue: 10,
+			copyable: false,
+			...extra
+		});
+	const scale = (t: Awaited<ReturnType<typeof setup>>["t"], id: Id<"players">) =>
+		t.run(async (ctx) => (await ctx.db.get(id))?.chroma_scale ?? "unset");
+
+	it("saveOwn stores chroma_scale when given", async () => {
+		const { t, selfId } = await setup();
+		await save(t, { chroma_scale: 0.5 });
+		expect(await scale(t, selfId)).toBe(0.5);
+		await save(t, {});
+		expect(await scale(t, selfId)).toBe(0.5);
+	});
+
+	it("saveOwn rejects chroma_scale outside 0–2", async () => {
+		const { t } = await setup();
+		await expect(save(t, { chroma_scale: 3 })).rejects.toEqual(status(400));
+	});
+
+	it("copy carries the source's chroma_scale", async () => {
+		const { t, selfId, sourceId } = await setup();
+		await t.run((ctx) => ctx.db.patch(sourceId, { chroma_scale: 0.4 }));
+		await t.mutation(api.themes.copy, { secret, actor_osu_id: SELF, from_osu_id: SOURCE });
+		expect(await scale(t, selfId)).toBe(0.4);
+
+		await t.run((ctx) => ctx.db.patch(sourceId, { chroma_scale: undefined }));
+		await t.mutation(api.themes.copy, { secret, actor_osu_id: SELF, from_osu_id: SOURCE });
+		expect(await scale(t, selfId)).toBe("unset");
+	});
+
+	it("resetThemedIntensity resets only themed players", async () => {
+		const { t } = await setup();
+		const ids = await t.run(async (ctx) => {
+			const mk = async (osu_id: number, chroma_scale: number, themed: boolean) => {
+				const id = await ctx.db.insert("players", { name: `p${osu_id}`, osu_id, chroma_scale });
+				if (themed)
+					await ctx.db.insert("playerThemes", {
+						player_id: id,
+						theme: "{}",
+						copyable: false,
+						updated_at: 1,
+						updated_by: osu_id
+					});
+				return id;
+			};
+			return [await mk(10, 0.5, true), await mk(11, 1, true), await mk(12, 0.5, false)];
+		});
+		const all = () => Promise.all(ids.map((id) => scale(t, id)));
+
+		const run = (dry: boolean) => t.mutation(internal.migrations.resetThemedIntensity, { dry });
+
+		expect(await run(true)).toEqual({ dry: true, changed: 1 });
+		expect(await all()).toEqual([0.5, 1, 0.5]);
+		expect(await run(false)).toEqual({ dry: false, changed: 1 });
+		expect(await all()).toEqual(["unset", 1, 0.5]);
 	});
 });

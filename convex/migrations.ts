@@ -94,3 +94,22 @@ export const skinSources = internalMutation({
 		return { dry, changed: names.length, names };
 	}
 });
+
+/**
+ * One-off: intensity used to belong to the site look and now also applies on top of a theme, so
+ * players who have a theme go back to the default strength instead of getting a surprise.
+ * `bunx convex run migrations:resetThemedIntensity '{"dry": true}'` counts them first.
+ */
+export const resetThemedIntensity = internalMutation({
+	args: { dry: v.boolean() },
+	handler: async (ctx, { dry }) => {
+		let changed = 0;
+		for (const row of await ctx.db.query("playerThemes").collect()) {
+			const player = await ctx.db.get(row.player_id);
+			if (player?.chroma_scale === undefined || player.chroma_scale === 1) continue;
+			changed += 1;
+			if (!dry) await ctx.db.patch(player._id, { chroma_scale: undefined });
+		}
+		return { dry, changed };
+	}
+});
