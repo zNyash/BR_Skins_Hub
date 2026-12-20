@@ -10,7 +10,7 @@ describe("playerThemeSchema", () => {
 
 	it.each([
 		["l above 100", { l: 101, c: 0.1, h: 0, follow: true }],
-		["c above 0.4", { l: 50, c: 0.5, h: 0, follow: true }],
+		["a negative c", { l: 50, c: -0.1, h: 0, follow: true }],
 		["alpha above 1", { l: 50, c: 0.1, h: 0, alpha: 2, follow: true }],
 		["no follow", { l: 50, c: 0.1, h: 0 }],
 		["a NaN hue", { l: 50, c: 0.1, h: NaN, follow: true }]

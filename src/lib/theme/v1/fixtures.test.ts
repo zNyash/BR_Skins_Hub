@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { declarationsToStyle } from "./emit";
 import { colorDeclarations, parseThemeFile } from "./player-theme";
 
 // The CSS these version 1 themes produce today. Version 2 must upgrade them to the same output.
@@ -12,7 +11,9 @@ describe("version 1 fixtures", () => {
 		const parsed = parseThemeFile(raw);
 		expect(parsed.ok).toBe(true);
 		if (!parsed.ok) return;
-		const css = declarationsToStyle(colorDeclarations(parsed.file.theme)).replaceAll("; ", ";\n");
-		await expect(css + "\n").toMatchFileSnapshot(`../fixtures/${name}.css`);
+		const css = colorDeclarations(parsed.file.theme)
+			.map(([n, v]) => `--${n}: ${v};\n`)
+			.join("");
+		await expect(css).toMatchFileSnapshot(`../fixtures/${name}.css`);
 	});
 });
