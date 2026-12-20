@@ -90,9 +90,13 @@
 
 	// Phones only: the section list in place of a section.
 	let showList = $state(false);
+	// Phones: a section slides in from the right when picked from the list, and the list comes back
+	// from the left on Back, like a native settings app. Not when the window first opens.
+	let nav = $state<"push" | "pop" | null>(null);
 
 	/* eslint-disable svelte/no-navigation-without-resolve */
 	function show(id: SettingsSection) {
+		if (showList) nav = "push";
 		showList = false;
 		if (id === shown) return;
 		replaceState(settingsUrl(currentUrl(), id), { ...page.state, settings: id });
@@ -109,6 +113,7 @@
 		untrack(() => {
 			if (now !== null) {
 				if (last === null) {
+					nav = null;
 					showList = startOnList;
 					startOnList = false;
 				}
@@ -161,7 +166,11 @@
 		}}
 		class={cn(
 			"inset-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:max-w-none",
-			"min-[900px]:inset-auto min-[900px]:top-1/2 min-[900px]:left-1/2 min-[900px]:grid min-[900px]:h-[min(700px,92vh)] min-[900px]:w-[min(1040px,94vw)] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2 min-[900px]:grid-cols-[232px_1fr] min-[900px]:rounded-xl min-[900px]:shadow-float"
+			"min-[900px]:inset-auto min-[900px]:top-1/2 min-[900px]:left-1/2 min-[900px]:grid min-[900px]:h-[min(700px,92vh)] min-[900px]:w-[min(1040px,94vw)] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2 min-[900px]:grid-cols-[232px_1fr] min-[900px]:rounded-xl min-[900px]:shadow-float",
+			// A big window needs longer than the dialog's 100ms to read as opening; it leaves a bit
+			// faster than it came. Phones: a full screen rises a little instead of scaling.
+			"duration-slow data-closed:duration-base",
+			"max-[899px]:ease-(--ease-drawer) max-[899px]:data-open:zoom-in-100 max-[899px]:data-open:slide-in-from-bottom-6 max-[899px]:data-closed:zoom-out-100 max-[899px]:data-closed:slide-out-to-bottom-6"
 		)}
 	>
 		<Dialog.Title class="sr-only">{t("profile.settings.title")}</Dialog.Title>
@@ -198,7 +207,12 @@
 
 		<!-- Phones: the section list, a full screen of its own. -->
 		{#if showList}
-			<div class="flex min-h-0 flex-1 flex-col min-[900px]:hidden">
+			<div
+				class={cn(
+					"flex min-h-0 flex-1 flex-col min-[900px]:hidden",
+					nav === "pop" && "animate-in duration-slow ease-(--ease-drawer) slide-in-from-left-[30%]"
+				)}
+			>
 				<div class="flex items-center gap-2 p-4 shadow-[0_1px_0_0_var(--layer-2)]">
 					<span class="size-11 shrink-0" aria-hidden="true"></span>
 					<span class="flex-1 text-center text-card-title" aria-hidden="true">
@@ -252,7 +266,10 @@
 		<div
 			class={cn(
 				"relative min-h-0 min-w-0 flex-1 flex-col",
-				showList ? "hidden min-[900px]:flex" : "flex"
+				showList ? "hidden min-[900px]:flex" : "flex",
+				// Starts each time the column goes from hidden to shown, so every pick from the list.
+				nav === "push" &&
+					"max-[899px]:animate-in max-[899px]:duration-slow max-[899px]:ease-(--ease-drawer) max-[899px]:slide-in-from-right"
 			)}
 		>
 			<!-- Phones: the top bar, back to the list. -->
@@ -262,7 +279,10 @@
 					size="icon"
 					class="size-11"
 					aria-label={t("profile.settings.back")}
-					onclick={() => (showList = true)}
+					onclick={() => {
+						nav = "pop";
+						showList = true;
+					}}
 				>
 					<Icon name="chevron-left" class="size-5" />
 				</Button>
