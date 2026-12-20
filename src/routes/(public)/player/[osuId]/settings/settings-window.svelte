@@ -69,9 +69,14 @@
 	});
 
 	const section = $derived(openSection(page.state, currentUrl()));
+	// The section open before the last change, so Back with pending changes can bring it back.
+	let last = $state<SettingsSection | null>(null);
+	// Back with pending changes turns `section` null until the effect below pushes it back; the
+	// window keeps showing the last one meanwhile, so it never starts closing (or loses the shake).
+	const shown = $derived(section ?? (guard.dirty || guard.saving ? last : null));
 	// Hidden, not unmounted, while the theme sheet is open, so the pending changes wait for it.
-	const open = $derived(section !== null && !themeEditor.open);
-	const current = $derived(SECTIONS.find((s) => s.id === section));
+	const open = $derived(shown !== null && !themeEditor.open);
+	const current = $derived(SECTIONS.find((s) => s.id === shown));
 
 	// Phones only: the section list in place of a section.
 	let showList = $state(false);
@@ -79,7 +84,7 @@
 	/* eslint-disable svelte/no-navigation-without-resolve */
 	function show(id: SettingsSection) {
 		showList = false;
-		if (id === section) return;
+		if (id === shown) return;
 		replaceState(settingsUrl(currentUrl(), id), { ...page.state, settings: id });
 	}
 
@@ -88,9 +93,6 @@
 		if (page.state.settingsOpened) history.back();
 		else replaceState(settingsUrl(currentUrl(), null), { settings: null });
 	}
-
-	// The section open before the last change, so Back with pending changes can bring it back.
-	let last: SettingsSection | null = null;
 
 	$effect(() => {
 		const now = section;
@@ -211,6 +213,10 @@
 							</div>
 						</div>
 					{/each}
+					{#if guard.dirty}
+						<!-- Room for the save bar, so it never covers the last section. -->
+						<div class="h-24 shrink-0" aria-hidden="true"></div>
+					{/if}
 				</nav>
 			</div>
 		{/if}
@@ -259,16 +265,20 @@
 						<span class="sr-only">{t("profile.settings.close")}</span>
 					</button>
 				</div>
-				{#if section}
-					{@render children?.({ section, player, onEditTheme })}
+				{#if shown}
+					{@render children?.({ section: shown, player, onEditTheme })}
 				{/if}
-				<!-- Inside the scroll so its spacer adds room at the end; placed against the section,
-				     so it floats over the content without scrolling. -->
-				<UnsavedBar
-					reserve
-					class="absolute max-[899px]:bottom-[calc(1rem+env(safe-area-inset-bottom))]"
-				/>
+				<!-- Wide screens: inside the scroll so its spacer adds room at the end; placed against
+				     the section column, so it floats over the content without scrolling. On phones
+				     only the spacer shows here. -->
+				<UnsavedBar reserve class="absolute max-[899px]:hidden" />
 			</div>
 		</div>
+
+		<!-- Phones: one bar for both screens, at the bottom above the safe area, so the list can
+		     still save and a blocked close shakes a bar you can see. -->
+		<UnsavedBar
+			class="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] min-[900px]:hidden"
+		/>
 	</Dialog.Content>
 </Dialog.Root>
