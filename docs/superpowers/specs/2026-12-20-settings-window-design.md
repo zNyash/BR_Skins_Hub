@@ -102,6 +102,26 @@ more draggable in Edit mode is a later change.
 Search at the top of the sidebar, as in the references, isn't needed with four sections. Leave it
 out; the sidebar has room for it later.
 
+## Visual design
+
+Picked from the mockups ([Settings Window Mockups](https://claude.ai/artifact/6S1FVcwkKHETNSz75D7y24),
+layout A, "Discord"):
+
+- A large window, about 1040 × 700 px, capped to the viewport, on the overlay.
+- Sidebar on the left, about 232 px, with small uppercase group headings (Your page, Appearance)
+  and icon + label items; the current one sits a layer up.
+- The content shows the section title, then groups: a small uppercase group title with an optional
+  one-line description, and below it one block of rows, a layer up from the window, with thin
+  dividers between rows. Each row has a label and an optional description on the left and the
+  control on the right.
+- A round close button with "ESC" under it, top right of the content.
+- The save bar floats over the bottom of the content, a layer above it, and slides up when
+  something changes.
+- Visibility's group is the danger group: its title in the error color, Delete as an outlined
+  error button.
+- The flat, borderless rows of layout C were rejected: without the blocks, groups and rows read as
+  one list and the hierarchy is lost.
+
 ## Behaviour
 
 ### Opening and closing
