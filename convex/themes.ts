@@ -41,10 +41,21 @@ async function saveTheme(
 	ctx: MutationCtx,
 	playerId: Id<"players">,
 	by: number,
-	{ theme, hue, copyable }: { theme: string; hue: number | null; copyable: boolean }
+	{
+		theme,
+		hue,
+		copyable,
+		chroma_scale
+	}: { theme: string; hue: number | null; copyable: boolean; chroma_scale?: number }
 ) {
+	if (chroma_scale !== undefined && !(chroma_scale >= 0 && chroma_scale <= 2))
+		fail(400, "errors.field.between", { min: 0, max: 2 });
 	await putTheme(ctx, playerId, { theme, copyable, updated_by: by });
-	await ctx.db.patch(playerId, { hue: hue ?? undefined });
+	// A save without an intensity leaves it as it was.
+	await ctx.db.patch(playerId, {
+		hue: hue ?? undefined,
+		...(chroma_scale !== undefined && { chroma_scale })
+	});
 }
 
 /** A deleted player is gone for staff edits too. */
@@ -57,7 +68,8 @@ export const saveOwn = serverMutation({
 		actor_osu_id: v.number(),
 		theme: v.string(),
 		hue: v.union(v.number(), v.null()),
-		copyable: v.boolean()
+		copyable: v.boolean(),
+		chroma_scale: v.optional(v.number())
 	},
 	handler: async (ctx, { actor_osu_id, ...theme }) => {
 		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.player.no_own_page");
@@ -73,7 +85,7 @@ export const removeOwn = serverMutation({
 	}
 });
 
-/** A snapshot of another player's theme and hue; later changes to the source don't follow. */
+/** A snapshot of another player's theme, hue and intensity; later changes to the source don't follow. */
 export const copy = serverMutation({
 	args: { actor_osu_id: v.number(), from_osu_id: v.number() },
 	handler: async (ctx, { actor_osu_id, from_osu_id }) => {
@@ -90,7 +102,7 @@ export const copy = serverMutation({
 			copied_from: source._id,
 			updated_by: actor_osu_id
 		});
-		await ctx.db.patch(player._id, { hue: source.hue });
+		await ctx.db.patch(player._id, { hue: source.hue, chroma_scale: source.chroma_scale });
 	}
 });
 

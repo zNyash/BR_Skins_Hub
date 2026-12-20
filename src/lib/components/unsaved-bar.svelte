@@ -5,7 +5,25 @@
 	import { Progress } from "@brskins/ui/primitives/progress";
 	import { cn } from "@brskins/ui/utils";
 	import { untrack } from "svelte";
+	import { expoOut } from "svelte/easing";
+	import { prefersReducedMotion } from "svelte/motion";
 	import { useGuard } from "$lib/unsaved/context.svelte";
+
+	// Rises from below its bottom gap (bottom-6) and leaves the same way, like a toast: in 300ms, out
+	// a little faster, on the site curve (expoOut is cubic-bezier(0.16, 1, 0.3, 1)). `transform`
+	// stays free for this: the centering uses Tailwind's separate `translate` property. Reduced
+	// motion: a fade only.
+	function rise(_node: HTMLElement, { duration }: { duration: number }) {
+		const reduce = prefersReducedMotion.current;
+		return {
+			duration,
+			easing: expoOut,
+			css: (t: number, u: number) =>
+				reduce
+					? `opacity: ${t}`
+					: `opacity: ${t}; transform: translateY(calc(${u} * (100% + 1.5rem)))`
+		};
+	}
 
 	// The caller places it: `absolute` inside the dashboard's pane, `fixed` on a page. `reserve`
 	// adds room at the end of the page while it shows, so it never covers the last thing on it.
@@ -50,9 +68,11 @@
 		bind:this={bar}
 		role="status"
 		class={cn(
-			"bottom-6 left-1/2 z-40 flex w-[min(640px,calc(100%-48px))] -translate-x-1/2 animate-in items-center gap-3 rounded-lg bg-layer-2 p-3 shadow-float slide-in-from-bottom-4",
+			"bottom-6 left-1/2 z-40 flex w-[min(640px,calc(100%-48px))] -translate-x-1/2 items-center gap-3 rounded-lg bg-layer-2 p-3 shadow-float",
 			className
 		)}
+		in:rise={{ duration: 300 }}
+		out:rise={{ duration: 200 }}
 		class:ring-2={unsaved.shaking}
 		class:ring-error={unsaved.shaking}
 	>

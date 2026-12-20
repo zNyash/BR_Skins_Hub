@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { expoOut } from "svelte/easing";
+	import { prefersReducedMotion } from "svelte/motion";
 	import { MediaQuery } from "svelte/reactivity";
+	import { fly } from "svelte/transition";
 	import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
 	import { t } from "$lib/i18n/t.svelte";
 	import { lookPreview } from "$lib/look-preview.svelte";
@@ -15,8 +18,9 @@
 	// The page behind is the preview. The editor owns lookPreview while it's open.
 	$effect(() => {
 		const draft = themeEditor.draft;
+		const chroma = themeEditor.chroma;
 		if (!themeEditor.open || !draft) return;
-		lookPreview.value = { hue: draft.hue, chroma: 1, theme: $state.snapshot(draft.theme) };
+		lookPreview.value = { hue: draft.hue, chroma, theme: $state.snapshot(draft.theme) };
 	});
 
 	// Wide screens make room for the panel, so nothing on the page sits under it (the public
@@ -120,6 +124,20 @@
 		dragY = null;
 	}
 
+	// The editor slides in from its edge and leaves the same way, so the hand-off from the settings
+	// window reads as one move. The site's speed tokens (200ms in, 150ms out) and curve (expoOut is
+	// cubic-bezier(0.16, 1, 0.3, 1)). Reduced motion: a fade, no slide. `global`, because the
+	// outer `{#if}` is what opens and closes it.
+	const edge = (axis: "x" | "y", duration: number) => {
+		const reduce = prefersReducedMotion.current;
+		return {
+			[axis]: reduce ? 0 : "100%",
+			opacity: reduce ? 0 : 1,
+			duration,
+			easing: expoOut
+		};
+	};
+
 	const drawerTransform = $derived(
 		dragY !== null
 			? `translateY(${dragY}px)`
@@ -135,6 +153,8 @@
 			aria-label={t("profile.theme_editor.title")}
 			class="fixed top-0 right-0 bottom-0 z-40 flex flex-col border-l border-layer-2 bg-layer-1 shadow-float"
 			style:width="{PANEL_WIDTH}px"
+			in:fly|global={edge("x", 200)}
+			out:fly|global={edge("x", 150)}
 		>
 			<ThemeEditor />
 		</aside>
@@ -149,6 +169,8 @@
 					"transition-transform duration-slow ease-(--ease-drawer) motion-reduce:transition-none"
 			)}
 			style:transform={drawerTransform}
+			in:fly|global={edge("y", 200)}
+			out:fly|global={edge("y", 150)}
 		>
 			<button
 				type="button"

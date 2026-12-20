@@ -20,7 +20,7 @@ export function profileMenuItems(user: AuthUser): MenuItem[] {
 			{ id: "page", href: page, label: "public.user.skin_page", icon: "user-round" },
 			{
 				id: "settings",
-				href: `${page}?tab=settings`,
+				href: `${page}?settings=links`,
 				label: "public.user.settings",
 				icon: "settings"
 			}

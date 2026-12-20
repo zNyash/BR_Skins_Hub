@@ -14,6 +14,11 @@ declare global {
 			card?: string | null;
 			/** The roadmap drawer was opened from the board, so Back closes it. */
 			cardOpened?: boolean;
+			/** The settings window's open section (null: closed), set by shallow routing. */
+			settings?:
+				import("./routes/(public)/player/[osuId]/settings/settings-url").SettingsSection | null;
+			/** The settings window was opened from the page, so Back closes it. */
+			settingsOpened?: boolean;
 		}
 		interface PageData {
 			user: import("$lib/types").AuthUser | null;

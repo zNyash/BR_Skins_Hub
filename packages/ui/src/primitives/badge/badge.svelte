@@ -3,7 +3,7 @@
 	import { tv } from "@brskins/ui/utils";
 
 	export const badgeVariants = tv({
-		base: "h-6 gap-1 rounded-full px-2 text-xs font-semibold transition-colors duration-fast has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-accent-color [&>svg]:pointer-events-none",
+		base: "h-6 gap-1 rounded-full px-2 text-xs font-semibold transition-colors duration-fast has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 [&>svg]:size-3! group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent-color [&>svg]:pointer-events-none",
 		variants: {
 			variant: {
 				accent: "bg-accent-color text-on-accent",

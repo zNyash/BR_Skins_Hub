@@ -22,7 +22,7 @@
 		data-slot="accordion-trigger"
 		bind:ref
 		class={cn(
-			"group/accordion-trigger flex flex-1 items-center gap-2 rounded-md text-left text-body outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color disabled:pointer-events-none disabled:opacity-50",
+			"group/accordion-trigger flex flex-1 items-center gap-2 rounded-md text-left text-body outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color focus-visible:outline-solid disabled:pointer-events-none disabled:opacity-50",
 			className
 		)}
 		{...restProps}

@@ -18,7 +18,7 @@
 	import ProfileSidebar from "./components/profile-sidebar.svelte";
 	import HiddenBanner from "./components/hidden-banner.svelte";
 	import ProfileTabs from "./components/profile-tabs.svelte";
-	import { goto, invalidate, invalidateAll } from "$app/navigation";
+	import { afterNavigate, goto, invalidate, invalidateAll, replaceState } from "$app/navigation";
 	import { toast } from "svelte-sonner";
 	import { request } from "$lib/api";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
@@ -28,6 +28,9 @@
 	import { rememberEditMode } from "./edit-mode";
 	import ThemeEditorShell from "./components/theme-editor-shell.svelte";
 	import { openThemeEditor, themeEditor } from "./theme-editor.svelte";
+	import SettingsWindow from "./settings/settings-window.svelte";
+	import { legacySettingsRedirect, openSection } from "./settings/settings-url";
+	import { cn } from "@brskins/ui/utils";
 
 	let { data } = $props();
 
@@ -112,7 +115,23 @@
 	const views = $derived(viewsLabel(player.views, t));
 	const showCover = $derived(Boolean(player.cover_url) && player.cover_url !== failedCover);
 
-	function editTheme() {
+	// The old Settings tab's address (?tab=settings) opens the window instead, on a first load or a
+	// link followed from another page. The router is only ready a tick after the first navigation
+	// finishes, so the change waits for it.
+	afterNavigate(() => {
+		if (!isOwner) return;
+		const next = legacySettingsRedirect(page.url);
+		// Only this page's query string changes; there's no route to resolve().
+		// eslint-disable-next-line svelte/no-navigation-without-resolve
+		if (next) setTimeout(() => replaceState(next, { settings: "links" }));
+	});
+
+	// The window has its own save bar; the page's would show dimmed under it.
+	const settingsShown = $derived(
+		isOwner && !themeEditor.open && openSection(page.state, page.url) !== null
+	);
+
+	function editTheme({ fresh = false }: { fresh?: boolean } = {}) {
 		// Already open (e.g. shrunk to the pill): bring it back without dropping the draft.
 		if (themeEditor.open) {
 			themeEditor.minimized = false;
@@ -121,7 +140,8 @@
 		const look = data.page_look;
 		openThemeEditor(
 			{ player_id: player._id, osu_id: player.osu_id, hue: look.hue, staff: !isOwner },
-			look.theme ? { theme: look.theme, hue: look.hue } : null
+			!fresh && look.theme ? { theme: look.theme, hue: look.hue } : null,
+			look.chroma
 		);
 	}
 
@@ -267,7 +287,6 @@
 			{canEdit}
 			siteSkins={data.site_skins}
 			requests={data.requests}
-			onEditTheme={editTheme}
 			bind:editing
 		/>
 	</div>
@@ -284,5 +303,8 @@
 		</p>
 	{/if}
 </main>
-<UnsavedBar class="fixed" reserve />
+<UnsavedBar class={cn("fixed", settingsShown && "hidden")} reserve />
+{#if isOwner}
+	<SettingsWindow {player} onEditTheme={editTheme} />
+{/if}
 <ThemeEditorShell />

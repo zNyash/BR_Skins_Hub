@@ -1,0 +1,333 @@
+<script lang="ts" module>
+	import { pushState } from "$app/navigation";
+	import { currentUrl } from "$lib/page-url.svelte";
+	import { themeEditor } from "../theme-editor.svelte";
+	import { SETTINGS_GROUPS, settingsUrl, type SettingsSection } from "./settings-url";
+
+	const LAST_SECTION_KEY = "brskins:settings-section";
+	const SECTIONS = SETTINGS_GROUPS.flatMap((g) => g.sections);
+
+	// Phones open on the section list when the window comes from the Settings button; a link with
+	// ?settings= (or coming back to it) shows that section.
+	let startOnList = false;
+
+	function lastSection(): SettingsSection {
+		try {
+			const saved = localStorage.getItem(LAST_SECTION_KEY);
+			return SECTIONS.find((s) => s.id === saved)?.id ?? SECTIONS[0].id;
+		} catch {
+			return SECTIONS[0].id;
+		}
+	}
+
+	// Only this page's query string changes; there's no route to resolve().
+	/* eslint-disable svelte/no-navigation-without-resolve */
+
+	/**
+	 * The Settings button: opens the window on the last section used in this browser. While the
+	 * theme sheet is open the window waits under it, so the button brings the sheet back instead.
+	 */
+	export function openSettings() {
+		if (themeEditor.open) {
+			themeEditor.minimized = false;
+			return;
+		}
+		const section = lastSection();
+		startOnList = true;
+		pushState(settingsUrl(currentUrl(), section), { settings: section, settingsOpened: true });
+	}
+	/* eslint-enable svelte/no-navigation-without-resolve */
+</script>
+
+<script lang="ts">
+	import { untrack } from "svelte";
+	import { invalidateAll, replaceState } from "$app/navigation";
+	import { page } from "$app/state";
+	import { t } from "$lib/i18n/t.svelte";
+	import type { PlayerWithSkins } from "$lib/types";
+	import UnsavedBar from "$comp/unsaved-bar.svelte";
+	import { provideGuard } from "$lib/unsaved/context.svelte";
+	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import { cn } from "@brskins/ui/utils";
+	import AppearanceSection from "./appearance-section.svelte";
+	import { createSettingsDrafts } from "./drafts.svelte";
+	import LinksSection from "./links-section.svelte";
+	import OthersSection from "./others-section.svelte";
+	import { openSection } from "./settings-url";
+	import VisibilitySection from "./visibility-section.svelte";
+
+	let {
+		player,
+		onEditTheme
+	}: {
+		player: PlayerWithSkins;
+		/** "Build a theme" / "Edit full theme". `fresh`: the sheet starts on the site default. */
+		onEditTheme: (opts: { fresh: boolean }) => void;
+	} = $props();
+
+	const guard = provideGuard({
+		tabSwitchKeepsDrafts: true,
+		reload: () => invalidateAll(),
+		savedMessage: t("profile.settings.saved"),
+		failedMessage: t("profile.save_failed")
+	});
+
+	// Made here, not in the sections: the content unmounts while the theme sheet is open, and the
+	// pending changes wait for it.
+	const drafts = createSettingsDrafts(() => player, guard);
+
+	const section = $derived(openSection(page.state, currentUrl()));
+	// The section open before the last change, so Back with pending changes can bring it back.
+	let last = $state<SettingsSection | null>(null);
+	// Back with pending changes turns `section` null until the effect below pushes it back; the
+	// window keeps showing the last one meanwhile, so it never starts closing (or loses the shake).
+	const shown = $derived(section ?? (guard.dirty || guard.saving ? last : null));
+	// Hidden, not unmounted, while the theme sheet is open, so the pending changes wait for it.
+	const open = $derived(shown !== null && !themeEditor.open);
+	const current = $derived(SECTIONS.find((s) => s.id === shown));
+
+	// Phones only: the section list in place of a section.
+	let showList = $state(false);
+	// Phones: a section slides in from the right when picked from the list, and the list comes back
+	// from the left on Back, like a native settings app. Not when the window first opens.
+	let nav = $state<"push" | "pop" | null>(null);
+
+	/* eslint-disable svelte/no-navigation-without-resolve */
+	function show(id: SettingsSection) {
+		if (showList) nav = "push";
+		showList = false;
+		if (id === shown) return;
+		replaceState(settingsUrl(currentUrl(), id), { ...page.state, settings: id });
+	}
+
+	function close() {
+		if (!guard.allow()) return;
+		if (page.state.settingsOpened) history.back();
+		else replaceState(settingsUrl(currentUrl(), null), { settings: null });
+	}
+
+	$effect(() => {
+		const now = section;
+		untrack(() => {
+			if (now !== null) {
+				if (last === null) {
+					nav = null;
+					showList = startOnList;
+					startOnList = false;
+				}
+				last = now;
+				try {
+					localStorage.setItem(LAST_SECTION_KEY, now);
+				} catch {
+					// Private mode or blocked storage: the window opens on Links next time.
+				}
+				return;
+			}
+			// Back (or the phone's back gesture) is a shallow popstate, which never reaches
+			// beforeNavigate, so the guard can't cancel it. Undo it instead: the same section comes
+			// back and the bar shakes.
+			if (last !== null && (guard.dirty || guard.saving) && !themeEditor.open) {
+				pushState(settingsUrl(currentUrl(), last), { settings: last, settingsOpened: true });
+				guard.shake();
+				return;
+			}
+			last = null;
+		});
+	});
+
+	// Back while the theme sheet is open closes the window under it, and the pending changes have
+	// nowhere to show. When the sheet closes (Save or Cancel), the window comes back on Appearance.
+	let sheetWasOpen = false;
+	$effect(() => {
+		const sheetOpen = themeEditor.open;
+		untrack(() => {
+			const closed = sheetWasOpen && !sheetOpen;
+			sheetWasOpen = sheetOpen;
+			if (closed && section === null && (guard.dirty || guard.saving)) {
+				pushState(settingsUrl(currentUrl(), "appearance"), {
+					settings: "appearance",
+					settingsOpened: true
+				});
+			}
+		});
+	});
+	/* eslint-enable svelte/no-navigation-without-resolve */
+</script>
+
+<Dialog.Root {open}>
+	<Dialog.Content
+		showCloseButton={false}
+		interactOutsideBehavior="ignore"
+		onEscapeKeydown={(e) => {
+			e.preventDefault();
+			close();
+		}}
+		class={cn(
+			"inset-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:max-w-none",
+			"min-[900px]:inset-auto min-[900px]:top-1/2 min-[900px]:left-1/2 min-[900px]:grid min-[900px]:h-[min(700px,92vh)] min-[900px]:w-[min(1040px,94vw)] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2 min-[900px]:grid-cols-[232px_1fr] min-[900px]:rounded-xl min-[900px]:shadow-float",
+			// A big window needs longer than the dialog's 100ms to read as opening; it leaves a bit
+			// faster than it came. Phones: a full screen rises a little instead of scaling.
+			"duration-slow data-closed:duration-base",
+			"max-[899px]:ease-(--ease-drawer) max-[899px]:data-open:zoom-in-100 max-[899px]:data-open:slide-in-from-bottom-6 max-[899px]:data-closed:zoom-out-100 max-[899px]:data-closed:slide-out-to-bottom-6"
+		)}
+	>
+		<Dialog.Title class="sr-only">{t("profile.settings.title")}</Dialog.Title>
+
+		<!-- Wide screens: the sidebar. -->
+		<nav
+			aria-label={t("profile.settings.title")}
+			class="hidden min-h-0 flex-col gap-1 overflow-y-auto p-4 shadow-[inset_-1px_0_0_0_var(--layer-2)] min-[900px]:flex"
+		>
+			{#each SETTINGS_GROUPS as group (group.label)}
+				<h2
+					class="px-2 pt-3 pb-1 text-caption font-semibold tracking-wide text-text-muted uppercase first:pt-1"
+				>
+					{t(group.label)}
+				</h2>
+				{#each group.sections as item (item.id)}
+					<button
+						type="button"
+						aria-current={item.id === section ? "page" : undefined}
+						class={cn(
+							"flex h-8 items-center gap-2 rounded-md px-2 text-left text-body-strong transition-colors duration-fast",
+							item.id === section
+								? "bg-layer-3 text-text"
+								: "text-text-muted hover:bg-layer-2 hover:text-text"
+						)}
+						onclick={() => show(item.id)}
+					>
+						<Icon name={item.icon} class="size-4 shrink-0" />
+						<span class="truncate">{t(item.label)}</span>
+					</button>
+				{/each}
+			{/each}
+		</nav>
+
+		<!-- Phones: the section list, a full screen of its own. -->
+		{#if showList}
+			<div
+				class={cn(
+					"flex min-h-0 flex-1 flex-col min-[900px]:hidden",
+					nav === "pop" && "animate-in duration-slow ease-(--ease-drawer) slide-in-from-left-[30%]"
+				)}
+			>
+				<div class="flex items-center gap-2 p-4 shadow-[0_1px_0_0_var(--layer-2)]">
+					<span class="size-11 shrink-0" aria-hidden="true"></span>
+					<span class="flex-1 text-center text-card-title" aria-hidden="true">
+						{t("profile.settings.title")}
+					</span>
+					<Button
+						variant="ghost"
+						size="icon"
+						class="size-11"
+						aria-label={t("profile.settings.close")}
+						onclick={close}
+					>
+						<Icon name="x" class="size-5" />
+					</Button>
+				</div>
+				<nav
+					aria-label={t("profile.settings.title")}
+					class="flex flex-1 flex-col gap-6 overflow-y-auto p-4"
+				>
+					{#each SETTINGS_GROUPS as group (group.label)}
+						<div class="flex flex-col gap-2">
+							<h2 class="px-1 text-caption font-semibold tracking-wide text-text-muted uppercase">
+								{t(group.label)}
+							</h2>
+							<div
+								class="flex flex-col overflow-hidden rounded-lg bg-layer-2 [&>*+*]:shadow-[0_-1px_0_0_var(--layer-3)]"
+							>
+								{#each group.sections as item (item.id)}
+									<button
+										type="button"
+										class="flex min-h-12 items-center gap-2 p-3 text-left text-body-strong transition-colors duration-fast hover:bg-layer-3"
+										onclick={() => show(item.id)}
+									>
+										<Icon name={item.icon} class="size-4 shrink-0 text-text-muted" />
+										<span class="flex-1 truncate">{t(item.label)}</span>
+										<Icon name="chevron-right" class="size-4 shrink-0 text-text-muted" />
+									</button>
+								{/each}
+							</div>
+						</div>
+					{/each}
+					{#if guard.dirty}
+						<!-- Room for the save bar, so it never covers the last section. -->
+						<div class="h-24 shrink-0" aria-hidden="true"></div>
+					{/if}
+				</nav>
+			</div>
+		{/if}
+
+		<!-- The open section. -->
+		<div
+			class={cn(
+				"relative min-h-0 min-w-0 flex-1 flex-col",
+				showList ? "hidden min-[900px]:flex" : "flex",
+				// Starts each time the column goes from hidden to shown, so every pick from the list.
+				nav === "push" &&
+					"max-[899px]:animate-in max-[899px]:duration-slow max-[899px]:ease-(--ease-drawer) max-[899px]:slide-in-from-right"
+			)}
+		>
+			<!-- Phones: the top bar, back to the list. -->
+			<div class="flex items-center gap-2 p-4 shadow-[0_1px_0_0_var(--layer-2)] min-[900px]:hidden">
+				<Button
+					variant="ghost"
+					size="icon"
+					class="size-11"
+					aria-label={t("profile.settings.back")}
+					onclick={() => {
+						nav = "pop";
+						showList = true;
+					}}
+				>
+					<Icon name="chevron-left" class="size-5" />
+				</Button>
+				<span class="flex-1 text-center text-card-title" aria-hidden="true">
+					{current && t(current.label)}
+				</span>
+				<span class="size-11 shrink-0" aria-hidden="true"></span>
+			</div>
+
+			<!-- Wide screens: outside the scroll, so it stays in the corner. It fits in the section's
+			     40px padding, so it never sits over the content. -->
+			<Button
+				variant="ghost"
+				size="icon"
+				class="absolute top-2 right-2 z-10 hidden text-text-muted hover:text-text min-[900px]:inline-flex min-[900px]:size-8"
+				aria-label={t("profile.settings.close")}
+				onclick={close}
+			>
+				<Icon name="x" class="size-4" />
+			</Button>
+
+			<div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 min-[900px]:p-10">
+				<h2 class="text-section-title max-[899px]:sr-only">
+					{current && t(current.label)}
+				</h2>
+				{#if shown === "links"}
+					<LinksSection links={drafts.links} />
+				{:else if shown === "visibility"}
+					<VisibilitySection {player} />
+				{:else if shown === "appearance"}
+					<AppearanceSection appearance={drafts.appearance} {onEditTheme} />
+				{:else if shown === "others"}
+					<OthersSection prefs={drafts.prefs} />
+				{/if}
+				<!-- Wide screens: inside the scroll so its spacer adds room at the end; placed against
+				     the section column, so it floats over the content without scrolling. On phones
+				     only the spacer shows here. -->
+				<UnsavedBar reserve class="absolute max-[899px]:hidden" />
+			</div>
+		</div>
+
+		<!-- Phones: one bar for both screens, at the bottom above the safe area, so the list can
+		     still save and a blocked close shakes a bar you can see. -->
+		<UnsavedBar
+			class="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] min-[900px]:hidden"
+		/>
+	</Dialog.Content>
+</Dialog.Root>

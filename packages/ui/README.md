@@ -7,7 +7,7 @@ BR Skins Hub's UI library: a Bun workspace package, consumed as source (no build
 | Import                          | What                                                                                                                      | Lives in                 |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | `@brskins/ui/primitives/<name>` | shadcn-svelte primitives (button, dialog, select…)                                                                        | `src/primitives/<name>/` |
-| `@brskins/ui/<name>`            | Generic components built on the primitives (card, popover, icon, confirm-dialog, sortable…)                               | `src/components/<name>/` |
+| `@brskins/ui/<name>`            | Generic components built on the primitives (card, popover, icon, confirm-dialog, settings, sortable…)                     | `src/components/<name>/` |
 | `@brskins/ui/theme.css`         | Design tokens (`--hue`, layers, accent, radii, type scale, motion) and shared utilities                                   | `src/theme.css`          |
 | (imported by `theme.css`)       | Generated palette, alias, radius and motion variables; paste the output of `/dashboard/theme` over it, don't edit by hand | `src/tokens.css`         |
 | `@brskins/ui/utils`             | `cn`, `tv`, `WithElementRef` and friends                                                                                  | `src/lib/utils.ts`       |
@@ -31,6 +31,10 @@ From this folder: `bunx shadcn-svelte@latest add <name>`. `components.json` and 
 Make `src/components/<name>/` with `<name>.svelte`, an `index.ts` (`export { default as <Name> } from "./<name>.svelte";`) and its tests. Import primitives through `@brskins/ui/primitives/...` and sibling components through `../<name>`. Never import from the app (`$lib`, `$comp`, `$app`, `$convex`).
 
 The contract, checked by `src/components/contract.svelte.test.ts`: a component with a single root element accepts `class` (merged with `cn`), forwards other props to the root, and exposes it as a bindable `ref`.
+
+## Settings groups and rows
+
+`@brskins/ui/settings` has `SettingsGroup` and `SettingsRow`, the blocks of a settings page. A group is a small uppercase title (`danger` turns it the error color) with an optional description, then one `bg-layer-2` block of rows split by a one-pixel `layer-3` line. A row has its label and optional description on the left and its control (`children`) on the right, and wraps under 900 px. Give the row the control's `id` to make the label its `<label for>`; the description is then `<id>-description`, for the control's `aria-describedby`.
 
 ## Sortable lists
 

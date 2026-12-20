@@ -48,6 +48,43 @@ beforeEach(() => {
 	openTab.mockImplementation(fakeOpenTab);
 });
 
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+
+function pointer(type: string, target: EventTarget, x: number, y: number) {
+	target.dispatchEvent(
+		new PointerEvent(type, {
+			bubbles: true,
+			cancelable: true,
+			clientX: x,
+			clientY: y,
+			button: 0,
+			pointerId: 1,
+			pointerType: "mouse",
+			isPrimary: true
+		})
+	);
+}
+
+/** Drags the first tab past the last one through the sortable, like a mouse would. */
+async function dragFirstTabToEnd() {
+	const items = [...document.querySelectorAll<HTMLElement>("[data-sortable-item]")];
+	const from = items[0].getBoundingClientRect();
+	const to = items[items.length - 1].getBoundingClientRect();
+	const fx = from.left + from.width / 2;
+	const fy = from.top + from.height / 2;
+	const tx = to.right - 2;
+	const ty = to.top + to.height / 2;
+	pointer("pointerdown", items[0].querySelector("[data-sortable-handle]")!, fx, fy);
+	for (let i = 1; i <= 6; i++) {
+		pointer("pointermove", window, fx + ((tx - fx) * i) / 6, fy + ((ty - fy) * i) / 6);
+		await frame();
+	}
+	await wait(100);
+	pointer("pointerup", window, tx, ty);
+	await wait(300);
+}
+
 describe("ProfileTabs", () => {
 	it("stays on the current tab when the navigation is cancelled", async () => {
 		navigation.cancelled = true; // e.g. "Keep editing" on the unsaved-changes prompt
@@ -68,10 +105,10 @@ describe("ProfileTabs", () => {
 
 		const toggle = page.getByRole("button", { name: "Edit" });
 		await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
-		// Off: no empty tabs to fill in, no dragging, but Settings stays.
+		// Off: no empty tabs to fill in, no dragging, but the Settings button stays.
 		await expect.element(page.getByRole("tab", { name: "About" })).not.toBeInTheDocument();
 		await expect.element(page.getByRole("tab", { name: "Setup" })).not.toBeInTheDocument();
-		await expect.element(page.getByRole("tab", { name: "Settings" })).toBeVisible();
+		await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
 		for (const tab of page.getByRole("tab").elements()) {
 			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
 		}
@@ -96,10 +133,10 @@ describe("ProfileTabs", () => {
 	});
 
 	it("keeps a moved tab through a reload of the player", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
 		const view = show({ player, isOwner: true, canEdit: true, editing: true });
 
-		await page.getByRole("button", { name: "Move About down" }).click();
+		await dragFirstTabToEnd();
+		expect(guard.dirty).toBe(true);
 		await view.rerender({ player: { ...player, tab_order: [...(player.tab_order ?? [])] } });
 		expect(guard.dirty).toBe(true);
 		guard.reset();
@@ -107,10 +144,10 @@ describe("ProfileTabs", () => {
 	});
 
 	it("a moved tab doesn't follow the owner to another player's page", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
 		const view = show({ player, isOwner: true, canEdit: true, editing: true });
 
-		await page.getByRole("button", { name: "Move About down" }).click();
+		await dragFirstTabToEnd();
+		expect(guard.dirty).toBe(true);
 		await view.rerender({
 			player: { ...player, _id: "p2" } as unknown as PlayerWithSkins,
 			isOwner: false,
@@ -119,40 +156,12 @@ describe("ProfileTabs", () => {
 		expect(guard.dirty).toBe(false);
 	});
 
-	it("a player with no saved color can pick red", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
-		show({ player, isOwner: true, canEdit: true, editing: true });
-
-		await page.getByRole("radio", { name: "Hue 0", exact: true }).click();
-		expect(guard.dirty).toBe(true);
-		guard.reset();
-	});
-
-	it("names the intensity slider", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
-		show({ player, isOwner: true, canEdit: true, editing: true });
-
-		await expect.element(page.getByRole("slider", { name: "Intensity" })).toBeInTheDocument();
-	});
-
-	it("hides the copy switch when the stored theme couldn't be read", async () => {
-		fakePage.url.searchParams.set("tab", "settings");
-		const data = fakePage.data as Record<string, unknown>;
-		const before = data.page_theme;
-		data.page_theme = { copyable: false, copied_from_name: null, copied_from_osu_id: null };
-		show({ player, isOwner: true, canEdit: true, editing: true });
-
-		await expect.element(page.getByText("Intensity")).toBeInTheDocument();
-		expect(page.getByRole("switch", { name: "Allow others to copy my theme" }).query()).toBeNull();
-		data.page_theme = before;
-	});
-
 	it("gives admins the toggle but not the Settings tab", async () => {
 		show({ player, isOwner: false, canEdit: true });
 
 		await page.getByRole("button", { name: "Edit" }).click();
 		await expect.element(page.getByRole("tab", { name: "Setup" })).toBeVisible();
-		await expect.element(page.getByRole("tab", { name: "Settings" })).not.toBeInTheDocument();
+		await expect.element(page.getByRole("button", { name: "Settings" })).not.toBeInTheDocument();
 		for (const tab of page.getByRole("tab").elements()) {
 			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
 		}

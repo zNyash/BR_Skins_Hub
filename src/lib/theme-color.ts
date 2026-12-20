@@ -5,9 +5,8 @@ import { oklchToHex } from "./theme/color";
 import { DEFAULT_THEME } from "./theme/default-theme";
 import { resolvePalette, tokenAt } from "./theme/resolve";
 import type { PaletteName } from "./theme/model";
-import { scaleChroma } from "./theme/player-theme";
 import { clampHue } from "@brskins/ui/hue";
-import { isEmptyLook, type Look } from "./look";
+import { isEmptyLook, themeOf, type Look } from "./look";
 
 /** tokens.css's default --hue. */
 export const SITE_HUE = 0;
@@ -17,10 +16,7 @@ const SITE_PALETTE = resolvePalette(DEFAULT_THEME);
 // The palette a look resolves to, with the hue its page-hue tokens use.
 function lookColors(look: Look | null): { palette: typeof SITE_PALETTE; hue: number } {
 	if (!look || isEmptyLook(look)) return { palette: SITE_PALETTE, hue: SITE_HUE };
-	const palette = look.theme
-		? resolvePalette(look.theme)
-		: resolvePalette(scaleChroma(DEFAULT_THEME, Math.min(2, Math.max(0, look.chroma))));
-	return { palette, hue: clampHue(look.hue) ?? SITE_HUE };
+	return { palette: resolvePalette(themeOf(look)), hue: clampHue(look.hue) ?? SITE_HUE };
 }
 
 export type OgPalette = {

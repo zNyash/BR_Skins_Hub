@@ -67,9 +67,9 @@ const scaleChromaOf = (chroma: Chroma, scale: number): Chroma =>
 const scaleToken = (token: Token, scale: number): Token =>
 	token.kind === "manual" ? token : { ...token, chroma: scaleChromaOf(token.chroma, scale) };
 
-// Multiplies the chroma of every derived color; hand-picked colors stay as they are.
-export function scaleChroma(theme: PlayerTheme, scale: number): PlayerTheme {
-	const tok = (token: Token) => scaleToken(token, scale);
+// Intensity: multiplies the chroma of the layers and the text. Accent, status, overlay and aliases
+// keep their color, and hand-picked colors are never touched.
+export function applyIntensity(theme: PlayerTheme, scale: number): PlayerTheme {
 	const { layers } = theme;
 	return {
 		...theme,
@@ -80,25 +80,10 @@ export function scaleChroma(theme: PlayerTheme, scale: number): PlayerTheme {
 					? { kind: "series", series: scaleSeries(layers.chroma.series, scale) }
 					: scaleChromaOf(layers.chroma, scale),
 			overrides: Object.fromEntries(
-				Object.entries(layers.overrides).map(([k, token]) => [k, tok(token)])
+				Object.entries(layers.overrides).map(([k, token]) => [k, scaleToken(token, scale)])
 			)
 		},
-		text: tok(theme.text),
-		textMuted: tok(theme.textMuted),
-		accent: tok(theme.accent),
-		onAccent: tok(theme.onAccent),
-		overlay: tok(theme.overlay),
-		status: Object.fromEntries(
-			Object.entries(theme.status).map(([k, s]) => [
-				k,
-				{ ...s, color: tok(s.color), on: s.on && tok(s.on) }
-			])
-		) as PlayerTheme["status"],
-		aliases: Object.fromEntries(
-			Object.entries(theme.aliases).map(([k, a]) => [
-				k,
-				"custom" in a ? { custom: tok(a.custom) } : a
-			])
-		) as PlayerTheme["aliases"]
+		text: scaleToken(theme.text, scale),
+		textMuted: scaleToken(theme.textMuted, scale)
 	};
 }

@@ -6,15 +6,18 @@
 	import { request } from "$lib/api";
 	import { t } from "$lib/i18n/t.svelte";
 	import type { PlayerWithSkins } from "$lib/types";
+	import { useGuard } from "$lib/unsaved/context.svelte";
 	import { SELF_DELETE_NOTICE_DAYS } from "$convex/lib/autoProfile";
-	import { Card } from "@brskins/ui/card";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";
+	import { SettingsGroup, SettingsRow } from "@brskins/ui/settings";
 
 	let { player }: { player: PlayerWithSkins } = $props();
+
+	const guard = useGuard();
 
 	let busy = $state(false);
 	let typing = $state(false);
@@ -25,6 +28,7 @@
 	const username = $derived(page.data.user?.username ?? player.name);
 	const matches = $derived(typed.trim().toLowerCase() === username.toLowerCase());
 
+	// Both act right away after their confirm; they never wait for the save bar.
 	async function setHidden(disabled: boolean) {
 		busy = true;
 		try {
@@ -58,6 +62,8 @@
 			await request("/api/me/page", { method: "DELETE", body: { username: typed } });
 			typing = false;
 			toast.success(t("profile.page.deleted_toast"));
+			// The page is gone, so its pending settings are too; they'd only block leaving.
+			guard.reset();
 			await goto(resolve("/"), { invalidateAll: true });
 		} catch (err) {
 			toast.error((err as Error).message);
@@ -67,28 +73,40 @@
 	}
 </script>
 
-<Card title={t("profile.page.title")} level={2}>
-	<div class="flex flex-col gap-3">
-		<div class="flex flex-wrap items-center gap-3">
-			<p class="min-w-0 flex-1 text-body text-text-muted">
-				{t(hidden ? "profile.page.hidden_hint" : "profile.page.hide_hint")}
-			</p>
-			<Button variant="secondary" disabled={busy} onclick={() => setHidden(!hidden)}>
-				<Icon name={hidden ? "eye" : "eye-off"} />
-				{t(hidden ? "profile.page.show" : "profile.page.hide")}
-			</Button>
-		</div>
-		<div class="flex flex-wrap items-center gap-3">
-			<p class="min-w-0 flex-1 text-body text-text-muted">
-				{t("profile.page.delete_hint", { days: SELF_DELETE_NOTICE_DAYS })}
-			</p>
-			<Button variant="destructive" disabled={busy} onclick={startDelete}>
-				<Icon name="trash-2" />
-				{t("profile.page.delete")}
-			</Button>
-		</div>
-	</div>
-</Card>
+<SettingsGroup
+	danger
+	title={t("profile.settings.danger.title")}
+	description={t("profile.settings.danger.text")}
+>
+	<SettingsRow
+		label={t(hidden ? "profile.page.show" : "profile.page.hide")}
+		description={t(hidden ? "profile.page.hidden_hint" : "profile.page.hide_hint")}
+	>
+		<Button
+			variant="secondary"
+			class="bg-layer-3 hover:bg-layer-4"
+			disabled={busy}
+			onclick={() => setHidden(!hidden)}
+		>
+			<Icon name={hidden ? "eye" : "eye-off"} />
+			{t(hidden ? "profile.page.show" : "profile.page.hide")}
+		</Button>
+	</SettingsRow>
+	<SettingsRow
+		label={t("profile.page.delete")}
+		description={t("profile.page.delete_hint", { days: SELF_DELETE_NOTICE_DAYS })}
+	>
+		<Button
+			variant="ghost"
+			class="text-error shadow-[inset_0_0_0_1px_var(--error)] hover:bg-layer-3 hover:text-error"
+			disabled={busy}
+			onclick={startDelete}
+		>
+			<Icon name="trash-2" />
+			{t("profile.page.delete")}
+		</Button>
+	</SettingsRow>
+</SettingsGroup>
 
 <Dialog.Root bind:open={typing}>
 	<Dialog.Content closeLabel={t("common.close")} class="bg-layer-1 sm:max-w-sm">

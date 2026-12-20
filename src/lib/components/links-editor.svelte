@@ -19,8 +19,24 @@
 
 	let {
 		links = $bindable(),
+		layer = 2,
 		children
-	}: { links: { type: LinkType; value: string }[]; children?: Snippet } = $props();
+	}: {
+		links: { type: LinkType; value: string }[];
+		/** The layer the controls sit on: one above whatever the editor is placed on. */
+		layer?: 2 | 3;
+		children?: Snippet;
+	} = $props();
+
+	const LAYERS = {
+		2: { field: "bg-layer-2", raise: "hover:bg-layer-3 data-[state=open]:bg-layer-3", button: "" },
+		3: {
+			field: "bg-layer-3",
+			raise: "hover:bg-layer-4 data-[state=open]:bg-layer-4",
+			button: "bg-layer-3 hover:bg-layer-4"
+		}
+	};
+	const layers = $derived(LAYERS[layer]);
 
 	// A pasted or typed platform URL picks its platform right away. Other sites become Custom only
 	// on leaving the field, so a half-typed URL ("https://t") doesn't flip the row mid-word.
@@ -42,7 +58,7 @@
 	<div class="flex items-center gap-2">
 		<Select.Root type="single" bind:value={link.type}>
 			<Select.Trigger
-				class="w-28 bg-layer-2 capitalize hover:bg-layer-3 data-[state=open]:bg-layer-3"
+				class="w-28 capitalize {layers.field} {layers.raise}"
 				aria-label={t("profile.links.type")}>{typeName(link.type)}</Select.Trigger
 			>
 			<Select.Content>
@@ -58,11 +74,12 @@
 			oninput={(event) => follow(link, event.currentTarget.value)}
 			onchange={() => tidy(link)}
 			placeholder={t("profile.links.placeholder")}
-			class="bg-layer-2"
+			class={layers.field}
 		/>
 		<Button
 			variant="secondary"
 			size="icon"
+			class={layers.button}
 			aria-label={t("profile.links.remove")}
 			onclick={() => links.splice(i, 1)}
 		>
@@ -76,7 +93,11 @@
 	<p class="text-caption text-error">{t("profile.links.blank_hint")}</p>
 {/if}
 <div class="mt-auto flex items-center justify-between gap-2 pt-1">
-	<Button variant="secondary" onclick={() => links.push({ type: "custom", value: "" })}>
+	<Button
+		variant="secondary"
+		class={layers.button}
+		onclick={() => links.push({ type: "custom", value: "" })}
+	>
 		<Icon name="plus" />
 		{t("profile.links.add")}
 	</Button>

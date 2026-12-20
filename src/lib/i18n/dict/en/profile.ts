@@ -28,15 +28,115 @@ export default {
 	},
 	"profile.tab.settings": {
 		text: "Settings",
-		note: "Tab on your own player page with your color, links, tab order and preferences."
+		note: "Button on your own player page that opens the settings window."
 	},
-	"profile.tab.settings_title": {
-		text: "Only you can see this tab",
-		note: "Tooltip of the Settings tab on your own player page."
+	"profile.settings.open_title": {
+		text: "Your settings",
+		note: "Tooltip of the Settings button on your own player page."
 	},
-	"profile.settings.only_you": {
-		text: "Only you can see this tab.",
-		note: "First line of the Settings tab on your own player page."
+	"profile.settings.group.page": {
+		text: "Your page",
+		note: "Heading of the first group in the settings window's sidebar; the sections under it are about your profile page."
+	},
+	"profile.settings.group.appearance": {
+		text: "Appearance",
+		note: "Heading of the second group in the settings window's sidebar; the sections under it are about how the site looks to you."
+	},
+	"profile.settings.section.links": {
+		text: "Links",
+		note: "Settings window sidebar: the section for your links."
+	},
+	"profile.settings.section.visibility": {
+		text: "Visibility",
+		note: "Settings window sidebar: the section for whether your page is shown."
+	},
+	"profile.settings.section.appearance": {
+		text: "Appearance",
+		note: "Settings window sidebar: the section for your colors and intensity."
+	},
+	"profile.settings.section.others": {
+		text: "Other players' pages",
+		note: "Settings window sidebar: the section for how you see other players' pages."
+	},
+	"profile.settings.title": {
+		text: "Settings",
+		note: "Title of the settings window on your own profile (phone top bar and screen readers)."
+	},
+	"profile.settings.close": {
+		text: "Close settings",
+		note: "Screen-reader name of the settings window's close button."
+	},
+	"profile.settings.saved": {
+		text: "Settings saved",
+		note: "Toast after the settings window's save bar saves every pending change."
+	},
+	"profile.settings.back": {
+		text: "Back to settings",
+		note: "Screen-reader name of the back arrow inside a settings section on phones; it goes back to the list of sections."
+	},
+	"profile.settings.links.title": {
+		text: "Your links",
+		note: "Settings window, Links section: title of the group with the links editor."
+	},
+	"profile.settings.links.text": {
+		text: "Shown on your profile under your bio.",
+		note: "Settings window, Links section: under the group title."
+	},
+	"profile.settings.danger.title": {
+		text: "Danger zone",
+		note: "Settings window, Visibility section: title of the group with hide and delete, shown in the error color."
+	},
+	"profile.settings.danger.text": {
+		text: "These happen right away, after you confirm.",
+		note: "Settings window, Visibility section: under 'Danger zone'. Hide and delete don't wait for the save bar."
+	},
+	"profile.settings.color.title": {
+		text: "Page color",
+		note: "Settings window, Appearance section: title of the group with hue and intensity."
+	},
+	"profile.settings.color.text": {
+		text: "What visitors see on your page. Previews on the page as you change it.",
+		note: "Settings window, Appearance section: under 'Page color'."
+	},
+	"profile.settings.intensity_text": {
+		text: "How much color the backgrounds and text get. 0% takes the color out of them.",
+		note: "Settings window, Appearance section: under the Intensity slider's label."
+	},
+	"profile.settings.intensity_manual": {
+		text: "Your theme picks some colors by hand, so intensity doesn't change those.",
+		note: "Settings window, Appearance section: under the Intensity slider, when the player's theme sets some background or text colors by hand."
+	},
+	"profile.settings.theme.title": {
+		text: "Your theme",
+		note: "Settings window, Appearance section: title of the group about the player's custom theme."
+	},
+	"profile.settings.theme.text": {
+		text: "Full control over every color, in the theme editor over your page.",
+		note: "Settings window, Appearance section: under 'Your theme'."
+	},
+	"profile.settings.theme.edit": {
+		text: "Edit full theme",
+		note: "Button in Settings → Appearance that opens the theme editor on your page."
+	},
+	"profile.settings.theme.custom": {
+		text: "Custom theme",
+		note: "Settings window, Appearance section: label of the row with the button that opens the theme editor."
+	},
+	"profile.settings.theme.none": {
+		text: "You don't have one yet.",
+		note: "Settings window, Appearance section: under 'Custom theme' when the player has no theme."
+	},
+	"profile.settings.theme.remove_text": {
+		text: "Goes back to hue and intensity only.",
+		note: "Settings window, Appearance section: under 'Remove theme'. The removal waits for the save bar."
+	},
+	"profile.settings.theme.copy_text": {
+		text: 'Shows a "Use this theme" button on your page.',
+		note: "Settings window, Appearance section: under the switch that lets others copy the theme."
+	},
+	"profile.settings.others.title": {
+		text: "When you visit other pages",
+		note: "Settings window, Other players' pages section: title of the group with the two look switches."
 	},
 	"profile.drag.title": {
 		text: "Drag to reorder",
@@ -741,14 +841,6 @@ export default {
 	},
 
 	// --- Settings tab ---
-	"profile.theme.title": {
-		text: "Theme",
-		note: "Settings tab: card where the player picks their page color and theme."
-	},
-	"profile.theme.hint": {
-		text: "Visitors see your page in these colors. Save the color from the bar below.",
-		note: "Settings tab, Theme card: under the color picker."
-	},
 	"profile.theme.intensity": {
 		text: "Intensity",
 		note: "Theme card: slider for how strong the page color is. 0% is grey, 100% is normal."
@@ -768,14 +860,6 @@ export default {
 	"profile.theme.remove": {
 		text: "Remove theme",
 		note: "Theme card button, and the confirm button of its dialog."
-	},
-	"profile.theme.remove_title": {
-		text: "Remove your theme?",
-		note: "Title of the confirmation before removing the player's theme."
-	},
-	"profile.theme.remove_text": {
-		text: "Your page goes back to a single color. You can build a theme again later.",
-		note: "Body of the confirmation before removing the player's theme."
 	},
 	"profile.theme.copy": {
 		text: "Use this theme",
@@ -808,10 +892,6 @@ export default {
 	"profile.theme.save_failed": {
 		text: "Couldn't save your theme",
 		note: "Error toast when the copy switch didn't save."
-	},
-	"profile.theme.remove_failed": {
-		text: "Couldn't remove your theme",
-		note: "Error toast when removing the theme failed."
 	},
 	"profile.theme.contrast_notice": {
 		text: "Saved. Some text may be hard to read.",
@@ -881,10 +961,6 @@ export default {
 		text: "Couldn't save the theme",
 		note: "Error toast when saving from the theme editor failed."
 	},
-	"profile.page.title": {
-		text: "Your page",
-		note: "Settings card for hiding or deleting the player's own page."
-	},
 	"profile.page.hide": {
 		text: "Hide my page",
 		note: "Button: hides the page from everyone but the player."
@@ -949,10 +1025,6 @@ export default {
 		text: "Your page was deleted",
 		note: "Toast after the page was deleted."
 	},
-	"profile.prefs.title": {
-		text: "Preferences",
-		note: "Settings tab: card with switches that save at once."
-	},
 	"profile.prefs.my_color": {
 		text: "My theme is my site theme",
 		note: "Preferences card: switch to use your page's theme on the whole site."
@@ -968,30 +1040,6 @@ export default {
 	"profile.prefs.replace_others_hint": {
 		text: "Other players' pages show your theme instead of theirs. Needs the switch above.",
 		note: "Preferences card: under 'Replace other players' themes'."
-	},
-	"profile.prefs.saves_at_once": {
-		text: "Toggles save as soon as you flip them.",
-		note: "Preferences card: last line."
-	},
-	"profile.prefs.save_failed": {
-		text: "Couldn't save that setting",
-		note: "Error toast when a preference switch didn't save."
-	},
-	"profile.tab_order.title": {
-		text: "Tab order",
-		note: "Settings tab: card for ordering the page's tabs."
-	},
-	"profile.tab_order.hint": {
-		text: "Move tabs here or drag them on the tab bar. The first one opens by default.",
-		note: "Tab order card: first line."
-	},
-	"profile.tab_order.up": {
-		text: "Move {tab} up",
-		note: "Screen-reader name of the up arrow next to a tab name; {tab} is Skins, About or Setup."
-	},
-	"profile.tab_order.down": {
-		text: "Move {tab} down",
-		note: "Screen-reader name of the down arrow next to a tab name."
 	},
 
 	// --- Links editor (also the dashboard's player page) ---
