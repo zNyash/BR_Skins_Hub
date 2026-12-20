@@ -69,7 +69,8 @@
 		class?: string;
 	} = $props();
 
-	const theme = $derived(value.theme);
+	// A plain copy: the owner's draft can be reactive state, which the theme helpers can't clone.
+	const theme = $derived($state.snapshot(value.theme) as PlayerTheme);
 	const pageHue = $derived(value.hue);
 	const palette = $derived(resolvePalette(theme));
 	const contrast = $derived(contrastReport(theme, pageHue));
@@ -305,7 +306,7 @@
 				{@render sectionTitle(t("theme.panel.page_color"))}
 				<div class="flex flex-col gap-2 px-2">
 					<HuePicker
-						label={t("profile.theme_editor.hue")}
+						label={t("common.hue")}
 						hueLabel={t("common.hue")}
 						hueValueLabel={t("common.hue_value")}
 						value={pageHue}

@@ -40,7 +40,7 @@
 			if (kind === "c") return css(l, t * SQUARE_C_MAX, h);
 			// Each hue at the most chroma it can show here, so the hue track never has gaps.
 			const hue = t * 360;
-			return css(l, Math.min(c, maxChroma(l, hue)), hue);
+			return css(l, maxChroma(l, hue), hue);
 		};
 		if (kind === "alpha")
 			return { gradient: `linear-gradient(to right, transparent, ${css(l, c, h)})` };
