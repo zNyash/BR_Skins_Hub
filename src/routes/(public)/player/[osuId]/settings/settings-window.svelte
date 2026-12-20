@@ -272,26 +272,22 @@
 				<span class="size-11 shrink-0" aria-hidden="true"></span>
 			</div>
 
+			<!-- Wide screens: outside the scroll, so it stays in the corner. It fits in the section's
+			     40px padding, so it never sits over the content. -->
+			<Button
+				variant="ghost"
+				size="icon"
+				class="absolute top-2 right-2 z-10 hidden text-text-muted hover:text-text min-[900px]:inline-flex min-[900px]:size-8"
+				aria-label={t("profile.settings.close")}
+				onclick={close}
+			>
+				<Icon name="x" class="size-4" />
+			</Button>
+
 			<div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 min-[900px]:p-10">
-				<div class="flex items-start gap-4">
-					<h2 class="flex-1 text-section-title max-[899px]:sr-only">
-						{current && t(current.label)}
-					</h2>
-					<!-- Wide screens: the round close button, ESC under it. -->
-					<button
-						type="button"
-						class="-mt-7 -mr-7 hidden shrink-0 flex-col items-center gap-1 text-text-muted transition-colors duration-fast hover:text-text min-[900px]:flex"
-						onclick={close}
-					>
-						<span
-							class="flex size-8 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_var(--layer-4)]"
-						>
-							<Icon name="x" class="size-4" />
-						</span>
-						<span class="text-label font-semibold" aria-hidden="true">ESC</span>
-						<span class="sr-only">{t("profile.settings.close")}</span>
-					</button>
-				</div>
+				<h2 class="text-section-title max-[899px]:sr-only">
+					{current && t(current.label)}
+				</h2>
 				{#if shown === "links"}
 					<LinksSection links={drafts.links} />
 				{:else if shown === "visibility"}
