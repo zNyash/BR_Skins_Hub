@@ -1,0 +1,66 @@
+import type { PlayerTheme } from "$lib/theme/model";
+
+export type Appearance = {
+	hue: number | null;
+	chroma: number;
+	copyable: boolean;
+	removed: boolean;
+};
+
+export type Req = {
+	url: "/api/me/theme" | "/api/me/profile";
+	method: "PUT" | "DELETE" | "PATCH";
+	body?: Record<string, unknown>;
+};
+
+export function appearanceChanged(draft: Appearance, base: Appearance, hasTheme: boolean): boolean {
+	if (draft.hue !== base.hue || draft.chroma !== base.chroma) return true;
+	return hasTheme && (draft.copyable !== base.copyable || draft.removed !== base.removed);
+}
+
+export function appearanceRequests(
+	draft: Appearance,
+	base: Appearance,
+	savedTheme: PlayerTheme | null
+): Req[] {
+	const hueChanged = draft.hue !== base.hue;
+	const chromaChanged = draft.chroma !== base.chroma;
+
+	if (savedTheme && draft.removed) {
+		return [
+			{ url: "/api/me/theme", method: "DELETE" },
+			...profilePatch(draft, hueChanged, chromaChanged)
+		];
+	}
+
+	// The theme endpoint saves hue and chroma with it, so no separate patch.
+	if (savedTheme && draft.copyable !== base.copyable) {
+		return [
+			{
+				url: "/api/me/theme",
+				method: "PUT",
+				body: {
+					theme: JSON.stringify(savedTheme),
+					hue: draft.hue,
+					copyable: draft.copyable,
+					chroma_scale: draft.chroma
+				}
+			}
+		];
+	}
+
+	return profilePatch(draft, hueChanged, chromaChanged);
+}
+
+function profilePatch(draft: Appearance, hueChanged: boolean, chromaChanged: boolean): Req[] {
+	if (!hueChanged && !chromaChanged) return [];
+	const body: Record<string, unknown> = {};
+	if (hueChanged) body.hue = draft.hue;
+	if (chromaChanged) body.chroma_scale = draft.chroma;
+	return [{ url: "/api/me/profile", method: "PATCH", body }];
+}
+
+// A save inside the theme sheet settles everything, so a pending removal is gone.
+export function afterThemeSaved(_draft: Appearance, saved: Appearance): Appearance {
+	return { hue: saved.hue, chroma: saved.chroma, copyable: saved.copyable, removed: false };
+}
