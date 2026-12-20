@@ -1,4 +1,4 @@
-import type { PlayerTheme } from "$lib/theme/v1/model";
+import type { PlayerTheme } from "$lib/theme/model";
 
 export type Appearance = {
 	hue: number | null;
@@ -12,12 +12,6 @@ export type Req = {
 	method: "PUT" | "DELETE" | "PATCH";
 	body?: Record<string, unknown>;
 };
-
-/** Whether the theme picks any background or text color by hand; intensity leaves those alone. */
-export function hasManualColors(theme: PlayerTheme): boolean {
-	const tokens = [theme.text, theme.textMuted, ...Object.values(theme.layers.overrides)];
-	return tokens.some((token) => token?.kind === "manual");
-}
 
 export function appearanceChanged(draft: Appearance, base: Appearance, hasTheme: boolean): boolean {
 	if (draft.hue !== base.hue || draft.chroma !== base.chroma) return true;

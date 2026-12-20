@@ -12,7 +12,7 @@
 	import { closeThemeEditor, isDirty, themeEditor } from "../theme-editor.svelte";
 	import ThemeEditor from "./theme-editor.svelte";
 
-	const PANEL_WIDTH = 400;
+	const PANEL_WIDTH = 360;
 	const wide = new MediaQuery("min-width: 900px");
 
 	// The page behind is the preview. The editor owns lookPreview while it's open.

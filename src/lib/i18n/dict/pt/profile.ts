@@ -28,8 +28,9 @@ export default {
 	"profile.settings.color.text":
 		"O que os visitantes veem na sua página. A prévia aparece na página enquanto você muda.",
 	"profile.settings.intensity_text": "Quanta cor os fundos e o texto recebem. 0% tira a cor deles.",
-	"profile.settings.intensity_manual":
-		"Seu tema escolhe algumas cores à mão, então a intensidade não muda essas.",
+	"profile.settings.intensity_manual": "Cores exatas do seu tema ficam como foram escolhidas.",
+	"profile.settings.intensity_none":
+		"Seu tema escolhe todas as cores à mão, então a intensidade não muda ele.",
 	"profile.settings.theme.title": "Seu tema",
 	"profile.settings.theme.text":
 		"Controle total de cada cor, no editor de tema em cima da sua página.",

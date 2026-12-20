@@ -103,8 +103,12 @@ export default {
 		note: "Settings window, Appearance section: under the Intensity slider's label."
 	},
 	"profile.settings.intensity_manual": {
-		text: "Your theme picks some colors by hand, so intensity doesn't change those.",
-		note: "Settings window, Appearance section: under the Intensity slider, when the player's theme sets some background or text colors by hand."
+		text: "Exact colors in your theme stay as picked.",
+		note: "Settings window, Appearance section: under the Intensity slider, when the player's theme has some exact (not following the page) background or text colors."
+	},
+	"profile.settings.intensity_none": {
+		text: "Your theme picks every color by hand, so intensity doesn't change it.",
+		note: "Settings window, Appearance section: under the Intensity slider, when every background and text color in the player's theme is exact."
 	},
 	"profile.settings.theme.title": {
 		text: "Your theme",

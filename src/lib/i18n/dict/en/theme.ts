@@ -508,5 +508,113 @@ export default {
 	"theme.picker.back_to_curve": {
 		text: "Back to curve",
 		note: "Color picker for a layer set by hand: button that returns the layer to the curve."
+	},
+	"theme.panel.page_color": {
+		text: "Page color",
+		note: "Theme panel: section title over the page hue and intensity."
+	},
+	"theme.panel.intensity": {
+		text: "Intensity",
+		note: "Theme panel: slider label, how much color the layers and text get (0-200%)."
+	},
+	"theme.panel.intensity_all": {
+		text: "Scales the layers and text. Exact colors stay as picked.",
+		note: "Theme panel: under Intensity, when some layer or text colors follow the page."
+	},
+	"theme.panel.intensity_none": {
+		text: "This theme picks every color by hand, so intensity doesn't change it.",
+		note: "Theme panel: under Intensity, when every layer and text color is exact."
+	},
+	"theme.panel.layers": {
+		text: "Layers",
+		note: "Theme panel: section title over the seven background layers."
+	},
+	"theme.panel.layers_mode": {
+		text: "How the layers are set",
+		note: "Theme panel: screen-reader name of the Curve / By hand switch."
+	},
+	"theme.panel.curve": {
+		text: "Curve",
+		note: "Theme panel: the layers come from a lightness curve."
+	},
+	"theme.panel.by_hand": {
+		text: "By hand",
+		note: "Theme panel: every layer is picked by hand."
+	},
+	"theme.panel.curve_title": {
+		text: "Layer curve",
+		note: "Title of the floating curve editor."
+	},
+	"theme.panel.curve_summary": {
+		text: "Lightness {from} → {to}",
+		note: "Theme panel: curve card, the lightness of the darkest and the lightest layer."
+	},
+	"theme.panel.hue_page": {
+		text: "Hue: page",
+		note: "Theme panel: curve card, the layers use the page hue."
+	},
+	"theme.panel.hue_offset": {
+		text: "Hue: page {offset}",
+		note: "Theme panel: curve card, the layers use the page hue moved by {offset} (like +30°)."
+	},
+	"theme.panel.hue_exact": {
+		text: "Hue: {hue}°",
+		note: "Theme panel: curve card, the layers use a set hue."
+	},
+	"theme.panel.layers_follow": {
+		text: "Layers follow my page",
+		note: "Curve editor: switch, the layer hue moves with the page hue (with an offset)."
+	},
+	"theme.panel.text_accent": {
+		text: "Text and accent",
+		note: "Theme panel: section title over text, text-muted, accent and on-accent."
+	},
+	"theme.panel.status": {
+		text: "Status",
+		note: "Theme panel: section title over success, warning, error and destructive."
+	},
+	"theme.panel.overlay": {
+		text: "Overlay",
+		note: "Theme panel: section title over the dim color behind dialogs."
+	},
+	"theme.panel.aliases": {
+		text: "Advanced: aliases",
+		note: "Theme panel: collapsed section of the extra names that point to palette colors."
+	},
+	"theme.panel.matches_accent": {
+		text: "matches accent",
+		note: "Theme panel: row value of a status color that copies the accent's lightness and chroma."
+	},
+	"theme.panel.alias_ref": {
+		text: "Points to",
+		note: "Theme panel: screen-reader name of an alias's menu of palette colors."
+	},
+	"theme.panel.undo": {
+		text: "Undo",
+		note: "Theme panel header button."
+	},
+	"theme.panel.redo": {
+		text: "Redo",
+		note: "Theme panel header button."
+	},
+	"theme.panel.back": {
+		text: "Back to the list",
+		note: "Theme panel on phones: back arrow from the picker to the list of colors."
+	},
+	"theme.panel.hard_to_read.one": {
+		text: "{count} hard to read",
+		note: "Theme panel footer badge: one text and background pair fails the readability check."
+	},
+	"theme.panel.hard_to_read.other": {
+		text: "{count} hard to read",
+		note: "Theme panel footer badge: several pairs fail the readability check."
+	},
+	"theme.panel.contrast_title": {
+		text: "Readability",
+		note: "Title of the floating list of text and background pairs that are hard to read."
+	},
+	"theme.row.by_hand": {
+		text: "Set by hand",
+		note: "Theme panel: dot on a layer row set by hand over the curve."
 	}
 } as const satisfies Record<string, Entry>;

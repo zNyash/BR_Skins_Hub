@@ -1,11 +1,11 @@
 import { clampHue } from "@brskins/ui/hue";
-import { DEFAULT_THEME } from "./theme/v1/default-theme";
+import { DEFAULT_THEME } from "./theme/default-theme";
 import {
 	colorDeclarations,
 	parseThemeFile,
 	applyIntensity,
 	type PlayerTheme
-} from "./theme/v1/player-theme";
+} from "./theme/player-theme";
 
 // What a page's colors are made of: a hue, a chroma scale (used when there is no theme) and an
 // optional player theme.

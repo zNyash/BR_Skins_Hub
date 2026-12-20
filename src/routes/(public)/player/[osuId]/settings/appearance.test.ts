@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { PlayerTheme } from "$lib/theme/v1/model";
+import type { PlayerTheme } from "$lib/theme/model";
 import {
 	afterThemeSaved,
 	appearanceChanged,
 	appearanceRequests,
-	hasManualColors,
 	type Appearance
 } from "./appearance";
-import { siteDefaultTheme } from "../theme-editor.svelte";
 
 const base: Appearance = { hue: 200, chroma: 1, copyable: false, removed: false };
 const theme = { name: "x" } as unknown as PlayerTheme;
@@ -71,17 +69,5 @@ describe("afterThemeSaved", () => {
 		const saved: Appearance = { hue: 50, chroma: 1.5, copyable: false, removed: false };
 		const draft: Appearance = { hue: 10, chroma: 0.5, copyable: true, removed: true };
 		expect(afterThemeSaved(draft, saved)).toEqual({ ...saved, copyable: true });
-	});
-});
-
-describe("hasManualColors", () => {
-	it("is false for the site default and true once a layer or the text is hand-picked", () => {
-		expect(hasManualColors(siteDefaultTheme())).toBe(false);
-		const layer = siteDefaultTheme();
-		layer.layers.overrides["layer-2"] = { kind: "manual", css: "#000" };
-		expect(hasManualColors(layer)).toBe(true);
-		const text = siteDefaultTheme();
-		text.textMuted = { kind: "manual", css: "#ccc" };
-		expect(hasManualColors(text)).toBe(true);
 	});
 });

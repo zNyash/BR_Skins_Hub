@@ -11,7 +11,7 @@ import { MAX_OSK_BYTES } from "$lib/osk/osk";
 import { normalizeTags } from "$lib/tags";
 import type { TKey } from "$lib/i18n/dict";
 import { tRequest } from "$lib/i18n/server";
-import { parseThemeFile } from "$lib/theme/v1/player-theme";
+import { parseThemeFile } from "$lib/theme/player-theme";
 
 /** A message read when the check fails, so it's in that request's language. */
 const msg = (key: TKey, params?: Record<string, string | number>) => (): string =>

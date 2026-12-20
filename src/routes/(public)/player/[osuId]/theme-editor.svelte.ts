@@ -1,6 +1,7 @@
 import { lookPreview } from "$lib/look-preview.svelte";
-import { DEFAULT_THEME } from "$lib/theme/v1/default-theme";
-import type { PlayerTheme, ThemeFile } from "$lib/theme/v1/player-theme";
+import { siteDefaultPlayerTheme } from "$lib/theme/default-theme";
+import { createHistory, type History } from "$lib/theme/history";
+import type { ThemeFile } from "$lib/theme/player-theme";
 
 // `staff` is an admin editing someone else's page; it saves through the staff route.
 export type ThemeEditorTarget = {
@@ -9,6 +10,8 @@ export type ThemeEditorTarget = {
 	hue: number | null;
 	staff: boolean;
 };
+
+type Step = { draft: ThemeFile; chroma: number };
 
 // Lives at module level so the editor stays open while the profile's tabs switch.
 export const themeEditor = $state<{
@@ -21,6 +24,8 @@ export const themeEditor = $state<{
 	chroma: number;
 	// Bumped after every successful save, so a window that handed off to the sheet can react.
 	saves: number;
+	canUndo: boolean;
+	canRedo: boolean;
 }>({
 	open: false,
 	minimized: false,
@@ -28,42 +33,72 @@ export const themeEditor = $state<{
 	draft: null,
 	saved: null,
 	chroma: 1,
-	saves: 0
+	saves: 0,
+	canUndo: false,
+	canRedo: false
 });
 
-// What the draft was when the editor opened; a draft equal to it has nothing to lose.
-let start = "";
+// The editing session's undo history; Save, Cancel and leaving the page drop it.
+let history: History<Step> | null = null;
 
-export function siteDefaultTheme(): PlayerTheme {
-	const { radius, motion, ...colors } = structuredClone(DEFAULT_THEME);
-	void radius;
-	void motion;
-	return colors;
+function show(step: Step) {
+	themeEditor.draft = structuredClone(step.draft);
+	themeEditor.chroma = step.chroma;
+	themeEditor.canUndo = history?.canUndo ?? false;
+	themeEditor.canRedo = history?.canRedo ?? false;
 }
-
-const snapshot = () => JSON.stringify([themeEditor.draft, themeEditor.chroma]);
 
 export function openThemeEditor(
 	target: ThemeEditorTarget,
 	saved: ThemeFile | null,
 	chroma: number
 ) {
-	const draft = saved ? structuredClone(saved) : { theme: siteDefaultTheme(), hue: target.hue };
-	start = JSON.stringify([draft, chroma]);
-	// A hue or intensity picked in the settings window but not saved yet carries over, still unsaved.
+	const draft = saved
+		? structuredClone(saved)
+		: { theme: siteDefaultPlayerTheme(), hue: target.hue };
+	// A hue or intensity picked in the settings window but not saved yet carries over. It's the
+	// editor's starting point, not a change: it still saves with the theme.
 	if (lookPreview.value) {
 		draft.hue = lookPreview.value.hue;
 		chroma = lookPreview.value.chroma;
 	}
-	Object.assign(themeEditor, { open: true, minimized: false, target, draft, saved, chroma });
+	history = createHistory<Step>({ draft, chroma });
+	Object.assign(themeEditor, { open: true, minimized: false, target, saved });
+	show(history.current);
+}
+
+/** Records a change; changes with the same group, until `settleThemeEditor`, are one undo step. */
+export function editTheme(step: Step, group?: string) {
+	if (!history) return;
+	// A snapshot: the step may hold pieces of the reactive draft.
+	history.commit($state.snapshot(step) as Step, group);
+	show(history.current);
+}
+
+export const settleThemeEditor = () => history?.endGroup();
+
+export function undoTheme() {
+	if (history?.canUndo) show(history.undo());
+}
+
+export function redoTheme() {
+	if (history?.canRedo) show(history.redo());
 }
 
 export function closeThemeEditor() {
-	Object.assign(themeEditor, { open: false, minimized: false, target: null, draft: null });
-	start = "";
+	Object.assign(themeEditor, {
+		open: false,
+		minimized: false,
+		target: null,
+		draft: null,
+		canUndo: false,
+		canRedo: false
+	});
+	history = null;
 	lookPreview.value = null;
 }
 
+/** Back where it opened (undoing everything counts) means there's nothing to lose. */
 export function isDirty(): boolean {
-	return themeEditor.open && snapshot() !== start;
+	return themeEditor.open && history !== null && !history.atStart;
 }
