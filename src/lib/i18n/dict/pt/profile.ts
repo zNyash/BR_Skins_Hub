@@ -9,6 +9,7 @@ export default {
 	"profile.edit.on": "Editando",
 	"profile.edit.title": "Mostrar os controles de edição nesta página",
 	"profile.tab.settings": "Configurações",
+	"profile.settings.open_title": "Suas configurações",
 	"profile.settings.group.page": "Sua página",
 	"profile.settings.group.appearance": "Aparência",
 	"profile.settings.section.links": "Links",
@@ -26,7 +27,9 @@ export default {
 	"profile.settings.color.title": "Cor da página",
 	"profile.settings.color.text":
 		"O que os visitantes veem na sua página. A prévia aparece na página enquanto você muda.",
-	"profile.settings.intensity_text": "Quanta cor os fundos e o texto recebem. 0% é preto e branco.",
+	"profile.settings.intensity_text": "Quanta cor os fundos e o texto recebem. 0% tira a cor deles.",
+	"profile.settings.intensity_manual":
+		"Seu tema escolhe algumas cores à mão, então a intensidade não muda essas.",
 	"profile.settings.theme.title": "Seu tema",
 	"profile.settings.theme.text":
 		"Controle total de cada cor, no editor de tema em cima da sua página.",
@@ -260,7 +263,6 @@ export default {
 	"profile.theme.copy_failed": "Não deu pra copiar o tema",
 	"profile.theme.copyable": "Deixar outros copiarem meu tema",
 	"profile.theme.save_failed": "Não deu pra salvar seu tema",
-	"profile.theme.remove_failed": "Não deu pra remover seu tema",
 	"profile.theme.contrast_notice": "Salvo. Algum texto pode ficar difícil de ler.",
 	"profile.theme_editor.title": "Editor de tema",
 	"profile.theme_editor.title_staff": "Tema de {name}",
@@ -305,7 +307,6 @@ export default {
 	"profile.prefs.replace_others": "Trocar os temas de outros jogadores",
 	"profile.prefs.replace_others_hint":
 		"As páginas de outros jogadores aparecem com o seu tema em vez do deles. Precisa da opção de cima.",
-	"profile.prefs.save_failed": "Não deu pra salvar essa opção",
 
 	// --- Links editor (also the dashboard's player page) ---
 	"profile.links.blank": "Preencha ou remova o link vazio",

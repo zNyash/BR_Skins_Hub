@@ -46,7 +46,7 @@
 						</DropdownMenu.Item>
 					</a>
 					{#if user.player_id}
-						<a href="{playerPath(user.osu_id)}?tab=settings" class="contents">
+						<a href="{playerPath(user.osu_id)}?settings=links" class="contents">
 							<DropdownMenu.Item>
 								<Icon name="settings" class="size-4" />
 								{t("public.user.settings")}

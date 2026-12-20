@@ -98,7 +98,8 @@ export const skinSources = internalMutation({
 /**
  * One-off: intensity used to belong to the site look and now also applies on top of a theme, so
  * players who have a theme go back to the default strength instead of getting a surprise.
- * `bunx convex run migrations:resetThemedIntensity '{"dry": true}'` counts them first.
+ * `bunx convex run migrations:resetThemedIntensity '{"dry": true}' --prod` counts them first, then
+ * `'{"dry": false}' --prod` resets them.
  */
 export const resetThemedIntensity = internalMutation({
 	args: { dry: v.boolean() },

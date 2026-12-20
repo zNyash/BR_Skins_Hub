@@ -207,7 +207,12 @@
 							{#if editing}<span class="size-2 rounded-full bg-accent-color"></span>{/if}
 						</Toggle>
 						{#if isOwner}
-							<Button variant="ghost" onclick={openSettings}>
+							<Button
+								variant="ghost"
+								title={t("profile.settings.open_title")}
+								class="h-11 gap-2 px-3 text-body-strong text-text-muted hover:bg-layer-1 hover:text-text min-[900px]:h-8"
+								onclick={openSettings}
+							>
 								<Icon name="settings" />
 								{t("profile.tab.settings")}
 							</Button>

@@ -1,6 +1,7 @@
 <script lang="ts" module>
 	import { pushState } from "$app/navigation";
 	import { currentUrl } from "$lib/page-url.svelte";
+	import { themeEditor } from "../theme-editor.svelte";
 	import { SETTINGS_GROUPS, settingsUrl, type SettingsSection } from "./settings-url";
 
 	const LAST_SECTION_KEY = "brskins:settings-section";
@@ -22,8 +23,15 @@
 	// Only this page's query string changes; there's no route to resolve().
 	/* eslint-disable svelte/no-navigation-without-resolve */
 
-	/** The Settings button: opens the window on the last section used in this browser. */
+	/**
+	 * The Settings button: opens the window on the last section used in this browser. While the
+	 * theme sheet is open the window waits under it, so the button brings the sheet back instead.
+	 */
 	export function openSettings() {
+		if (themeEditor.open) {
+			themeEditor.minimized = false;
+			return;
+		}
 		const section = lastSection();
 		startOnList = true;
 		pushState(settingsUrl(currentUrl(), section), { settings: section, settingsOpened: true });
@@ -43,7 +51,6 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { cn } from "@brskins/ui/utils";
-	import { themeEditor } from "../theme-editor.svelte";
 	import AppearanceSection from "./appearance-section.svelte";
 	import { createSettingsDrafts } from "./drafts.svelte";
 	import LinksSection from "./links-section.svelte";
@@ -124,6 +131,23 @@
 			last = null;
 		});
 	});
+
+	// Back while the theme sheet is open closes the window under it, and the pending changes have
+	// nowhere to show. When the sheet closes (Save or Cancel), the window comes back on Appearance.
+	let sheetWasOpen = false;
+	$effect(() => {
+		const sheetOpen = themeEditor.open;
+		untrack(() => {
+			const closed = sheetWasOpen && !sheetOpen;
+			sheetWasOpen = sheetOpen;
+			if (closed && section === null && (guard.dirty || guard.saving)) {
+				pushState(settingsUrl(currentUrl(), "appearance"), {
+					settings: "appearance",
+					settingsOpened: true
+				});
+			}
+		});
+	});
 	/* eslint-enable svelte/no-navigation-without-resolve */
 </script>
 
@@ -145,7 +169,7 @@
 		<!-- Wide screens: the sidebar. -->
 		<nav
 			aria-label={t("profile.settings.title")}
-			class="hidden min-h-0 flex-col gap-1 overflow-y-auto px-3 py-6 shadow-[inset_-1px_0_0_0_var(--layer-2)] min-[900px]:flex"
+			class="hidden min-h-0 flex-col gap-1 overflow-y-auto p-4 shadow-[inset_-1px_0_0_0_var(--layer-2)] min-[900px]:flex"
 		>
 			{#each SETTINGS_GROUPS as group (group.label)}
 				<h2

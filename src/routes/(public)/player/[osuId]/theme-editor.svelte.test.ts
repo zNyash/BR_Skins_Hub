@@ -25,7 +25,7 @@ describe("theme editor state", () => {
 		expect(isDirty()).toBe(false);
 	});
 
-	it("a hue picked on the Theme card but not saved carries into the draft as a change", () => {
+	it("a hue picked in the settings window but not saved carries into the draft as a change", () => {
 		lookPreview.value = { hue: 300, chroma: 1, theme: null };
 		openThemeEditor(target, null, 1);
 		expect(themeEditor.draft?.hue).toBe(300);

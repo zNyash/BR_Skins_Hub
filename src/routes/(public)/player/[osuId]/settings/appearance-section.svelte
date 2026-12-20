@@ -6,6 +6,7 @@
 	import { Slider } from "@brskins/ui/primitives/slider";
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import { SettingsGroup, SettingsRow } from "@brskins/ui/settings";
+	import { hasManualColors } from "./appearance";
 	import type { AppearanceDraft } from "./drafts.svelte";
 
 	let {
@@ -22,6 +23,7 @@
 	// start from the site default.
 	const showTheme = $derived(page.data.page_look.theme !== null && !draft.removed);
 	const percent = $derived(Math.round(draft.chroma * 100));
+	const manual = $derived(showTheme && hasManualColors(page.data.page_look.theme!));
 </script>
 
 <SettingsGroup
@@ -45,6 +47,9 @@
 		<div class="flex flex-col gap-1">
 			<span class="text-body-strong">{t("profile.theme.intensity")}</span>
 			<span class="text-caption text-text-muted">{t("profile.settings.intensity_text")}</span>
+			{#if manual}
+				<span class="text-caption text-text-muted">{t("profile.settings.intensity_manual")}</span>
+			{/if}
 		</div>
 		<div class="flex items-center gap-4">
 			<Slider
@@ -79,21 +84,18 @@
 		</Button>
 	</SettingsRow>
 	{#if showTheme}
-		<!-- A stored theme that no longer parses has nothing to resend, so it can't be toggled. -->
-		{#if themeInfo}
-			<SettingsRow
+		<SettingsRow
+			id="theme-copyable"
+			label={t("profile.theme.copyable")}
+			description={t("profile.settings.theme.copy_text")}
+		>
+			<Switch
 				id="theme-copyable"
-				label={t("profile.theme.copyable")}
-				description={t("profile.settings.theme.copy_text")}
-			>
-				<Switch
-					id="theme-copyable"
-					aria-describedby="theme-copyable-description"
-					checked={draft.copyable}
-					onCheckedChange={(on) => (draft.copyable = on)}
-				/>
-			</SettingsRow>
-		{/if}
+				aria-describedby="theme-copyable-description"
+				checked={draft.copyable}
+				onCheckedChange={(on) => (draft.copyable = on)}
+			/>
+		</SettingsRow>
 		<SettingsRow
 			label={t("profile.theme.remove")}
 			description={t("profile.settings.theme.remove_text")}

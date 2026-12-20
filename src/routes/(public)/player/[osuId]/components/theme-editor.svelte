@@ -75,7 +75,7 @@
 					theme: JSON.stringify(draft.theme),
 					hue: draft.hue,
 					...(target.staff ? {} : { chroma_scale: themeEditor.chroma }),
-					// Read now, not at open: the Theme card's switch saves on its own while the editor is open.
+					// The saved value: a pending switch in the settings window stays pending and saves with it.
 					copyable: page.data.page_theme?.copyable ?? false
 				}
 			});

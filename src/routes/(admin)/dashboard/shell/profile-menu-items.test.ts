@@ -19,7 +19,7 @@ describe("profileMenuItems", () => {
 	it("links the player page, its settings and the osu! profile", () => {
 		const items = profileMenuItems(user());
 		expect(items.map((i) => i.id)).toEqual(["page", "settings", "osu"]);
-		expect(items[1].href.endsWith("?tab=settings")).toBe(true);
+		expect(items[1].href.endsWith("?settings=links")).toBe(true);
 		expect(items[2]).toMatchObject({ href: "https://osu.ppy.sh/users/7", external: true });
 	});
 

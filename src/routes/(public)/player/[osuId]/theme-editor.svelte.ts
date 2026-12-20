@@ -50,8 +50,7 @@ export function openThemeEditor(
 ) {
 	const draft = saved ? structuredClone(saved) : { theme: siteDefaultTheme(), hue: target.hue };
 	start = JSON.stringify([draft, chroma]);
-	// A hue or intensity picked on the Theme card or settings window but not saved yet carries
-	// over, still unsaved.
+	// A hue or intensity picked in the settings window but not saved yet carries over, still unsaved.
 	if (lookPreview.value) {
 		draft.hue = lookPreview.value.hue;
 		chroma = lookPreview.value.chroma;

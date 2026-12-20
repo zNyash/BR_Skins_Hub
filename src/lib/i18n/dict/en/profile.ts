@@ -30,6 +30,10 @@ export default {
 		text: "Settings",
 		note: "Button on your own player page that opens the settings window."
 	},
+	"profile.settings.open_title": {
+		text: "Your settings",
+		note: "Tooltip of the Settings button on your own player page."
+	},
 	"profile.settings.group.page": {
 		text: "Your page",
 		note: "Heading of the first group in the settings window's sidebar; the sections under it are about your profile page."
@@ -95,8 +99,12 @@ export default {
 		note: "Settings window, Appearance section: under 'Page color'."
 	},
 	"profile.settings.intensity_text": {
-		text: "How much color the backgrounds and text get. 0% is black and white.",
+		text: "How much color the backgrounds and text get. 0% takes the color out of them.",
 		note: "Settings window, Appearance section: under the Intensity slider's label."
+	},
+	"profile.settings.intensity_manual": {
+		text: "Your theme picks some colors by hand, so intensity doesn't change those.",
+		note: "Settings window, Appearance section: under the Intensity slider, when the player's theme sets some background or text colors by hand."
 	},
 	"profile.settings.theme.title": {
 		text: "Your theme",
@@ -885,10 +893,6 @@ export default {
 		text: "Couldn't save your theme",
 		note: "Error toast when the copy switch didn't save."
 	},
-	"profile.theme.remove_failed": {
-		text: "Couldn't remove your theme",
-		note: "Error toast when removing the theme failed."
-	},
 	"profile.theme.contrast_notice": {
 		text: "Saved. Some text may be hard to read.",
 		note: "Warning toast after saving a theme where some text/background pairs have low contrast."
@@ -1036,10 +1040,6 @@ export default {
 	"profile.prefs.replace_others_hint": {
 		text: "Other players' pages show your theme instead of theirs. Needs the switch above.",
 		note: "Preferences card: under 'Replace other players' themes'."
-	},
-	"profile.prefs.save_failed": {
-		text: "Couldn't save that setting",
-		note: "Error toast when a preference switch didn't save."
 	},
 
 	// --- Links editor (also the dashboard's player page) ---
