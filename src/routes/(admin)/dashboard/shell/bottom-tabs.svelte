@@ -5,10 +5,11 @@
 	import Avatar from "$comp/avatar.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { cn } from "@brskins/ui/utils";
-	import { phoneTabs, sectionAt } from "../sections";
+	import { phoneTabs, sectionAt, type SectionId } from "../sections";
 	import NavDrawer from "./nav-drawer.svelte";
 
-	let { pendingRequests }: { pendingRequests: number } = $props();
+	let { pending }: { pending: Partial<Record<SectionId, number>> } = $props();
+	const pendingRequests = $derived(pending.requests ?? 0);
 
 	const user = $derived(page.data.user);
 	const tabs = $derived(phoneTabs(user?.role, user?.translator));
@@ -84,5 +85,5 @@
 </nav>
 
 {#if user}
-	<NavDrawer bind:open={drawer} {pendingRequests} />
+	<NavDrawer bind:open={drawer} {pending} />
 {/if}

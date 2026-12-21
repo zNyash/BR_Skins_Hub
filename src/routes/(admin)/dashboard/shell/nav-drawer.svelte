@@ -4,13 +4,15 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import InboxBell from "$comp/inbox-bell.svelte";
 	import * as Drawer from "@brskins/ui/primitives/drawer";
-	import { groupOf, navTree, type GroupId } from "../sections";
+	import { groupOf, navTree, type GroupId, type SectionId } from "../sections";
 	import NavList from "./nav-list.svelte";
 	import ProfileRow from "./profile-row.svelte";
 
 	// The phone's "You" drawer: your profile, then every page in the same groups as desktop.
-	let { open = $bindable(false), pendingRequests }: { open?: boolean; pendingRequests: number } =
-		$props();
+	let {
+		open = $bindable(false),
+		pending
+	}: { open?: boolean; pending: Partial<Record<SectionId, number>> } = $props();
 
 	const user = $derived(page.data.user);
 	const tree = $derived(navTree(user?.role, user?.translator));
@@ -52,13 +54,7 @@
 				<ProfileRow {user} inline bind:menuOpen onbell={bell} onnavigate={() => (open = false)} />
 				<div class="mx-1 h-px shrink-0 bg-layer-2"></div>
 			{/if}
-			<NavList
-				{tree}
-				bind:open={group}
-				dense={false}
-				pending={{ requests: pendingRequests }}
-				onnavigate={() => (open = false)}
-			/>
+			<NavList {tree} bind:open={group} dense={false} {pending} onnavigate={() => (open = false)} />
 		</div>
 	</Drawer.Content>
 </Drawer.Root>

@@ -51,8 +51,12 @@ export default {
 	"dashboard.section.players": { text: "Players", note: "Dashboard section: the player editor." },
 	"dashboard.section.skins": { text: "Skins", note: "Dashboard section: the skin editor." },
 	"dashboard.section.requests": {
-		text: "Requests",
-		note: "Dashboard section: skins players asked to add, to approve or decline."
+		text: "Skin requests",
+		note: "Dashboard section: skins players asked to add, to approve or decline. Sits in the Requests group."
+	},
+	"dashboard.section.reports": {
+		text: "Reports",
+		note: "Dashboard section: players, skins and devices that players reported, to resolve or dismiss. Sits in the Requests group."
 	},
 	"dashboard.section.devices": {
 		text: "Devices",
@@ -77,6 +81,10 @@ export default {
 	"dashboard.section.deleted": {
 		text: "Deleted",
 		note: "Dashboard section: deleted players, skins and devices, which the Owner can restore. Also named in the 'this player was deleted' error."
+	},
+	"dashboard.group.requests": {
+		text: "Requests",
+		note: "Dashboard sidebar group holding Skin requests and Reports."
 	},
 	"dashboard.group.content": {
 		text: "Content",

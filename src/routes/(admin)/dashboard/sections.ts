@@ -6,6 +6,7 @@ export type SectionId =
 	| "players"
 	| "skins"
 	| "requests"
+	| "reports"
 	| "devices"
 	| "roadmap"
 	| "translations"
@@ -51,6 +52,13 @@ export const SECTIONS: readonly Section[] = [
 		label: "dashboard.section.requests",
 		icon: "brush",
 		permission: "requests.handle"
+	},
+	{
+		id: "reports",
+		path: "/dashboard/reports",
+		label: "dashboard.section.reports",
+		icon: "flag",
+		permission: "reports.review"
 	},
 	{
 		id: "devices",
@@ -107,7 +115,7 @@ export function sectionAt(pathname: string): Section | undefined {
 	return SECTIONS.slice(1).find((s) => pathname === s.path || pathname.startsWith(s.path + "/"));
 }
 
-export type GroupId = "content" | "project" | "manage";
+export type GroupId = "requests" | "content" | "project" | "manage";
 
 export type Group = {
 	id: GroupId;
@@ -117,8 +125,14 @@ export type Group = {
 	sections: SectionId[];
 };
 
-/** The folding groups in nav order. Home and Requests stay outside them. */
+/** The folding groups in nav order. Home stays outside them. */
 export const GROUPS: readonly Group[] = [
+	{
+		id: "requests",
+		label: "dashboard.group.requests",
+		icon: "inbox",
+		sections: ["requests", "reports"]
+	},
 	{
 		id: "content",
 		label: "dashboard.group.content",

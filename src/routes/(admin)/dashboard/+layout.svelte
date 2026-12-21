@@ -116,7 +116,7 @@
 				playerCount={data.players.length}
 				skinCount={data.skins.length}
 				deviceCount={data.devices.length}
-				pendingRequests={data.pendingRequests}
+				pending={data.pending}
 				onResize={(px) => (layout.rail = px)}
 				onCommit={setRail}
 				onTogglePin={togglePin}
@@ -134,7 +134,7 @@
 		</div>
 		{#if !mounted || !desktop.current}
 			<div class="shrink-0 min-[900px]:hidden">
-				<BottomTabs pendingRequests={data.pendingRequests} />
+				<BottomTabs pending={data.pending} />
 			</div>
 		{/if}
 	</div>

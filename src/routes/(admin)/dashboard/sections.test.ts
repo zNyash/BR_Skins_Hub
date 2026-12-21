@@ -7,7 +7,15 @@ const ids = (role: Parameters<typeof visibleSections>[0], translator = false) =>
 
 describe("dashboard sections", () => {
 	it("shows an admin content, Requests after Skins and the roadmap, not the Owner's pages", () => {
-		expect(ids("admin")).toEqual(["home", "players", "skins", "requests", "devices", "roadmap"]);
+		expect(ids("admin")).toEqual([
+			"home",
+			"players",
+			"skins",
+			"requests",
+			"reports",
+			"devices",
+			"roadmap"
+		]);
 	});
 
 	it("shows the Owner everything, Team and Deleted included", () => {
@@ -29,10 +37,10 @@ describe("dashboard sections", () => {
 			e.kind === "link" ? e.section.id : `${e.group.id}:${e.sections.map((s) => s.id).join(",")}`
 		);
 
-	it("gives the Owner Home, Requests and three groups", () => {
+	it("gives the Owner Home and four groups, Requests first", () => {
 		expect(tree("owner")).toEqual([
 			"home",
-			"requests",
+			"requests:requests,reports",
 			"content:players,skins,devices",
 			"project:roadmap,translations,theme",
 			"manage:team,deleted"
@@ -40,11 +48,16 @@ describe("dashboard sections", () => {
 	});
 
 	it("turns a group with one visible section into a plain link", () => {
-		expect(tree("admin")).toEqual(["home", "requests", "content:players,skins,devices", "roadmap"]);
+		expect(tree("admin")).toEqual([
+			"home",
+			"requests:requests,reports",
+			"content:players,skins,devices",
+			"roadmap"
+		]);
 	});
 
-	it("gives a Moderator only plain links", () => {
-		expect(tree("moderator")).toEqual(["home", "requests"]);
+	it("gives a Moderator Home and the Requests group", () => {
+		expect(tree("moderator")).toEqual(["home", "requests:requests,reports"]);
 	});
 
 	it("gives a Translator with no role only Translations", () => {
@@ -56,7 +69,8 @@ describe("dashboard sections", () => {
 		expect(groupOf("/dashboard/players/abc")).toBe("content");
 		expect(groupOf("/dashboard/team")).toBe("manage");
 		expect(groupOf("/dashboard")).toBeNull();
-		expect(groupOf("/dashboard/requests")).toBeNull();
+		expect(groupOf("/dashboard/requests/abc")).toBe("requests");
+		expect(groupOf("/dashboard/reports")).toBe("requests");
 	});
 
 	it("builds the phone bar from the role", () => {
