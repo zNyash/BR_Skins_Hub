@@ -42,7 +42,12 @@
 
 	// The open card lives in ?card=, set with shallow routing: a link opens it directly, Back
 	// closes it (the phone's back gesture too) and the board never remounts.
-	const openId = $derived(openCardId(page.state, currentUrl()));
+	// page.url is read only to re-run this when a navigation lands: on an in-app visit (a link from
+	// Home) the page is created before the address bar changes, so the first read has no ?card=.
+	const openId = $derived.by(() => {
+		void page.url;
+		return openCardId(page.state, currentUrl());
+	});
 
 	function cardUrl(id: string | null) {
 		const url = new URL(page.url);

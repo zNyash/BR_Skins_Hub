@@ -186,6 +186,11 @@
 								title={ownerEditing ? t("profile.drag.title") : undefined}
 								class={cn(ownerEditing && "cursor-grab touch-manipulation")}
 							>
+								{#if ownerEditing}
+									<span data-tab-grip class="flex text-text-muted" aria-hidden="true">
+										<Icon name="grip-vertical" class="size-4" />
+									</span>
+								{/if}
 								{t(LABELS[tab])}
 								{#if tab === "skins"}
 									<span class="text-body text-text-muted">{player.skins.length - hiddenCount}</span>

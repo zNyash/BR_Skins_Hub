@@ -489,6 +489,10 @@ export default {
 
 	// --- Requests: players' skin requests and the review screen ---
 	"dashboard.home.skin_requests": "Pedidos de skin",
+	"dashboard.home.more_players": "+{count}",
+	"dashboard.home.roadmap": "Roadmap",
+	"dashboard.home.roadmap_now": "Agora",
+	"dashboard.home.roadmap_next": "Próximo",
 	"dashboard.home.reports_count.one": "{count} denúncia aberta",
 	"dashboard.home.reports_count.other": "{count} denúncias abertas",
 	"dashboard.home.skin_requests_count.one": "{count} pedido esperando",
@@ -511,6 +515,7 @@ export default {
 	"dashboard.requests.screenshots_hint":
 		"As capturas mantidas viram as imagens da skin, nessa ordem. Arraste pra reordenar.",
 	"dashboard.requests.keep": "Manter",
+	"dashboard.requests.view_screenshot": "Ver {slot} maior",
 	"dashboard.requests.keep_slot": "Manter {slot}",
 	"dashboard.requests.from_player": "Jogador: {value}",
 	"dashboard.requests.from_file": "Do arquivo: {value}",

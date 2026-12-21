@@ -14,6 +14,7 @@
 	import { hashImage } from "$lib/thumbhash";
 	import type { SkinWithPlayers } from "$lib/types";
 	import Avatar from "$comp/avatar.svelte";
+	import ImageViewer from "$comp/skin/image-viewer.svelte";
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "@brskins/ui/sortable";
 	import { cn } from "@brskins/ui/utils";
 	import { Icon } from "@brskins/ui/icon";
@@ -63,6 +64,11 @@
 	// Every slot the player filled, in slot order; the reviewer drags to reorder and un-keeps.
 	let order = $state<Slot[]>(SLOTS.filter((slot) => initial.images[slot]));
 	let kept = $state<Record<string, boolean>>(Object.fromEntries(SLOTS.map((s) => [s, true])));
+
+	// The screenshots fullscreen, in the current order, the switched-off ones included.
+	let viewerOpen = $state(false);
+	let viewerIndex = $state(0);
+	let viewerOpener = $state<HTMLElement | null>(null);
 
 	let busy = $state<"approve" | "decline" | null>(null);
 	let declineOpen = $state(false);
@@ -280,15 +286,28 @@
 							SORTABLE_GHOST_CLASS
 						)}
 					>
-						<img
-							src={request.images[slot]}
-							alt={slotLabel}
-							draggable="false"
-							class={cn(
-								"pointer-events-none aspect-video w-full rounded-sm object-cover transition-opacity duration-fast",
-								!kept[slot] && "opacity-40"
-							)}
-						/>
+						<!-- A handle drags like the rest of the tile; a click without moving opens the viewer. -->
+						<button
+							type="button"
+							data-sortable-handle
+							aria-label={t("dashboard.requests.view_screenshot", { slot: slotLabel })}
+							class="cursor-grab rounded-sm focus-visible:outline-2 focus-visible:outline-accent-color"
+							onclick={(event) => {
+								viewerIndex = order.indexOf(slot);
+								viewerOpener = event.currentTarget;
+								viewerOpen = true;
+							}}
+						>
+							<img
+								src={request.images[slot]}
+								alt={slotLabel}
+								draggable="false"
+								class={cn(
+									"pointer-events-none aspect-video w-full rounded-sm object-cover transition-opacity duration-fast",
+									!kept[slot] && "opacity-40"
+								)}
+							/>
+						</button>
 						<div class="flex items-center justify-between gap-2">
 							<span class="truncate text-caption">{slotLabel}</span>
 							<label class="flex shrink-0 items-center gap-2 text-caption text-text-muted">
@@ -302,6 +321,12 @@
 					</div>
 				{/each}
 			</div>
+			<ImageViewer
+				bind:open={viewerOpen}
+				bind:index={viewerIndex}
+				skin={{ name: request.name, preview_images: order.map((slot) => request.images[slot]!) }}
+				opener={viewerOpener}
+			/>
 		</section>
 
 		<div class="flex flex-wrap justify-end gap-2">
