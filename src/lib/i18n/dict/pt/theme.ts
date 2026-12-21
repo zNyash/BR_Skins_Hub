@@ -41,6 +41,8 @@ export default {
 	"theme.across_hues": "Em várias matizes",
 	"theme.contrast_pass": "{pass} de {total} passam",
 	"theme.contrast_pair": "{text} sobre {bg}",
+	"theme.contrast_hint":
+		"Lc é o quanto o texto se destaca do que está atrás dele: 0 não dá pra ver, 60 basta pra texto normal e 45 pra dicas pequenas. Clique num par pra corrigir: deixe o texto mais claro ou o fundo mais escuro.",
 	"theme.contrast_needs": "Lc {lc} · precisa de {min}",
 	"theme.scale": "Escala",
 	"theme.radius_px": "Arredondamento {step} em px",

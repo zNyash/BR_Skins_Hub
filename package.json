@@ -49,6 +49,7 @@
 	},
 	"dependencies": {
 		"@brskins/ui": "workspace:*",
+		"@floating-ui/dom": "^1.8.1",
 		"@fontsource/inter": "^5.3.2",
 		"@jsquash/oxipng": "2.3.0",
 		"@jsquash/png": "3.1.1",

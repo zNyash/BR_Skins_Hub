@@ -119,14 +119,14 @@
 		</span>
 		<span class="min-w-0 flex-1 truncate text-body-strong">{name}</span>
 		{#if backToCurve}
-			<Button variant="ghost" size="sm" class="h-8" onclick={backToCurve}>
+			<Button variant="ghost" size="sm" class="h-8 hover:bg-layer-3" onclick={backToCurve}>
 				{t("theme.picker.back_to_curve")}
 			</Button>
 		{/if}
 		<Button
 			variant="ghost"
 			size="icon"
-			class="size-8"
+			class="size-8 hover:bg-layer-3"
 			aria-label={t("common.close")}
 			onclick={onclose}
 		>

@@ -124,7 +124,7 @@
 					min={0}
 					max={0.01}
 					step={0.0001}
-					class="w-24 bg-layer-3"
+					class="w-24"
 				/>
 			</label>
 		{:else if draft.layers.chroma.kind === "fixed"}
@@ -136,7 +136,7 @@
 					min={0}
 					max={CHROMA_RANGE[1]}
 					step={0.001}
-					class="w-20 bg-layer-3"
+					class="w-20"
 				/>
 			</label>
 		{:else}
@@ -162,7 +162,6 @@
 				min={draft.layers.hue.follow ? -180 : 0}
 				max={draft.layers.hue.follow ? 180 : 360}
 				wrap
-				class="bg-layer-3"
 			/>
 			°
 		</label>

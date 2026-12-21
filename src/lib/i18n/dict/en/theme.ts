@@ -144,6 +144,10 @@ export default {
 		text: "{text} on {bg}",
 		note: "A failing pair: text token on background token."
 	},
+	"theme.contrast_hint": {
+		text: "Lc is how much text stands out from what's behind it: 0 can't be seen, 60 is enough for normal text and 45 for small hints. Click a pair to fix it: make the text lighter, or its background darker.",
+		note: "Explains the readability list in the theme editor. Lc is the APCA contrast score; keep the term Lc."
+	},
 	"theme.contrast_needs": {
 		text: "Lc {lc} · needs {min}",
 		note: "A failing pair's contrast score and the minimum. Lc is APCA's unit."

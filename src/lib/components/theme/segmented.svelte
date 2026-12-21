@@ -28,7 +28,7 @@
 	{#each options as option (option.value)}
 		<ToggleGroup.Item
 			value={option.value}
-			class="h-9 min-w-0 flex-1 rounded-sm px-2 text-caption font-medium text-text-muted hover:bg-layer-3 hover:text-text focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-accent-color data-[state=on]:bg-layer-4 data-[state=on]:text-text min-[900px]:h-7"
+			class="h-auto min-h-9 min-w-0 flex-1 rounded-sm px-2 py-1 text-caption leading-tight font-medium whitespace-normal text-text-muted hover:bg-layer-3 hover:text-text focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-accent-color data-[state=on]:bg-layer-4 data-[state=on]:text-text min-[900px]:min-h-7"
 		>
 			{#if option.short}
 				<span class="min-[900px]:hidden">{option.short}</span>

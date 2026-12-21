@@ -39,7 +39,8 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
-	import * as Popover from "@brskins/ui/primitives/popover";
+	import { autoUpdate, computePosition, offset, shift, size } from "@floating-ui/dom";
+	import { Portal } from "bits-ui";
 	import { Slider } from "@brskins/ui/primitives/slider";
 	import { cn } from "@brskins/ui/utils";
 	import ColorPicker from "./color-picker.svelte";
@@ -92,6 +93,66 @@
 	let pane = $state<Pane | null>(null);
 	let anchor = $state<HTMLElement | null>(null);
 	let root = $state<HTMLElement>();
+
+	// Desktop: the pane floats beside its row, positioned by Floating UI. It opens from the row's top
+	// going down and slides up only as far as it must to stay on screen (no flipping to the row's
+	// bottom), capped to the screen's height. autoUpdate follows the row while the panel scrolls and
+	// when the pane changes size.
+	const EDGE = 8;
+	const paneLabel = $derived(
+		pane?.kind === "color"
+			? nameOf(pane.path)
+			: pane?.kind === "curve"
+				? t("theme.panel.curve_title")
+				: t("theme.panel.contrast_title")
+	);
+	let floating = $state<HTMLElement | null>(null);
+	$effect(() => {
+		const row = anchor;
+		const box = floating;
+		if (!row || !box) return;
+		return autoUpdate(row, box, () => {
+			computePosition(row, box, {
+				placement: "left-start",
+				strategy: "fixed",
+				middleware: [
+					offset(12),
+					shift({ padding: EDGE }),
+					size({
+						padding: EDGE,
+						apply: ({ availableHeight }) => {
+							box.style.maxHeight = `${Math.max(0, availableHeight)}px`;
+						}
+					})
+				]
+			}).then(({ x, y }) => {
+				// left/top, not transform: the enter animation animates transform.
+				box.style.left = `${Math.round(x)}px`;
+				box.style.top = `${Math.round(y)}px`;
+			});
+		});
+	});
+
+	// Clicks outside close it, except in the panel, where they move it to another row. Escape too.
+	$effect(() => {
+		if (!pane || !wide.current) return;
+		const onpointerdown = (event: PointerEvent) => {
+			const target = event.target as Node;
+			if (floating?.contains(target) || root?.contains(target)) return;
+			close();
+		};
+		const onescape = (event: KeyboardEvent) => {
+			if (event.key !== "Escape") return;
+			event.stopPropagation();
+			close();
+		};
+		document.addEventListener("pointerdown", onpointerdown, true);
+		window.addEventListener("keydown", onescape, true);
+		return () => {
+			document.removeEventListener("pointerdown", onpointerdown, true);
+			window.removeEventListener("keydown", onescape, true);
+		};
+	});
 
 	function openPane(next: Pane, at: HTMLElement | null) {
 		if (at) anchor = at;
@@ -260,6 +321,7 @@
 					total: contrast.length
 				})}
 			</span>
+			<p class="text-caption text-text-muted">{t("theme.contrast_hint")}</p>
 			<ul class="flex flex-col gap-1">
 				{#each failing as pair (pair.text + pair.bg)}
 					<li>
@@ -509,25 +571,35 @@
 	</footer>
 </div>
 
-{#if wide.current}
-	<Popover.Root open={pane !== null} onOpenChange={(open) => !open && close()}>
-		<Popover.Content
-			customAnchor={anchor}
-			side="left"
-			align="start"
-			sideOffset={12}
-			collisionPadding={8}
-			trapFocus={false}
-			onOpenAutoFocus={(event) => event.preventDefault()}
-			onCloseAutoFocus={(event) => event.preventDefault()}
-			onInteractOutside={(event) => {
-				// Clicks in the panel move the picker to another row instead of closing it.
-				if (root?.contains(event.target as Node)) event.preventDefault();
-			}}
-			class="max-h-[calc(100dvh-16px)] w-72 overflow-y-auto"
+{#if wide.current && pane}
+	<Portal>
+		<div
+			bind:this={floating}
+			role="dialog"
+			aria-label={paneLabel}
+			tabindex="-1"
+			class="fixed z-50 flex w-72 animate-in flex-col gap-3 overflow-y-auto rounded-lg bg-layer-2 p-3 text-body text-text shadow-float transition-none fade-in-0"
 			{onkeydown}
 		>
-			{#if pane}{@render paneBody(pane)}{/if}
-		</Popover.Content>
-	</Popover.Root>
+			{#if pane.kind === "color"}
+				{@render paneBody(pane)}
+			{:else}
+				<!-- The curve editor and the readability list are built for the layer-1 drawer. Here they
+				     sit on the layer-2 popover, so everything inside moves one layer up. The first box keeps
+				     the real values: a variable defined from another one on the same element would read the
+				     moved value. -->
+				<div
+					class="contents"
+					style="--up-2: var(--layer-3); --up-3: var(--layer-4); --up-4: var(--layer-5)"
+				>
+					<div
+						class="contents"
+						style="--layer-2: var(--up-2); --layer-3: var(--up-3); --layer-4: var(--up-4)"
+					>
+						{@render paneBody(pane)}
+					</div>
+				</div>
+			{/if}
+		</div>
+	</Portal>
 {/if}
