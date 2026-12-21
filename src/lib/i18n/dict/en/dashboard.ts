@@ -1715,6 +1715,10 @@ export default {
 		text: "Keep",
 		note: "Review screen: label of the switch that keeps a screenshot as a skin image."
 	},
+	"dashboard.requests.view_screenshot": {
+		text: "View {slot} bigger",
+		note: "Screen-reader label of a screenshot tile on the request review page; clicking it opens the screenshot fullscreen. {slot} is the screenshot's name, like 'Gameplay 1'."
+	},
 	"dashboard.requests.keep_slot": {
 		text: "Keep {slot}",
 		note: "Review screen: screen-reader name of a screenshot's keep switch; {slot} is the slot label."

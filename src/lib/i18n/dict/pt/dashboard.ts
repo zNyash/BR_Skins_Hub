@@ -511,6 +511,7 @@ export default {
 	"dashboard.requests.screenshots_hint":
 		"As capturas mantidas viram as imagens da skin, nessa ordem. Arraste pra reordenar.",
 	"dashboard.requests.keep": "Manter",
+	"dashboard.requests.view_screenshot": "Ver {slot} maior",
 	"dashboard.requests.keep_slot": "Manter {slot}",
 	"dashboard.requests.from_player": "Jogador: {value}",
 	"dashboard.requests.from_file": "Do arquivo: {value}",
