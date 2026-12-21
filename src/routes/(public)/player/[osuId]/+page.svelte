@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
-	import StaffMenu from "$comp/staff-menu.svelte";
+	import ReportMenu from "$comp/report-menu.svelte";
 	import { t } from "$lib/i18n/t.svelte";
 	import { can } from "$convex/lib/roles";
 	import PlayerBadge from "$comp/player-badge.svelte";
@@ -73,6 +73,11 @@
 	);
 	// Staff edit other players' themes; on their own page they use the Theme card like anyone.
 	const canEditTheme = $derived(!isOwner && can(data.user?.role, "themes.edit"));
+	// Anyone signed in reports someone else's page; staff's dashboard link sits in the same menu.
+	const canReport = $derived(data.user != null && data.user.osu_id !== player.osu_id);
+	const dashboardHref = $derived(
+		can(data.user?.role, "content.edit") ? resolve(`/dashboard/players/${player._id}`) : undefined
+	);
 	const themeInfo = $derived(data.page_theme);
 	const canCopyTheme = $derived(Boolean(themeInfo?.copyable && data.user?.player_id && !isOwner));
 	const credit = $derived(
@@ -171,12 +176,11 @@
 			data-morph={showCover ? "cover" : undefined}
 			class="group relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
 		>
-			{#if can(data.user?.role, "reports.file")}
-				<StaffMenu
+			{#if data.user && (canReport || dashboardHref || canEditTheme)}
+				<ReportMenu
 					target={{ type: "player", id: player._id, name: player.name }}
-					dashboardHref={can(data.user?.role, "content.edit")
-						? resolve(`/dashboard/players/${player._id}`)
-						: undefined}
+					{canReport}
+					{dashboardHref}
 					onEditTheme={canEditTheme ? editTheme : undefined}
 				/>
 			{/if}

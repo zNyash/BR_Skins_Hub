@@ -4,7 +4,7 @@ import { PERMISSIONS, can, type Permission } from "./roles";
 describe("can", () => {
 	it("gives moderators the request queue and reports only", () => {
 		expect(can("moderator", "requests.handle")).toBe(true);
-		expect(can("moderator", "reports.file")).toBe(true);
+		expect(can("moderator", "reports.review")).toBe(true);
 		expect(can("moderator", "content.edit")).toBe(false);
 		expect(can("moderator", "roadmap.view")).toBe(false);
 	});

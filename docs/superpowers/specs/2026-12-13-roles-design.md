@@ -27,9 +27,8 @@ so the two checks can't drift.
 | Permission                                                                                                               | Moderator | Admin | Owner |
 | ------------------------------------------------------------------------------------------------------------------------ | --------- | ----- | ----- |
 | `requests.handle`: link a setup to a device, create a device from a request, ignore a model or a player's cards          | yes       | yes   | yes   |
-| `reports.file`: report a player or skin                                                                                  | yes       | yes   | yes   |
 | `dashboard.home`: dashboard Home (requests, reports)                                                                     | yes       | yes   | yes   |
-| `reports.review`: resolve or dismiss reports                                                                             |           | yes   | yes   |
+| `reports.review`: resolve or dismiss reports (any signed-in player files them)                                           | yes       | yes   | yes   |
 | `content.edit`: add, edit and sync players, skins and devices; edit any player's profile, setup and skin flags; OTD sync |           | yes   | yes   |
 | `content.delete`: delete players, skins and devices (always a soft delete)                                               |           | yes   | yes   |
 | `roadmap.view`                                                                                                           |           | yes   | yes   |

@@ -266,7 +266,27 @@ export default {
 	},
 	"errors.report.target_gone": {
 		text: "That isn't on the site anymore",
-		note: "Error toast when reporting a player or skin that was deleted meanwhile."
+		note: "Error toast when reporting a player, skin or device that was deleted meanwhile."
+	},
+	"errors.report.self": {
+		text: "You can't report your own page",
+		note: "Error toast when a player tries to report their own profile."
+	},
+	"errors.report.duplicate": {
+		text: "You already reported this",
+		note: "Error toast when the player already has an open report on the same player, skin or device."
+	},
+	"errors.report.too_many": {
+		text: "You have 5 open reports. Wait for them to be handled first",
+		note: "Error toast when the player already has the most open reports allowed (5)."
+	},
+	"errors.report.about_you": {
+		text: "Someone else on the team has to handle this report",
+		note: "Error toast when a staff member tries to resolve or dismiss a report about their own page."
+	},
+	"errors.report.reason": {
+		text: "That reason doesn't fit what you're reporting",
+		note: "Error toast when the picked reason isn't offered for this kind of target (e.g. broken download on a player)."
 	},
 
 	// --- Roadmap ---
@@ -409,8 +429,8 @@ export default {
 
 	// --- Report dialog (staff's "…" menu on a profile or skin) ---
 	"errors.report_form.menu": {
-		text: "Staff actions for {name}",
-		note: "Screen-reader label of the staff '…' button on a profile banner or skin preview; {name} is the player or skin."
+		text: "More options for {name}",
+		note: "Screen-reader label of the '…' button on a profile banner, a skin preview or a setup device card (Report, plus staff's items); {name} is the player, skin or device."
 	},
 	"errors.report_form.open": {
 		text: "Report",

@@ -24,7 +24,7 @@
 		playerCount,
 		skinCount,
 		deviceCount,
-		pendingRequests,
+		pending,
 		onResize,
 		onCommit,
 		onTogglePin
@@ -38,7 +38,8 @@
 		playerCount: number;
 		skinCount: number;
 		deviceCount: number;
-		pendingRequests: number;
+		/** Waiting work by section, for the pills. */
+		pending: Partial<Record<SectionId, number>>;
 		onResize: (px: number) => void;
 		onCommit: (px: number | null) => void;
 		onTogglePin: () => void;
@@ -51,7 +52,6 @@
 		skins: skinCount,
 		devices: deviceCount
 	});
-	const pending = $derived({ requests: pendingRequests });
 
 	// The group of the page you're on opens on each navigation; one opened by hand stays until then.
 	let open = $state<GroupId | "">(untrack(() => groupOf(page.url.pathname) ?? "content"));

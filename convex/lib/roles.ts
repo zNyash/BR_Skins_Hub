@@ -8,9 +8,8 @@ export type TeamRole = Exclude<Role, "owner">;
 /** Each permission and the lowest role that has it; a higher role has all of a lower one's. */
 export const PERMISSIONS = {
 	"requests.handle": "moderator",
-	"reports.file": "moderator",
 	"dashboard.home": "moderator",
-	"reports.review": "admin",
+	"reports.review": "moderator",
 	"content.edit": "admin",
 	"content.delete": "admin",
 	"themes.edit": "admin",

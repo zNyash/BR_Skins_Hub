@@ -12,6 +12,7 @@
 		image,
 		mainInput = false,
 		badge,
+		menu,
 		class: className = "",
 		children
 	}: {
@@ -21,6 +22,8 @@
 		image?: string;
 		mainInput?: boolean;
 		badge?: Snippet;
+		/** The card's "…" (a linked device's report menu), after the badges. */
+		menu?: Snippet;
 		class?: string;
 		children: Snippet;
 	} = $props();
@@ -41,6 +44,7 @@
 				<Badge variant="accent">{t("public.setup.main_input")}</Badge>
 			{/if}
 			{@render badge?.()}
+			{@render menu?.()}
 		</div>
 	{/snippet}
 	{@render children()}

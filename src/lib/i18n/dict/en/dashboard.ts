@@ -51,8 +51,12 @@ export default {
 	"dashboard.section.players": { text: "Players", note: "Dashboard section: the player editor." },
 	"dashboard.section.skins": { text: "Skins", note: "Dashboard section: the skin editor." },
 	"dashboard.section.requests": {
-		text: "Requests",
-		note: "Dashboard section: skins players asked to add, to approve or decline."
+		text: "Skin requests",
+		note: "Dashboard section: skins players asked to add, to approve or decline. Sits in the Requests group."
+	},
+	"dashboard.section.reports": {
+		text: "Reports",
+		note: "Dashboard section: players, skins and devices that players reported, to resolve or dismiss. Sits in the Requests group."
 	},
 	"dashboard.section.devices": {
 		text: "Devices",
@@ -77,6 +81,10 @@ export default {
 	"dashboard.section.deleted": {
 		text: "Deleted",
 		note: "Dashboard section: deleted players, skins and devices, which the Owner can restore. Also named in the 'this player was deleted' error."
+	},
+	"dashboard.group.requests": {
+		text: "Requests",
+		note: "Dashboard sidebar group holding Skin requests and Reports."
 	},
 	"dashboard.group.content": {
 		text: "Content",
@@ -441,16 +449,20 @@ export default {
 	// --- Reports (Home) ---
 	"dashboard.reports.title": {
 		text: "Reports",
-		note: "Home card listing open reports, for Admins and the Owner."
+		note: "Home card title linking to the Reports page."
 	},
-	"dashboard.reports.mine": {
-		text: "Your reports",
-		note: "Home card listing the reports a Moderator filed."
+	"dashboard.reports.tab_open": {
+		text: "Open ({count})",
+		note: "Reports page tab: reports nobody handled yet; {count} is how many."
 	},
-	"dashboard.reports.none_open": { text: "No open reports", note: "The Reports card when empty." },
-	"dashboard.reports.none_mine": {
-		text: "You haven't reported anything",
-		note: "The 'Your reports' card when empty."
+	"dashboard.reports.tab_handled": {
+		text: "Handled",
+		note: "Reports page tab: the last 100 resolved or dismissed reports."
+	},
+	"dashboard.reports.none_open": { text: "No open reports", note: "The Open tab when empty." },
+	"dashboard.reports.none_handled": {
+		text: "Nothing handled yet",
+		note: "The Handled tab when empty."
 	},
 	"dashboard.reports.deleted_player": {
 		text: "Deleted player",
@@ -460,29 +472,57 @@ export default {
 		text: "Deleted skin",
 		note: "Stands in for a reported skin that was deleted since."
 	},
-	"dashboard.reports.status.open": {
-		text: "Waiting",
-		note: "On one of your reports: nobody looked at it yet."
+	"dashboard.reports.deleted_device": {
+		text: "Deleted device",
+		note: "Stands in for a reported device that was deleted since."
+	},
+	"dashboard.reports.reported_by": {
+		text: "Reported by {name} · {time}",
+		note: "Under a report: who filed it ({name}, their osu! username) and how long ago ({time}, e.g. '2 days ago')."
+	},
+	"dashboard.reports.handled_by": {
+		text: "{status} by {name} · {time}",
+		note: "Under a handled report: {status} is Resolved or Dismissed, {name} the staff member, {time} how long ago."
 	},
 	"dashboard.reports.status.resolved": {
 		text: "Resolved",
-		note: "On one of your reports: an admin fixed it."
+		note: "A handled report's outcome: staff acted on it."
 	},
 	"dashboard.reports.status.dismissed": {
 		text: "Dismissed",
-		note: "On one of your reports: an admin decided nothing needed fixing. Also the toast after dismissing one."
+		note: "A handled report's outcome: staff decided nothing needed fixing."
 	},
 	"dashboard.reports.resolve": {
 		text: "Resolve",
-		note: "Button on a report: it was right and was fixed."
+		note: "Button on a report: it was right and was fixed. Opens a small form for a note."
 	},
 	"dashboard.reports.dismiss": {
 		text: "Dismiss",
-		note: "Button on a report: nothing to fix."
+		note: "Button on a report: nothing to fix. Opens a small form for a note."
+	},
+	"dashboard.reports.note_label": {
+		text: "Note to the reporter (optional)",
+		note: "Label of the note field when resolving or dismissing a report; the reporter gets it in their inbox."
+	},
+	"dashboard.reports.note_placeholder": {
+		text: "What was done, or why nothing was",
+		note: "Placeholder of the note field when resolving or dismissing a report."
+	},
+	"dashboard.reports.confirm_resolve": {
+		text: "Mark resolved",
+		note: "Button that resolves the report and sends the reporter a message."
+	},
+	"dashboard.reports.confirm_dismiss": {
+		text: "Dismiss report",
+		note: "Button that dismisses the report and sends the reporter a message."
 	},
 	"dashboard.reports.resolved_toast": {
 		text: "Marked as resolved",
 		note: "Toast after resolving a report."
+	},
+	"dashboard.reports.dismissed_toast": {
+		text: "Report dismissed",
+		note: "Toast after dismissing a report."
 	},
 
 	// --- Dialogs: assign players / skins ---
@@ -1598,6 +1638,14 @@ export default {
 	"dashboard.home.skin_requests": {
 		text: "Skin requests",
 		note: "Home card title: skins players asked to add, waiting for review."
+	},
+	"dashboard.home.reports_count.one": {
+		text: "{count} open report",
+		note: "Home card row linking to the Reports page, singular."
+	},
+	"dashboard.home.reports_count.other": {
+		text: "{count} open reports",
+		note: "Home card row linking to the Reports page, plural."
 	},
 	"dashboard.home.skin_requests_count.one": {
 		text: "{count} request waiting",

@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { BADGE_IDS, REPORT_REASONS } from "$convex/validators";
+import { BADGE_IDS, REPORT_REASONS, REPORT_TARGETS } from "$convex/validators";
 import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
 import { MAX_COLORS, MAX_COLOR_NAME } from "$convex/lib/devices";
@@ -427,7 +427,7 @@ const DELETED_TABLES = ["players", "skins", "devices"] as const;
 export const deletedTable = v.picklist(DELETED_TABLES, oneOf(DELETED_TABLES));
 
 export const reportBody = v.object({
-	target_type: v.picklist(["player", "skin"], oneOf(["player", "skin"])),
+	target_type: v.picklist(REPORT_TARGETS, oneOf(REPORT_TARGETS)),
 	target_id: v.pipe(v.string(), v.minLength(1, msg("errors.field.empty"))),
 	reason: v.picklist(REPORT_REASONS, msg("errors.field.known_reason")),
 	note: v.optional(

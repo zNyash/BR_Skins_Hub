@@ -109,7 +109,7 @@ describe("reportBody", () => {
 
 	it("refuses an unknown reason, an unknown target and a note over 500 characters", () => {
 		expect(v.safeParse(reportBody, { ...ok, reason: "spam" }).success).toBe(false);
-		expect(v.safeParse(reportBody, { ...ok, target_type: "device" }).success).toBe(false);
+		expect(v.safeParse(reportBody, { ...ok, target_type: "setup" }).success).toBe(false);
 		expect(v.safeParse(reportBody, { ...ok, note: "x".repeat(501) }).success).toBe(false);
 	});
 });

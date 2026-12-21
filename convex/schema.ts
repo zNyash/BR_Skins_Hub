@@ -218,7 +218,8 @@ export default defineSchema({
 		handled_at: v.optional(v.number())
 	})
 		.index("by_status", ["status"])
-		.index("by_reporter", ["reporter_osu_id"]),
+		.index("by_reporter_status", ["reporter_osu_id", "status"])
+		.index("by_handled", ["handled_at"]),
 
 	/* ----- */
 	/* Roles */
@@ -256,11 +257,14 @@ export default defineSchema({
 			v.literal("skin_request_approved"),
 			v.literal("skin_request_declined"),
 			v.literal("profile_created"),
-			v.literal("signup_cap_reached")
+			v.literal("signup_cap_reached"),
+			v.literal("report_resolved"),
+			v.literal("report_dismissed")
 		),
 		skin_name: v.optional(v.string()), // skin requests only
+		target_name: v.optional(v.string()), // reports only; missing when the target was gone
 		skin_id: v.optional(v.id("skins")), // approved only
-		reason: v.optional(v.string()), // declined only
+		reason: v.optional(v.string()), // a declined request's reason, or the note on a handled report
 		created_at: v.number(),
 		read_at: v.optional(v.number())
 	}).index("by_recipient", ["osu_id", "created_at"]),

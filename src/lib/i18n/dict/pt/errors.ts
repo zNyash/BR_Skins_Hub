@@ -82,6 +82,11 @@ export default {
 	"errors.report.not_found": "Denúncia não encontrada",
 	"errors.report.handled": "Essa denúncia já foi resolvida",
 	"errors.report.target_gone": "Isso não está mais no site",
+	"errors.report.self": "Você não pode denunciar sua própria página",
+	"errors.report.duplicate": "Você já denunciou isso",
+	"errors.report.too_many": "Você tem 5 denúncias abertas. Espere elas serem resolvidas primeiro",
+	"errors.report.about_you": "Outra pessoa da equipe precisa cuidar dessa denúncia",
+	"errors.report.reason": "Esse motivo não serve para o que você está denunciando",
 
 	// --- Roadmap ---
 	"errors.roadmap.not_empty": "O roadmap já tem cards",
@@ -124,7 +129,7 @@ export default {
 	"errors.field.tabs_once": "precisa listar cada aba uma vez só",
 
 	// --- Report dialog ---
-	"errors.report_form.menu": "Ações da staff pra {name}",
+	"errors.report_form.menu": "Mais opções pra {name}",
 	"errors.report_form.open": "Denunciar",
 	"errors.report_form.dashboard": "Ver no dashboard",
 	"errors.report_form.title": "Denunciar {name}",
