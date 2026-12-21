@@ -13,10 +13,6 @@ describe("openSection", () => {
 		expect(openSection({ settings: null }, url("?settings=links"))).toBeNull();
 	});
 
-	it("opens Appearance for the old ?settings=others", () => {
-		expect(openSection({}, url("?settings=others"))).toBe("appearance");
-	});
-
 	it("reads ?settings= when the state is empty (a reload)", () => {
 		expect(openSection({}, url("?settings=appearance"))).toBe("appearance");
 	});

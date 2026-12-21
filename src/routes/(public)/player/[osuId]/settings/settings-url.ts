@@ -29,8 +29,6 @@ export function openSection(state: App.PageState, url: URL): SettingsSection | n
 	if (state.settings !== undefined) return state.settings;
 	const value = url.searchParams.get("settings");
 	if (value === null) return null;
-	// "Other players' pages" became part of Appearance; old links still land there.
-	if (value === "others") return "appearance";
 	return SECTION_IDS.find((id) => id === value) ?? SECTION_IDS[0];
 }
 
