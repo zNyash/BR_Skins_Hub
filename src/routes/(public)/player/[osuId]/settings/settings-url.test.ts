@@ -6,11 +6,15 @@ const url = (search = "") => new URL(`http://x/player/1${search}`);
 describe("openSection", () => {
 	it("follows the shallow-routing state over the address bar", () => {
 		expect(openSection({ settings: "links" }, url())).toBe("links");
-		expect(openSection({ settings: "others" }, url("?settings=links"))).toBe("others");
+		expect(openSection({ settings: "appearance" }, url("?settings=links"))).toBe("appearance");
 	});
 
 	it("treats a null state as closed even when the address bar still has ?settings=", () => {
 		expect(openSection({ settings: null }, url("?settings=links"))).toBeNull();
+	});
+
+	it("opens Appearance for the old ?settings=others", () => {
+		expect(openSection({}, url("?settings=others"))).toBe("appearance");
 	});
 
 	it("reads ?settings= when the state is empty (a reload)", () => {

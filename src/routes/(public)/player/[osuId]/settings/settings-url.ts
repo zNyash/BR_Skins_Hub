@@ -1,6 +1,6 @@
 import type { TKey } from "$lib/i18n/dict";
 
-export type SettingsSection = "links" | "visibility" | "appearance" | "others";
+export type SettingsSection = "links" | "visibility" | "appearance";
 
 export const SETTINGS_GROUPS: readonly {
 	label: TKey;
@@ -15,10 +15,7 @@ export const SETTINGS_GROUPS: readonly {
 	},
 	{
 		label: "profile.settings.group.appearance",
-		sections: [
-			{ id: "appearance", label: "profile.settings.section.appearance", icon: "palette" },
-			{ id: "others", label: "profile.settings.section.others", icon: "users" }
-		]
+		sections: [{ id: "appearance", label: "profile.settings.section.appearance", icon: "palette" }]
 	}
 ];
 
@@ -32,6 +29,8 @@ export function openSection(state: App.PageState, url: URL): SettingsSection | n
 	if (state.settings !== undefined) return state.settings;
 	const value = url.searchParams.get("settings");
 	if (value === null) return null;
+	// "Other players' pages" became part of Appearance; old links still land there.
+	if (value === "others") return "appearance";
 	return SECTION_IDS.find((id) => id === value) ?? SECTION_IDS[0];
 }
 

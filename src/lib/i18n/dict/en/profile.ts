@@ -54,10 +54,6 @@ export default {
 		text: "Appearance",
 		note: "Settings window sidebar: the section for your colors and intensity."
 	},
-	"profile.settings.section.others": {
-		text: "Other players' pages",
-		note: "Settings window sidebar: the section for how you see other players' pages."
-	},
 	"profile.settings.title": {
 		text: "Settings",
 		note: "Title of the settings window on your own profile (phone top bar and screen readers)."
@@ -140,7 +136,7 @@ export default {
 	},
 	"profile.settings.others.title": {
 		text: "When you visit other pages",
-		note: "Settings window, Other players' pages section: title of the group with the two look switches."
+		note: "Settings window, Appearance section: title of the group with the two switches for how other pages look to you."
 	},
 	"profile.drag.title": {
 		text: "Drag to reorder",

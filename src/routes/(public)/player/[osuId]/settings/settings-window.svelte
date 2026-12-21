@@ -314,7 +314,6 @@
 					<VisibilitySection {player} />
 				{:else if shown === "appearance"}
 					<AppearanceSection appearance={drafts.appearance} {onEditTheme} />
-				{:else if shown === "others"}
 					<OthersSection prefs={drafts.prefs} />
 				{/if}
 				<!-- Wide screens: inside the scroll so its spacer adds room at the end; placed against

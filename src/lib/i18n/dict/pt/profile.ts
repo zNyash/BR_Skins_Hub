@@ -15,7 +15,6 @@ export default {
 	"profile.settings.section.links": "Links",
 	"profile.settings.section.visibility": "Visibilidade",
 	"profile.settings.section.appearance": "Aparência",
-	"profile.settings.section.others": "Páginas de outros jogadores",
 	"profile.settings.title": "Configurações",
 	"profile.settings.close": "Fechar configurações",
 	"profile.settings.saved": "Configurações salvas",
