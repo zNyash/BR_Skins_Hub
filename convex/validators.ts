@@ -240,7 +240,8 @@ export const REPORT_REASONS = [
 	"other"
 ] as const;
 export const reportReason = v.union(...REPORT_REASONS.map((r) => v.literal(r)));
-export const reportTarget = v.union(v.literal("player"), v.literal("skin"));
+export const REPORT_TARGETS = ["player", "skin", "device"] as const;
+export const reportTarget = v.union(...REPORT_TARGETS.map((t) => v.literal(t)));
 export const reportStatus = v.union(
 	v.literal("open"),
 	v.literal("resolved"),

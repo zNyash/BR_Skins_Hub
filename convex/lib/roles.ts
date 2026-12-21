@@ -10,7 +10,7 @@ export const PERMISSIONS = {
 	"requests.handle": "moderator",
 	"reports.file": "moderator",
 	"dashboard.home": "moderator",
-	"reports.review": "admin",
+	"reports.review": "moderator",
 	"content.edit": "admin",
 	"content.delete": "admin",
 	"themes.edit": "admin",
