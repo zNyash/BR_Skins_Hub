@@ -14,7 +14,6 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getDashboardLayout } from "./context";
 	import EmptyState from "./components/empty-state.svelte";
-	import ReportsCard from "./components/reports-card.svelte";
 	import SignupsCard from "./components/signups-card.svelte";
 	import { can } from "$convex/lib/roles";
 	import { DASHBOARD_PLAYER_LIST, DASHBOARD_SKIN_LIST, skinCountByPlayer } from "./lists";
@@ -176,8 +175,16 @@
 			<SignupsCard signups={data.signups} />
 		{/if}
 
-		{#if data.reports.open}
-			<ReportsCard reports={data.reports.open} review />
+		{#if data.openReports > 0}
+			<Card title={t("dashboard.reports.title")} icon="flag" level={2}>
+				<a
+					href={resolve("/dashboard/reports")}
+					class="flex min-h-12 items-center justify-between gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
+				>
+					<span>{t("dashboard.home.reports_count", { count: data.openReports })}</span>
+					<Icon name="chevron-right" class="size-4 text-text-muted" />
+				</a>
+			</Card>
 		{/if}
 
 		{#if can(data.user?.role, "content.edit")}
