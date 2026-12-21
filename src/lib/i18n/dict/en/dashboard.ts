@@ -1679,6 +1679,14 @@ export default {
 		text: "{count} open reports",
 		note: "Home card row linking to the Reports page, plural."
 	},
+	"dashboard.home.setups_count.one": {
+		text: "{count} device to link",
+		note: "Home card row linking to the Setups to link page, singular: typed devices waiting for a catalog link."
+	},
+	"dashboard.home.setups_count.other": {
+		text: "{count} devices to link",
+		note: "Home card row linking to the Setups to link page, plural."
+	},
 	"dashboard.home.skin_requests_count.one": {
 		text: "{count} request waiting",
 		note: "Home card row linking to the Requests section, singular."

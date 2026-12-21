@@ -499,6 +499,8 @@ export default {
 	"dashboard.home.roadmap_next": "Próximo",
 	"dashboard.home.reports_count.one": "{count} denúncia aberta",
 	"dashboard.home.reports_count.other": "{count} denúncias abertas",
+	"dashboard.home.setups_count.one": "{count} dispositivo pra vincular",
+	"dashboard.home.setups_count.other": "{count} dispositivos pra vincular",
 	"dashboard.home.skin_requests_count.one": "{count} pedido esperando",
 	"dashboard.home.skin_requests_count.other": "{count} pedidos esperando",
 	"dashboard.requests.empty": "Nenhum pedido esperando",
