@@ -179,9 +179,6 @@
 		{#if data.reports.open}
 			<ReportsCard reports={data.reports.open} review />
 		{/if}
-		{#if !can(data.user?.role, "reports.review")}
-			<ReportsCard reports={data.reports.mine} review={false} />
-		{/if}
 
 		{#if can(data.user?.role, "content.edit")}
 			<div class="grid grid-cols-2 gap-4">

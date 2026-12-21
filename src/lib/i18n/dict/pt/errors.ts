@@ -82,6 +82,10 @@ export default {
 	"errors.report.not_found": "Denúncia não encontrada",
 	"errors.report.handled": "Essa denúncia já foi resolvida",
 	"errors.report.target_gone": "Isso não está mais no site",
+	"errors.report.self": "Você não pode denunciar sua própria página",
+	"errors.report.duplicate": "Você já denunciou isso",
+	"errors.report.too_many": "Você tem 5 denúncias abertas. Espere elas serem resolvidas primeiro",
+	"errors.report.reason": "Esse motivo não serve para o que você está denunciando",
 
 	// --- Roadmap ---
 	"errors.roadmap.not_empty": "O roadmap já tem cards",

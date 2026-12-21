@@ -218,7 +218,6 @@ export default defineSchema({
 		handled_at: v.optional(v.number())
 	})
 		.index("by_status", ["status"])
-		.index("by_reporter", ["reporter_osu_id"])
 		.index("by_reporter_status", ["reporter_osu_id", "status"])
 		.index("by_handled", ["handled_at"]),
 

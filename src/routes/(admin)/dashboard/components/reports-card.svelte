@@ -11,7 +11,7 @@
 	import { timeAgo } from "../format";
 	import EmptyState from "./empty-state.svelte";
 
-	type Report = FunctionReturnType<typeof api.reports.mine>[number];
+	type Report = FunctionReturnType<typeof api.reports.open>[number];
 
 	// `open`: the review queue (Admins, Owner), with Resolve and Dismiss. Otherwise the reports this
 	// person filed, with what happened to them.
