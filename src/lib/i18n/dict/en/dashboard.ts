@@ -1639,6 +1639,10 @@ export default {
 		text: "Skin requests",
 		note: "Home card title: skins players asked to add, waiting for review."
 	},
+	"dashboard.home.more_players": {
+		text: "+{count} more",
+		note: "Setups to link on dashboard Home: after the first few players who typed a model, how many other players typed it too."
+	},
 	"dashboard.home.reports_count.one": {
 		text: "{count} open report",
 		note: "Home card row linking to the Reports page, singular."

@@ -489,6 +489,7 @@ export default {
 
 	// --- Requests: players' skin requests and the review screen ---
 	"dashboard.home.skin_requests": "Pedidos de skin",
+	"dashboard.home.more_players": "+{count}",
 	"dashboard.home.reports_count.one": "{count} denúncia aberta",
 	"dashboard.home.reports_count.other": "{count} denúncias abertas",
 	"dashboard.home.skin_requests_count.one": "{count} pedido esperando",

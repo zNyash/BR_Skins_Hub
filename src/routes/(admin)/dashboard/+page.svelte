@@ -23,7 +23,7 @@
 	import LinkDeviceDialog from "./dialogs/link-device-dialog.svelte";
 	import PlayerCreatorDialog from "./dialogs/player-creator-dialog.svelte";
 	import SkinCreatorDialog from "./dialogs/skin-creator-dialog.svelte";
-	import { linkGroups, type LinkGroup } from "./setup-link-groups";
+	import { groupPlayers, linkGroups, type LinkGroup } from "./setup-link-groups";
 
 	const ROW =
 		"flex flex-col gap-3 rounded-md bg-layer-2 p-3 min-[900px]:flex-row min-[900px]:items-center";
@@ -136,6 +136,7 @@
 </script>
 
 {#snippet groupInfo(group: LinkGroup)}
+	{@const who = groupPlayers(group.cards, data.players)}
 	<div class={cn("flex min-w-0 flex-1 items-center gap-3", group.ignored && "opacity-60")}>
 		<div
 			class="flex size-10 shrink-0 items-center justify-center rounded-md bg-layer-3 text-text-muted"
@@ -160,6 +161,22 @@
 					<span class="truncate text-text">{group.closest.name}</span>
 				</span>
 			{/if}
+			<span class="flex flex-wrap items-center gap-2">
+				{#each who.shown as player (player._id)}
+					<a
+						href="{resolve(`/player/${player.osu_id}`)}?tab=setup"
+						class="flex min-w-0 items-center gap-1 rounded-sm text-caption text-text-muted transition-colors duration-fast hover:text-text"
+					>
+						<Avatar osuId={player.osu_id} name={player.name} size="xs" />
+						<span class="max-w-32 truncate">{player.name}</span>
+					</a>
+				{/each}
+				{#if who.more > 0}
+					<span class="text-caption text-text-muted">
+						{t("dashboard.home.more_players", { count: who.more })}
+					</span>
+				{/if}
+			</span>
 		</div>
 	</div>
 {/snippet}

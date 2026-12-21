@@ -94,3 +94,15 @@ export function linkGroups(
 		})
 		.sort((a, b) => b.cards.length - a.cards.length || a.label.localeCompare(b.label));
 }
+
+/** The players behind a group's cards, each once and in card order: the first `max`, and how
+ * many more. A card whose player is gone is skipped. */
+export function groupPlayers<P extends { _id: string }>(
+	cards: { player_id: string }[],
+	players: P[],
+	max = 3
+): { shown: P[]; more: number } {
+	const byId = new Map(players.map((p) => [p._id, p]));
+	const found = [...new Set(cards.map((c) => c.player_id))].flatMap((id) => byId.get(id) ?? []);
+	return { shown: found.slice(0, max), more: Math.max(0, found.length - max) };
+}

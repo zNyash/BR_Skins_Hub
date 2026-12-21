@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Doc } from "$convex/_generated/dataModel";
 import type { Device } from "$lib/types";
-import { linkGroups } from "./setup-link-groups";
+import { groupPlayers, linkGroups } from "./setup-link-groups";
 
 const player = (id: string, setup: Doc<"players">["setup"]) =>
 	({ _id: id, _creationTime: 0, name: id, osu_id: 1, setup }) as Doc<"players">;
@@ -87,5 +87,22 @@ describe("linkGroups", () => {
 			["mouse", "forever", 2],
 			["tablet", null, 1]
 		]);
+	});
+});
+
+describe("groupPlayers", () => {
+	const ps = ["a", "b", "c", "d", "e"].map((id) => ({ _id: id }));
+	const cards = (...ids: string[]) => ids.map((player_id) => ({ player_id }));
+
+	it("shows up to three players in card order and counts the rest", () => {
+		const r = groupPlayers(cards("c", "a", "e", "b", "d"), ps);
+		expect(r.shown.map((p) => p._id)).toEqual(["c", "a", "e"]);
+		expect(r.more).toBe(2);
+	});
+
+	it("skips a player that no longer exists and counts each player once", () => {
+		const r = groupPlayers(cards("a", "gone", "a", "b"), ps);
+		expect(r.shown.map((p) => p._id)).toEqual(["a", "b"]);
+		expect(r.more).toBe(0);
 	});
 });
