@@ -2,6 +2,7 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
 	import { request } from "$lib/api";
+	import { reasonsFor } from "$convex/lib/reports";
 	import { REPORT_LABELS, type ReportTarget } from "$lib/reports";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -54,8 +55,8 @@
 						)}
 					</Select.Trigger>
 					<Select.Content>
-						{#each Object.entries(REPORT_LABELS) as [value, label] (value)}
-							<Select.Item {value}>{t(label)}</Select.Item>
+						{#each reasonsFor(target.type) as value (value)}
+							<Select.Item {value}>{t(REPORT_LABELS[value])}</Select.Item>
 						{/each}
 					</Select.Content>
 				</Select.Root>

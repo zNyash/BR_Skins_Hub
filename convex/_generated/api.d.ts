@@ -30,6 +30,7 @@ import type * as lib_ownPlayer from "../lib/ownPlayer.js";
 import type * as lib_playerSkins from "../lib/playerSkins.js";
 import type * as lib_previews from "../lib/previews.js";
 import type * as lib_relations from "../lib/relations.js";
+import type * as lib_reports from "../lib/reports.js";
 import type * as lib_roadmap from "../lib/roadmap.js";
 import type * as lib_roadmapOps from "../lib/roadmapOps.js";
 import type * as lib_roles from "../lib/roles.js";
@@ -83,6 +84,7 @@ declare const fullApi: ApiFromModules<{
   "lib/playerSkins": typeof lib_playerSkins;
   "lib/previews": typeof lib_previews;
   "lib/relations": typeof lib_relations;
+  "lib/reports": typeof lib_reports;
   "lib/roadmap": typeof lib_roadmap;
   "lib/roadmapOps": typeof lib_roadmapOps;
   "lib/roles": typeof lib_roles;

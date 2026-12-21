@@ -128,7 +128,7 @@ export default {
 	"errors.field.tabs_once": "precisa listar cada aba uma vez só",
 
 	// --- Report dialog ---
-	"errors.report_form.menu": "Ações da staff pra {name}",
+	"errors.report_form.menu": "Mais opções pra {name}",
 	"errors.report_form.open": "Denunciar",
 	"errors.report_form.dashboard": "Ver no dashboard",
 	"errors.report_form.title": "Denunciar {name}",

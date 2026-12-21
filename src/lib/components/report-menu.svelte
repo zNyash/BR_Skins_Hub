@@ -4,33 +4,47 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
+	import { cn } from "@brskins/ui/utils";
 	import ReportDialog from "./report-dialog.svelte";
 
-	// Staff's "…" at the top right of a profile banner or a skin preview. The parent is the
-	// positioned `group`; the button shows on its hover (always on touch, where there's no hover).
-	// `dashboardHref` only for staff who may open the target's dashboard editor, `onEditTheme` only
-	// for staff who may edit the player's theme.
+	// The "…" for signed-in people: Report, plus staff's extra items. By default it floats at the
+	// top right of a profile banner or a skin preview: the parent is the positioned `group`, and the
+	// button shows on its hover (always on touch, where there's no hover). `inline` puts it in a
+	// card header instead. `dashboardHref` only for staff who may open the target's dashboard
+	// editor, `onEditTheme` only for staff who may edit the player's theme; `canReport` is off on
+	// the person's own page. The parent leaves it out when it would be empty.
 	let {
 		target,
+		canReport = true,
 		dashboardHref,
-		onEditTheme
-	}: { target: ReportTarget; dashboardHref?: string; onEditTheme?: () => void } = $props();
+		onEditTheme,
+		inline = false
+	}: {
+		target: ReportTarget;
+		canReport?: boolean;
+		dashboardHref?: string;
+		onEditTheme?: () => void;
+		inline?: boolean;
+	} = $props();
 
 	let reporting = $state(false);
 </script>
 
 <div
-	class="absolute top-3 right-3 z-10 opacity-0 transition-opacity duration-fast group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
+	class={cn(
+		!inline &&
+			"absolute top-3 right-3 z-10 opacity-0 transition-opacity duration-fast group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
+	)}
 >
 	<DropdownMenu.Root>
 		<DropdownMenu.Trigger>
 			{#snippet child({ props })}
 				<Button
 					{...props}
-					variant="secondary"
-					size="icon"
+					variant={inline ? "ghost" : "secondary"}
+					size={inline ? "icon-sm" : "icon"}
 					aria-label={t("errors.report_form.menu", { name: target.name })}
-					class="bg-surface/80 backdrop-blur-sm hover:bg-layer-3"
+					class={cn(!inline && "bg-surface/80 backdrop-blur-sm hover:bg-layer-3")}
 				>
 					<Icon name="ellipsis" />
 				</Button>
@@ -55,12 +69,16 @@
 					<span class="whitespace-nowrap">{t("profile.theme.edit")}</span>
 				</DropdownMenu.Item>
 			{/if}
-			<DropdownMenu.Item onSelect={() => (reporting = true)}>
-				<Icon name="flag" class="size-4" />
-				{t("errors.report_form.open")}
-			</DropdownMenu.Item>
+			{#if canReport}
+				<DropdownMenu.Item onSelect={() => (reporting = true)}>
+					<Icon name="flag" class="size-4" />
+					{t("errors.report_form.open")}
+				</DropdownMenu.Item>
+			{/if}
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>
 </div>
 
-<ReportDialog bind:open={reporting} {target} />
+{#if canReport}
+	<ReportDialog bind:open={reporting} {target} />
+{/if}

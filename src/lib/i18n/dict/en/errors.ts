@@ -425,8 +425,8 @@ export default {
 
 	// --- Report dialog (staff's "…" menu on a profile or skin) ---
 	"errors.report_form.menu": {
-		text: "Staff actions for {name}",
-		note: "Screen-reader label of the staff '…' button on a profile banner or skin preview; {name} is the player or skin."
+		text: "More options for {name}",
+		note: "Screen-reader label of the '…' button on a profile banner, a skin preview or a setup device card (Report, plus staff's items); {name} is the player, skin or device."
 	},
 	"errors.report_form.open": {
 		text: "Report",

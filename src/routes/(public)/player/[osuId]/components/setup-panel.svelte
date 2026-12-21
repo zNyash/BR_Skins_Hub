@@ -31,6 +31,10 @@
 	import FilterChips from "./tablet-filter-chips.svelte";
 	import Keycap from "./keycap.svelte";
 	import SetupCard from "./setup-card.svelte";
+	import ReportMenu from "$comp/report-menu.svelte";
+	import { page } from "$app/state";
+	import { resolve } from "$app/paths";
+	import { can } from "$convex/lib/roles";
 	import TabletDiagram from "./tablet-diagram.svelte";
 	import TabletEditor from "./tablet-editor.svelte";
 
@@ -87,6 +91,12 @@
 			: id === "tablet" || id === "monitor"
 				? player.devices[id]?.image_url
 				: undefined;
+	// A catalog device's "…" for signed-in visitors: Report, and its editor for staff who edit content.
+	const user = $derived(page.data.user);
+	const linkedDevice = (id: CardId) =>
+		!editing && user && (id === "keyboard" || id === "tablet" || id === "mouse" || id === "monitor")
+			? player.devices[id]
+			: undefined;
 	const pair = (a?: number, b?: number) =>
 		a !== undefined && b !== undefined ? `${a} × ${b}` : undefined;
 	const PC_ROWS = [
@@ -165,6 +175,18 @@
 					<Badge variant={RT_BADGE[rt].variant}>{tr(RT_BADGE[rt].text)}</Badge>
 				{/if}
 			{/snippet}
+			{#snippet deviceMenu()}
+				{@const device = linkedDevice(id)}
+				{#if device}
+					<ReportMenu
+						inline
+						target={{ type: "device", id: device._id, name: device.name }}
+						dashboardHref={can(user?.role, "content.edit")
+							? resolve(`/dashboard/devices/${device._id}`)
+							: undefined}
+					/>
+				{/if}
+			{/snippet}
 			{@const deviceName = modelOf(id)}
 			{@const color = colorOf(id)}
 			<!-- The device's name is the title; the kind of device (and its color) follows it in
@@ -176,6 +198,7 @@
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}
 				badge={id === "keyboard" ? rtBadge : id === "in_game" ? clientBadge : undefined}
+				menu={linkedDevice(id) ? deviceMenu : undefined}
 				class="flex-1"
 			>
 				{#if !setup[id]}

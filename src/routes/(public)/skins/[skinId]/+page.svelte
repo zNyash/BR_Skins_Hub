@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { fmtNumber, locale, t } from "$lib/i18n/t.svelte";
 	import { intlLocale } from "$lib/i18n/core";
-	import StaffMenu from "$comp/staff-menu.svelte";
+	import ReportMenu from "$comp/report-menu.svelte";
 	import { can } from "$convex/lib/roles";
 	import { resolve } from "$app/paths";
 	import { formatDay } from "@brskins/ui/dates";
@@ -106,8 +106,8 @@
 			<div
 				class="pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-40% to-crust/90"
 			></div>
-			{#if can(data.user?.role, "reports.file")}
-				<StaffMenu
+			{#if data.user}
+				<ReportMenu
 					target={{ type: "skin", id: data.skin._id, name: data.skin.name }}
 					dashboardHref={can(data.user?.role, "content.edit")
 						? resolve(`/dashboard/skins/${data.skin._id}`)
