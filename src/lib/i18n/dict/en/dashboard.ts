@@ -329,6 +329,18 @@ export default {
 		text: "{count} ignored",
 		note: "Button in 'Setups to link' that shows the ignored groups, plural."
 	},
+	"dashboard.setups.tab_waiting": {
+		text: "To link ({count})",
+		note: "Tab on the Setups to link page: typed devices still waiting for a catalog link."
+	},
+	"dashboard.setups.tab_ignored": {
+		text: "Ignored ({count})",
+		note: "Tab on the Setups to link page: typed devices staff chose to ignore."
+	},
+	"dashboard.setups.none_ignored": {
+		text: "Nothing ignored.",
+		note: "Empty Ignored tab on the Setups to link page."
+	},
 	"dashboard.home.nothing_to_link": {
 		text: "Nothing left to link.",
 		note: "'Setups to link' when every typed device is linked or ignored."
