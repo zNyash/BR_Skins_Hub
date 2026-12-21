@@ -54,6 +54,10 @@ export default {
 		text: "Skin requests",
 		note: "Dashboard section: skins players asked to add, to approve or decline. Sits in the Requests group."
 	},
+	"dashboard.section.setups": {
+		text: "Setups to link",
+		note: "Dashboard page listing devices players typed that aren't linked to the catalog yet."
+	},
 	"dashboard.section.reports": {
 		text: "Reports",
 		note: "Dashboard section: players, skins and devices that players reported, to resolve or dismiss. Sits in the Requests group."

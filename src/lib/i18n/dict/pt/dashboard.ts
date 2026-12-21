@@ -18,6 +18,7 @@ export default {
 	"dashboard.section.skins": "Skins",
 	"dashboard.section.requests": "Pedidos de skin",
 	"dashboard.section.reports": "Denúncias",
+	"dashboard.section.setups": "Setups pra vincular",
 	"dashboard.section.devices": "Dispositivos",
 	"dashboard.section.roadmap": "Roadmap",
 	"dashboard.section.translations": "Traduções",
