@@ -22,5 +22,9 @@ export default {
 		"Bem-vindo! Sua página está pronta. Ligue o modo de edição para adicionar suas skins e seu setup.",
 	"inbox.signup_cap":
 		"O limite de páginas novas por hora foi atingido. Alguns jogadores entraram sem ganhar uma.",
+	"inbox.report_resolved": "Sua denúncia sobre {name} foi resolvida",
+	"inbox.report_dismissed": "Sua denúncia sobre {name} foi descartada",
+	"inbox.report_resolved_generic": "Sua denúncia foi resolvida",
+	"inbox.report_dismissed_generic": "Sua denúncia foi descartada",
 	"inbox.delete": "Apagar mensagem"
 } satisfies Partial<Record<keyof typeof enCommon, string>>;

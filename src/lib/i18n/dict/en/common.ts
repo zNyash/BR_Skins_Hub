@@ -59,6 +59,22 @@ export default {
 		text: "The hourly limit of new pages was hit. Some players logged in without getting one.",
 		note: "Owner-only message when the hourly cap on automatic pages turned someone away. Links to the dashboard."
 	},
+	"inbox.report_resolved": {
+		text: "Your report about {name} was resolved",
+		note: "Message title when staff resolved the player's report; {name} is the reported player, skin or device. Staff's note, if any, shows under it."
+	},
+	"inbox.report_dismissed": {
+		text: "Your report about {name} was dismissed",
+		note: "Message title when staff dismissed the player's report; {name} is the reported player, skin or device. Staff's note, if any, shows under it."
+	},
+	"inbox.report_resolved_generic": {
+		text: "Your report was resolved",
+		note: "Same as the resolved message, when the reported thing was deleted before staff handled it."
+	},
+	"inbox.report_dismissed_generic": {
+		text: "Your report was dismissed",
+		note: "Same as the dismissed message, when the reported thing was deleted before staff handled it."
+	},
 	"inbox.delete": {
 		text: "Delete message",
 		note: "Accessible name of the small delete button on each message in the messages panel."

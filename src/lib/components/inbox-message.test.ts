@@ -36,3 +36,23 @@ describe("messageText for sign-ups", () => {
 		expect(messageText(m, english).title).toBeTruthy();
 	});
 });
+
+describe("messageText for reports", () => {
+	it("says a report was resolved, with the handler's note", () => {
+		const m = message({
+			kind: "report_resolved",
+			skin_name: undefined,
+			target_name: "Cookiezi",
+			reason: "Fixed the link"
+		});
+		expect(messageText(m, english)).toEqual({
+			title: "Your report about Cookiezi was resolved",
+			body: "Fixed the link"
+		});
+	});
+
+	it("falls back to a generic line when the target is gone", () => {
+		const m = message({ kind: "report_dismissed", skin_name: undefined });
+		expect(messageText(m, english)).toEqual({ title: "Your report was dismissed" });
+	});
+});
