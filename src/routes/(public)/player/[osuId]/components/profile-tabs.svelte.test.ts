@@ -111,12 +111,16 @@ describe("ProfileTabs", () => {
 		await expect.element(page.getByRole("button", { name: "Settings" })).toBeVisible();
 		for (const tab of page.getByRole("tab").elements()) {
 			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
+			expect(tab.querySelector("[data-tab-grip]")).toBeNull();
 		}
 
 		await toggle.click();
 		const on = page.getByRole("button", { name: "Editing" });
 		await expect.element(on).toHaveAttribute("aria-pressed", "true");
 		await expect.element(page.getByRole("tab", { name: "Setup" })).toBeVisible();
+		for (const tab of page.getByRole("tab").elements()) {
+			expect(tab.querySelector("[data-tab-grip]")).not.toBeNull();
+		}
 		await expect.element(page.getByRole("tab", { name: "About" })).toBeVisible();
 		expect(document.cookie).toContain("profile_editing=1");
 	});
@@ -164,6 +168,7 @@ describe("ProfileTabs", () => {
 		await expect.element(page.getByRole("button", { name: "Settings" })).not.toBeInTheDocument();
 		for (const tab of page.getByRole("tab").elements()) {
 			expect(tab.hasAttribute("data-sortable-handle")).toBe(false);
+			expect(tab.querySelector("[data-tab-grip]")).toBeNull();
 		}
 	});
 
