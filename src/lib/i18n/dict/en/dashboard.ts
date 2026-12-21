@@ -313,22 +313,6 @@ export default {
 		text: "Setups to link",
 		note: "Home card: devices players typed in their setup that aren't linked to the device catalog yet."
 	},
-	"dashboard.home.groups.one": {
-		text: "{count} group",
-		note: "Count of typed device names in 'Setups to link', singular."
-	},
-	"dashboard.home.groups.other": {
-		text: "{count} groups",
-		note: "Count of typed device names in 'Setups to link', plural."
-	},
-	"dashboard.home.ignored_count.one": {
-		text: "{count} ignored",
-		note: "Button in 'Setups to link' that shows the ignored groups, singular."
-	},
-	"dashboard.home.ignored_count.other": {
-		text: "{count} ignored",
-		note: "Button in 'Setups to link' that shows the ignored groups, plural."
-	},
 	"dashboard.setups.tab_waiting": {
 		text: "To link ({count})",
 		note: "Tab on the Setups to link page: typed devices still waiting for a catalog link."

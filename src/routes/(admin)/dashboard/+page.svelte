@@ -55,7 +55,7 @@
 	let skinDialogOpen = $state(false);
 
 	// Typed devices waiting for a catalog link; the list itself is on the Setups to link page.
-	const waitingSetups = $derived(
+	const devicesToLink = $derived(
 		linkGroups(data.players, data.devices, data.ignored_models).filter((g) => !g.ignored).length
 	);
 
@@ -183,13 +183,13 @@
 			</Card>
 		{/if}
 
-		{#if waitingSetups > 0}
+		{#if devicesToLink > 0}
 			<Card title={t("dashboard.home.to_link")} icon="link" level={2}>
 				<a
 					href={resolve("/dashboard/setups")}
 					class="flex min-h-12 items-center justify-between gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
 				>
-					<span>{t("dashboard.home.setups_count", { count: waitingSetups })}</span>
+					<span>{t("dashboard.home.setups_count", { count: devicesToLink })}</span>
 					<Icon name="chevron-right" class="size-4 text-text-muted" />
 				</a>
 			</Card>
