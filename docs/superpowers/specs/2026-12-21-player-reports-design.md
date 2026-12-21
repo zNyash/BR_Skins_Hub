@@ -35,6 +35,7 @@ Every signed-in player can report a player, a skin or a device, not only staff. 
 - At most 5 open reports per person: past that, "wait for your reports to be handled".
 - The target must exist and not be deleted when the report is filed.
 - The reported person is never told who reported them, or that a report exists.
+- That holds for staff too: a report about a staff member's own page never shows on their Reports page or in their counts, and they can't resolve or dismiss it (someone else on the team handles it).
 
 ### Where the "…" sits
 

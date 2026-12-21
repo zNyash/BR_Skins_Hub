@@ -39,6 +39,25 @@ async function nameOf(ctx: QueryCtx, osu_id: number) {
 	return user?.username ?? String(osu_id);
 }
 
+/** A report about this staff member's own page: they never see it or handle it (the reported
+ * person is never told a report exists, or who filed it). */
+async function isAbout(ctx: QueryCtx, r: Target, osu_id: number) {
+	if (r.target_type !== "player") return false;
+	const id = ctx.db.normalizeId("players", r.target_id);
+	const player = id && (await ctx.db.get(id));
+	return player?.osu_id === osu_id;
+}
+
+/** The open reports this staff member may see. */
+async function openFor(ctx: QueryCtx, osu_id: number) {
+	const rows = await ctx.db
+		.query("reports")
+		.withIndex("by_status", (q) => q.eq("status", "open"))
+		.collect();
+	const about = await Promise.all(rows.map((r) => isAbout(ctx, r, osu_id)));
+	return rows.filter((_, i) => !about[i]);
+}
+
 const withDetails = (ctx: QueryCtx) => async (r: Doc<"reports">) => {
 	const target = await targetOf(ctx, r);
 	return {
@@ -86,13 +105,7 @@ export const file = serverMutation({
 /** Open reports, oldest first. */
 export const open = staffQuery("reports.review")({
 	args: {},
-	handler: async (ctx) => {
-		const rows = await ctx.db
-			.query("reports")
-			.withIndex("by_status", (q) => q.eq("status", "open"))
-			.collect();
-		return Promise.all(rows.map(withDetails(ctx)));
-	}
+	handler: async (ctx) => Promise.all((await openFor(ctx, ctx.actorOsuId)).map(withDetails(ctx)))
 });
 
 /** The last 100 handled reports, newest first. */
@@ -104,20 +117,15 @@ export const handled = staffQuery("reports.review")({
 			.withIndex("by_handled", (q) => q.gt("handled_at", 0))
 			.order("desc")
 			.take(100);
-		return Promise.all(rows.map(withDetails(ctx)));
+		const about = await Promise.all(rows.map((r) => isAbout(ctx, r, ctx.actorOsuId)));
+		return Promise.all(rows.filter((_, i) => !about[i]).map(withDetails(ctx)));
 	}
 });
 
 /** How many reports wait, for the sidebar pill and Home. */
 export const openCount = staffQuery("reports.review")({
 	args: {},
-	handler: async (ctx) =>
-		(
-			await ctx.db
-				.query("reports")
-				.withIndex("by_status", (q) => q.eq("status", "open"))
-				.collect()
-		).length
+	handler: async (ctx) => (await openFor(ctx, ctx.actorOsuId)).length
 });
 
 /** Resolve or dismiss, and tell the reporter (never the reported person). */
@@ -131,6 +139,7 @@ export const decide = staffMutation("reports.review")({
 		const reportId = ctx.db.normalizeId("reports", id) ?? fail(404, "errors.report.not_found");
 		const report = await ctx.db.get(reportId);
 		if (!report) fail(404, "errors.report.not_found");
+		if (await isAbout(ctx, report, ctx.actorOsuId)) fail(403, "errors.report.about_you");
 		if (report.status !== "open") fail(409, "errors.report.handled");
 		const text = note?.trim();
 		const now = Date.now();

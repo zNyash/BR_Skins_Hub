@@ -280,6 +280,10 @@ export default {
 		text: "You have 5 open reports. Wait for them to be handled first",
 		note: "Error toast when the player already has the most open reports allowed (5)."
 	},
+	"errors.report.about_you": {
+		text: "Someone else on the team has to handle this report",
+		note: "Error toast when a staff member tries to resolve or dismiss a report about their own page."
+	},
 	"errors.report.reason": {
 		text: "That reason doesn't fit what you're reporting",
 		note: "Error toast when the picked reason isn't offered for this kind of target (e.g. broken download on a player)."

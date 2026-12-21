@@ -137,6 +137,19 @@ describe("decide", () => {
 	});
 });
 
+describe("reports about staff themselves", () => {
+	it("hides a report about a Moderator's own page from them and refuses their decision", async () => {
+		const { t } = await setup();
+		const modPage = await t.run((ctx) => ctx.db.insert("players", { name: "mod", osu_id: MOD }));
+		await file(t, "player", modPage);
+		expect(await openList(t)).toEqual([]);
+		expect(await t.query(api.reports.openCount, { secret, actor_osu_id: MOD })).toBe(0);
+		const [row] = await t.query(api.reports.open, { secret, actor_osu_id: OWNER });
+		await expect(decide(t, row._id, "dismissed")).rejects.toEqual(status(403));
+		expect(await t.query(api.reports.open, { secret, actor_osu_id: OWNER })).toHaveLength(1);
+	});
+});
+
 describe("handled", () => {
 	it("lists handled reports newest first and names the handler", async () => {
 		const { t, skins } = await setup();

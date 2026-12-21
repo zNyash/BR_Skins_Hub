@@ -85,6 +85,7 @@ export default {
 	"errors.report.self": "Você não pode denunciar sua própria página",
 	"errors.report.duplicate": "Você já denunciou isso",
 	"errors.report.too_many": "Você tem 5 denúncias abertas. Espere elas serem resolvidas primeiro",
+	"errors.report.about_you": "Outra pessoa da equipe precisa cuidar dessa denúncia",
 	"errors.report.reason": "Esse motivo não serve para o que você está denunciando",
 
 	// --- Roadmap ---
