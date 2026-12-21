@@ -49,7 +49,7 @@ A "Roadmap" card at the bottom of Home, below the work queues (reports, requests
 
 - **Now**: every top-level card in Building.
 - **Next**: the first 3 top-level cards in Planning, by rank.
-- Each row shows the card's icon, title and progress ("2 of 5 parts", only when it has parts), and links to `/dashboard/roadmap`.
+- Each row shows the card's icon, title and progress ("2 of 5 parts", only when it has parts), and opens that card on the roadmap (`/dashboard/roadmap?card=<id>`).
 - Only Admins and the Owner see it (`roadmap.view`). Moderators can open Home but not the roadmap.
 - If Building and Planning are both empty, the card doesn't show.
 - Progress uses the board's existing `progress()` from `convex/lib/roadmap.ts`, so Home and the board always agree.

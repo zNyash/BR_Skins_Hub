@@ -1643,6 +1643,18 @@ export default {
 		text: "+{count} more",
 		note: "Setups to link on dashboard Home: after the first few players who typed a model, how many other players typed it too."
 	},
+	"dashboard.home.roadmap": {
+		text: "Roadmap",
+		note: "Title of the dashboard Home card that shows what's being built now and what's next from the roadmap."
+	},
+	"dashboard.home.roadmap_now": {
+		text: "Now",
+		note: "Label over the roadmap features being built right now, on dashboard Home."
+	},
+	"dashboard.home.roadmap_next": {
+		text: "Next",
+		note: "Label over the roadmap features planned next, on dashboard Home."
+	},
 	"dashboard.home.reports_count.one": {
 		text: "{count} open report",
 		note: "Home card row linking to the Reports page, singular."

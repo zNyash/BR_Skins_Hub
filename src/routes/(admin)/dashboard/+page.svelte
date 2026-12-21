@@ -10,6 +10,7 @@
 	import Avatar from "$comp/avatar.svelte";
 	import { Card } from "@brskins/ui/card";
 	import { Icon } from "@brskins/ui/icon";
+	import { LucideIcon, seedLucide } from "@brskins/ui/lucide-icon";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getDashboardLayout } from "./context";
@@ -24,6 +25,7 @@
 	import PlayerCreatorDialog from "./dialogs/player-creator-dialog.svelte";
 	import SkinCreatorDialog from "./dialogs/skin-creator-dialog.svelte";
 	import { groupPlayers, linkGroups, type LinkGroup } from "./setup-link-groups";
+	import type { Card as RoadmapCard } from "$convex/lib/roadmap";
 
 	const ROW =
 		"flex flex-col gap-3 rounded-md bg-layer-2 p-3 min-[900px]:flex-row min-[900px]:items-center";
@@ -40,6 +42,22 @@
 	};
 
 	let { data } = $props();
+
+	// The roadmap cards' own icons, sent with the page so they show without loading the whole set:
+	// once now for the server render, again whenever the data reloads.
+	// svelte-ignore state_referenced_locally
+	if (data.roadmap) seedLucide(data.roadmap.icons);
+	$effect(() => {
+		if (data.roadmap) seedLucide(data.roadmap.icons);
+	});
+
+	function roadmapProgress(id: string) {
+		const p = data.roadmap?.progress[id];
+		if (!p?.total) return null;
+		return p.parts
+			? t("dashboard.roadmap.parts", { count: p.parts, done: p.done, total: p.total })
+			: `${p.done}/${p.total}`;
+	}
 
 	// Keep the context object: isDesktop is a getter and must be read reactively.
 	const layoutCtx = getDashboardLayout();
@@ -419,8 +437,44 @@
 				</ul>
 			{/if}
 		</Card>
+
+		{#if data.roadmap && (data.roadmap.now.length > 0 || data.roadmap.next.length > 0)}
+			<Card title={t("dashboard.home.roadmap")} icon="map" level={2}>
+				<div class="flex flex-col gap-4">
+					{@render roadmapGroup(t("dashboard.home.roadmap_now"), data.roadmap.now)}
+					{@render roadmapGroup(t("dashboard.home.roadmap_next"), data.roadmap.next)}
+				</div>
+			</Card>
+		{/if}
 	</div>
 </div>
+
+{#snippet roadmapGroup(label: string, cards: RoadmapCard[])}
+	{#if cards.length > 0}
+		<section class="flex flex-col gap-2" aria-label={label}>
+			<span class="text-label text-text-muted">{label}</span>
+			<ul class="flex flex-col gap-2">
+				{#each cards as card (card._id)}
+					{@const done = roadmapProgress(card._id)}
+					<li>
+						<a
+							href="{resolve('/dashboard/roadmap')}?card={card._id}"
+							class="flex min-h-12 items-center gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
+						>
+							{#if card.icon}
+								<LucideIcon name={card.icon} class="size-4 shrink-0 text-text-muted" />
+							{/if}
+							<span class="min-w-0 flex-1 truncate">{card.title}</span>
+							{#if done}
+								<span class="shrink-0 text-caption text-text-muted tabular-nums">{done}</span>
+							{/if}
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+{/snippet}
 
 <PlayerCreatorDialog
 	bind:open={playerDialogOpen}
