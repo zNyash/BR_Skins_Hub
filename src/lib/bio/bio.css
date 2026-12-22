@@ -306,10 +306,9 @@ ol.bio-list {
 	position: absolute;
 	border-radius: 4px;
 }
-a.bio-imagemap-area:hover,
+/* Like osu!: no hover look, only the pointer cursor links get anyway. Keyboard focus still shows. */
 a.bio-imagemap-area:focus-visible {
 	outline: 2px solid var(--accent-color);
-	background: oklch(from var(--accent-color) l c h / 0.15);
 }
 .bio-embed {
 	width: 100%;

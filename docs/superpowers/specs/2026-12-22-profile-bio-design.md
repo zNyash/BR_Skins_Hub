@@ -208,7 +208,7 @@ first step of the plan.
   `[box]` / `[spoilerbox]` open and closed; the three heading levels; text styles, `[color]`
   (including a too-dark and a too-light color, to judge the readability fix), `[size]` extremes,
   `[spoiler]`, `[c]`, `[code]`; lists with and without a title; quotes; an image, an image map with
-  its areas outlined on hover; buttons with and without icons; inline site and osu! icons.
+  areas that show only a pointer cursor on hover, like osu!; buttons with and without icons; inline site and osu! icons.
 - A look switcher on the page shows it all under the default theme and at least two player themes
   (one light-ish, one strongly colored), since readability and layers depend on the theme.
 - The user reviews it in the browser and the details are adjusted there before the renderer step
