@@ -15,6 +15,7 @@
 	import Rail from "./shell/rail.svelte";
 	import NoAccess from "./components/no-access.svelte";
 	import { sectionAt } from "./sections";
+	import { linkGroups } from "./setup-link-groups";
 	import { can } from "$convex/lib/roles";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
 	import { provideGuard } from "$lib/unsaved/context.svelte";
@@ -88,6 +89,14 @@
 		setEditor
 	});
 
+	// The setups pill counts the typed devices waiting, from the lists already loaded here, so it
+	// moves as soon as a link or an ignore re-runs them.
+	const pending = $derived({
+		...data.pending,
+		setups: linkGroups(data.players, data.devices, data.ignored_models).filter((g) => !g.ignored)
+			.length
+	});
+
 	// A direct link to a section this role can't use shows "no access" instead of the page.
 	const allowed = $derived.by(() => {
 		const section = sectionAt(page.url.pathname);
@@ -116,7 +125,7 @@
 				playerCount={data.players.length}
 				skinCount={data.skins.length}
 				deviceCount={data.devices.length}
-				pending={data.pending}
+				{pending}
 				onResize={(px) => (layout.rail = px)}
 				onCommit={setRail}
 				onTogglePin={togglePin}
@@ -134,7 +143,7 @@
 		</div>
 		{#if !mounted || !desktop.current}
 			<div class="shrink-0 min-[900px]:hidden">
-				<BottomTabs pending={data.pending} />
+				<BottomTabs {pending} />
 			</div>
 		{/if}
 	</div>
