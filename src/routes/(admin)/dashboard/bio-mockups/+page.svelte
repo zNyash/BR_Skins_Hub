@@ -207,8 +207,10 @@
 						</div>
 						<div>
 							A spoiler:
-							<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-							<span class="bio-spoiler" tabindex="0">my rank is 4 digits</span>. And some
+							<label class="bio-spoiler"
+								><input type="checkbox" class="bio-spoiler-toggle" aria-label="Show spoiler" />my
+								rank is 4 digits</label
+							>. And some
 							<code class="bio-inline-code">inline code</code>.
 						</div>
 					</div>

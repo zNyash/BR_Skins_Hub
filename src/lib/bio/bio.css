@@ -185,15 +185,29 @@
 
 .bio-spoiler {
 	border-radius: 4px;
-	background: var(--text);
+	background: var(--crust);
 	color: transparent;
-	transition: color var(--duration-fast, 100ms);
+	cursor: pointer;
+	transition:
+		color var(--duration-fast, 100ms) ease-out,
+		background-color var(--duration-fast, 100ms) ease-out;
 }
-.bio-spoiler:hover,
-.bio-spoiler:focus {
-	background: var(--bio-bg);
+/* Revealed by a click (a visually hidden checkbox inside the label), and stays revealed. */
+.bio-spoiler:has(> .bio-spoiler-toggle:checked) {
+	background: transparent;
 	color: inherit;
-	outline: none;
+	cursor: auto;
+}
+.bio-spoiler:has(> .bio-spoiler-toggle:focus-visible) {
+	outline: 2px solid var(--accent-color);
+}
+.bio-spoiler-toggle {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 /* Code */
