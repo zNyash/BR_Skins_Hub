@@ -3,13 +3,13 @@
 
 @import "tw-animate-css";
 @import "shadcn-svelte/tailwind.css";
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/nunito-sans";
 @import "./tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-	--font-sans: "Inter Variable", sans-serif;
+	--font-sans: "Nunito Sans Variable", sans-serif;
 
 	--color-crust: var(--crust);
 	--color-surface: var(--surface);

@@ -15,7 +15,7 @@ export function siteCard(p: OgPalette): OgNode {
 			alignItems: "center",
 			justifyContent: "center",
 			background: p.crust,
-			fontFamily: "Inter"
+			fontFamily: "Nunito Sans"
 		},
 		children: [
 			h("img", { src: LOGO_DATA_URL, width: 160, height: 160 }),
