@@ -130,6 +130,18 @@ export default {
 		text: "Goes back to hue and intensity only.",
 		note: "Settings window, Appearance section: under 'Remove theme'. The removal waits for the save bar."
 	},
+	"profile.settings.theme.site": {
+		text: "Use the site's colors",
+		note: "Settings window, Appearance section: label and button of the row that clears hue, intensity and the custom theme, so the page follows the site's default look."
+	},
+	"profile.settings.theme.site_text": {
+		text: "Clears your hue, intensity and theme. Your page then follows the site's look, even when it changes.",
+		note: "Settings window, Appearance section: under 'Use the site's colors'. Waits for the save bar."
+	},
+	"profile.settings.theme.site_on": {
+		text: "Your page already follows the site's look.",
+		note: "Settings window, Appearance section: under 'Use the site's colors' when nothing is set."
+	},
 	"profile.settings.theme.copy_text": {
 		text: 'Shows a "Use this theme" button on your page.',
 		note: "Settings window, Appearance section: under the switch that lets others copy the theme."

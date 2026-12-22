@@ -47,6 +47,7 @@
 	import ColorRow from "./color-row.svelte";
 	import CurvePane from "./curve-pane.svelte";
 	import Segmented from "./segmented.svelte";
+	import { MAX_INTENSITY } from "$convex/lib/intensity";
 
 	let {
 		value,
@@ -390,7 +391,7 @@
 						<Slider
 							type="single"
 							min={0}
-							max={2}
+							max={MAX_INTENSITY}
 							step={0.05}
 							value={value.chroma}
 							thumbLabel={t("theme.panel.intensity")}

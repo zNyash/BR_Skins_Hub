@@ -37,6 +37,10 @@ export default {
 	"profile.settings.theme.custom": "Tema personalizado",
 	"profile.settings.theme.none": "Você ainda não tem um.",
 	"profile.settings.theme.remove_text": "Volta pra só tom e intensidade.",
+	"profile.settings.theme.site": "Usar as cores do site",
+	"profile.settings.theme.site_text":
+		"Limpa seu tom, intensidade e tema. Sua página passa a seguir o visual do site, mesmo quando ele muda.",
+	"profile.settings.theme.site_on": "Sua página já segue o visual do site.",
 	"profile.settings.theme.copy_text": 'Mostra um botão "Usar este tema" na sua página.',
 	"profile.settings.others.title": "Quando você visita outras páginas",
 	"profile.drag.title": "Arraste pra reordenar",

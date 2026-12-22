@@ -303,9 +303,9 @@ describe("intensity with a theme", () => {
 		expect(await scale(t, selfId)).toBe(0.5);
 	});
 
-	it("saveOwn rejects chroma_scale outside 0–2", async () => {
+	it("saveOwn rejects chroma_scale outside 0–4.4", async () => {
 		const { t } = await setup();
-		await expect(save(t, { chroma_scale: 3 })).rejects.toEqual(status(400));
+		await expect(save(t, { chroma_scale: 4.5 })).rejects.toEqual(status(400));
 	});
 
 	it("copy carries the source's chroma_scale", async () => {

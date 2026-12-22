@@ -3,7 +3,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import { Input } from "@brskins/ui/primitives/input";
 
-	const SWATCHES = [0, 25, 60, 95, 140, 190, 230, 265, 300, 330];
+	const SWATCHES = [0, 25, 60, 95, 140, 190, 230, 265, 300, 330, 350];
 
 	let {
 		value,

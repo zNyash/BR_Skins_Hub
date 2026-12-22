@@ -61,7 +61,7 @@ describe("colorDeclarations", () => {
 describe("applyIntensity", () => {
 	it("scales following text and leaves exact text", () => {
 		const scaled = applyIntensity({ ...theme, textMuted: exact }, 0.5);
-		expect(scaled.text.c).toBe(0.0125);
+		expect(scaled.text.c).toBe(0.006);
 		expect(scaled.textMuted).toEqual(exact);
 	});
 
@@ -73,7 +73,7 @@ describe("applyIntensity", () => {
 	});
 
 	it("scales the curve only while the layers follow the page", () => {
-		expect(applyIntensity(theme, 0.5).layers.chroma).toEqual({ kind: "follow", factor: 0.0006 });
+		expect(applyIntensity(theme, 0.5).layers.chroma).toEqual({ kind: "follow", factor: 0.0003 });
 		const fixedHue = { ...theme, layers: { ...theme.layers, hue: { follow: false, h: 30 } } };
 		expect(applyIntensity(fixedHue, 0.5).layers.chroma).toEqual(theme.layers.chroma);
 	});

@@ -7,6 +7,8 @@
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import { SettingsGroup, SettingsRow } from "@brskins/ui/settings";
 	import { intensityEffect } from "$lib/theme/player-theme";
+	import { SITE_HUE } from "$lib/theme-color";
+	import { MAX_INTENSITY } from "$convex/lib/intensity";
 	import type { AppearanceDraft } from "./drafts.svelte";
 
 	let {
@@ -24,6 +26,13 @@
 	const showTheme = $derived(page.data.page_look.theme !== null && !draft.removed);
 	const percent = $derived(Math.round(draft.chroma * 100));
 	const effect = $derived(showTheme ? intensityEffect(page.data.page_look.theme!) : "all");
+	const followsSite = $derived(draft.hue === null && draft.chroma === 1 && !showTheme);
+
+	function useSiteLook() {
+		draft.hue = null;
+		draft.chroma = 1;
+		if (page.data.page_look.theme !== null) draft.removed = true;
+	}
 </script>
 
 <SettingsGroup
@@ -38,7 +47,7 @@
 			label={t("common.hue")}
 			hueLabel={t("common.hue")}
 			hueValueLabel={t("common.hue_value")}
-			value={draft.hue ?? 0}
+			value={draft.hue ?? SITE_HUE}
 			onPreview={(hue) => (draft.hue = hue)}
 			onPick={(hue) => (draft.hue = hue)}
 		/>
@@ -59,7 +68,7 @@
 				thumbLabel={t("profile.theme.intensity")}
 				value={percent}
 				min={0}
-				max={200}
+				max={MAX_INTENSITY * 100}
 				step={5}
 				onValueChange={(next) => (draft.chroma = next / 100)}
 			/>
@@ -83,6 +92,21 @@
 	>
 		<Button onclick={() => onEditTheme({ fresh: draft.removed })}>
 			{showTheme ? t("profile.settings.theme.edit") : t("profile.theme.create")}
+		</Button>
+	</SettingsRow>
+	<SettingsRow
+		label={t("profile.settings.theme.site")}
+		description={followsSite
+			? t("profile.settings.theme.site_on")
+			: t("profile.settings.theme.site_text")}
+	>
+		<Button
+			variant="secondary"
+			class="bg-layer-3 hover:bg-layer-4"
+			disabled={followsSite}
+			onclick={useSiteLook}
+		>
+			{t("profile.settings.theme.site")}
 		</Button>
 	</SettingsRow>
 	{#if showTheme}
