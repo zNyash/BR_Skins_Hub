@@ -128,7 +128,7 @@ theme, not osu!'s grey boxes.
 | `[heading]`                                             | top-level heading                                                                                                                                     |
 | `[notice]`                                              | plain box (osu!'s "well"); see Notices for what's added                                                                                               |
 | `[quote]`, `[quote="name"]`                             | quote, with "name wrote:"                                                                                                                             |
-| `[youtube]id[/youtube]`                                 | embedded video; past 10 embeds, a link instead                                                                                                        |
+| `[youtube]id[/youtube]`                                 | embedded video; past 5 embeds, a link instead                                                                                                         |
 | `[audio]url[/audio]`                                    | audio player, nothing preloaded                                                                                                                       |
 
 ### Our tags
