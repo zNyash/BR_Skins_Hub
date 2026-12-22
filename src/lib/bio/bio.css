@@ -74,7 +74,7 @@
 	gap: 12px;
 	padding: 12px;
 	@apply rounded-lg;
-	border: 1px solid transparent;
+	border: 1px solid oklch(from var(--text-muted) l c h / 0.35);
 	background: var(--bio-bg);
 }
 .bio-notice[data-type="info"] {
