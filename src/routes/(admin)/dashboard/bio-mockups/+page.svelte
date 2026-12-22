@@ -33,8 +33,11 @@ export function ratio(a: Area) {
 		`[General]
 Name: whitecat 2.1
 Author: whitecat
-; cursor
-CursorRotate: 0`,
+// cursor
+CursorRotate: 0
+
+[Colours]
+Combo1: 255,128,0`,
 		"ini"
 	)!;
 

@@ -41,4 +41,24 @@ describe("highlightCode", () => {
 	it("highlights skin.ini files", () => {
 		expect(highlightCode("[General]\nName: whitecat", "ini")).toContain("hljs-section");
 	});
+
+	it("colors skin.ini keys written with a colon", () => {
+		const html = highlightCode("Name: whitecat", "ini")!;
+		expect(html).toContain('<span class="hljs-attr">Name</span>');
+	});
+
+	it("colors skin.ini numbers and colors", () => {
+		const html = highlightCode("Combo1: 255,128,0", "ini")!;
+		expect(html).toContain('<span class="hljs-number">255</span>');
+	});
+
+	it("colors skin.ini // comments", () => {
+		expect(highlightCode("// cursor", "ini")).toContain(
+			'<span class="hljs-comment">// cursor</span>'
+		);
+	});
+
+	it("still colors key = value ini files", () => {
+		expect(highlightCode("size = 12", "ini")).toContain('<span class="hljs-attr">size</span>');
+	});
 });
