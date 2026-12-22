@@ -2,8 +2,9 @@ import MiniSearch from "minisearch";
 
 // Words are runs of letters or digits: `Aristia(VitorSkull Edit)2.1` → aristia, vitorskull, edit, 2, 1.
 const WORD = /[^\p{L}\p{N}]+/u;
-const tokenize = (text: string) => text.split(WORD).filter(Boolean);
+// Accents go before splitting, so a decomposed `ã` (a + mark) doesn't end the word.
 const processTerm = (term: string) => term.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const tokenize = (text: string) => processTerm(text).split(WORD).filter(Boolean);
 
 export const hasWords = (text: string) => tokenize(text).length > 0;
 

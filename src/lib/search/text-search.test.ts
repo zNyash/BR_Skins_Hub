@@ -56,6 +56,12 @@ describe("searchText", () => {
 		expect(found("seoul")[0]).toBe("- Seoul v11 (hirata edit)");
 	});
 
+	it("decomposed accents don't split a word", () => {
+		const decomposed = [{ name: "Joa\u0303o Edit" }];
+		expect(searchText(decomposed, "joao edit", ["name"])).toHaveLength(1);
+		expect(found("Joa\u0303o")).toEqual(["João Blue"]);
+	});
+
 	it("no words means the list as it is", () => {
 		const all = skins.map((s) => s.name);
 		expect(found("-")).toEqual(all);
