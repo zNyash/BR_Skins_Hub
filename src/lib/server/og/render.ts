@@ -2,9 +2,9 @@ import satori from "satori";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
 // Inlined as data URLs so the server bundle carries them, with no file paths to resolve on Vercel.
 import resvgWasm from "@resvg/resvg-wasm/index_bg.wasm?inline";
-import nunito400 from "@fontsource/nunito-sans/files/nunito-sans-latin-400-normal.woff?inline";
-import nunito600 from "@fontsource/nunito-sans/files/nunito-sans-latin-600-normal.woff?inline";
-import nunito800 from "@fontsource/nunito-sans/files/nunito-sans-latin-800-normal.woff?inline";
+import figtree400 from "@fontsource/figtree/files/figtree-latin-400-normal.woff?inline";
+import figtree600 from "@fontsource/figtree/files/figtree-latin-600-normal.woff?inline";
+import figtree800 from "@fontsource/figtree/files/figtree-latin-800-normal.woff?inline";
 
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
@@ -22,9 +22,9 @@ export function h(type: string, props: OgNode["props"]): OgNode {
 const decode = (dataUrl: string) => Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64");
 
 const fonts = [
-	{ name: "Nunito Sans", data: decode(nunito400), weight: 400 as const, style: "normal" as const },
-	{ name: "Nunito Sans", data: decode(nunito600), weight: 600 as const, style: "normal" as const },
-	{ name: "Nunito Sans", data: decode(nunito800), weight: 800 as const, style: "normal" as const }
+	{ name: "Figtree", data: decode(figtree400), weight: 400 as const, style: "normal" as const },
+	{ name: "Figtree", data: decode(figtree600), weight: 600 as const, style: "normal" as const },
+	{ name: "Figtree", data: decode(figtree800), weight: 800 as const, style: "normal" as const }
 ];
 
 let ready: Promise<void> | null = null;

@@ -34,7 +34,7 @@ export function playerCard(input: PlayerCardInput, p: OgPalette): OgNode {
 			position: "relative",
 			display: "flex",
 			background: p.layer1,
-			fontFamily: "Nunito Sans",
+			fontFamily: "Figtree",
 			color: p.text
 		},
 		children: [
