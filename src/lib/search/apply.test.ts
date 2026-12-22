@@ -143,14 +143,15 @@ describe("applyQuery free text and sort", () => {
 		expect(names("sort:name-desc", items)).toEqual(["c", "b", "a"]);
 	});
 
+	// Sorted by name, "a rafis" comes first; by relevance, the exact "rafis" does.
+	const rafis = [make("a rafis"), make("rafis")];
+
 	it("text puts the best match first over the default sort", () => {
-		const items = [make("a rafis"), make("rafis")];
-		expect(names("rafis", items)[0]).toBe("rafis");
+		expect(names("rafis", rafis)).toEqual(["rafis", "a rafis"]);
 	});
 
 	it("a typed sort still wins over relevance", () => {
-		const items = [make("a rafis"), make("rafis")];
-		expect(names("rafis sort:name", items)).toEqual(["a rafis", "rafis"]);
+		expect(names("rafis sort:name", rafis)).toEqual(["a rafis", "rafis"]);
 	});
 
 	it("punctuation alone keeps the whole list", () => {

@@ -4,6 +4,7 @@ import type { PlayerSkin, Skin } from "$lib/types";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
 import { suggest } from "$lib/search/suggest";
+import { english } from "$lib/i18n/english";
 import { PLAYER_LIST, PLAYER_SKIN_LIST, PUBLIC_PLAYER_LIST, SKIN_LIST } from "./list-query.svelte";
 
 const player = (over: Partial<Doc<"players">>) =>
@@ -128,16 +129,18 @@ describe("SKIN_LIST", () => {
 });
 
 describe("PLAYER_LIST caption", () => {
-	const t = ((_key: string, params?: { name?: string }) => params?.name ?? _key) as never;
 	const p = player({ name: "newname", previous_usernames: ["oldname"] });
-	const caption = (text: string) => PLAYER_LIST.caption?.(p, text, t);
+	const caption = (text: string) => PLAYER_LIST.caption?.(p, text, english);
 
 	it("shows the old username that matched", () => {
-		expect(caption("oldn")).toBe("oldname");
+		expect(caption("oldn")).toBe("aka oldname");
 	});
 
-	it("shows nothing when the current name matches or only the middle of a word does", () => {
+	it("shows nothing when the current name matches", () => {
 		expect(caption("newn")).toBeUndefined();
-		expect(caption("dname")).toBeUndefined();
+	});
+
+	it("shows nothing for the middle of a word", () => {
+		expect(caption("name")).toBeUndefined();
 	});
 });

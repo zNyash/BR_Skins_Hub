@@ -1,91 +1,115 @@
 import { describe, expect, it } from "vitest";
 import { bestMatch, searchText } from "./text-search";
 
+// Real skin names from prod.
 const skins = [
 	{ name: "Rafis Hirata", author: "Rafis", tags: [] },
-	{ name: "Rafis but SZ", tags: [] },
-	{ name: "Rafis but SZ", tags: [] },
+	{ name: "Rafis but SZ", author: "NoSin", tags: [] },
+	{ name: "Rafis but SZ", author: "shiroude", tags: [] },
 	{ name: "Rafis 2018-03-26 HDDT", tags: [] },
 	{ name: "Rafis 2018-03-26 HDDT (vitorskull edit)", author: "DDK RPK + vitorskull", tags: [] },
 	{ name: "Aristia(VitorSkull Edit)2.1", tags: ["std"] },
 	{ name: "suika13", author: "risui", tags: [] },
 	{ name: "zdrafis", tags: [] },
-	{ name: "Cookiezi 22", author: "Seouless + Various Artists", tags: [] },
-	{ name: "- Seoul v11 (hirata edit)", author: "Seouless + hirata", tags: [] },
 	{ name: "skin hd", tags: [] },
-	{ name: "João Blue", tags: undefined }
+	{ name: "João Blue" }
 ];
 const KEYS = ["name", "author", "tags"];
-const found = (q: string) => searchText(skins, q, KEYS).map((s) => s.name);
+
+/** Names of the matching skins, in alphabetical order, for tests about what matches rather than the order. */
+const matched = (query: string) =>
+	searchText(skins, query, KEYS)
+		.map((s) => s.name)
+		.toSorted();
+
+const RAFIS = [
+	"Rafis 2018-03-26 HDDT",
+	"Rafis 2018-03-26 HDDT (vitorskull edit)",
+	"Rafis Hirata",
+	"Rafis but SZ",
+	"Rafis but SZ"
+];
 
 describe("searchText", () => {
-	it("rafis finds only skins with a word starting with rafis", () => {
-		const hits = found("rafis");
-		expect(hits).toHaveLength(5);
-		expect(hits.filter((n) => n === "Rafis but SZ")).toHaveLength(2);
-		expect(hits).not.toContain("suika13");
-		expect(hits).not.toContain("zdrafis");
+	it("finds the skins with a word starting with what you typed", () => {
+		expect(matched("rafis")).toEqual(RAFIS);
 	});
 
-	it("a word in the middle of a word doesn't match", () => {
-		expect(found("aris")).toEqual(["Aristia(VitorSkull Edit)2.1"]);
+	it("doesn't match the middle of a word", () => {
+		expect(matched("aris")).toEqual(["Aristia(VitorSkull Edit)2.1"]);
 	});
 
-	it("every word must match", () => {
-		expect(found("vitor edit").sort()).toEqual([
+	it("needs every word to match", () => {
+		expect(matched("vitor edit")).toEqual([
 			"Aristia(VitorSkull Edit)2.1",
 			"Rafis 2018-03-26 HDDT (vitorskull edit)"
 		]);
-		expect(found("rafis hddt")).toHaveLength(2);
+		expect(matched("rafis hddt")).toEqual([
+			"Rafis 2018-03-26 HDDT",
+			"Rafis 2018-03-26 HDDT (vitorskull edit)"
+		]);
 	});
 
-	it("words of 5+ letters forgive one typo", () => {
-		expect(found("raffis")).toHaveLength(5);
+	it("forgives one typo in words of 5 letters or more", () => {
+		expect(matched("raffis")).toEqual(RAFIS);
 	});
 
-	it("short words must match exactly", () => {
-		expect(found("hd")).toHaveLength(3);
-		expect(found("hdx")).toEqual([]);
+	it("needs words under 5 letters spelled right", () => {
+		expect(matched("hd")).toEqual([
+			"Rafis 2018-03-26 HDDT",
+			"Rafis 2018-03-26 HDDT (vitorskull edit)",
+			"skin hd"
+		]);
+		expect(matched("hdx")).toEqual([]);
 	});
 
-	it("accents and case are ignored", () => {
-		expect(found("JOAO")).toEqual(["João Blue"]);
+	it("ignores accents and case", () => {
+		expect(matched("JOAO")).toEqual(["João Blue"]);
 	});
 
-	it("the name counts most", () => {
-		expect(found("seoul")[0]).toBe("- Seoul v11 (hirata edit)");
+	it("reads an accent stored as a separate mark as part of the word", () => {
+		const separateMark = "João".normalize("NFD");
+		expect(matched(separateMark)).toEqual(["João Blue"]);
+		expect(searchText([{ name: `${separateMark} Edit` }], "joao edit", ["name"])).toHaveLength(1);
 	});
 
-	it("decomposed accents don't split a word", () => {
-		const decomposed = [{ name: "Joa\u0303o Edit" }];
-		expect(searchText(decomposed, "joao edit", ["name"])).toHaveLength(1);
-		expect(found("Joa\u0303o")).toEqual(["João Blue"]);
-	});
-
-	it("no words means the list as it is", () => {
-		const all = skins.map((s) => s.name);
-		expect(found("-")).toEqual(all);
-		expect(found("")).toEqual(all);
-	});
-
-	it("numbers and nested arrays are read", () => {
-		expect(searchText([{ name: "a", osu_id: 12345 }], "123", ["name", "osu_id"])).toHaveLength(1);
-		const withPlayers = [
-			{ name: "skin", players: [{ name: "logemi", previous_usernames: ["oldie"] }] }
+	it("puts a match in the name above one in the author", () => {
+		const items = [
+			{ name: "Cookiezi 22", author: "Seoul" },
+			{ name: "Seoul v11", author: "hirata" }
 		];
-		expect(
-			searchText(withPlayers, "oldie", ["name", "players.name", "players.previous_usernames"])
-		).toHaveLength(1);
+		const names = searchText(items, "seoul", ["name", "author"]).map((s) => s.name);
+		expect(names).toEqual(["Seoul v11", "Cookiezi 22"]);
+	});
+
+	it("returns the list as it is when the query has no words", () => {
+		expect(searchText(skins, "", KEYS)).toEqual(skins);
+		expect(searchText(skins, "-", KEYS)).toEqual(skins);
+	});
+
+	it("reads numbers", () => {
+		const players = [{ name: "NYASH", osu_id: 12976255 }];
+		expect(searchText(players, "1297", ["name", "osu_id"])).toEqual(players);
+	});
+
+	it("reads dot paths through arrays", () => {
+		const items = [{ name: "skin", players: [{ name: "logemi", previous_usernames: ["oldie"] }] }];
+		const keys = ["name", "players.name", "players.previous_usernames"];
+		expect(searchText(items, "logemi", keys)).toEqual(items);
+		expect(searchText(items, "oldie", keys)).toEqual(items);
 	});
 });
 
 describe("bestMatch", () => {
-	it("finds the candidate that matches", () => {
+	it("gives the index of the matching name", () => {
 		expect(bestMatch(["newname", "oldname"], "oldn")).toBe(1);
+	});
+
+	it("gives -1 when nothing matches", () => {
 		expect(bestMatch(["newname", "oldname"], "zzz")).toBe(-1);
 	});
 
-	it("ties go to the first candidate", () => {
-		expect(bestMatch(["Rafis", "rafis old"], "rafis")).toBe(0);
+	it("picks the first name on a tie", () => {
+		expect(bestMatch(["rafis", "rafis"], "rafis")).toBe(0);
 	});
 });
