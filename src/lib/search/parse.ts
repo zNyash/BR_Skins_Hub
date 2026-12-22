@@ -172,6 +172,7 @@ function read<T, C>(token: Pair, field: Field<T, C>): Reading {
 export function parseQuery<T, C>(text: string, config: ListConfig<T, C>): ParsedQuery<T, C> {
 	const defaultSort = config.sorts.find((s) => s.key === config.defaultSort) ?? config.sorts[0];
 	let sort: { key: string; dir: Dir } = { key: defaultSort.key, dir: defaultSort.dir };
+	let sorted = false;
 	const filters: Filter<T, C>[] = [];
 	const words: string[] = [];
 	const states: TokenState[] = [];
@@ -190,6 +191,7 @@ export function parseQuery<T, C>(text: string, config: ListConfig<T, C>): Parsed
 				token.arg === undefined ? findSort(config, token.rest.toLowerCase()) : undefined;
 			if (found && !token.negated) {
 				sort = found;
+				sorted = true;
 				states.push({ start, end, status: "filter" });
 			} else {
 				states.push({ start, end, status: "invalid" });
@@ -213,7 +215,7 @@ export function parseQuery<T, C>(text: string, config: ListConfig<T, C>): Parsed
 		states.push({ start, end, status: "filter" });
 	}
 
-	return { text: words.join(" "), filters, sort, tokens: states };
+	return { text: words.join(" "), filters, sort, sorted, tokens: states };
 }
 
 function findSort<T, C>(

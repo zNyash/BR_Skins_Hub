@@ -1,5 +1,5 @@
-import Fuse from "fuse.js";
 import { dateRange, relativeDate } from "./parse";
+import { hasWords, searchText } from "./text-search";
 import type { Filter, ListConfig, ParsedQuery } from "./types";
 
 function matches<T, C>({ field, op, value, count }: Filter<T, C>, item: T, ctx: C): boolean {
@@ -43,13 +43,14 @@ export function applyQuery<T, C>(
 	ctx: C
 ): T[] {
 	let result = items.filter((item) => r.filters.every((f) => matches(f, item, ctx) !== f.negated));
-	if (r.text) {
-		const fuse = new Fuse(result, { keys: config.keys, threshold: config.threshold ?? 0.4 });
-		result = fuse.search(r.text).map((hit) => hit.item);
+	if (hasWords(r.text)) {
+		result = searchText(result, r.text, config.keys);
+		// While searching, the best match comes first unless a sort was typed.
+		if (!r.sorted) return result;
 	}
 	const sort = config.sorts.find((s) => s.key === r.sort.key);
 	if (!sort) return result;
 	const sign = r.sort.dir === "asc" ? 1 : -1;
-	// Array.prototype.sort is stable, so ties keep the Fuse relevance order.
+	// Array.prototype.sort is stable, so ties keep the relevance order.
 	return result.sort((a, b) => sign * sort.compare(a, b));
 }

@@ -84,6 +84,13 @@ describe("tokenize", () => {
 });
 
 describe("parseQuery", () => {
+	it("knows when the sort was typed", () => {
+		expect(parseQuery("rafis", config).sorted).toBe(false);
+		expect(parseQuery("rafis sort:name", config).sorted).toBe(true);
+		expect(parseQuery("-sort:name", config).sorted).toBe(false);
+		expect(parseQuery("sort:nope", config).sorted).toBe(false);
+	});
+
 	it("marks invalid values and drops them", () => {
 		const r = parseQuery("is:bogus", config);
 		expect(r.filters).toEqual([]);
