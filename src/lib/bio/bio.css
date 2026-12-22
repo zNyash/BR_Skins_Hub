@@ -137,8 +137,8 @@
 .bio-box[open] > summary {
 	@apply rounded-b-none;
 }
-/* The site's accordion motion: height over 200 ms, ease-out. Browsers without ::details-content
-   just open instantly. */
+/* Height over 200 ms on the site's ease-out curve (--ease-out). Browsers without
+   ::details-content just open instantly. */
 .bio-box {
 	interpolate-size: allow-keywords;
 }
@@ -146,8 +146,8 @@
 	block-size: 0;
 	overflow: hidden;
 	transition:
-		block-size 200ms ease-out,
-		content-visibility 200ms ease-out allow-discrete;
+		block-size 200ms var(--ease-out),
+		content-visibility 200ms var(--ease-out) allow-discrete;
 }
 .bio-box[open]::details-content {
 	block-size: auto;
