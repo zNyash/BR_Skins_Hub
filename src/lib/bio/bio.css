@@ -74,6 +74,7 @@
 	gap: 12px;
 	padding: 12px;
 	@apply rounded-lg;
+	border: 1px solid transparent;
 	background: var(--bio-bg);
 }
 .bio-notice[data-type="info"] {
@@ -91,7 +92,7 @@
 .bio-notice[data-type],
 .bio-notice[style*="--bio-h"] {
 	background: oklch(from var(--bio-bg) l calc(c + 0.03) var(--bio-h));
-	box-shadow: inset 3px 0 0 oklch(from var(--accent-color) l c var(--bio-h));
+	border-color: oklch(from var(--accent-color) l c var(--bio-h) / 0.5);
 }
 .bio-notice-icon {
 	flex-shrink: 0;
