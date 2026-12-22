@@ -126,3 +126,18 @@ describe("SKIN_LIST", () => {
 		expect(q("author:white")).toEqual(["a"]);
 	});
 });
+
+describe("PLAYER_LIST caption", () => {
+	const t = ((_key: string, params?: { name?: string }) => params?.name ?? _key) as never;
+	const p = player({ name: "newname", previous_usernames: ["oldname"] });
+	const caption = (text: string) => PLAYER_LIST.caption?.(p, text, t);
+
+	it("shows the old username that matched", () => {
+		expect(caption("oldn")).toBe("oldname");
+	});
+
+	it("shows nothing when the current name matches or only the middle of a word does", () => {
+		expect(caption("newn")).toBeUndefined();
+		expect(caption("dname")).toBeUndefined();
+	});
+});

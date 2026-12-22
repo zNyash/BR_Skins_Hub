@@ -1,5 +1,4 @@
 import { resolve } from "$app/paths";
-import Fuse from "fuse.js";
 import { BADGE_IDS, DEVICE_TYPES } from "$convex/validators";
 import { BADGES } from "$lib/badges";
 import { t } from "$lib/i18n/t.svelte";
@@ -11,6 +10,7 @@ import { CARD_IDS, hasSetup, presentCards } from "$lib/setup/setup";
 import { LINK_ICONS, type LinkType } from "$lib/links";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
+import { bestMatch } from "$lib/search/text-search";
 import type { Field, ListConfig, Sort, Text } from "$lib/search/types";
 import type { Device, PlayerSkin, Skin } from "$lib/types";
 
@@ -237,11 +237,11 @@ export const PLAYER_LIST: ListConfig<Doc<"players">> = {
 	href: (p) => playerPath(p.osu_id),
 	caption: (p, text, t) => {
 		// A player found by an old username shows that name, so the match makes sense.
-		// Same fuzzy matching as the search: the old name is shown only when it beats the current one.
-		const needle = text.trim();
-		if (!needle || !p.previous_usernames?.length) return undefined;
-		const best = new Fuse([p.name, ...p.previous_usernames], { threshold: 0.4 }).search(needle)[0];
-		return best && best.refIndex > 0 ? t("public.search.aka", { name: best.item }) : undefined;
+		// Same matching as the search: the old name is shown only when it beats the current one.
+		if (!p.previous_usernames?.length) return undefined;
+		const names = [p.name, ...p.previous_usernames];
+		const best = bestMatch(names, text);
+		return best > 0 ? t("public.search.aka", { name: names[best] }) : undefined;
 	}
 };
 
