@@ -19,7 +19,8 @@
 	margin-top: var(--bio-gap);
 }
 
-/* One layer up per nesting level, capped at the third. */
+/* Neutral blocks (plain notices, boxes) go one layer up per neutral level they sit in, capped at
+   the third. Colored notices don't count as a level. */
 .bio [data-depth="1"] {
 	--bio-bg: var(--layer-2);
 	--bio-bg-up: var(--layer-3);
@@ -91,7 +92,8 @@
 }
 .bio-notice[data-type],
 .bio-notice[style*="--bio-h"] {
-	background: oklch(from var(--bio-bg) l calc(c + 0.03) var(--bio-h));
+	/* A colored notice keeps one lightness at any depth: only its hue sets it apart. */
+	background: oklch(from var(--layer-2) l calc(c + 0.03) var(--bio-h));
 	border-color: oklch(from var(--accent-color) l c var(--bio-h) / 0.5);
 }
 .bio-notice-icon {

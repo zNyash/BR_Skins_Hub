@@ -139,7 +139,7 @@
 									<div class="bio-notice-body">
 										<div class="bio-notice-title">Tablet</div>
 										<div>Wacom CTL-472, small area.</div>
-										<div class="bio-notice" data-depth="3">
+										<div class="bio-notice" data-depth="2">
 											{@render raw(lucide("keyboard", "bio-notice-icon"))}
 											<div class="bio-notice-body">Keyboard: Wooting 60HE, rapid trigger on.</div>
 										</div>
