@@ -255,6 +255,49 @@
 	border-radius: 0;
 }
 
+/* Syntax colors (highlight.js classes), taken from the page's tokens so they follow every theme */
+.bio-code .hljs-keyword,
+.bio-code .hljs-selector-tag,
+.bio-code .hljs-section,
+.bio-code .hljs-built_in,
+.bio-code .hljs-type {
+	color: var(--accent-color);
+}
+.bio-code .hljs-string,
+.bio-code .hljs-regexp,
+.bio-code .hljs-addition {
+	color: var(--success);
+}
+.bio-code .hljs-number,
+.bio-code .hljs-literal,
+.bio-code .hljs-symbol {
+	color: var(--warning);
+}
+.bio-code .hljs-title,
+.bio-code .hljs-title.function_,
+.bio-code .hljs-title.class_ {
+	color: oklch(from var(--accent-color) l c calc(h + 200));
+}
+.bio-code .hljs-attr,
+.bio-code .hljs-attribute,
+.bio-code .hljs-property,
+.bio-code .hljs-variable,
+.bio-code .hljs-params {
+	color: oklch(from var(--accent-color) l calc(c * 0.7) calc(h + 260));
+}
+.bio-code .hljs-comment,
+.bio-code .hljs-quote,
+.bio-code .hljs-meta {
+	color: var(--text-muted);
+	font-style: italic;
+}
+.bio-code .hljs-deletion {
+	color: var(--error);
+}
+.bio-code .hljs-section {
+	font-weight: 600;
+}
+
 /* Lists */
 .bio-list {
 	padding-inline-start: 24px;

@@ -154,6 +154,8 @@ These appear in the Formatting help marked as BR Skins Hub only.
 - **Code language.** `[code lang=ts]…[/code]`: the block gets a header with the language's name
   and the extension as typed ("TypeScript .ts"). An unknown extension shows as typed; a bad value
   (anything but letters, digits, `+`, `#`, `-`, up to 20 characters) drops the header.
+  Known languages are syntax-highlighted with highlight.js (about 25 common grammars, `ini` for
+  skin.ini), colored from the page's tokens so they follow every theme.
 - **Line break.** `[br]`.
 
 ### Icons
@@ -257,7 +259,7 @@ an API route that needs a signed-in player and only returns that player's own pa
 
 - The browser never talks to Convex: the description reaches the page through the existing load.
 - Svelte 5 runes, design-system tokens, the layer one-up rule for nested blocks, 4 px spacing.
-- No dependencies beyond `@bbob/parser` and CodeMirror 6 packages.
+- No dependencies beyond `@bbob/parser`, `highlight.js` and CodeMirror 6 packages.
 
 ## Left to the builder
 

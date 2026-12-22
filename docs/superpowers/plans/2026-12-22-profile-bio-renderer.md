@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - BBCode only: no markdown, no raw HTML. Raw HTML in the text shows as text.
-- New dependencies: `@bbob/parser` only in this PR (CodeMirror comes in PR 2).
+- New dependencies: `@bbob/parser` and `highlight.js` in this PR (CodeMirror comes in PR 2). `src/lib/bio/highlight.ts` (`codeLanguage`, `highlightCode`, tested) already exists: `[code lang=…]` in Task 4 uses it, wrapping the block as `div.bio-code-block > div.bio-code-lang + pre.bio-code`.
 - The browser never talks to Convex; the description reaches the page through the existing load.
 - Svelte 5 runes; design-system tokens only; 4 px spacing grid; nested surfaces one layer above their parent (the About card is `layer-1`, so a top-level notice is `layer-2`).
 - Only values re-emitted from parsed numbers reach CSS (colors, hues, sizes): never pass user text into a `style` attribute.

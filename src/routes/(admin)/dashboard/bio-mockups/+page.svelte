@@ -3,6 +3,7 @@
 	import type { IconData } from "@brskins/ui/lucide-icon";
 	import { Card } from "@brskins/ui/card";
 	import { cn } from "@brskins/ui/utils";
+	import { highlightCode } from "$lib/bio/highlight";
 	import { OSU_ICONS } from "$lib/bio/osu-icons";
 	import { MOCKUP_LOOKS, scopedLookStyle } from "./looks";
 
@@ -18,6 +19,24 @@
 			: "";
 	const lucide = (name: string, cls?: string) => svg(data.icons[name], cls);
 	const osu = (name: string) => svg(OSU_ICONS[name]);
+
+	const tsSample = highlightCode(
+		`// my tablet area, in mm
+type Area = { width: number; height: number };
+const area: Area = { width: 72.5, height: 45.3 };
+export function ratio(a: Area) {
+	return a.width / a.height;
+}`,
+		"ts"
+	)!;
+	const iniSample = highlightCode(
+		`[General]
+Name: whitecat 2.1
+Author: whitecat
+; cursor
+CursorRotate: 0`,
+		"ini"
+	)!;
 
 	// Sample pictures, made here so the page needs no outside host.
 	const picture = (w: number, h: number, a: string, b: string, label: string) =>
@@ -35,7 +54,7 @@
 </script>
 
 {#snippet raw(html: string)}
-	<!-- eslint-disable-next-line svelte/no-at-html-tags -- icon SVGs from Lucide and our own set -->
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- icon SVGs and highlight.js output (escaped) -->
 	{@html html}
 {/snippet}
 
@@ -215,15 +234,21 @@
 						</div>
 					</div>
 
-					{@render section("Code blocks", "[code]…[/code]   [code lang=ts]…[/code]")}
+					{@render section(
+						"Code blocks",
+						"[code]…[/code]   [code lang=ts]…[/code]   [code lang=ini]…[/code]"
+					)}
 					<div class="bio">
 						<pre class="bio-code">Area: 72.5 × 45.3 mm
 Offset: X 76.2, Y 47.6
   rotation: 0°</pre>
 						<div class="bio-code-block">
 							<div class="bio-code-lang">TypeScript <span>.ts</span></div>
-							<pre class="bio-code">const area = &#123; width: 72.5, height: 45.3 &#125;;
-export default area;</pre>
+							<pre class="bio-code">{@render raw(tsSample)}</pre>
+						</div>
+						<div class="bio-code-block">
+							<div class="bio-code-lang">INI <span>.ini</span></div>
+							<pre class="bio-code">{@render raw(iniSample)}</pre>
 						</div>
 					</div>
 
