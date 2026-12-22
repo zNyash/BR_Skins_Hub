@@ -54,6 +54,10 @@ export default {
 		text: "Skin requests",
 		note: "Dashboard section: skins players asked to add, to approve or decline. Sits in the Requests group."
 	},
+	"dashboard.section.setups": {
+		text: "Setups to link",
+		note: "Dashboard page listing devices players typed that aren't linked to the catalog yet."
+	},
 	"dashboard.section.reports": {
 		text: "Reports",
 		note: "Dashboard section: players, skins and devices that players reported, to resolve or dismiss. Sits in the Requests group."
@@ -309,21 +313,17 @@ export default {
 		text: "Setups to link",
 		note: "Home card: devices players typed in their setup that aren't linked to the device catalog yet."
 	},
-	"dashboard.home.groups.one": {
-		text: "{count} group",
-		note: "Count of typed device names in 'Setups to link', singular."
+	"dashboard.setups.tab_waiting": {
+		text: "To link ({count})",
+		note: "Tab on the Setups to link page: typed devices still waiting for a catalog link."
 	},
-	"dashboard.home.groups.other": {
-		text: "{count} groups",
-		note: "Count of typed device names in 'Setups to link', plural."
+	"dashboard.setups.tab_ignored": {
+		text: "Ignored ({count})",
+		note: "Tab on the Setups to link page: typed devices staff chose to ignore."
 	},
-	"dashboard.home.ignored_count.one": {
-		text: "{count} ignored",
-		note: "Button in 'Setups to link' that shows the ignored groups, singular."
-	},
-	"dashboard.home.ignored_count.other": {
-		text: "{count} ignored",
-		note: "Button in 'Setups to link' that shows the ignored groups, plural."
+	"dashboard.setups.none_ignored": {
+		text: "Nothing ignored.",
+		note: "Empty Ignored tab on the Setups to link page."
 	},
 	"dashboard.home.nothing_to_link": {
 		text: "Nothing left to link.",
@@ -1662,6 +1662,14 @@ export default {
 	"dashboard.home.reports_count.other": {
 		text: "{count} open reports",
 		note: "Home card row linking to the Reports page, plural."
+	},
+	"dashboard.home.setups_count.one": {
+		text: "{count} device to link",
+		note: "Home card row linking to the Setups to link page, singular: typed devices waiting for a catalog link."
+	},
+	"dashboard.home.setups_count.other": {
+		text: "{count} devices to link",
+		note: "Home card row linking to the Setups to link page, plural."
 	},
 	"dashboard.home.skin_requests_count.one": {
 		text: "{count} request waiting",

@@ -13,6 +13,7 @@ describe("dashboard sections", () => {
 			"skins",
 			"requests",
 			"reports",
+			"setups",
 			"devices",
 			"roadmap"
 		]);
@@ -40,7 +41,7 @@ describe("dashboard sections", () => {
 	it("gives the Owner Home and four groups, Requests first", () => {
 		expect(tree("owner")).toEqual([
 			"home",
-			"requests:requests,reports",
+			"requests:requests,reports,setups",
 			"content:players,skins,devices",
 			"project:roadmap,translations,theme",
 			"manage:team,deleted"
@@ -50,14 +51,14 @@ describe("dashboard sections", () => {
 	it("turns a group with one visible section into a plain link", () => {
 		expect(tree("admin")).toEqual([
 			"home",
-			"requests:requests,reports",
+			"requests:requests,reports,setups",
 			"content:players,skins,devices",
 			"roadmap"
 		]);
 	});
 
 	it("gives a Moderator Home and the Requests group", () => {
-		expect(tree("moderator")).toEqual(["home", "requests:requests,reports"]);
+		expect(tree("moderator")).toEqual(["home", "requests:requests,reports,setups"]);
 	});
 
 	it("gives a Translator with no role only Translations", () => {
@@ -71,6 +72,7 @@ describe("dashboard sections", () => {
 		expect(groupOf("/dashboard")).toBeNull();
 		expect(groupOf("/dashboard/requests/abc")).toBe("requests");
 		expect(groupOf("/dashboard/reports")).toBe("requests");
+		expect(groupOf("/dashboard/setups")).toBe("requests");
 	});
 
 	it("builds the phone bar from the role", () => {

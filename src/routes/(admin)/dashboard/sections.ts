@@ -7,6 +7,7 @@ export type SectionId =
 	| "skins"
 	| "requests"
 	| "reports"
+	| "setups"
 	| "devices"
 	| "roadmap"
 	| "translations"
@@ -59,6 +60,13 @@ export const SECTIONS: readonly Section[] = [
 		label: "dashboard.section.reports",
 		icon: "flag",
 		permission: "reports.review"
+	},
+	{
+		id: "setups",
+		path: "/dashboard/setups",
+		label: "dashboard.section.setups",
+		icon: "link",
+		permission: "requests.handle"
 	},
 	{
 		id: "devices",
@@ -131,7 +139,7 @@ export const GROUPS: readonly Group[] = [
 		id: "requests",
 		label: "dashboard.group.requests",
 		icon: "inbox",
-		sections: ["requests", "reports"]
+		sections: ["requests", "reports", "setups"]
 	},
 	{
 		id: "content",
