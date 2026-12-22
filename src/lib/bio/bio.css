@@ -184,6 +184,8 @@
 }
 
 .bio-spoiler {
+	/* Keeps the hidden checkbox inside the spoiler, so focusing it never scrolls the page away. */
+	position: relative;
 	border-radius: 4px;
 	background: var(--crust);
 	color: transparent;
@@ -203,6 +205,7 @@
 }
 .bio-spoiler-toggle {
 	position: absolute;
+	inset: 0;
 	width: 1px;
 	height: 1px;
 	overflow: hidden;
