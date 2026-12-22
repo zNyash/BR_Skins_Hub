@@ -1,0 +1,293 @@
+/* The rendered description (src/lib/bio/render.ts). Every class here is one the renderer writes. */
+
+@reference "../../routes/layout.css";
+
+.bio {
+	--bio-gap: 12px;
+	--bio-bg: var(--layer-2);
+	--bio-bg-up: var(--layer-3);
+	@apply text-body;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+/* Blocks get their spacing here, never from line breaks in the text. */
+.bio > :where(*) + :where(*),
+.bio-box-body > :where(*) + :where(*),
+.bio-quote > :where(*) + :where(*),
+.bio-align > :where(*) + :where(*) {
+	margin-top: var(--bio-gap);
+}
+
+/* One layer up per nesting level, capped at the third. */
+.bio [data-depth="1"] {
+	--bio-bg: var(--layer-2);
+	--bio-bg-up: var(--layer-3);
+}
+.bio [data-depth="2"] {
+	--bio-bg: var(--layer-3);
+	--bio-bg-up: var(--layer-4);
+}
+.bio [data-depth="3"] {
+	--bio-bg: var(--layer-4);
+	--bio-bg-up: var(--layer-5);
+}
+
+/* Headings, on the site's type scale */
+.bio-heading {
+	font-weight: 700;
+	text-wrap: balance;
+}
+.bio-heading[data-level="1"] {
+	@apply text-page-title;
+}
+.bio-heading[data-level="2"] {
+	@apply text-section-title;
+}
+.bio-heading[data-level="3"] {
+	@apply text-card-title;
+}
+
+/* Author colors keep their hue and chroma; lightness stays within reach of the page's text color,
+   so they read on every theme. The renderer writes --bio-color-l/c/h as numbers. */
+.bio-color {
+	color: oklch(
+		from var(--text) clamp(calc(l - 0.26), var(--bio-color-l), l) var(--bio-color-c)
+			var(--bio-color-h)
+	);
+}
+
+.bio-size {
+	line-height: 1.2;
+}
+
+.bio-align[data-align="centre"] {
+	text-align: center;
+}
+.bio-align[data-align="right"] {
+	text-align: right;
+}
+
+/* Notices: plain without a hue; with one, the page's layer tinted to it */
+.bio-notice {
+	display: flex;
+	gap: 12px;
+	padding: 12px;
+	@apply rounded-lg;
+	background: var(--bio-bg);
+}
+.bio-notice[data-type="info"] {
+	--bio-h: 240;
+}
+.bio-notice[data-type="warning"] {
+	--bio-h: 90;
+}
+.bio-notice[data-type="danger"] {
+	--bio-h: 25;
+}
+.bio-notice[data-type="success"] {
+	--bio-h: 145;
+}
+.bio-notice[data-type],
+.bio-notice[style*="--bio-h"] {
+	background: oklch(from var(--bio-bg) l calc(c + 0.03) var(--bio-h));
+	box-shadow: inset 3px 0 0 oklch(from var(--accent-color) l c var(--bio-h));
+}
+.bio-notice-icon {
+	flex-shrink: 0;
+	width: 20px;
+	height: 20px;
+	color: oklch(from var(--accent-color) l c var(--bio-h, h));
+}
+.bio-notice:not([data-type]):not([style*="--bio-h"]) .bio-notice-icon {
+	color: var(--text-muted);
+}
+.bio-notice-body {
+	flex: 1;
+	min-width: 0;
+}
+.bio-notice-body > :where(*) + :where(*) {
+	margin-top: var(--bio-gap);
+}
+.bio-notice-title {
+	font-weight: 600;
+}
+.bio-notice-title + * {
+	margin-top: 4px !important;
+}
+
+/* Collapsibles */
+.bio-box {
+	@apply rounded-lg;
+	background: var(--bio-bg);
+}
+.bio-box > summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+	border-radius: inherit;
+}
+.bio-box > summary::-webkit-details-marker {
+	display: none;
+}
+.bio-box > summary::before {
+	content: "";
+	width: 0;
+	height: 0;
+	border-block: 5px solid transparent;
+	border-inline-start: 6px solid currentColor;
+	transition: transform var(--duration-fast, 100ms) ease-out;
+}
+.bio-box[open] > summary::before {
+	transform: rotate(90deg);
+}
+.bio-box > summary:hover {
+	background: var(--bio-bg-up);
+}
+.bio-box > summary:focus-visible {
+	outline: 2px solid var(--accent-color);
+}
+.bio-box-body {
+	padding: 4px 12px 12px;
+}
+
+.bio-spoiler {
+	border-radius: 4px;
+	background: var(--text);
+	color: transparent;
+	transition: color var(--duration-fast, 100ms);
+}
+.bio-spoiler:hover,
+.bio-spoiler:focus {
+	background: var(--bio-bg);
+	color: inherit;
+	outline: none;
+}
+
+/* Code */
+.bio-inline-code {
+	padding: 0 4px;
+	border-radius: 4px;
+	background: var(--bio-bg);
+	@apply font-mono;
+	font-size: 0.9em;
+}
+.bio-code {
+	padding: 12px;
+	@apply rounded-lg;
+	background: var(--bio-bg);
+	@apply font-mono;
+	white-space: pre;
+	overflow-x: auto;
+}
+
+/* Lists */
+.bio-list {
+	padding-inline-start: 24px;
+}
+ul.bio-list {
+	list-style: disc;
+}
+ol.bio-list {
+	list-style: decimal;
+}
+.bio-list-title + .bio-list {
+	margin-top: 4px !important;
+}
+
+/* Quotes */
+.bio-quote {
+	padding-inline-start: 12px;
+	border-inline-start: 2px solid var(--layer-5);
+	color: var(--text-muted);
+}
+.bio-quote-author {
+	font-weight: 600;
+	color: var(--text);
+}
+
+/* Links, images, embeds */
+.bio a:not(.bio-button):not(.bio-imagemap-area) {
+	color: var(--accent-color);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.bio-img {
+	display: inline-block;
+	max-width: 100%;
+	height: auto;
+	vertical-align: middle;
+}
+.bio-imagemap {
+	position: relative;
+	display: inline-block;
+	max-width: 100%;
+}
+.bio-imagemap > img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+.bio-imagemap-area {
+	position: absolute;
+	border-radius: 4px;
+}
+a.bio-imagemap-area:hover,
+a.bio-imagemap-area:focus-visible {
+	outline: 2px solid var(--accent-color);
+	background: oklch(from var(--accent-color) l c h / 0.15);
+}
+.bio-embed {
+	width: 100%;
+	max-width: 640px;
+	aspect-ratio: 16 / 9;
+	border: 0;
+	@apply rounded-lg;
+}
+.bio-audio {
+	width: 100%;
+	max-width: 400px;
+}
+
+/* Buttons: the site's button in the page's accent */
+.bio-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	padding: 0 12px;
+	@apply rounded-md;
+	background: var(--accent-color);
+	color: var(--on-accent-color);
+	font-weight: 500;
+	text-decoration: none;
+	vertical-align: middle;
+	transition: filter var(--duration-fast, 100ms);
+}
+.bio-button:hover {
+	filter: brightness(1.08);
+}
+.bio-button:focus-visible {
+	outline: 2px solid var(--accent-color);
+	outline-offset: 2px;
+}
+.bio-button > .bio-icon {
+	width: 16px;
+	height: 16px;
+}
+
+/* Inline icons, sized to the text around them */
+.bio-icon {
+	display: inline-block;
+	width: 1.15em;
+	height: 1.15em;
+	vertical-align: -0.2em;
+}
+img.bio-icon {
+	width: auto;
+	border-radius: 2px;
+}
