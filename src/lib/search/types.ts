@@ -1,4 +1,3 @@
-import type { IFuseOptions } from "fuse.js";
 import type { TKey } from "$lib/i18n/dict";
 import type { Translate } from "$lib/i18n/english";
 
@@ -64,8 +63,8 @@ export type Sort<T> = {
 };
 
 export type ListConfig<T, C = void> = {
-	keys: IFuseOptions<T>["keys"];
-	threshold?: number;
+	/** What free text searches: property names or dot paths (`players.name`). The first is the name and counts most. */
+	keys: readonly string[];
 	fields: readonly Field<T, C>[];
 	sorts: readonly Sort<T>[];
 	defaultSort: string;
@@ -93,5 +92,7 @@ export type ParsedQuery<T, C> = {
 	text: string;
 	filters: Filter<T, C>[];
 	sort: { key: string; dir: Dir };
+	/** A valid `sort:` was typed, so it wins over relevance. */
+	sorted: boolean;
 	tokens: TokenState[];
 };

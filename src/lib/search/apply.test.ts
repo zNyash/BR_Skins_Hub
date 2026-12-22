@@ -130,7 +130,7 @@ describe("applyQuery other filters", () => {
 });
 
 describe("applyQuery free text and sort", () => {
-	it("fuzzy searches config keys", () => {
+	it("searches config keys word by word", () => {
 		const items = [make("a", { previous_usernames: ["oldname"] }), make("zzz")];
 		expect(names("oldname", items)).toEqual(["a"]);
 	});
@@ -141,6 +141,21 @@ describe("applyQuery free text and sort", () => {
 		expect(names("sort:updated", items)).toEqual(["b", "c", "a"]);
 		expect(names("sort:updated-asc", items)).toEqual(["a", "c", "b"]);
 		expect(names("sort:name-desc", items)).toEqual(["c", "b", "a"]);
+	});
+
+	// Sorted by name, "a rafis" comes first; by relevance, the exact "rafis" does.
+	const rafis = [make("a rafis"), make("rafis")];
+
+	it("text puts the best match first over the default sort", () => {
+		expect(names("rafis", rafis)).toEqual(["rafis", "a rafis"]);
+	});
+
+	it("a typed sort still wins over relevance", () => {
+		expect(names("rafis sort:name", rafis)).toEqual(["a rafis", "rafis"]);
+	});
+
+	it("punctuation alone keeps the whole list", () => {
+		expect(names("-", [make("b"), make("a")])).toEqual(["a", "b"]);
 	});
 });
 
