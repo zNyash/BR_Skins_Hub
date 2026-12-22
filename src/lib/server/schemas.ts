@@ -1,3 +1,4 @@
+import { MAX_INTENSITY } from "$convex/lib/intensity";
 import * as v from "valibot";
 import { BADGE_IDS, REPORT_REASONS, REPORT_TARGETS } from "$convex/validators";
 import { MODS } from "$convex/lib/playerSkins";
@@ -91,10 +92,11 @@ export const themeBody = v.pipe(
 );
 
 /** 0 to 2, 1 being the site's own color strength. */
+const intensityRange = msg("errors.field.between", { min: 0, max: MAX_INTENSITY });
 export const chromaScale = v.pipe(
-	v.number(msg("errors.field.between", { min: 0, max: 2 })),
-	v.minValue(0, msg("errors.field.between", { min: 0, max: 2 })),
-	v.maxValue(2, msg("errors.field.between", { min: 0, max: 2 }))
+	v.number(intensityRange),
+	v.minValue(0, intensityRange),
+	v.maxValue(MAX_INTENSITY, intensityRange)
 );
 
 const playerLink = v.object({

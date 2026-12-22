@@ -1,3 +1,4 @@
+import { MAX_INTENSITY } from "./lib/intensity";
 import { v } from "convex/values";
 import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
@@ -48,8 +49,8 @@ async function saveTheme(
 		chroma_scale
 	}: { theme: string; hue: number | null; copyable: boolean; chroma_scale?: number }
 ) {
-	if (chroma_scale !== undefined && !(chroma_scale >= 0 && chroma_scale <= 2))
-		fail(400, "errors.field.between", { min: 0, max: 2 });
+	if (chroma_scale !== undefined && !(chroma_scale >= 0 && chroma_scale <= MAX_INTENSITY))
+		fail(400, "errors.field.between", { min: 0, max: MAX_INTENSITY });
 	await putTheme(ctx, playerId, { theme, copyable, updated_by: by });
 	// A save without an intensity leaves it as it was.
 	await ctx.db.patch(playerId, {

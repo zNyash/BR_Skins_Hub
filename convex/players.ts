@@ -1,3 +1,4 @@
+import { clampIntensity } from "./lib/intensity";
 import { v } from "convex/values";
 import { query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
@@ -354,7 +355,7 @@ export const updateOwnProfile = serverMutation({
 			...(bio !== undefined && { bio }),
 			...(tab_order !== undefined && { tab_order }),
 			...(hue !== undefined && { hue: hue ?? undefined }),
-			...(chroma_scale !== undefined && { chroma_scale: Math.min(2, Math.max(0, chroma_scale)) }),
+			...(chroma_scale !== undefined && { chroma_scale: clampIntensity(chroma_scale) }),
 			...(links !== undefined && { links: links.filter((link) => link.value.trim() !== "") })
 		};
 		const player = (await ctx.db.get(playerId)) ?? fail(403, "errors.access.own_profile");

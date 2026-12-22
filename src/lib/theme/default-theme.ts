@@ -11,18 +11,21 @@ const matchedStatus = (h: number): StatusEntry => ({
 	on: exact(13, 0.1, h)
 });
 
+/** The site's default --hue: osu!'s rose. tokens.css and the share images use it. */
+export const SITE_HUE = 350;
+
 // Today's site theme. tokens.css is generated from this object; a test keeps the two in sync.
 export const DEFAULT_THEME: Theme = {
 	version: 2,
 	layers: {
-		l: { from: 12, to: 44, curve: [0, 0.05, 0.3, 0.15], round: 1, pins: {} },
-		chroma: { kind: "follow", factor: 0.0011 },
+		l: { from: 16, to: 48, curve: [0, 0.05, 0.3, 0.15], round: 1, pins: {} },
+		chroma: { kind: "follow", factor: 0.0005 },
 		hue: { follow: true, h: 0 },
 		overrides: {}
 	},
-	text: follow(90, 0.025),
-	textMuted: follow(70, 0.025),
-	accent: follow(75, 0.16),
+	text: follow(92, 0.012),
+	textMuted: follow(70, 0.012),
+	accent: { l: 72, c: 0.19, h: 5, follow: true },
 	onAccent: follow(13, 0.1),
 	status: {
 		success: matchedStatus(145),

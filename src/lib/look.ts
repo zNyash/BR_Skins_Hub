@@ -1,3 +1,4 @@
+import { clampIntensity } from "$convex/lib/intensity";
 import { clampHue } from "@brskins/ui/hue";
 import { DEFAULT_THEME } from "./theme/default-theme";
 import {
@@ -45,10 +46,8 @@ export function pickLook(args: {
 	return useMine ? viewer : null;
 }
 
-const clampChroma = (chroma: number) => Math.min(2, Math.max(0, chroma));
-
 export const themeOf = (look: Look): PlayerTheme =>
-	applyIntensity(look.theme ?? DEFAULT_THEME, clampChroma(look.chroma));
+	applyIntensity(look.theme ?? DEFAULT_THEME, clampIntensity(look.chroma));
 
 // Only re-formatted numbers and picklist var refs reach this string (see colorDeclarations), so it
 // is safe to write into a <style> tag.

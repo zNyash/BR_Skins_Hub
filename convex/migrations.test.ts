@@ -60,3 +60,41 @@ describe("themesToV2", () => {
 		expect(again).toMatchObject({ changed: 0, skipped: 2 });
 	});
 });
+
+describe("rescaleIntensity", () => {
+	it("keeps the look of players who set an intensity without a theme", async () => {
+		const t = convexTest(schema, modules);
+		const ids = await t.run(async (ctx) => {
+			const mk = async (osu_id: number, chroma_scale: number | undefined, themed = false) => {
+				const id = await ctx.db.insert("players", { name: `p${osu_id}`, osu_id, chroma_scale });
+				if (themed)
+					await ctx.db.insert("playerThemes", {
+						player_id: id,
+						theme: "{}",
+						copyable: false,
+						updated_at: 1,
+						updated_by: osu_id
+					});
+				return id;
+			};
+			return [
+				await mk(1, 0.5),
+				await mk(2, 2),
+				await mk(3, 1),
+				await mk(4, undefined),
+				await mk(5, 0),
+				await mk(6, 0.5, true)
+			];
+		});
+		const scales = () =>
+			t.run(async (ctx) =>
+				Promise.all(ids.map(async (id) => (await ctx.db.get(id))?.chroma_scale ?? "unset"))
+			);
+		const run = (dry: boolean) => t.mutation(internal.migrations.rescaleIntensity, { dry });
+
+		expect(await run(true)).toEqual({ dry: true, changed: 2 });
+		expect(await scales()).toEqual([0.5, 2, 1, "unset", 0, 0.5]);
+		expect(await run(false)).toEqual({ dry: false, changed: 2 });
+		expect(await scales()).toEqual([1.1, 4.4, 1, "unset", 0, 0.5]);
+	});
+});

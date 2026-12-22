@@ -4,6 +4,7 @@ import { directDriveLink } from "./lib/links";
 import { addDownloads, addViews } from "./lib/counters";
 import { setDescription } from "./lib/descriptions";
 import { sourcesOf } from "./lib/sources";
+import { INTENSITY_RESCALE, clampIntensity } from "./lib/intensity";
 import { upgradePlayerTheme } from "../src/lib/theme/upgrade";
 import type { PlayerTheme as PlayerThemeV1 } from "../src/lib/theme/v1/model";
 
@@ -149,5 +150,30 @@ export const themesToV2 = internalMutation({
 			if (!dry) await ctx.db.patch(row._id, { theme: next });
 		}
 		return { dry, changed, skipped, failed };
+	}
+});
+
+/**
+ * One-off, run once: the default theme's layer factor went from 0.0011 to 0.0005, so players who
+ * set an intensity with no theme of their own get it multiplied by 2.2 to keep their look.
+ * Players at 100% (or unset) take the new default; players with a theme keep their value, since it
+ * scales the theme's own factor. Running it twice would multiply twice, so count with
+ * `bunx convex run migrations:rescaleIntensity '{"dry": true}' --prod`, then `'{"dry": false}'`.
+ */
+export const rescaleIntensity = internalMutation({
+	args: { dry: v.boolean() },
+	handler: async (ctx, { dry }) => {
+		const themed = new Set(
+			(await ctx.db.query("playerThemes").collect()).map((row) => row.player_id)
+		);
+		let changed = 0;
+		for (const player of await ctx.db.query("players").collect()) {
+			const scale = player.chroma_scale;
+			if (scale === undefined || scale === 1 || scale === 0 || themed.has(player._id)) continue;
+			changed += 1;
+			const next = clampIntensity(Math.round(scale * INTENSITY_RESCALE * 1000) / 1000);
+			if (!dry) await ctx.db.patch(player._id, { chroma_scale: next });
+		}
+		return { dry, changed };
 	}
 });

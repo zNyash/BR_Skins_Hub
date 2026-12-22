@@ -11,6 +11,7 @@ import {
 	type Theme
 } from "./model";
 import { colorCss, resolvePalette } from "./resolve";
+import { SITE_HUE } from "./default-theme";
 
 type Declaration = [name: string, value: string];
 
@@ -75,7 +76,7 @@ export function themeToCss(theme: Theme): string {
 		"",
 		":root,",
 		".dark {",
-		"\t--hue: 0;",
+		`\t--hue: ${SITE_HUE};`,
 		"",
 		...PALETTE_GROUPS.flatMap(([title, names]) => [...group(title, names), ""]),
 		...group("Aliases", ALIAS_NAMES),
