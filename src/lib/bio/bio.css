@@ -132,7 +132,31 @@
 	font-weight: 600;
 	cursor: pointer;
 	list-style: none;
-	border-radius: inherit;
+	@apply rounded-lg;
+}
+.bio-box[open] > summary {
+	@apply rounded-b-none;
+}
+/* The site's accordion motion: height over 200 ms, ease-out. Browsers without ::details-content
+   just open instantly. */
+.bio-box {
+	interpolate-size: allow-keywords;
+}
+.bio-box::details-content {
+	block-size: 0;
+	overflow: hidden;
+	transition:
+		block-size 200ms ease-out,
+		content-visibility 200ms ease-out allow-discrete;
+}
+.bio-box[open]::details-content {
+	block-size: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+	.bio-box::details-content,
+	.bio-box > summary::before {
+		transition: none;
+	}
 }
 .bio-box > summary::-webkit-details-marker {
 	display: none;
@@ -155,7 +179,8 @@
 	outline: 2px solid var(--accent-color);
 }
 .bio-box-body {
-	padding: 4px 12px 12px;
+	padding: 12px;
+	border-top: 1px solid oklch(from var(--text-muted) l c h / 0.35);
 }
 
 .bio-spoiler {
