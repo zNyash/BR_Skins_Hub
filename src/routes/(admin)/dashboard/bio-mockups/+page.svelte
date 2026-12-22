@@ -215,11 +215,16 @@
 						</div>
 					</div>
 
-					{@render section("Code block", "[code]…[/code]")}
+					{@render section("Code blocks", "[code]…[/code]   [code lang=ts]…[/code]")}
 					<div class="bio">
 						<pre class="bio-code">Area: 72.5 × 45.3 mm
 Offset: X 76.2, Y 47.6
   rotation: 0°</pre>
+						<div class="bio-code-block">
+							<div class="bio-code-lang">TypeScript <span>.ts</span></div>
+							<pre class="bio-code">const area = &#123; width: 72.5, height: 45.3 &#125;;
+export default area;</pre>
+						</div>
 					</div>
 
 					{@render section("Lists", "[list][*]…[/list]   [list=1]Favourite mappers[*]…[/list]")}

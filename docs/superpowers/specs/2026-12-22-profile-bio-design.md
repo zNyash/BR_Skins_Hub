@@ -151,6 +151,9 @@ These appear in the Formatting help marked as BR Skins Hub only.
 - **Buttons.** `[button=url icon=name]label[/button]`: a link drawn as the site's button, in the
   page's accent color, `icon` optional. Same link rules as `[url]`. Buttons only open links.
 - **Icons.** `[icon=name]`, no closing tag: an inline icon, sized to the text around it.
+- **Code language.** `[code lang=ts]…[/code]`: the block gets a header with the language's name
+  and the extension as typed ("TypeScript .ts"). An unknown extension shows as typed; a bad value
+  (anything but letters, digits, `+`, `#`, `-`, up to 20 characters) drops the header.
 - **Line break.** `[br]`.
 
 ### Icons
