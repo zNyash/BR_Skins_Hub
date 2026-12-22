@@ -236,7 +236,7 @@
 				rows={2}
 				readonly={board.readOnly}
 				placeholder={t("dashboard.roadmap.summary_placeholder")}
-				class="field-sizing-content min-h-16"
+				class="field-sizing-content min-h-16 bg-layer-2"
 				{...field("summary")}
 			/>
 		</label>
@@ -245,6 +245,7 @@
 			<label class="flex min-w-0 flex-col gap-1">
 				<span class={label}>{t("dashboard.roadmap.spec")}</span>
 				<Input
+					class="bg-layer-2"
 					bind:value={text.spec}
 					placeholder="docs/…"
 					readonly={board.readOnly}
@@ -254,6 +255,7 @@
 			<label class="flex min-w-0 flex-col gap-1">
 				<span class={label}>{t("dashboard.roadmap.plan")}</span>
 				<Input
+					class="bg-layer-2"
 					bind:value={text.plan}
 					placeholder="docs/…"
 					readonly={board.readOnly}
@@ -263,6 +265,7 @@
 			<label class="flex min-w-0 flex-col gap-1">
 				<span class={label}>{t("dashboard.roadmap.pr")}</span>
 				<Input
+					class="bg-layer-2"
 					bind:value={text.pr}
 					placeholder="#"
 					inputmode="numeric"
@@ -334,7 +337,7 @@
 				bind:value={text.notes}
 				readonly={board.readOnly}
 				placeholder={t("dashboard.roadmap.notes_placeholder")}
-				class="field-sizing-content min-h-32"
+				class="field-sizing-content min-h-32 bg-layer-2"
 				{...field("notes")}
 			/>
 		</label>
