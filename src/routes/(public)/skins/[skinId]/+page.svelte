@@ -47,7 +47,8 @@
 		viewerOpen = true;
 	}
 
-	// Counted here as well as on the server, so the click shows up without a reload.
+	// Added here when the server counts the click (once an hour per visitor), so it shows without
+	// a reload.
 	// Both reset when another skin's page reuses this component.
 	let extraDownloads = $derived.by(() => (data.skin._id, 0));
 	// Bumped on each click to restart the arrow's drop animation.
@@ -55,12 +56,18 @@
 	const downloads = $derived(data.skin.download_count + extraDownloads);
 	const playerCount = $derived(data.skin.players.length);
 
-	function handleDownload() {
-		extraDownloads++;
+	async function handleDownload() {
 		drops++;
-		fetch(resolve("/api/skins/[id]/download", { id: data.skin._id }), {
-			method: "POST"
-		});
+		const id = data.skin._id;
+		try {
+			const res = await fetch(resolve("/api/skins/[id]/download", { id }), { method: "POST" });
+			if (!res.ok) return;
+			const { counted }: { counted: boolean } = await res.json();
+			// The visitor may have moved to another skin meanwhile.
+			if (counted && data.skin._id === id) extraDownloads++;
+		} catch {
+			// Only the count is lost; the download itself doesn't go through here.
+		}
 	}
 </script>
 
