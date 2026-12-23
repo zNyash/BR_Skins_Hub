@@ -92,10 +92,24 @@ describe("parseTree: broken input shows as typed", () => {
 		expect(parseTree("y[/box]")).toEqual([{ kind: "text", text: "y[/box]" }]);
 	});
 
-	it("closes the nearest matching tag and turns the ones in between into text", () => {
-		const [b] = parseTree("[b][i]x[/b][/i]");
-		expect(tag(b).name).toBe("b");
-		expect(treeText(tag(b).children)).toBe("[i]x");
+	it("ends crossed tags where their parent ends, like osu!, and drops their late closing tag", () => {
+		const input = "[notice][centre]a[/notice]b[/centre]";
+		const [notice, after] = parseBio(input);
+		expect(tag(tag(notice).children[0])).toMatchObject({
+			name: "centre",
+			children: [{ kind: "text", text: "a" }]
+		});
+		expect(after).toEqual({ kind: "text", text: "b" });
+		expect(treeText(parseTree(input))).toBe(input);
+	});
+
+	it("shows a crossed tag that never closes as typed", () => {
+		const [b] = parseBio("[b][i]x[/b]");
+		expect(tag(b).children).toEqual([{ kind: "text", text: "[i]x" }]);
+	});
+
+	it("takes an empty value, as osu! does for [box=]", () => {
+		expect(tag(parseTree("[box=]x[/box]")[0])).toMatchObject({ name: "box", value: "" });
 	});
 
 	it("shows tags nested past MAX_DEPTH as typed", () => {

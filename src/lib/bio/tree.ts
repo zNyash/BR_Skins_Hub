@@ -3,6 +3,8 @@
 
 export type BioNode =
 	| { kind: "text"; text: string }
+	/** A closing tag osu! would drop: its tag already ended where a parent did. Kept for `treeText`. */
+	| { kind: "skip"; text: string }
 	| {
 			kind: "tag";
 			/** Lowercased. */
@@ -74,8 +76,7 @@ function readOpen(s: string, i: number): Open | null {
 			if (c === "[") depth++;
 			else if (c === "]") {
 				if (depth === 0) {
-					const value = s.slice(j + 1, k);
-					return value ? { name, value, attrs: {}, end: k + 1 } : null;
+					return { name, value: s.slice(j + 1, k), attrs: {}, end: k + 1 };
 				}
 				depth--;
 			}
@@ -133,6 +134,11 @@ export function parseTree(s: string): BioNode[] {
 	// How many of each tag are open, so a closing tag that matches nothing skips the search.
 	const openCount = new Map<string, number>();
 	const children = () => (stack.length ? stack[stack.length - 1].children : root);
+	// Where each tag's last closing tag sits: a crossed tag stays a tag only if it closes later.
+	const lastClose = new Map<string, number>();
+	for (const m of s.matchAll(/\[\/([a-z0-9*]+)\]/gi)) lastClose.set(m[1].toLowerCase(), m.index);
+	// Crossed tags ended early, by name, whose late closing tag is still to come.
+	const endedEarly = new Map<string, number>();
 	const pop = () => {
 		const tag = stack.pop()!;
 		openCount.set(tag.name, openCount.get(tag.name)! - 1);
@@ -166,11 +172,22 @@ export function parseTree(s: string): BioNode[] {
 				}
 			}
 			if (match === -1) {
-				push(children(), { kind: "text", text: close[0] });
+				const early = endedEarly.get(name) ?? 0;
+				if (early) endedEarly.set(name, early - 1);
+				push(
+					children(),
+					early ? { kind: "skip", text: close[0] } : { kind: "text", text: close[0] }
+				);
 			} else {
+				// Tags crossed by this closing tag end here, as osu! renders them (`[notice][centre]…[/notice]
+				// …[/centre]`), when their own closing tag comes later; otherwise they were never valid.
 				while (stack.length - 1 > match) {
 					const inner = pop();
-					flatten(children(), inner);
+					if ((lastClose.get(inner.name) ?? -1) > i) {
+						inner.raw.close = "";
+						push(children(), inner);
+						endedEarly.set(inner.name, (endedEarly.get(inner.name) ?? 0) + 1);
+					} else flatten(children(), inner);
 				}
 				const tag = pop();
 				tag.raw.close = close[0];
@@ -230,7 +247,7 @@ export function parseTree(s: string): BioNode[] {
 export function treeText(nodes: BioNode[]): string {
 	let out = "";
 	for (const n of nodes) {
-		out += n.kind === "text" ? n.text : n.raw.open + treeText(n.children) + (n.raw.close ?? "");
+		out += n.kind !== "tag" ? n.text : n.raw.open + treeText(n.children) + (n.raw.close ?? "");
 	}
 	return out;
 }
@@ -239,8 +256,10 @@ const isBlock = (n: BioNode | undefined) => n?.kind === "tag" && BLOCK_TAGS.has(
 
 /** The whitespace rules: nothing around or at the edges of blocks, no indentation. */
 function trimWhitespace(nodes: BioNode[]): BioNode[] {
-	const mapped = nodes.map((n): BioNode => {
-		if (n.kind === "text") return { kind: "text", text: n.text.replace(/\n[ \t]+/g, "\n") };
+	const kept: BioNode[] = [];
+	for (const n of nodes) if (n.kind !== "skip") push(kept, n);
+	const mapped = kept.map((n): BioNode => {
+		if (n.kind !== "tag") return { kind: "text", text: n.text.replace(/\n[ \t]+/g, "\n") };
 		if (n.name === "code") {
 			const raw = n.children[0]?.kind === "text" ? n.children[0].text : "";
 			const code = raw.replace(/^[ \t]*\n/, "").replace(/\n[ \t]*$/, "");

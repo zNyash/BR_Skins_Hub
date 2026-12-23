@@ -323,5 +323,11 @@ export default {
 	"profile.unsaved.message": "Cuidado — você tem alterações não salvas!",
 	"profile.unsaved.reset": "Descartar",
 	"profile.unsaved.save": "Salvar alterações",
-	"profile.unsaved.saving": "Salvando"
+	"profile.unsaved.saving": "Salvando",
+
+	// --- Player page: the rendered description (BBCode) ---
+	"profile.bio.wrote": "{name} escreveu:",
+	"profile.bio.spoilerbox": "SPOILER",
+	"profile.bio.show_spoiler": "Mostrar spoiler",
+	"profile.bio.youtube": "Vídeo do YouTube"
 } satisfies Partial<Record<keyof typeof enProfile, string>>;
