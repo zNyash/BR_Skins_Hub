@@ -1,3 +1,6 @@
+import { bezierY } from "$lib/theme/bezier";
+import type { Bezier } from "$lib/theme/names";
+
 // Scroll sync between the editor and the preview. The panes line up on matching points (a tag's line
 // in the editor, its element in the preview) and move in proportion between them, so wrapped lines
 // and tall blocks on one side don't pull the other out of step.
@@ -19,4 +22,20 @@ export function mapScroll(top: number, points: ScrollPoint[], ends: ScrollPoint)
 		prev = p;
 	}
 	return ends.to;
+}
+
+// A big leap (dragging the scrollbar, Ctrl+End, a closed box on one side) glides the other pane there
+// instead of teleporting it; ordinary scrolling still follows 1:1, or it would trail behind the wheel.
+export const GLIDE_MS = 200;
+/** Strong ease-in-out, for movement on screen. */
+const GLIDE_EASE: Bezier = [0.77, 0, 0.175, 1];
+
+/** Whether a jump of `distance` px in a pane `client` px tall is a leap worth gliding. */
+export function shouldGlide(distance: number, client: number): boolean {
+	return Math.abs(distance) > client / 2;
+}
+
+/** Where a glide from `from` to `to` is after `elapsed` ms. */
+export function glideAt(from: number, to: number, elapsed: number): number {
+	return from + (to - from) * bezierY(GLIDE_EASE, Math.min(1, elapsed / GLIDE_MS));
 }

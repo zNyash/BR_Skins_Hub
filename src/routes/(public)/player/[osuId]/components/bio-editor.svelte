@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { MediaQuery } from "svelte/reactivity";
 	import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 	import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 	import { indentUnit } from "@codemirror/language";
@@ -12,7 +13,13 @@
 	import { bioCompletions, iconOption } from "$lib/bio/editor/complete";
 	import { enterBetweenTags } from "$lib/bio/editor/enter";
 	import { bbcode, bbcodeHighlight } from "$lib/bio/editor/language";
-	import { mapScroll, type ScrollPoint } from "$lib/bio/editor/scroll";
+	import {
+		glideAt,
+		GLIDE_MS,
+		mapScroll,
+		shouldGlide,
+		type ScrollPoint
+	} from "$lib/bio/editor/scroll";
 	import { useVimCommands } from "$lib/bio/editor/vim";
 	import { formatBio } from "$lib/bio/format";
 	import { OSU_ICONS } from "$lib/bio/osu-icons";
@@ -177,6 +184,11 @@
 					EditorView.contentAttributes.of({ "aria-label": label }),
 					theme,
 					EditorView.updateListener.of((update) => {
+						// Lines drawn for the first time (after a far jump) replace estimated heights, which
+						// moves where every tag sits: line the preview up again.
+						if (update.heightChanged && leader === update.view.scrollDOM) {
+							requestAnimationFrame(() => view && sync(view.scrollDOM, previewEl, true));
+						}
 						if (!update.docChanged) return;
 						fromEditor = update.state.doc.toString();
 						value = fromEditor;
@@ -256,13 +268,20 @@
 	// Scrolling one pane scrolls the other to the same point. The scroll we cause on the other pane
 	// fires its own event; it's recognised by its position and ignored.
 	const expected = new WeakMap<HTMLElement, number>();
-	function sync(from: HTMLElement, to: HTMLElement) {
-		const mine = expected.get(from);
-		if (mine !== undefined && Math.abs(from.scrollTop - mine) < 2) {
+	/** The pane being scrolled by hand; the other one follows it. */
+	let leader: HTMLElement | null = null;
+	function sync(from: HTMLElement, to: HTMLElement, again = false) {
+		if (!again) {
+			const mine = expected.get(from);
+			if (mine !== undefined && Math.abs(from.scrollTop - mine) < 2) {
+				expected.delete(from);
+				return;
+			}
 			expected.delete(from);
-			return;
+			// Scrolling a pane by hand takes over from a glide running on it.
+			glides.delete(from);
+			leader = from;
 		}
-		expected.delete(from);
 		if (!view || !to.clientHeight || !from.clientHeight) return;
 		const editorToPreview = from === view.scrollDOM;
 		const points = scrollPoints(view);
@@ -275,9 +294,39 @@
 			editorToPreview ? points : points.map((p) => ({ from: p.to, to: p.from })),
 			ends
 		);
-		if (Math.abs(to.scrollTop - top) < 2) return;
-		expected.set(to, top);
-		to.scrollTop = top;
+		moveTo(to, top);
+	}
+
+	const glides = new WeakMap<HTMLElement, { from: number; to: number; start: number }>();
+	const reduceMotion = new MediaQuery("prefers-reduced-motion: reduce");
+
+	function setScroll(el: HTMLElement, top: number) {
+		expected.set(el, top);
+		el.scrollTop = top;
+	}
+
+	function moveTo(el: HTMLElement, top: number) {
+		const running = glides.get(el);
+		// Mid-glide, a new position only moves where it lands, so it never restarts slow.
+		if (running) {
+			running.to = top;
+			return;
+		}
+		if (Math.abs(el.scrollTop - top) < 2) return;
+		if (reduceMotion.current || !shouldGlide(top - el.scrollTop, el.clientHeight)) {
+			setScroll(el, top);
+			return;
+		}
+		const glide = { from: el.scrollTop, to: top, start: performance.now() };
+		glides.set(el, glide);
+		const step = (now: number) => {
+			if (glides.get(el) !== glide) return;
+			const elapsed = now - glide.start;
+			setScroll(el, glideAt(glide.from, glide.to, elapsed));
+			if (elapsed < GLIDE_MS) requestAnimationFrame(step);
+			else glides.delete(el);
+		};
+		requestAnimationFrame(step);
 	}
 
 	/** Each tag in the preview paired with its line in the editor, as scroll positions (editor → preview).
