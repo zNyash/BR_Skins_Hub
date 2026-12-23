@@ -21,6 +21,7 @@
 		children,
 		hover = true,
 		pin = true,
+		openDelay = 400,
 		class: className = "",
 		motion = "rise",
 		onopen,
@@ -32,6 +33,9 @@
 		children: Snippet;
 		hover?: boolean;
 		pin?: boolean;
+		/** How long the pointer rests on the trigger before it opens, in ms, so passing over it does
+		 *  nothing. Focus, clicks and moving over from another open popover skip it. */
+		openDelay?: number;
 		motion?: "rise" | "fade";
 		onopen?: () => void;
 		onclose?: () => void;
@@ -44,6 +48,7 @@
 	let open = $state(false);
 	let pinned = $state(false);
 	let hideTimer: ReturnType<typeof setTimeout> | undefined;
+	let showTimer: ReturnType<typeof setTimeout> | undefined;
 	// Clicking the trigger of a pinned popover: the browser closes it on mouse-down, then the click
 	// would open it again. This timestamp lets that click be ignored.
 	let dismissedAt = 0;
@@ -52,7 +57,7 @@
 		[createAttachmentKey()]: (node: HTMLElement) => {
 			triggerEl = node;
 		},
-		onpointerenter: hoverIn,
+		onpointerenter: pointerIn,
 		onpointerleave: hoverOut,
 		onfocus: hoverIn,
 		onblur: onfocusout,
@@ -76,6 +81,7 @@
 
 	function show(mode: "manual" | "auto") {
 		clearTimeout(hideTimer);
+		clearTimeout(showTimer);
 		// The browser can't switch a showing popover from hover mode to pinned, so close it first.
 		if (mode === "auto" && open) {
 			popoverEl.hidePopover();
@@ -97,7 +103,15 @@
 		if (hover && !pinned) show("manual");
 	}
 
+	function pointerIn() {
+		if (!hover || pinned || open || showing.size > 0) return hoverIn();
+		clearTimeout(showTimer);
+		if (openDelay > 0) showTimer = setTimeout(hoverIn, openDelay);
+		else hoverIn();
+	}
+
 	function hoverOut() {
+		clearTimeout(showTimer);
 		if (!hover || pinned) return;
 		clearTimeout(hideTimer);
 		hideTimer = setTimeout(() => open && popoverEl.hidePopover(), HIDE_DELAY);
@@ -156,6 +170,8 @@
 			window.removeEventListener("resize", place);
 		};
 	});
+
+	$effect(() => () => clearTimeout(showTimer));
 </script>
 
 {@render trigger(triggerProps)}

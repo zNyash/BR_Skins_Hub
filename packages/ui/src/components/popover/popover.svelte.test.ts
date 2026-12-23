@@ -15,6 +15,16 @@ describe("Popover", () => {
 		await expect.element(page.getByText("Inside")).not.toBeInTheDocument();
 	});
 
+	it("waits 400ms of hover before opening, so passing over does nothing", async () => {
+		render(Harness);
+		await page.getByRole("button", { name: "Open" }).hover();
+		await wait(100);
+		expect(page.getByText("Inside").query()).toBeNull();
+		await page.getByRole("button", { name: "Outside" }).hover();
+		await wait(300);
+		expect(page.getByText("Inside").query()).toBeNull();
+	});
+
 	it("pins on click and closes on outside click", async () => {
 		render(Harness);
 		await page.getByRole("button", { name: "Open" }).click();
