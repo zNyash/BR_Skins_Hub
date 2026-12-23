@@ -13,11 +13,13 @@ describe("osuPageToBio", () => {
 	});
 
 	it("turns the empty lines osu! shows between blocks into [br]", () => {
+		// osu! drops the first newline after a closing block tag.
 		expect(osuPageToBio("[centre]a[/centre]\n[centre]b[/centre]")).toBe(
-			"[centre]a[/centre]\n[br]\n[centre]b[/centre]"
+			"[centre]a[/centre]\n[centre]b[/centre]"
 		);
+		expect(osuPageToBio("[/notice]\n\n[notice]")).toBe("[/notice]\n[br]\n[notice]");
 		expect(osuPageToBio("[centre]a[/centre]\n\n\n[centre]b[/centre]")).toBe(
-			"[centre]a[/centre]\n[br][br][br]\n[centre]b[/centre]"
+			"[centre]a[/centre]\n[br][br]\n[centre]b[/centre]"
 		);
 	});
 
@@ -32,7 +34,8 @@ describe("osuPageToBio", () => {
 	});
 
 	it("and between a block and text", () => {
-		expect(osuPageToBio("[centre]a[/centre]\n\nmore")).toBe("[centre]a[/centre]\n[br][br]more");
+		expect(osuPageToBio("[heading]a[/heading]\nmore")).toBe("[heading]a[/heading]\nmore");
+		expect(osuPageToBio("[heading]a[/heading]\n\nmore")).toBe("[heading]a[/heading]\n[br]more");
 	});
 
 	it("leaves the edges of a block's content alone", () => {

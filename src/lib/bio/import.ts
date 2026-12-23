@@ -17,11 +17,9 @@ function side(m: RegExpMatchArray | null, outer: "close" | "open"): Side {
 	return (outer === "close") === isClose ? "block" : "edge";
 }
 
-/** How many empty lines osu! shows for a run of `newlines` line breaks between these sides. Its
- *  `<br>`s sit next to block elements, where a `<br>` right after text only ends that line. */
-function osuEmptyLines(left: Side, newlines: number): number {
-	return left === "text" ? newlines - 1 : newlines;
-}
+/** How many empty lines osu! shows for a run of `newlines` line breaks next to a block. After text,
+ *  the first `<br>` only ends that line; after a closing block tag, osu! drops the first newline. */
+const osuEmptyLines = (newlines: number) => newlines - 1;
 
 export function osuPageToBio(raw: string): string {
 	const code = [...raw.matchAll(CODE)].map((m) => [m.index, m.index + m[0].length]);
@@ -35,13 +33,12 @@ export function osuPageToBio(raw: string): string {
 		const left = side(raw.slice(0, start).match(TAG_AT_END), "close");
 		const right = side(raw.slice(end).match(TAG_AT_START), "open");
 		if (left === "edge" || right === "edge" || (left === "text" && right === "text")) continue;
-		const empty = osuEmptyLines(left, m[0].split("\n").length - 1);
+		const empty = osuEmptyLines(m[0].split("\n").length - 1);
+		if (empty <= 0) continue;
 		let replacement: string;
-		if (left === "text") {
-			// A trailing `[br]` only ends the line, so one more than the empty lines.
-			if (empty <= 0) continue;
-			replacement = "[br]".repeat(empty + 1) + "\n";
-		} else if (right === "text") replacement = "\n" + "[br]".repeat(empty);
+		// After text, a trailing `[br]` only ends the line, so one more than the empty lines.
+		if (left === "text") replacement = "[br]".repeat(empty + 1) + "\n";
+		else if (right === "text") replacement = "\n" + "[br]".repeat(empty);
 		else replacement = "\n" + "[br]".repeat(empty) + "\n";
 		out += raw.slice(last, start) + replacement;
 		last = end;

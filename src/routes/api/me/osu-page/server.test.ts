@@ -16,7 +16,7 @@ describe("/api/me/osu-page", () => {
 	});
 
 	it("reads the session's own page, whatever the query says", async () => {
-		fetchOsuPage.mockResolvedValue("[centre]a[/centre]\n[centre]b[/centre]");
+		fetchOsuPage.mockResolvedValue("[centre]a[/centre]\n\n[centre]b[/centre]");
 		const res = await GET(event({ osu_id: 7 }, "?osu_id=999"));
 		expect(fetchOsuPage).toHaveBeenCalledWith(7);
 		expect(await res.json()).toEqual({ raw: "[centre]a[/centre]\n[br]\n[centre]b[/centre]" });

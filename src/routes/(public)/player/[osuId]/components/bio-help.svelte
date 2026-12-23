@@ -8,6 +8,9 @@
 	let { onInsert }: { onInsert: (text: string) => void } = $props();
 
 	let open = $state(false);
+	/** The example to insert once the popover has closed: its focus trap would keep the editor from
+	 *  taking focus before that. */
+	let pending: string | null = null;
 	const groups = $derived(bioReference(t));
 </script>
 
@@ -27,7 +30,13 @@
 	</Popover.Trigger>
 	<Popover.Content
 		align="start"
-		class="flex max-h-[70vh] w-[min(28rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain p-4"
+		onCloseAutoFocus={(e) => {
+			if (pending === null) return;
+			e.preventDefault();
+			onInsert(pending);
+			pending = null;
+		}}
+		class="flex max-h-[min(70vh,var(--bits-popover-content-available-height))] w-[min(28rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain p-4"
 	>
 		<p class="text-caption text-text-muted">{t("profile.bio_editor.help_intro")}</p>
 		{#each groups as group (group.title)}
@@ -58,7 +67,7 @@
 							size="xs"
 							class="self-start"
 							onclick={() => {
-								onInsert(doc.example);
+								pending = doc.example;
 								open = false;
 							}}
 						>
