@@ -4,16 +4,16 @@
 
 **Goal:** The About tab renders the player's description as osu! BBCode plus our own tags, server-rendered, readable on every theme. This is PR 1 of 2. The editor (PR 2) gets its own plan once this ships.
 
-**Architecture:** `@bbob/parser` turns the text into a tree. A whitespace pass applies the block-tag rules. A pure renderer walks the tree with an allowlist and returns an escaped HTML string, using class names fixed by a staff-only mockup page. The About tab's server load renders it; the same function will power the editor preview in PR 2.
+**Architecture:** Our own parser (`src/lib/bio/tree.ts`; `@bbob/parser` was rejected in Task 2) turns the text into a tree that prints back to the exact input. A whitespace pass applies the block-tag rules. A pure renderer walks the tree with an allowlist and returns an escaped HTML string, using class names fixed by a staff-only mockup page. The About tab's server load renders it; the same function will power the editor preview in PR 2.
 
-**Tech Stack:** SvelteKit (Svelte 5 runes), TypeScript, `@bbob/parser`, Lucide data from `@iconify-json/lucide` (through `lucideIconData`), Tailwind tokens, Vitest.
+**Tech Stack:** SvelteKit (Svelte 5 runes), TypeScript, `highlight.js`, Lucide data from `@iconify-json/lucide` (through `lucideIconData`), Tailwind tokens, Vitest.
 
 **Spec:** `docs/superpowers/specs/2026-12-22-profile-bio-design.md`
 
 ## Global Constraints
 
 - BBCode only: no markdown, no raw HTML. Raw HTML in the text shows as text.
-- New dependencies: `@bbob/parser` and `highlight.js` in this PR (CodeMirror comes in PR 2). `src/lib/bio/highlight.ts` (`codeLanguage`, `highlightCode`, tested) already exists: `[code lang=…]` in Task 4 uses it, wrapping the block as `div.bio-code-block > div.bio-code-lang + pre.bio-code`.
+- New dependencies: `highlight.js` only in this PR (CodeMirror comes in PR 2). `src/lib/bio/highlight.ts` (`codeLanguage`, `highlightCode`, tested) already exists: `[code lang=…]` in Task 4 uses it, wrapping the block as `div.bio-code-block > div.bio-code-lang + pre.bio-code`.
 - The browser never talks to Convex; the description reaches the page through the existing load.
 - Svelte 5 runes; design-system tokens only; 4 px spacing grid; nested surfaces one layer above their parent (the About card is `layer-1`, so a top-level notice is `layer-2`).
 - Only values re-emitted from parsed numbers reach CSS (colors, hues, sizes): never pass user text into a `style` attribute.
@@ -120,7 +120,8 @@ Throwaway. It confirms the library can carry osu!'s quirks before the renderer i
   export function parseBio(text: string): BioNode[];
   ```
 
-  `parseBio` normalizes `\r\n` to `\n`, parses with `@bbob/parser`, lowercases tag names, splits `[tag=value]` from named attrs, and applies the whitespace rules. `raw` holds the tag as typed, so the renderer can print an invalid tag back as text. A tag with no closing tag (other than `*`, `br`, `icon`) becomes a text node of its raw open tag, followed by its children.
+  Also `export function parseTree(text: string): BioNode[]` (no whitespace pass) and `export function treeText(nodes: BioNode[]): string`, with `treeText(parseTree(t)) === t` for every input.
+  `parseBio` normalizes `\r\n` to `\n`, runs our tokenizer and tree builder, lowercases tag names (but `[br]` matches lowercase only), reads `[tag=value]` with balanced brackets in the value (`[box=[b]x[/b]]`), reads named settings (`[notice type=info]`, quoted values allowed) when no `=` follows the name, and applies the whitespace rules. `code`, `c` and `imagemap` content is raw text. `*`, `br` and `icon` are void (no closing tag). A closing tag closes the nearest open tag of that name; open tags in between, and tags never closed, become text (their raw open tag) with their children kept in place. A closing tag that matches nothing is text; `[/*]` inside a list is dropped. `raw` holds the tag as typed.
 
 - [ ] **Step 1: Write the failing tests.**
   - `parseBio` output on the spec's notice + heading example. Expect: the notice's only child is the text `All of this should be rendered like the one below`; there's no text node between the notice and the heading; the heading's text is `Having all those spaces before the next tag should not\naffect the amount of line breaks but these ones should.`
@@ -246,4 +247,18 @@ Throwaway. It confirms the library can carry osu!'s quirks before the renderer i
 
 ## Spike findings
 
-(Filled in by Task 2.)
+Ran `@bbob/parser` 4.5.0 (`caseFreeTags`, `contextFreeTags: code, imagemap, c`) on 12 quirk cases and on the
+osu! userpages of 72 of the site's 74 players (fetched locally, not committed).
+
+What works: named settings (`[notice type=info color=200 icon=star]`), `[tag=value]` values (as an attrs key),
+`[quote="Ana B"]`, uppercase tags, `[*]` items (as empty nodes, siblings of their text), `[code]`/`[imagemap]`
+content kept raw, unclosed tags left as an empty node, and plain brackets (`a]b`, `[ x ]`) kept as text.
+
+What breaks:
+
+- **Brackets inside a value.** `[box=My [cool] title]` and `[url=https://a.b/?x=[1]]` fall apart into text and a
+  stray tag. osu! allows BBCode inside box titles (`[box=[size=150][b]…[/b][/size]]`), and 5 of the 72 pages use it.
+- **Data loss on real pages.** On 13 of 72 pages the tree can't reproduce the input: closing tags that don't match
+  the open one are dropped or moved, and node positions drift, so an invalid tag can't be printed back as typed.
+
+Decision: the user picked spec approach B, our own parser. `@bbob/parser` was removed again.

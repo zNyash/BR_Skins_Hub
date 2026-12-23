@@ -46,15 +46,15 @@ a real editor with a live preview, and "Import from osu!" brings the osu! page o
 
 ## Approaches considered
 
-- **A. `@bbob/parser` builds the tree, our renderer draws it (picked).** The library turns text
-  into a tree of tags. It parses any tag name (no fixed set) and reads both `[tag=value]` and named
-  settings (`[notice type=info color=200]`). Our renderer walks the tree with an allowlist and owns
-  every rule: whitespace, osu! quirks, link checks, color readability, our own tags. Before the plan
-  is final, a short throwaway test runs `@bbob/parser` on a few real osu! userpages (image maps,
-  nested boxes, `[box=title [with] brackets]`, lists with `[*]`) to confirm the tree holds them.
-  If it can't, fall back to B.
-- **B. Our own parser.** Full control, but it rewrites parsing that exists, against the project's
-  "configure a library before hand-rolling" habit.
+- **A. `@bbob/parser` builds the tree, our renderer draws it.** Tried first, in a spike on 72 of the
+  site's players' real osu! userpages. It can't take brackets inside a value (osu! allows BBCode in
+  box titles, `[box=[size=150][b]…[/b][/size]]`, and 5 of the 72 pages do), and on 13 of the 72
+  pages it drops or moves closing tags that don't match, so text is lost. Rejected.
+- **B. Our own parser (picked).** A small tokenizer and tree builder in `src/lib/bio/`: reads
+  `[tag]`, `[tag=value]` with balanced brackets in the value, and named settings; keeps every
+  character, so the tree prints back to the exact input and anything invalid shows as typed. The
+  renderer walks the tree with an allowlist and owns every rule: whitespace, osu! quirks, link
+  checks, color readability, our own tags.
 - **C. Regex passes, as osu-web does.** Closest to osu!'s exact behaviour, but nesting and the
   whitespace rule get fragile and each new tag makes it worse.
 
@@ -64,7 +64,8 @@ osu-web (AGPL) is read as a description of osu!'s behaviour only. No code is cop
 
 ### Whitespace
 
-- A line break directly after an opening block tag, or directly before its closing tag, is dropped.
+- Whitespace at the start and end of a block tag's content (line breaks and indentation) is
+  dropped.
 - Whitespace-only text between two block tags is dropped, however many blank lines it holds. Blocks
   get their spacing from the layout, so one empty line or five gives the same gap.
 - The same goes for line breaks between text and a block tag: `text\n\n\n[heading]…` and
@@ -156,7 +157,9 @@ These appear in the Formatting help marked as BR Skins Hub only.
   (anything but letters, digits, `+`, `#`, `-`, up to 20 characters) drops the header.
   Known languages are syntax-highlighted with highlight.js (about 25 common grammars, `ini` for
   skin.ini), colored from the page's tokens so they follow every theme.
-- **Line break.** `[br]`.
+- **Line break.** `[br]`, lowercase only, so a Brazilian "[BR]" in the text stays text.
+
+Tag names are case-insensitive (`[B]` is `[b]`), except `[br]`.
 
 ### Icons
 
@@ -259,7 +262,7 @@ an API route that needs a signed-in player and only returns that player's own pa
 
 - The browser never talks to Convex: the description reaches the page through the existing load.
 - Svelte 5 runes, design-system tokens, the layer one-up rule for nested blocks, 4 px spacing.
-- No dependencies beyond `@bbob/parser`, `highlight.js` and CodeMirror 6 packages.
+- No dependencies beyond `highlight.js` and CodeMirror 6 packages.
 
 ## Left to the builder
 
