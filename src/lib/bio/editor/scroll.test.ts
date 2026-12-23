@@ -47,11 +47,10 @@ describe("glideAt", () => {
 		expect(glideAt(100, 900, GLIDE_MS * 3)).toBe(900);
 	});
 
-	it("eases in and out: slow at both ends, fast in the middle", () => {
-		const at = (f: number) => (glideAt(0, 1000, GLIDE_MS * f) - 0) / 1000;
-		expect(at(0.1)).toBeLessThan(0.05);
-		expect(at(0.9)).toBeGreaterThan(0.95);
-		expect(at(0.6) - at(0.4)).toBeGreaterThan(0.3);
+	it("eases out: most of the way early, then a soft landing", () => {
+		const at = (f: number) => glideAt(0, 1000, GLIDE_MS * f) / 1000;
+		expect(at(0.2)).toBeGreaterThan(0.5);
+		expect(at(0.9) - at(0.7)).toBeLessThan(0.05);
 	});
 
 	it("goes up as well as down", () => {

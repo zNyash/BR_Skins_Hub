@@ -27,8 +27,8 @@ export function mapScroll(top: number, points: ScrollPoint[], ends: ScrollPoint)
 // A big leap (dragging the scrollbar, Ctrl+End, a closed box on one side) glides the other pane there
 // instead of teleporting it; ordinary scrolling still follows 1:1, or it would trail behind the wheel.
 export const GLIDE_MS = 200;
-/** Strong ease-in-out, for movement on screen. */
-const GLIDE_EASE: Bezier = [0.77, 0, 0.175, 1];
+/** The site's ease-out (--ease-out): starts fast and lands softly, so the leap feels quick. */
+const GLIDE_EASE: Bezier = [0.16, 1, 0.3, 1];
 
 /** Whether a jump of `distance` px in a pane `client` px tall is a leap worth gliding. */
 export function shouldGlide(distance: number, client: number): boolean {
