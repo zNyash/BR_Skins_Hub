@@ -193,10 +193,16 @@
 	}}
 >
 	<header class="editor-header flex items-center justify-between gap-3">
-		<h3 id="te-title" class="flex items-center gap-2 text-card-title text-accent-color">
-			<Icon name="tablet" class="size-5" />
-			{t("profile.card.tablet")}
-		</h3>
+		<div class="flex min-w-0 items-center gap-3">
+			<div
+				class="flex size-8 shrink-0 items-center justify-center rounded-md bg-layer-2 text-accent-color"
+			>
+				<Icon name="tablet" class="size-4" />
+			</div>
+			<h3 id="te-title" class="min-w-0 text-card-title text-accent-color">
+				{t("profile.card.tablet")}
+			</h3>
+		</div>
 		<div class="flex items-center gap-2">
 			<Popover bind:ref={importPopover} motion="fade" hover={false} class="w-80 p-3">
 				{#snippet trigger(props)}
