@@ -15,7 +15,8 @@ describe("dashboard sections", () => {
 			"reports",
 			"setups",
 			"devices",
-			"roadmap"
+			"roadmap",
+			"docs"
 		]);
 	});
 
@@ -38,13 +39,14 @@ describe("dashboard sections", () => {
 			e.kind === "link" ? e.section.id : `${e.group.id}:${e.sections.map((s) => s.id).join(",")}`
 		);
 
-	it("gives the Owner Home and four groups, Requests first", () => {
+	it("gives the Owner Home, four groups, Requests first, and Docs last", () => {
 		expect(tree("owner")).toEqual([
 			"home",
 			"requests:requests,reports,setups",
 			"content:players,skins,devices",
 			"project:roadmap,translations,theme",
-			"manage:team,deleted"
+			"manage:team,deleted",
+			"docs"
 		]);
 	});
 
@@ -53,12 +55,13 @@ describe("dashboard sections", () => {
 			"home",
 			"requests:requests,reports,setups",
 			"content:players,skins,devices",
-			"roadmap"
+			"roadmap",
+			"docs"
 		]);
 	});
 
 	it("gives a Moderator Home and the Requests group", () => {
-		expect(tree("moderator")).toEqual(["home", "requests:requests,reports,setups"]);
+		expect(tree("moderator")).toEqual(["home", "requests:requests,reports,setups", "docs"]);
 	});
 
 	it("gives a Translator with no role only Translations", () => {

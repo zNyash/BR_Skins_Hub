@@ -206,8 +206,8 @@ Tag names are case-insensitive (`[B]` is `[b]`), except `[br]`. Tags nested more
 The look of the rendered tags is settled in mockups before the renderer is built, so this is the
 first step of the plan.
 
-- A staff-only route, `/dashboard/bio-mockups`, gated by the dashboard layout (any staff role) but
-  left out of the sidebar.
+- A staff-only route, gated by the dashboard layout (any staff role). It is now `/dashboard/docs`,
+  Docs at the bottom of the sidebar: the tag reference, above these hand-built mockups.
 - It shows, hand-built in Svelte with the site's tokens: notices of each type, with a custom
   `color`, with and without icon and title, and nested two and three deep; plain `[notice]`;
   `[box]` / `[spoilerbox]` open and closed; the three heading levels; text styles, `[color]`

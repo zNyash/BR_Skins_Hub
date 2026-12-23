@@ -17,7 +17,7 @@ const ICONS = [
 	"external-link"
 ];
 
-// Staff only, and left out of the sidebar: the tag reference, each example through the real
+// Staff only, Docs at the bottom of the sidebar: the tag reference, each example through the real
 // renderer, above the hand-built mockups that settled the look.
 export async function load({ locals }) {
 	assertPermissionPage(locals, "dashboard.home");

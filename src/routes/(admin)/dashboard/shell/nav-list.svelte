@@ -5,7 +5,13 @@
 	import { Icon } from "@brskins/ui/icon";
 	import * as Accordion from "@brskins/ui/primitives/accordion";
 	import { cn } from "@brskins/ui/utils";
-	import type { GroupId, NavEntry, Section, SectionId } from "../sections";
+	import {
+		isTrailing,
+		type GroupId,
+		type NavEntry,
+		type Section,
+		type SectionId
+	} from "../sections";
 	import PendingPill from "./pending-pill.svelte";
 
 	// The dashboard's pages: plain links, then folding groups (one open at a time). Shared by the
@@ -78,7 +84,7 @@
 
 <div class={cn("flex flex-col gap-0.5", compact && "[&_[data-slot=accordion-content]]:hidden")}>
 	{#each tree as entry (entry.kind === "link" ? entry.section.id : entry.group.id)}
-		{#if entry.kind === "link"}
+		{#if entry.kind === "link" && !isTrailing(entry.section.id)}
 			{@render link(entry.section, false)}
 		{/if}
 	{/each}
@@ -109,5 +115,13 @@
 				{/if}
 			{/each}
 		</Accordion.Root>
+	{/if}
+	{#if tree.some((e) => e.kind === "link" && isTrailing(e.section.id))}
+		<div class="mx-1 my-1 h-px shrink-0 bg-layer-2"></div>
+		{#each tree as entry (entry.kind === "link" ? entry.section.id : entry.group.id)}
+			{#if entry.kind === "link" && isTrailing(entry.section.id)}
+				{@render link(entry.section, false)}
+			{/if}
+		{/each}
 	{/if}
 </div>

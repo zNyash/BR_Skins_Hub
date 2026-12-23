@@ -86,6 +86,10 @@ export default {
 		text: "Deleted",
 		note: "Dashboard section: deleted players, skins and devices, which the Owner can restore. Also named in the 'this player was deleted' error."
 	},
+	"dashboard.section.docs": {
+		text: "Docs",
+		note: "Dashboard section at the bottom of the sidebar: the reference of every tag a player's description can use, each with an example and how it renders."
+	},
 	"dashboard.group.requests": {
 		text: "Requests",
 		note: "Dashboard sidebar group holding Skin requests and Reports."

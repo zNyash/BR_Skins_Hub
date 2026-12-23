@@ -13,7 +13,8 @@ export type SectionId =
 	| "translations"
 	| "theme"
 	| "team"
-	| "deleted";
+	| "deleted"
+	| "docs";
 
 export type Section = {
 	id: SectionId;
@@ -109,8 +110,19 @@ export const SECTIONS: readonly Section[] = [
 		label: "dashboard.section.deleted",
 		icon: "trash-2",
 		permission: "deleted.manage"
+	},
+	{
+		id: "docs",
+		path: "/dashboard/docs",
+		label: "dashboard.section.docs",
+		icon: "book-open",
+		permission: "dashboard.home"
 	}
 ];
+
+/** Plain links shown after the groups, at the bottom of the nav. */
+const TRAILING: SectionId[] = ["docs"];
+export const isTrailing = (id: SectionId) => TRAILING.includes(id);
 
 /** The sections this person can use; `translator` is the Translator badge (Translations only). */
 export function visibleSections(role: Role | null | undefined, translator = false): Section[] {
@@ -159,18 +171,21 @@ export const GROUPS: readonly Group[] = [
 export type NavEntry =
 	{ kind: "link"; section: Section } | { kind: "group"; group: Group; sections: Section[] };
 
-/** What the nav shows this person: plain links first, then the groups; a group left with one page is a plain link. */
+/** What the nav shows this person: plain links first, then the groups, then the trailing links (Docs); a group
+ *  left with one page is a plain link. */
 export function navTree(role: Role | null | undefined, translator = false): NavEntry[] {
 	const visible = visibleSections(role, translator);
 	const grouped = new Set(GROUPS.flatMap((g) => g.sections));
 	const entries: NavEntry[] = visible
-		.filter((s) => !grouped.has(s.id))
+		.filter((s) => !grouped.has(s.id) && !TRAILING.includes(s.id))
 		.map((section) => ({ kind: "link", section }));
 	for (const group of GROUPS) {
 		const sections = visible.filter((s) => group.sections.includes(s.id));
 		if (sections.length === 1) entries.push({ kind: "link", section: sections[0] });
 		else if (sections.length > 1) entries.push({ kind: "group", group, sections });
 	}
+	for (const section of visible)
+		if (TRAILING.includes(section.id)) entries.push({ kind: "link", section });
 	return entries;
 }
 

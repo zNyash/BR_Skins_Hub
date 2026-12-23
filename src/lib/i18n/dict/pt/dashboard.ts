@@ -25,6 +25,7 @@ export default {
 	"dashboard.section.theme": "Tema",
 	"dashboard.section.team": "Equipe",
 	"dashboard.section.deleted": "Excluídos",
+	"dashboard.section.docs": "Docs",
 	"dashboard.group.requests": "Pedidos",
 	"dashboard.group.content": "Conteúdo",
 	"dashboard.group.project": "Projeto",
