@@ -159,7 +159,7 @@ These appear in the Formatting help marked as BR Skins Hub only.
   skin.ini), colored from the page's tokens so they follow every theme.
 - **Line break.** `[br]`, lowercase only, so a Brazilian "[BR]" in the text stays text.
 
-Tag names are case-insensitive (`[B]` is `[b]`), except `[br]`.
+Tag names are case-insensitive (`[B]` is `[b]`), except `[br]`. Tags nested more than 100 deep show as typed.
 
 ### Icons
 
