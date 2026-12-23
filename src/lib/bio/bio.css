@@ -1,0 +1,405 @@
+/* The rendered description (src/lib/bio/render.ts). Every class here is one the renderer writes. */
+
+@reference "../../routes/layout.css";
+
+.bio {
+	--bio-gap: 12px;
+	--bio-bg: var(--layer-2);
+	--bio-bg-up: var(--layer-3);
+	@apply text-body;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+/* Blocks get their spacing here, never from line breaks in the text. */
+.bio > :where(*) + :where(*),
+.bio-box-body > :where(*) + :where(*),
+.bio-quote > :where(*) + :where(*),
+.bio-align > :where(*) + :where(*) {
+	margin-top: var(--bio-gap);
+}
+
+/* Neutral blocks (plain notices, boxes) go one layer up per neutral level they sit in, capped at
+   the third. Colored notices don't count as a level. */
+.bio [data-depth="1"] {
+	--bio-bg: var(--layer-2);
+	--bio-bg-up: var(--layer-3);
+}
+.bio [data-depth="2"] {
+	--bio-bg: var(--layer-3);
+	--bio-bg-up: var(--layer-4);
+}
+.bio [data-depth="3"] {
+	--bio-bg: var(--layer-4);
+	--bio-bg-up: var(--layer-5);
+}
+
+/* Headings, on the site's type scale */
+.bio-heading {
+	font-weight: 700;
+	text-wrap: balance;
+}
+.bio-heading[data-level="1"] {
+	@apply text-page-title;
+}
+.bio-heading[data-level="2"] {
+	@apply text-section-title;
+}
+.bio-heading[data-level="3"] {
+	@apply text-card-title;
+}
+
+/* Author colors keep their hue and chroma; lightness stays within reach of the page's text color,
+   so they read on every theme. The renderer writes --bio-color-l/c/h as numbers. */
+.bio-color {
+	color: oklch(
+		from var(--text) clamp(calc(l - 0.26), var(--bio-color-l), l) var(--bio-color-c)
+			var(--bio-color-h)
+	);
+}
+
+.bio-size {
+	line-height: 1.2;
+}
+
+.bio-align[data-align="centre"] {
+	text-align: center;
+}
+.bio-align[data-align="right"] {
+	text-align: right;
+}
+
+/* Notices: plain without a hue; with one, the page's layer tinted to it */
+.bio-notice {
+	display: flex;
+	gap: 12px;
+	padding: 12px;
+	@apply rounded-lg;
+	border: 1px solid oklch(from var(--text-muted) l c h / 0.35);
+	background: var(--bio-bg);
+}
+.bio-notice[data-type="info"] {
+	--bio-h: 240;
+}
+.bio-notice[data-type="warning"] {
+	--bio-h: 90;
+}
+.bio-notice[data-type="danger"] {
+	--bio-h: 25;
+}
+.bio-notice[data-type="success"] {
+	--bio-h: 145;
+}
+.bio-notice[data-type],
+.bio-notice[style*="--bio-h"] {
+	/* A colored notice keeps one lightness at any depth: only its hue sets it apart. */
+	background: oklch(from var(--layer-2) l calc(c + 0.03) var(--bio-h));
+	border-color: oklch(from var(--accent-color) l c var(--bio-h) / 0.5);
+}
+.bio-notice-icon {
+	flex-shrink: 0;
+	width: 20px;
+	height: 20px;
+	color: oklch(from var(--accent-color) l c var(--bio-h, h));
+}
+.bio-notice:not([data-type]):not([style*="--bio-h"]) .bio-notice-icon {
+	color: var(--text-muted);
+}
+.bio-notice-body {
+	flex: 1;
+	min-width: 0;
+}
+.bio-notice-body > :where(*) + :where(*) {
+	margin-top: var(--bio-gap);
+}
+.bio-notice-title {
+	font-weight: 600;
+}
+.bio-notice-title + * {
+	margin-top: 4px !important;
+}
+
+/* Collapsibles */
+.bio-box {
+	@apply rounded-lg;
+	background: var(--bio-bg);
+}
+.bio-box > summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	font-weight: 600;
+	cursor: pointer;
+	list-style: none;
+	@apply rounded-lg;
+}
+.bio-box[open] > summary {
+	@apply rounded-b-none;
+}
+/* Height over 200 ms on the site's ease-out curve (--ease-out). Browsers without
+   ::details-content just open instantly. */
+.bio-box {
+	interpolate-size: allow-keywords;
+}
+.bio-box::details-content {
+	block-size: 0;
+	overflow: hidden;
+	transition:
+		block-size 200ms var(--ease-out),
+		content-visibility 200ms var(--ease-out) allow-discrete;
+}
+.bio-box[open]::details-content {
+	block-size: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+	.bio-box::details-content,
+	.bio-box > summary::before {
+		transition: none;
+	}
+}
+.bio-box > summary::-webkit-details-marker {
+	display: none;
+}
+.bio-box > summary::before {
+	content: "";
+	width: 0;
+	height: 0;
+	border-block: 5px solid transparent;
+	border-inline-start: 6px solid currentColor;
+	transition: transform var(--duration-fast, 100ms) ease-out;
+}
+.bio-box[open] > summary::before {
+	transform: rotate(90deg);
+}
+.bio-box > summary:hover {
+	background: var(--bio-bg-up);
+}
+.bio-box > summary:focus-visible {
+	outline: 2px solid var(--accent-color);
+}
+.bio-box-body {
+	padding: 12px;
+	border-top: 1px solid oklch(from var(--text-muted) l c h / 0.35);
+}
+
+.bio-spoiler {
+	/* Keeps the hidden checkbox inside the spoiler, so focusing it never scrolls the page away. */
+	position: relative;
+	border-radius: 4px;
+	background: var(--crust);
+	color: transparent;
+	cursor: pointer;
+	transition:
+		color var(--duration-fast, 100ms) ease-out,
+		background-color var(--duration-fast, 100ms) ease-out;
+}
+/* Revealed by a click (a visually hidden checkbox inside the label), and stays revealed. */
+.bio-spoiler:has(> .bio-spoiler-toggle:checked) {
+	background: transparent;
+	color: inherit;
+	cursor: auto;
+}
+.bio-spoiler:has(> .bio-spoiler-toggle:focus-visible) {
+	outline: 2px solid var(--accent-color);
+}
+.bio-spoiler-toggle {
+	position: absolute;
+	inset: 0;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Code */
+.bio-inline-code {
+	padding: 0 4px;
+	border-radius: 4px;
+	background: var(--bio-bg);
+	@apply font-mono;
+	font-size: 0.9em;
+}
+.bio-code {
+	padding: 12px;
+	@apply rounded-lg;
+	background: var(--bio-bg);
+	@apply font-mono;
+	white-space: pre;
+	overflow-x: auto;
+}
+
+.bio-code-block {
+	@apply rounded-lg;
+	background: var(--bio-bg);
+	border: 1px solid oklch(from var(--text-muted) l c h / 0.35);
+	overflow: hidden;
+}
+.bio-code-lang {
+	padding: 4px 12px;
+	border-bottom: 1px solid oklch(from var(--text-muted) l c h / 0.35);
+	@apply text-caption;
+	font-weight: 500;
+	color: var(--text-muted);
+}
+.bio-code-lang > span {
+	@apply font-mono;
+	opacity: 0.8;
+}
+.bio-code {
+	border: 1px solid oklch(from var(--text-muted) l c h / 0.35);
+}
+.bio-code-block > .bio-code {
+	border: 0;
+	border-radius: 0;
+}
+
+/* Syntax colors (highlight.js classes), taken from the page's tokens so they follow every theme */
+.bio-code .hljs-keyword,
+.bio-code .hljs-selector-tag,
+.bio-code .hljs-section,
+.bio-code .hljs-built_in,
+.bio-code .hljs-type {
+	color: var(--accent-color);
+}
+.bio-code .hljs-string,
+.bio-code .hljs-regexp,
+.bio-code .hljs-addition {
+	color: var(--success);
+}
+.bio-code .hljs-number,
+.bio-code .hljs-literal,
+.bio-code .hljs-symbol {
+	color: var(--warning);
+}
+.bio-code .hljs-title,
+.bio-code .hljs-title.function_,
+.bio-code .hljs-title.class_ {
+	color: oklch(from var(--accent-color) l c calc(h + 200));
+}
+.bio-code .hljs-attr,
+.bio-code .hljs-attribute,
+.bio-code .hljs-property,
+.bio-code .hljs-variable,
+.bio-code .hljs-params {
+	color: oklch(from var(--accent-color) l calc(c * 0.7) calc(h + 260));
+}
+.bio-code .hljs-comment,
+.bio-code .hljs-quote,
+.bio-code .hljs-meta {
+	color: var(--text-muted);
+	font-style: italic;
+}
+.bio-code .hljs-deletion {
+	color: var(--error);
+}
+.bio-code .hljs-section {
+	font-weight: 600;
+}
+
+/* Lists */
+.bio-list {
+	padding-inline-start: 24px;
+}
+ul.bio-list {
+	list-style: disc;
+}
+ol.bio-list {
+	list-style: decimal;
+}
+.bio-list-title + .bio-list {
+	margin-top: 4px !important;
+}
+
+/* Quotes */
+.bio-quote {
+	padding-inline-start: 12px;
+	border-inline-start: 2px solid var(--layer-5);
+	color: var(--text-muted);
+}
+.bio-quote-author {
+	font-weight: 600;
+	color: var(--text);
+}
+
+/* Links, images, embeds */
+.bio a:not(.bio-button):not(.bio-imagemap-area) {
+	color: var(--accent-color);
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+.bio-img {
+	display: inline-block;
+	max-width: 100%;
+	height: auto;
+	vertical-align: middle;
+}
+.bio-imagemap {
+	position: relative;
+	display: inline-block;
+	max-width: 100%;
+}
+.bio-imagemap > img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+.bio-imagemap-area {
+	position: absolute;
+	border-radius: 4px;
+}
+/* Like osu!: no hover look, only the pointer cursor links get anyway. Keyboard focus still shows. */
+a.bio-imagemap-area:focus-visible {
+	outline: 2px solid var(--accent-color);
+}
+.bio-embed {
+	width: 100%;
+	max-width: 640px;
+	aspect-ratio: 16 / 9;
+	border: 0;
+	@apply rounded-lg;
+}
+.bio-audio {
+	width: 100%;
+	max-width: 400px;
+}
+
+/* Buttons: the site's button in the page's accent */
+.bio-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	padding: 0 12px;
+	@apply rounded-md;
+	background: var(--accent-color);
+	color: var(--on-accent-color);
+	font-weight: 500;
+	text-decoration: none;
+	vertical-align: middle;
+	transition: filter var(--duration-fast, 100ms);
+}
+.bio-button:hover {
+	filter: brightness(1.08);
+}
+.bio-button:focus-visible {
+	outline: 2px solid var(--accent-color);
+	outline-offset: 2px;
+}
+.bio-button > .bio-icon {
+	width: 16px;
+	height: 16px;
+}
+
+/* Inline icons, sized to the text around them */
+.bio-icon {
+	display: inline-block;
+	width: 1.15em;
+	height: 1.15em;
+	vertical-align: -0.2em;
+}
+img.bio-icon {
+	width: auto;
+	border-radius: 2px;
+}

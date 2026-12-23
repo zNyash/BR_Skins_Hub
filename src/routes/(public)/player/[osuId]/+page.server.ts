@@ -6,6 +6,10 @@ import { downloadCounts, withDownloads, withViews } from "$lib/server/counts";
 import { tFor } from "$lib/i18n/server";
 import { lookFromStored } from "$lib/look";
 import { EDIT_MODE_COOKIE } from "./edit-mode";
+import { bioIconNames, renderBio } from "$lib/bio/render";
+
+const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+import { lucideIconData } from "@brskins/ui/lucide-icon";
 
 export async function load({ params, depends, cookies, locals, setHeaders }) {
 	depends("app:player:" + params.osuId, "app:requests");
@@ -32,9 +36,23 @@ export async function load({ params, depends, cookies, locals, setHeaders }) {
 		...withViews(found, views),
 		skins: found.skins.map((s) => withDownloads(s, downloads))
 	};
+	// The description is rendered here, so the page gets HTML and never ships the renderer.
+	const description = found.description?.trim() ? found.description : null;
+	const icons = description ? await lucideIconData(bioIconNames(description)) : {};
+	let about_html: string | null = null;
+	if (description) {
+		try {
+			about_html = renderBio(description, { icon: (name) => icons[name], t: tFor(locals) });
+		} catch (e) {
+			// A renderer bug shows the text as typed rather than failing the whole page.
+			console.error("renderBio failed for player", osuId, e);
+			about_html = `<div class="bio"><div style="white-space: pre-wrap">${escapeHtml(description)}</div></div>`;
+		}
+	}
 
 	return {
 		player,
+		about_html,
 		// The staff badge comes from the person's role, never from the player's data.
 		staff: staffRoles.find((r) => r.osu_id === player.osu_id)?.role ?? null,
 		// The theme travels parsed, inside page_look; only what the credit needs comes with it.

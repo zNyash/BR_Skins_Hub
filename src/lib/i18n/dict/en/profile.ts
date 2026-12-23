@@ -1087,5 +1087,23 @@ export default {
 	"profile.unsaved.saving": {
 		text: "Saving",
 		note: "Unsaved bar while saving (the button, and the status line followed by '…')."
+	},
+
+	// --- Player page: the rendered description (BBCode) ---
+	"profile.bio.wrote": {
+		text: "{name} wrote:",
+		note: "Above a quote in a player's description, written [quote=name]; {name} is who they quote."
+	},
+	"profile.bio.spoilerbox": {
+		text: "SPOILER",
+		note: "Title of a folded box in a player's description written [spoilerbox], like osu!'s."
+	},
+	"profile.bio.show_spoiler": {
+		text: "Show spoiler",
+		note: "Screen-reader name of a hidden spoiler in a player's description; clicking reveals it."
+	},
+	"profile.bio.youtube": {
+		text: "YouTube video",
+		note: "Screen-reader title of a YouTube video embedded in a player's description."
 	}
 } as const satisfies Record<string, Entry>;
