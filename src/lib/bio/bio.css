@@ -132,6 +132,8 @@
 	font-weight: 600;
 	cursor: pointer;
 	list-style: none;
+	/* Clicking it quickly would select the title as a double-click. */
+	user-select: none;
 	@apply rounded-lg;
 }
 .bio-box[open] > summary {
