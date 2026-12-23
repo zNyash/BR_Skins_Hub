@@ -847,6 +847,98 @@ export default {
 		text: "Description",
 		note: "Screen-reader name of the About tab's text box while editing."
 	},
+	"profile.bio_editor.write": {
+		text: "Write",
+		note: "Phone-only switch above the description editor: shows the editor."
+	},
+	"profile.bio_editor.preview": {
+		text: "Preview",
+		note: "Phone-only switch above the description editor: shows the rendered description."
+	},
+	"profile.bio_editor.preview_label": {
+		text: "Preview of your description",
+		note: "Screen-reader name of the live preview beside the description editor."
+	},
+	"profile.bio_editor.help": {
+		text: "Formatting help",
+		note: "Button above the description editor that opens the list of every tag."
+	},
+	"profile.bio_editor.help_intro": {
+		text: "Type [ in the editor for suggestions. Every tag:",
+		note: "First line of the Formatting help popover."
+	},
+	"profile.bio_editor.insert": {
+		text: "Insert",
+		note: "Button under a tag's example in Formatting help: puts the example at the cursor."
+	},
+	"profile.bio_editor.ours": {
+		text: "BR Skins Hub only",
+		note: "Badge on tags and settings osu! doesn't have, in Formatting help."
+	},
+	"profile.bio_editor.icons": {
+		text: "Insert icon",
+		note: "Button above the description editor that opens the icon picker."
+	},
+	"profile.bio_editor.icons_search": {
+		text: "Search icons",
+		note: "Screen-reader name of the icon picker's search field."
+	},
+	"profile.bio_editor.icons_search_placeholder": {
+		text: "Search icons…",
+		note: "Placeholder of the icon picker's search field."
+	},
+	"profile.bio_editor.icons_loading": {
+		text: "Loading icons…",
+		note: "Shown in the icon picker while the icon set loads."
+	},
+	"profile.bio_editor.icons_none": {
+		text: "No icon matches “{query}”",
+		note: "Shown in the icon picker when the search finds nothing."
+	},
+	"profile.bio_editor.icons_osu": {
+		text: "osu!",
+		note: "Heading of the osu! icons and flags in the icon picker."
+	},
+	"profile.bio_editor.icons_site": {
+		text: "Site icons",
+		note: "Heading of the Lucide icons in the icon picker."
+	},
+	"profile.bio_editor.icons_more": {
+		text: "Search by tag on lucide.dev",
+		note: "Link at the bottom of the icon picker to the Lucide icon site, which searches by tag."
+	},
+	"profile.bio_editor.insert_icon": {
+		text: "Insert {name}",
+		note: "Screen-reader name of an icon in the icon picker."
+	},
+	"profile.bio_editor.import": {
+		text: "Import from osu!",
+		note: "Button above the description editor: replaces the text with the player's osu! userpage."
+	},
+	"profile.bio_editor.import_confirm": {
+		text: "Replace your description with your osu! userpage?",
+		note: "Title of the confirm before importing the osu! userpage over existing text."
+	},
+	"profile.bio_editor.import_confirm_body": {
+		text: "Nothing is saved until you press Save changes, and Reset brings your text back.",
+		note: "Text of the confirm before importing the osu! userpage."
+	},
+	"profile.bio_editor.import_confirm_yes": {
+		text: "Replace",
+		note: "Confirm button of the import confirm."
+	},
+	"profile.bio_editor.imported": {
+		text: "Imported your osu! userpage",
+		note: "Toast after importing the osu! userpage into the editor."
+	},
+	"profile.bio_editor.import_failed": {
+		text: "Couldn't import your osu! userpage",
+		note: "Error toast when the import fails without a reason from the server."
+	},
+	"profile.bio_editor.vim": {
+		text: "Vim",
+		note: "Label of the switch that turns on Vim keys in the description editor."
+	},
 	"profile.description.too_long": {
 		text: "Your description is too long",
 		note: "Error toast when saving an About text over the length limit."

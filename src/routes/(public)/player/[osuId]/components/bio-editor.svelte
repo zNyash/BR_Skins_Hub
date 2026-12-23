@@ -1,0 +1,312 @@
+<script lang="ts">
+	import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
+	import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+	import { indentUnit } from "@codemirror/language";
+	import { Compartment, EditorState } from "@codemirror/state";
+	import { EditorView, keymap } from "@codemirror/view";
+	import { onMount } from "svelte";
+	import { toast } from "svelte-sonner";
+	import { PersistedState } from "runed";
+	import BioContent from "$comp/bio-content.svelte";
+	import { request } from "$lib/api";
+	import { bioCompletions, iconOption } from "$lib/bio/editor/complete";
+	import { enterBetweenTags } from "$lib/bio/editor/enter";
+	import { bbcode, bbcodeHighlight } from "$lib/bio/editor/language";
+	import { mapScroll } from "$lib/bio/editor/scroll";
+	import { OSU_ICONS } from "$lib/bio/osu-icons";
+	import { renderBio } from "$lib/bio/render";
+	import { fmtNumber, t } from "$lib/i18n/t.svelte";
+	import { askConfirm } from "@brskins/ui/confirm-dialog";
+	import { Icon } from "@brskins/ui/icon";
+	import { loadLucide, lucide } from "@brskins/ui/lucide-icon";
+	import { Button } from "@brskins/ui/primitives/button";
+	import { Switch } from "@brskins/ui/primitives/switch";
+	import * as ToggleGroup from "@brskins/ui/primitives/toggle-group";
+	import { errorMessage } from "../save-profile";
+	import BioHelp from "./bio-help.svelte";
+	import BioIconPicker from "./bio-icon-picker.svelte";
+
+	let { value = $bindable(), max, label }: { value: string; max: number; label: string } = $props();
+
+	let host: HTMLDivElement;
+	let previewEl: HTMLDivElement;
+	let view: EditorView | undefined = $state();
+	/** The text the editor last wrote into `value`, so a change coming back from it isn't replayed. */
+	let fromEditor = value;
+	const vimMode = new Compartment();
+	const vimOn = new PersistedState("bio-editor-vim", false);
+	let pane = $state<"write" | "preview">("write");
+	let importing = $state(false);
+
+	// The preview catches up once typing pauses, so a long page stays smooth to type in.
+	let previewText = $state(value);
+	$effect(() => {
+		const text = value;
+		const id = setTimeout(() => (previewText = text), 150);
+		return () => clearTimeout(id);
+	});
+	const html = $derived(renderBio(previewText, { icon: (name) => lucide.icons[name], t }));
+	const iconData = (name: string) => lucide.icons[name] ?? OSU_ICONS[name];
+
+	const theme = EditorView.theme({
+		"&": {
+			minHeight: "16rem",
+			maxHeight: "70vh",
+			borderRadius: "var(--radius-md, 0.5rem)",
+			backgroundColor: "var(--layer-1)",
+			color: "var(--text)"
+		},
+		"&.cm-focused": { outline: "2px solid var(--accent-color)", outlineOffset: "2px" },
+		".cm-scroller": {
+			overflow: "auto",
+			fontFamily: "var(--font-mono, ui-monospace, monospace)",
+			fontSize: "0.875rem",
+			lineHeight: "1.5rem"
+		},
+		".cm-content": { padding: "12px 0", caretColor: "var(--text)" },
+		".cm-line": { padding: "0 12px" },
+		".cm-cursor": { borderLeftColor: "var(--text)" },
+		"&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
+			backgroundColor: "oklch(from var(--accent-color) l c h / 0.3)"
+		},
+		".cm-panels": { backgroundColor: "var(--layer-2)", color: "var(--text)" },
+		".cm-tooltip": {
+			border: "none",
+			borderRadius: "0.5rem",
+			backgroundColor: "var(--layer-3)",
+			color: "var(--text)",
+			overflow: "hidden"
+		},
+		".cm-tooltip-autocomplete > ul": { fontFamily: "inherit", maxHeight: "16rem" },
+		".cm-tooltip-autocomplete > ul > li": {
+			display: "flex",
+			alignItems: "center",
+			gap: "8px",
+			padding: "4px 8px"
+		},
+		".cm-tooltip-autocomplete > ul > li[aria-selected]": {
+			backgroundColor: "var(--layer-5)",
+			color: "var(--text)"
+		},
+		".cm-completionLabel": { fontFamily: "var(--font-mono, ui-monospace, monospace)" },
+		".cm-completionDetail": {
+			marginLeft: "auto",
+			paddingLeft: "12px",
+			fontStyle: "normal",
+			color: "var(--text-muted)",
+			maxWidth: "18rem",
+			overflow: "hidden",
+			textOverflow: "ellipsis",
+			whiteSpace: "nowrap"
+		},
+		".cm-completionIcon": { display: "none" },
+		".cm-completionInfo": {
+			maxWidth: "22rem",
+			padding: "12px",
+			backgroundColor: "var(--layer-3)"
+		},
+		".bio-cm-info": { display: "flex", flexDirection: "column", gap: "8px", fontSize: "0.8125rem" },
+		".bio-cm-info strong": { fontFamily: "var(--font-mono, ui-monospace, monospace)" },
+		".bio-cm-info p": { margin: 0, color: "var(--text-muted)" },
+		".bio-cm-info pre": {
+			margin: 0,
+			padding: "4px 8px",
+			borderRadius: "0.25rem",
+			backgroundColor: "var(--layer-4)",
+			whiteSpace: "pre-wrap",
+			fontFamily: "var(--font-mono, ui-monospace, monospace)",
+			fontSize: "0.75rem"
+		},
+		".bio-cm-icon": { display: "inline-grid", placeItems: "center", width: "16px", height: "16px" },
+		".bio-cm-icon svg": { width: "16px", height: "16px" },
+		".bio-cm-icon img": { width: "16px", height: "12px", borderRadius: "2px" }
+	});
+
+	onMount(() => {
+		loadLucide();
+		view = new EditorView({
+			parent: host,
+			state: EditorState.create({
+				doc: value,
+				extensions: [
+					vimMode.of([]),
+					history(),
+					indentUnit.of("    "),
+					keymap.of([
+						enterBetweenTags,
+						...completionKeymap,
+						...defaultKeymap,
+						...historyKeymap,
+						indentWithTab
+					]),
+					bbcode,
+					bbcodeHighlight,
+					autocompletion({
+						override: [bioCompletions({ lucide: () => lucide.names, icon: iconData, t })],
+						addToOptions: [iconOption(iconData)],
+						icons: false
+					}),
+					EditorView.lineWrapping,
+					EditorView.contentAttributes.of({ "aria-label": label }),
+					theme,
+					EditorView.updateListener.of((update) => {
+						if (!update.docChanged) return;
+						fromEditor = update.state.doc.toString();
+						value = fromEditor;
+					})
+				]
+			})
+		});
+		const scroller = view.scrollDOM;
+		const onEditorScroll = () => sync(scroller, previewEl);
+		const onPreviewScroll = () => sync(previewEl, scroller);
+		scroller.addEventListener("scroll", onEditorScroll, { passive: true });
+		previewEl.addEventListener("scroll", onPreviewScroll, { passive: true });
+		return () => {
+			scroller.removeEventListener("scroll", onEditorScroll);
+			previewEl.removeEventListener("scroll", onPreviewScroll);
+			view?.destroy();
+			view = undefined;
+		};
+	});
+
+	// The bar's Reset (or anything else) changed the text: put it in the editor.
+	$effect(() => {
+		const text = value;
+		if (!view || text === fromEditor) return;
+		fromEditor = text;
+		view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+	});
+
+	$effect(() => {
+		const on = vimOn.current;
+		const v = view;
+		if (!v) return;
+		if (!on) {
+			v.dispatch({ effects: vimMode.reconfigure([]) });
+			return;
+		}
+		import("@replit/codemirror-vim").then(({ vim }) => {
+			if (vimOn.current && view === v) v.dispatch({ effects: vimMode.reconfigure(vim()) });
+		});
+	});
+
+	// Scrolling one pane scrolls the other to the same point. The scroll we cause on the other pane
+	// fires its own event; it's recognised by its position and ignored.
+	const expected = new WeakMap<HTMLElement, number>();
+	function sync(from: HTMLElement, to: HTMLElement) {
+		const mine = expected.get(from);
+		if (mine !== undefined && Math.abs(from.scrollTop - mine) < 2) {
+			expected.delete(from);
+			return;
+		}
+		expected.delete(from);
+		if (!to.clientHeight || !from.clientHeight) return;
+		const top = mapScroll(
+			{ top: from.scrollTop, height: from.scrollHeight, client: from.clientHeight },
+			{ height: to.scrollHeight, client: to.clientHeight }
+		);
+		if (Math.abs(to.scrollTop - top) < 2) return;
+		expected.set(to, top);
+		to.scrollTop = top;
+	}
+
+	/** Puts text at the cursor (over the selection) and focuses the editor. */
+	function insert(text: string) {
+		if (!view) return;
+		const { from, to } = view.state.selection.main;
+		view.dispatch({
+			changes: { from, to, insert: text },
+			selection: { anchor: from + text.length },
+			scrollIntoView: true,
+			userEvent: "input"
+		});
+		pane = "write";
+		view.focus();
+	}
+
+	async function importFromOsu() {
+		if (!view || importing) return;
+		if (
+			value.trim() &&
+			!(await askConfirm({
+				title: t("profile.bio_editor.import_confirm"),
+				description: t("profile.bio_editor.import_confirm_body"),
+				confirmLabel: t("profile.bio_editor.import_confirm_yes"),
+				destructive: true
+			}))
+		) {
+			return;
+		}
+		importing = true;
+		try {
+			const { raw } = await request<{ raw: string }>("/api/me/osu-page");
+			// One change, so Ctrl+Z brings the old text back too.
+			view?.dispatch({
+				changes: { from: 0, to: view.state.doc.length, insert: raw },
+				userEvent: "input"
+			});
+			toast.success(t("profile.bio_editor.imported"));
+		} catch (err) {
+			toast.error(errorMessage(err, t("profile.bio_editor.import_failed")));
+		} finally {
+			importing = false;
+		}
+	}
+</script>
+
+<div class="flex flex-col gap-3">
+	<div class="flex flex-wrap items-center gap-1">
+		<BioHelp onInsert={insert} />
+		<BioIconPicker onInsert={insert} />
+		<Button variant="ghost" size="sm" disabled={importing} onclick={importFromOsu}>
+			{#if importing}
+				<Icon name="loader-circle" class="animate-spin" />
+			{:else}
+				<Icon name="download" />
+			{/if}
+			{t("profile.bio_editor.import")}
+		</Button>
+		<span
+			class="ml-auto px-2 text-caption tabular-nums {value.length > max
+				? 'text-error'
+				: 'text-text-muted'}"
+		>
+			{fmtNumber(value.length)}/{fmtNumber(max)}
+		</span>
+		<label class="flex items-center gap-2 px-2 text-caption text-text-muted">
+			<Switch bind:checked={vimOn.current} size="sm" />
+			{t("profile.bio_editor.vim")}
+		</label>
+	</div>
+
+	<ToggleGroup.Root
+		type="single"
+		bind:value={() => pane, (v) => v && (pane = v as "write" | "preview")}
+		spacing={4}
+		class="w-fit gap-1 rounded-md bg-layer-2 p-1 sm:hidden"
+	>
+		{#each ["write", "preview"] as const as option (option)}
+			<ToggleGroup.Item
+				value={option}
+				class="h-9 px-4 text-body text-text-muted hover:bg-layer-3 hover:text-text data-[state=on]:bg-layer-4 data-[state=on]:text-body-strong data-[state=on]:text-text"
+			>
+				{t(`profile.bio_editor.${option}`)}
+			</ToggleGroup.Item>
+		{/each}
+	</ToggleGroup.Root>
+
+	<div class="grid gap-4 sm:grid-cols-2">
+		<div bind:this={host} class="min-w-0 {pane === 'preview' ? 'max-sm:hidden' : ''}"></div>
+		<div class="relative min-w-0 {pane === 'write' ? 'max-sm:hidden' : ''}">
+			<div
+				bind:this={previewEl}
+				role="region"
+				aria-label={t("profile.bio_editor.preview_label")}
+				class="overflow-y-auto overscroll-contain rounded-md bg-layer-1 p-4 max-sm:max-h-[70vh] max-sm:min-h-64 sm:absolute sm:inset-0"
+			>
+				<BioContent {html} />
+			</div>
+		</div>
+	</div>
+</div>
