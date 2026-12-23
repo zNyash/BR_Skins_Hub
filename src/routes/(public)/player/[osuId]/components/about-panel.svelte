@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { page } from "$app/state";
 	import BioContent from "$comp/bio-content.svelte";
+	import { formatBio } from "$lib/bio/format";
 	import { t } from "$lib/i18n/t.svelte";
 	import { DESCRIPTION_MAX } from "$lib/limits";
 	import type { PlayerWithSkins } from "$lib/types";
-	import { registerEditor } from "$lib/unsaved/context.svelte";
+	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import { createDraft } from "$lib/unsaved/draft.svelte";
 	import { Card } from "@brskins/ui/card";
 	import { hasDescription } from "../profile-tabs";
@@ -12,15 +13,27 @@
 
 	let {
 		player,
-		editable
-	}: { player: PlayerWithSkins; /** The owner with the Edit toggle on. */ editable: boolean } =
-		$props();
+		editable,
+		onLeave
+	}: {
+		player: PlayerWithSkins;
+		/** The owner with the Edit toggle on. */
+		editable: boolean;
+		/** Turns Edit mode off. */
+		onLeave?: () => void;
+	} = $props();
+
+	const guard = useGuard();
 
 	const description = createDraft<string>({
 		loaded: () => player.description ?? "",
 		isChanged: (draft, base) => draft !== base,
 		problem: (draft) => (draft.length > DESCRIPTION_MAX ? t("profile.description.too_long") : null),
-		send: (draft) => sendProfile({ description: draft })
+		// Saved tidy, unless tidying would push it over the limit.
+		send: (draft) => {
+			const tidy = formatBio(draft);
+			return sendProfile({ description: tidy.length <= DESCRIPTION_MAX ? tidy : draft });
+		}
 	});
 
 	registerEditor({
@@ -40,6 +53,11 @@
 				bind:value={description.draft}
 				max={DESCRIPTION_MAX}
 				label={t("profile.description.label")}
+				onSave={() => (guard.dirty ? guard.save() : onLeave?.())}
+				onDiscard={() => {
+					guard.reset();
+					onLeave?.();
+				}}
 			/>
 		{/await}
 	{:else if hasDescription(player.description)}

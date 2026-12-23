@@ -324,7 +324,7 @@
 			{/if}
 		</div>
 	{:else if active === "about"}
-		<AboutPanel {player} editable={ownerEditing} />
+		<AboutPanel {player} editable={ownerEditing} onLeave={() => setEditing(false)} />
 	{:else if active === "setup"}
 		<SetupPanel {player} editing={editorEditing} />
 	{/if}

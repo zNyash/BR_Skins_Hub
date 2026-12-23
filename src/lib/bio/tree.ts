@@ -42,7 +42,7 @@ export const BLOCK_TAGS: ReadonlySet<string> = new Set([
 /** No closing tag. */
 const VOID_TAGS = new Set(["*", "br", "icon"]);
 /** Content is raw text up to the closing tag, never parsed. */
-const RAW_TAGS = new Set(["code", "c", "imagemap"]);
+export const RAW_TAGS: ReadonlySet<string> = new Set(["code", "c", "imagemap"]);
 
 const NAME = /[a-z0-9*]+/iy;
 // Unquoted values stop at `[`, so text full of brackets can't send each one rescanning the line.
@@ -264,7 +264,7 @@ export function treeText(nodes: BioNode[]): string {
 
 /** Whether the tag renders as a block. One shown as typed (a bad value, out of place) stays text, so the
  *  whitespace around it stays too. */
-function rendersAsBlock(n: BioNode | undefined, parent: string | null): boolean {
+export function rendersAsBlock(n: BioNode | undefined, parent: string | null): boolean {
 	if (n?.kind !== "tag" || !BLOCK_TAGS.has(n.name)) return false;
 	switch (n.name) {
 		case "heading":

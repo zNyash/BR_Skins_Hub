@@ -13,6 +13,8 @@
 	import { enterBetweenTags } from "$lib/bio/editor/enter";
 	import { bbcode, bbcodeHighlight } from "$lib/bio/editor/language";
 	import { mapScroll } from "$lib/bio/editor/scroll";
+	import { useVimCommands } from "$lib/bio/editor/vim";
+	import { formatBio } from "$lib/bio/format";
 	import { OSU_ICONS } from "$lib/bio/osu-icons";
 	import { renderBio } from "$lib/bio/render";
 	import { fmtNumber, t } from "$lib/i18n/t.svelte";
@@ -26,7 +28,21 @@
 	import BioHelp from "./bio-help.svelte";
 	import BioIconPicker from "./bio-icon-picker.svelte";
 
-	let { value = $bindable(), max, label }: { value: string; max: number; label: string } = $props();
+	let {
+		value = $bindable(),
+		max,
+		label,
+		onSave,
+		onDiscard
+	}: {
+		value: string;
+		max: number;
+		label: string;
+		/** Vim's :w, :q, :wq, :x: what the Save button does. */
+		onSave?: () => void;
+		/** Vim's :q!: drop the edits and leave Edit mode. */
+		onDiscard?: () => void;
+	} = $props();
 
 	let host: HTMLDivElement;
 	let previewEl: HTMLDivElement;
@@ -35,6 +51,8 @@
 	let fromEditor = value;
 	const vimMode = new Compartment();
 	const vimOn = new PersistedState("bio-editor-vim", false);
+	/** Format after a paste or an Insert from Formatting help. */
+	const autoFormat = new PersistedState("bio-editor-autoformat", true);
 	let pane = $state<"write" | "preview">("write");
 	let importing = $state(false);
 
@@ -139,6 +157,7 @@
 					history(),
 					indentUnit.of("    "),
 					keymap.of([
+						{ key: "Shift-Alt-f", run: () => (format(), true) },
 						enterBetweenTags,
 						...completionKeymap,
 						...defaultKeymap,
@@ -159,6 +178,12 @@
 						if (!update.docChanged) return;
 						fromEditor = update.state.doc.toString();
 						value = fromEditor;
+						if (
+							autoFormat.current &&
+							update.transactions.some((tr) => tr.isUserEvent("input.paste"))
+						) {
+							queueMicrotask(format);
+						}
 					})
 				]
 			})
@@ -192,10 +217,39 @@
 			v.dispatch({ effects: vimMode.reconfigure([]) });
 			return;
 		}
-		import("@replit/codemirror-vim").then(({ vim }) => {
-			if (vimOn.current && view === v) v.dispatch({ effects: vimMode.reconfigure(vim()) });
+		let stop: (() => void) | undefined;
+		let cancelled = false;
+		import("@replit/codemirror-vim").then(({ vim, Vim }) => {
+			if (cancelled || !vimOn.current || view !== v) return;
+			v.dispatch({ effects: vimMode.reconfigure(vim()) });
+			stop = useVimCommands(Vim, (action) => (action === "save" ? onSave?.() : onDiscard?.()));
 		});
+		return () => {
+			cancelled = true;
+			stop?.();
+		};
 	});
+
+	/** Tidies the text (block tags on their own lines, indented), changing only the part that moved so
+	 *  the cursor stays put. One undo step. */
+	function format() {
+		if (!view) return;
+		const doc = view.state.doc.toString();
+		const out = formatBio(doc);
+		if (out === doc) return;
+		let start = 0;
+		while (start < doc.length && start < out.length && doc[start] === out[start]) start++;
+		let endDoc = doc.length;
+		let endOut = out.length;
+		while (endDoc > start && endOut > start && doc[endDoc - 1] === out[endOut - 1]) {
+			endDoc--;
+			endOut--;
+		}
+		view.dispatch({
+			changes: { from: start, to: endDoc, insert: out.slice(start, endOut) },
+			userEvent: "input.format"
+		});
+	}
 
 	// Scrolling one pane scrolls the other to the same point. The scroll we cause on the other pane
 	// fires its own event; it's recognised by its position and ignored.
@@ -218,7 +272,7 @@
 	}
 
 	/** Puts text at the cursor (over the selection) and focuses the editor. */
-	function insert(text: string) {
+	function insert(text: string, tidy = false) {
 		if (!view) return;
 		const { from, to } = view.state.selection.main;
 		view.dispatch({
@@ -227,6 +281,7 @@
 			scrollIntoView: true,
 			userEvent: "input"
 		});
+		if (tidy && autoFormat.current) format();
 		pane = "write";
 		view.focus();
 	}
@@ -263,7 +318,7 @@
 
 <div class="flex flex-col gap-3">
 	<div class="flex flex-wrap items-center gap-1">
-		<BioHelp onInsert={insert} />
+		<BioHelp onInsert={(text) => insert(text, true)} />
 		<BioIconPicker onInsert={insert} />
 		<Button variant="ghost" size="sm" disabled={importing} onclick={importFromOsu}>
 			{#if importing}
@@ -273,6 +328,17 @@
 			{/if}
 			{t("profile.bio_editor.import")}
 		</Button>
+		<Button
+			variant="ghost"
+			size="sm"
+			title={t("profile.bio_editor.format_hint")}
+			onclick={() => {
+				format();
+				view?.focus();
+			}}
+		>
+			<Icon name="wand-sparkles" />{t("profile.bio_editor.format")}
+		</Button>
 		<span
 			class="ml-auto px-2 text-caption tabular-nums {value.length > max
 				? 'text-error'
@@ -280,6 +346,10 @@
 		>
 			{fmtNumber(value.length)}/{fmtNumber(max)}
 		</span>
+		<label class="flex items-center gap-2 px-2 text-caption text-text-muted">
+			<Switch bind:checked={autoFormat.current} size="sm" />
+			{t("profile.bio_editor.auto_format")}
+		</label>
 		<label class="flex items-center gap-2 px-2 text-caption text-text-muted">
 			<Switch bind:checked={vimOn.current} size="sm" />
 			{t("profile.bio_editor.vim")}

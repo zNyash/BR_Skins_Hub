@@ -935,6 +935,18 @@ export default {
 		text: "Couldn't import your osu! userpage",
 		note: "Error toast when the import fails without a reason from the server."
 	},
+	"profile.bio_editor.format": {
+		text: "Format",
+		note: "Button above the description editor: puts block tags on their own lines, indented."
+	},
+	"profile.bio_editor.format_hint": {
+		text: "Tidy the layout (Shift+Alt+F). The page looks the same.",
+		note: "Tooltip of the Format button."
+	},
+	"profile.bio_editor.auto_format": {
+		text: "Auto-format",
+		note: "Switch above the description editor: formats after a paste or an Insert from Formatting help."
+	},
 	"profile.bio_editor.vim": {
 		text: "Vim",
 		note: "Label of the switch that turns on Vim keys in the description editor."
