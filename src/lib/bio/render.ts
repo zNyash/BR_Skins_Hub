@@ -7,6 +7,7 @@ import { english, type Translate } from "$lib/i18n/english";
 import { rgbToOklch, type Rgb } from "$lib/theme/color";
 import { codeLanguage, highlightCode } from "./highlight";
 import { safeHttpUrl } from "./links";
+import { FLAG_CODES, OSU_ICONS } from "./osu-icons";
 import { BLOCK_TAGS, parseBio, type BioNode } from "./tree";
 
 export type RenderOptions = {
@@ -84,6 +85,48 @@ function colorStyle(value: string): string | null {
 	const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
 	const { l, c, h } = rgbToOklch(rgb);
 	return `--bio-color-l:${num(l / 100, 0, 1)};--bio-color-c:${num(c, 0, 0.4, 3)};--bio-color-h:${num(h, 0, 360, 0)}`;
+}
+
+const NOTICE_TYPES: Record<string, { hue: number; icon: string }> = {
+	info: { hue: 240, icon: "info" },
+	warning: { hue: 90, icon: "triangle-alert" },
+	danger: { hue: 25, icon: "octagon-alert" },
+	success: { hue: 145, icon: "circle-check" }
+};
+const FLAGS = new Set(FLAG_CODES);
+
+/** Our osu! icons and flags, which need no fetching; everything else is a Lucide name. */
+const isOwnIcon = (name: string) =>
+	name in OSU_ICONS || (name.startsWith("flag-") && FLAGS.has(name.slice(5)));
+
+/** An icon by name: our osu! set, then flags, then Lucide. Unknown names draw nothing. */
+function iconHtml(name: string, cls: string, ctx: Ctx): string {
+	const key = name.toLowerCase();
+	if (key.startsWith("flag-") && FLAGS.has(key.slice(5)))
+		return `<img class="${cls}" src="/flags/${key.slice(5)}.svg" alt="">`;
+	const icon = OSU_ICONS[key] ?? ctx.icon(key);
+	return icon
+		? `<svg class="${cls}" viewBox="0 0 ${icon.width} ${icon.height}" aria-hidden="true">${icon.body}</svg>`
+		: "";
+}
+
+/** `[button=url icon=x]`: the link, then named settings after it. */
+function buttonValue(value: string): { url: string; icon: string | null } {
+	const [url = "", ...rest] = value.trim().split(/\s+/);
+	const icon = rest.map((r) => /^icon=(.+)$/i.exec(r)?.[1]).find(Boolean) ?? null;
+	return { url, icon };
+}
+
+/** A notice's look: its type's or hue's color, and its icon (`icon=none` removes it). */
+function noticeLook(tag: Tag): { type: string | null; hue: number | null; icon: string | null } {
+	const type = NOTICE_TYPES[tag.attrs.type?.toLowerCase() ?? ""]
+		? tag.attrs.type.toLowerCase()
+		: null;
+	const color = tag.attrs.color;
+	const hue = color && /^\d{1,3}$/.test(color) && Number(color) <= 360 ? Number(color) : null;
+	const named = tag.attrs.icon?.toLowerCase();
+	const icon = named === "none" ? null : (named ?? (type ? NOTICE_TYPES[type].icon : null));
+	return { type, hue, icon };
 }
 
 /** The tag's content when it is plain text (a link, an image address), else null. */
@@ -291,14 +334,38 @@ function node(n: BioNode, ctx: Ctx): Out {
 			];
 		}
 		case "notice": {
-			const deeper = { ...ctx, depth: ctx.depth + 1 };
-			const body = flow(n.children, deeper, true);
-			ctx.youtube = deeper.youtube;
+			const { type, hue, icon } = noticeLook(n);
+			// Colored notices keep one tint; only neutral ones step a layer up.
+			const neutral = !type && hue === null;
+			const inner = { ...ctx, depth: ctx.depth + (neutral ? 1 : 0) };
+			const [first, ...rest] = n.children;
+			const hasTitle = first?.kind === "tag" && first.name === "title";
+			const title = hasTitle
+				? `<div class="bio-notice-title">${flow(first.children, inner, false)}</div>`
+				: "";
+			const body = flow(hasTitle ? rest : n.children, inner, true);
+			ctx.youtube = inner.youtube;
+			const attrs =
+				(type ? ` data-type="${type}"` : "") +
+				(hue !== null ? ` style="--bio-h: ${hue}"` : "") +
+				` data-depth="${Math.min(ctx.depth + 1, 3)}"`;
+			const iconSvg = icon ? iconHtml(icon, "bio-notice-icon", ctx) : "";
 			return [
-				`<div class="bio-notice" data-depth="${Math.min(deeper.depth, 3)}"><div class="bio-notice-body">${body}</div></div>`,
+				`<div class="bio-notice"${attrs}>${iconSvg}<div class="bio-notice-body">${title}${body}</div></div>`,
 				true
 			];
 		}
+		case "button": {
+			const { url, icon } = buttonValue(value ?? "");
+			const href = safeHttpUrl(url);
+			if (!href) return [inner(), false];
+			return [
+				`<a class="bio-button" href="${esc(href)}" ${LINK}>${icon ? iconHtml(icon, "bio-icon", ctx) : ""}${inner()}</a>`,
+				false
+			];
+		}
+		case "icon":
+			return value ? [iconHtml(value, "bio-icon", ctx), false] : asTyped();
 		case "quote": {
 			const name = value?.replace(/^"(.*)"$/, "$1").trim();
 			const author = name
@@ -327,11 +394,15 @@ function walk(nodes: BioNode[], visit: (tag: Tag) => void) {
 	}
 }
 
-/** Every icon the description uses, lowercased, for the server to fetch before rendering. */
+/** The Lucide icons the description uses, lowercased, for the server to fetch before rendering. */
 export function bioIconNames(text: string): string[] {
 	const names = new Set<string>();
 	walk(parseBio(text), (tag) => {
-		if (tag.name === "icon" && tag.value) names.add(tag.value.toLowerCase());
+		let name: string | null = null;
+		if (tag.name === "icon") name = tag.value;
+		else if (tag.name === "notice") name = noticeLook(tag).icon;
+		else if (tag.name === "button") name = buttonValue(tag.value ?? "").icon;
+		if (name && !isOwnIcon(name.toLowerCase())) names.add(name.toLowerCase());
 	});
 	return [...names];
 }

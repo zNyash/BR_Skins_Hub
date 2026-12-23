@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FLAG_CODES, OSU_ICONS } from "./osu-icons";
 import { bioIconNames, bioPlainText, renderBio } from "./render";
 
 const render = (text: string) => renderBio(text, { icon: () => undefined });
@@ -253,5 +254,123 @@ describe("bioPlainText and bioIconNames", () => {
 
 	it("lists the icons a text uses", () => {
 		expect(bioIconNames("[icon=heart] [icon=Heart] [icon=star]")).toEqual(["heart", "star"]);
+	});
+});
+
+describe("renderBio: our tags and icons", () => {
+	const LUCIDE = new Set([
+		"heart",
+		"star",
+		"info",
+		"triangle-alert",
+		"octagon-alert",
+		"circle-check",
+		"download"
+	]);
+	const withIcons = (text: string) =>
+		renderBio(text, {
+			icon: (name) =>
+				LUCIDE.has(name)
+					? { body: `<path data-icon="${name}"/>`, width: 24, height: 24 }
+					: undefined
+		});
+
+	it.each([
+		["info", "info"],
+		["warning", "triangle-alert"],
+		["danger", "octagon-alert"],
+		["success", "circle-check"]
+	])("[notice type=%s] gets its color and the %s icon", (type, icon) => {
+		const html = withIcons(`[notice type=${type}]x[/notice]`);
+		expect(html).toContain(`data-type="${type}"`);
+		expect(html).toContain(
+			`<svg class="bio-notice-icon" viewBox="0 0 24 24" aria-hidden="true"><path data-icon="${icon}"/></svg>`
+		);
+	});
+
+	it("swaps or removes a notice's icon", () => {
+		expect(withIcons("[notice type=info icon=star]x[/notice]")).toContain('data-icon="star"');
+		expect(withIcons("[notice type=info icon=none]x[/notice]")).not.toContain("bio-notice-icon");
+	});
+
+	it("colors a notice by hue, with no icon", () => {
+		const html = withIcons("[notice color=200]x[/notice]");
+		expect(html).toContain('style="--bio-h: 200"');
+		expect(html).not.toContain("bio-notice-icon");
+	});
+
+	it("ignores a hue out of range, keeping the notice", () => {
+		for (const bad of ["999", "abc", "-5"]) {
+			const html = withIcons(`[notice color=${bad}]x[/notice]`);
+			expect(html).toContain('<div class="bio-notice" data-depth="1">');
+			expect(html).not.toContain("--bio-h");
+		}
+	});
+
+	it("puts a notice's [title] above its body; a second one shows as typed", () => {
+		expect(withIcons("[notice][title]T[/title]body[/notice]")).toContain(
+			'<div class="bio-notice-body"><div class="bio-notice-title">T</div><div>body</div>'
+		);
+		expect(withIcons("[notice][title]T[/title][title]U[/title][/notice]")).toContain(
+			"[title]U[/title]"
+		);
+	});
+
+	it("doesn't count colored notices as a level", () => {
+		const html = withIcons("[notice][notice type=info][notice]x[/notice][/notice][/notice]");
+		expect(html.match(/data-depth="(\d)"/g)).toEqual([
+			'data-depth="1"',
+			'data-depth="2"',
+			'data-depth="2"'
+		]);
+	});
+
+	it("renders [heading=2] and [heading=3], not 4", () => {
+		expect(withIcons("[heading=2]h[/heading]")).toContain('data-level="2"');
+		expect(withIcons("[heading=3]h[/heading]")).toContain('data-level="3"');
+		expect(withIcons("[heading=4]h[/heading]")).toContain("[heading=4]h[/heading]");
+	});
+
+	it("renders [button] with its icon; a bad link keeps only the text", () => {
+		const html = withIcons("[button=https://a.b icon=download]Get[/button]");
+		expect(html).toContain(
+			`<a class="bio-button" href="https://a.b" ${LINK}><svg class="bio-icon"`
+		);
+		expect(html).toContain('data-icon="download"');
+		expect(html).toContain("Get</a>");
+		const bad = withIcons("[button=ftp://x]Get[/button]");
+		expect(bad).toContain("Get");
+		expect(bad).not.toContain("<a");
+	});
+
+	it("draws [icon] from Lucide, our osu! set and flags", () => {
+		expect(withIcons("[icon=heart]")).toContain('<svg class="bio-icon"');
+		expect(withIcons("a[icon=nope]b")).toContain("ab");
+		expect(withIcons("[icon=mode-mania]")).toContain(OSU_ICONS["mode-mania"].body);
+		expect(withIcons("[icon=flag-br]")).toContain(
+			'<img class="bio-icon" src="/flags/br.svg" alt="">'
+		);
+		expect(withIcons("[icon=flag-zz]")).not.toContain("<img");
+	});
+
+	it("lists the Lucide icons a text needs, notice defaults included", () => {
+		expect(bioIconNames("[icon=heart][notice type=info]x[/notice]")).toEqual(["heart", "info"]);
+		expect(
+			bioIconNames("[button=https://a.b icon=download]x[/button][icon=mode-osu][icon=flag-br]")
+		).toEqual(["download"]);
+	});
+
+	it("knows every flag shipped in static/flags", () => {
+		expect(FLAG_CODES).toContain("br");
+		expect(FLAG_CODES).toContain("gb-eng");
+	});
+
+	it("renders 2000 nested notices in 60k of text in under 200 ms", () => {
+		const input = "[notice]".repeat(2000) + "x".repeat(28000) + "[/notice]".repeat(2000);
+		expect(input.length).toBeGreaterThan(60000);
+		const t0 = performance.now();
+		const html = withIcons(input);
+		expect(performance.now() - t0).toBeLessThan(200);
+		expect(balanced(html)).toBe(true);
 	});
 });
