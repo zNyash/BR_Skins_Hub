@@ -847,6 +847,110 @@ export default {
 		text: "Description",
 		note: "Screen-reader name of the About tab's text box while editing."
 	},
+	"profile.bio_editor.write": {
+		text: "Write",
+		note: "Phone-only switch above the description editor: shows the editor."
+	},
+	"profile.bio_editor.preview": {
+		text: "Preview",
+		note: "Phone-only switch above the description editor: shows the rendered description."
+	},
+	"profile.bio_editor.preview_label": {
+		text: "Preview of your description",
+		note: "Screen-reader name of the live preview beside the description editor."
+	},
+	"profile.bio_editor.help": {
+		text: "Formatting help",
+		note: "Button above the description editor that opens the list of every tag."
+	},
+	"profile.bio_editor.help_intro": {
+		text: "Type [ in the editor for suggestions. Every tag:",
+		note: "First line of the Formatting help popover."
+	},
+	"profile.bio_editor.insert": {
+		text: "Insert",
+		note: "Button under a tag's example in Formatting help: puts the example at the cursor."
+	},
+	"profile.bio_editor.ours": {
+		text: "BR Skins Hub only",
+		note: "Badge on tags and settings osu! doesn't have, in Formatting help."
+	},
+	"profile.bio_editor.icons": {
+		text: "Insert icon",
+		note: "Button above the description editor that opens the icon picker."
+	},
+	"profile.bio_editor.icons_search": {
+		text: "Search icons",
+		note: "Screen-reader name of the icon picker's search field."
+	},
+	"profile.bio_editor.icons_search_placeholder": {
+		text: "Search icons…",
+		note: "Placeholder of the icon picker's search field."
+	},
+	"profile.bio_editor.icons_loading": {
+		text: "Loading icons…",
+		note: "Shown in the icon picker while the icon set loads."
+	},
+	"profile.bio_editor.icons_none": {
+		text: "No icon matches “{query}”",
+		note: "Shown in the icon picker when the search finds nothing."
+	},
+	"profile.bio_editor.icons_osu": {
+		text: "osu!",
+		note: "Heading of the osu! icons and flags in the icon picker."
+	},
+	"profile.bio_editor.icons_site": {
+		text: "Site icons",
+		note: "Heading of the Lucide icons in the icon picker."
+	},
+	"profile.bio_editor.icons_more": {
+		text: "Search by tag on lucide.dev",
+		note: "Link at the bottom of the icon picker to the Lucide icon site, which searches by tag."
+	},
+	"profile.bio_editor.insert_icon": {
+		text: "Insert {name}",
+		note: "Screen-reader name of an icon in the icon picker."
+	},
+	"profile.bio_editor.import": {
+		text: "Import from osu!",
+		note: "Button above the description editor: replaces the text with the player's osu! userpage."
+	},
+	"profile.bio_editor.import_confirm": {
+		text: "Replace your description with your osu! userpage?",
+		note: "Title of the confirm before importing the osu! userpage over existing text."
+	},
+	"profile.bio_editor.import_confirm_body": {
+		text: "Nothing is saved until you press Save changes, and Reset brings your text back.",
+		note: "Text of the confirm before importing the osu! userpage."
+	},
+	"profile.bio_editor.import_confirm_yes": {
+		text: "Replace",
+		note: "Confirm button of the import confirm."
+	},
+	"profile.bio_editor.imported": {
+		text: "Imported your osu! userpage",
+		note: "Toast after importing the osu! userpage into the editor."
+	},
+	"profile.bio_editor.import_failed": {
+		text: "Couldn't import your osu! userpage",
+		note: "Error toast when the import fails without a reason from the server."
+	},
+	"profile.bio_editor.format": {
+		text: "Format",
+		note: "Button above the description editor: puts block tags on their own lines, indented."
+	},
+	"profile.bio_editor.format_hint": {
+		text: "Tidy the layout (Shift+Alt+F). The page looks the same.",
+		note: "Tooltip of the Format button."
+	},
+	"profile.bio_editor.auto_format": {
+		text: "Auto-format",
+		note: "Switch above the description editor: formats after a paste or an Insert from Formatting help."
+	},
+	"profile.bio_editor.vim": {
+		text: "Vim",
+		note: "Label of the switch that turns on Vim keys in the description editor."
+	},
 	"profile.description.too_long": {
 		text: "Your description is too long",
 		note: "Error toast when saving an About text over the length limit."
@@ -1105,5 +1209,179 @@ export default {
 	"profile.bio.youtube": {
 		text: "YouTube video",
 		note: "Screen-reader title of a YouTube video embedded in a player's description."
+	},
+
+	// --- Description tag reference (Formatting help, editor autocomplete, Docs) ---
+	"bio.ref.group.text": {
+		text: "Text",
+		note: "Group title in the description tag reference (Formatting help, Docs)."
+	},
+	"bio.ref.b.does": {
+		text: "Bold, italic, underline and strikethrough. [strike] works like [s].",
+		note: "What the [b] [i] [u] [s] description tag does, in the tag reference."
+	},
+	"bio.ref.size.does": {
+		text: "Text size, as a percent of normal.",
+		note: "What the [size] description tag does, in the tag reference."
+	},
+	"bio.ref.size.number": {
+		text: "30 to 200; outside that it's clamped",
+		note: "Options for the =number setting of [size], in the tag reference."
+	},
+	"bio.ref.color.does": {
+		text: "Text color. Kept readable on every theme: too dark or too light shifts toward the text color.",
+		note: "What the [color] description tag does, in the tag reference."
+	},
+	"bio.ref.color.color": {
+		text: "#rgb, #rrggbb, or a name like red, pink, gold",
+		note: "Options for the =color setting of [color], in the tag reference."
+	},
+	"bio.ref.c.does": {
+		text: "Inline code, in a monospace font.",
+		note: "What the [c] description tag does, in the tag reference."
+	},
+	"bio.ref.spoiler.does": {
+		text: "Hidden text, revealed by clicking it.",
+		note: "What the [spoiler] description tag does, in the tag reference."
+	},
+	"bio.ref.br.does": {
+		text: "A line break. Use it where a block would swallow the line breaks around it. Lowercase only, so [BR] stays text.",
+		note: "What the [br] description tag does, in the tag reference."
+	},
+	"bio.ref.icon.does": {
+		text: "An icon inside text. No closing tag.",
+		note: "What the [icon] description tag does, in the tag reference."
+	},
+	"bio.ref.icon.name": {
+		text: "a Lucide icon (heart, star, …), mode-osu, mode-taiko, mode-catch, mode-mania, or flag-xx (flag-br, flag-pt, …)",
+		note: "Options for the =name setting of [icon], in the tag reference."
+	},
+	"bio.ref.group.blocks": {
+		text: "Blocks",
+		note: "Group title in the description tag reference (Formatting help, Docs)."
+	},
+	"bio.ref.heading.does": {
+		text: "A heading. Line breaks and indentation around blocks never add space.",
+		note: "What the [heading] description tag does, in the tag reference."
+	},
+	"bio.ref.heading.level": {
+		text: "none (largest), 2 or 3",
+		note: "Options for the =level setting of [heading], in the tag reference."
+	},
+	"bio.ref.notice.does": {
+		text: "A box that sets text apart. Notices nest, each plain one a layer lighter.",
+		note: "What the [notice] description tag does, in the tag reference."
+	},
+	"bio.ref.notice.type": {
+		text: "info, warning, danger or success: a color and its icon",
+		note: "Options for the type setting of [notice], in the tag reference."
+	},
+	"bio.ref.notice.color": {
+		text: "a hue from 0 to 360; overrides the type's color",
+		note: "Options for the color setting of [notice], in the tag reference."
+	},
+	"bio.ref.notice.icon": {
+		text: "any icon name, or none to remove the type's icon",
+		note: "Options for the icon setting of [notice], in the tag reference."
+	},
+	"bio.ref.title.does": {
+		text: "A notice's title, written first inside it.",
+		note: "What the [title] description tag does, in the tag reference."
+	},
+	"bio.ref.box.does": {
+		text: "A folded section, closed until clicked. The title can hold other tags.",
+		note: "What the [box] description tag does, in the tag reference."
+	},
+	"bio.ref.box.title": {
+		text: "any text, BBCode included; may be empty",
+		note: "Options for the =title setting of [box], in the tag reference."
+	},
+	"bio.ref.spoilerbox.does": {
+		text: "A folded section titled SPOILER.",
+		note: "What the [spoilerbox] description tag does, in the tag reference."
+	},
+	"bio.ref.centre.does": {
+		text: "Aligns what's inside.",
+		note: "What the [centre] [left] [right] description tag does, in the tag reference."
+	},
+	"bio.ref.list.does": {
+		text: "A list; each [*] starts an item. Text before the first [*] is the list's title.",
+		note: "What the [list] description tag does, in the tag reference."
+	},
+	"bio.ref.list.anything": {
+		text: "numbered list; leave it off for bullets",
+		note: "Options for the =anything setting of [list], in the tag reference."
+	},
+	"bio.ref.quote.does": {
+		text: "A quote, with who said it.",
+		note: "What the [quote] description tag does, in the tag reference."
+	},
+	"bio.ref.quote.name": {
+		text: 'optional; shows "name wrote:"',
+		note: "Options for the =name setting of [quote], in the tag reference."
+	},
+	"bio.ref.code.does": {
+		text: "A code block that keeps its spacing. With a language, it's labeled and colored.",
+		note: "What the [code] description tag does, in the tag reference."
+	},
+	"bio.ref.code.lang": {
+		text: "a file extension: ts, js, json, css, html, py, lua, ini (skin.ini), cfg, yml, c, cpp, cs, rs, go, sql, …; others show as typed",
+		note: "Options for the lang setting of [code], in the tag reference."
+	},
+	"bio.ref.group.links_and_media": {
+		text: "Links and media",
+		note: "Group title in the description tag reference (Formatting help, Docs)."
+	},
+	"bio.ref.url.does": {
+		text: "A link, opened in a new tab. Only http and https links work; others keep just the text.",
+		note: "What the [url] description tag does, in the tag reference."
+	},
+	"bio.ref.url.address": {
+		text: "optional; without it, the text is the address",
+		note: "Options for the =address setting of [url], in the tag reference."
+	},
+	"bio.ref.email.does": {
+		text: "An email link.",
+		note: "What the [email] description tag does, in the tag reference."
+	},
+	"bio.ref.email.address": {
+		text: "optional; without it, the text is the address",
+		note: "Options for the =address setting of [email], in the tag reference."
+	},
+	"bio.ref.profile.does": {
+		text: "A link to an osu! profile.",
+		note: "What the [profile] description tag does, in the tag reference."
+	},
+	"bio.ref.profile.id": {
+		text: "optional user id; without it, the text is the username",
+		note: "Options for the =id setting of [profile], in the tag reference."
+	},
+	"bio.ref.button.does": {
+		text: "A link drawn as a button.",
+		note: "What the [button] description tag does, in the tag reference."
+	},
+	"bio.ref.button.address": {
+		text: "http or https link",
+		note: "Options for the =address setting of [button], in the tag reference."
+	},
+	"bio.ref.button.icon": {
+		text: "optional icon name, written after the address",
+		note: "Options for the icon setting of [button], in the tag reference."
+	},
+	"bio.ref.img.does": {
+		text: "An image, never wider than the page. Loads as you scroll to it.",
+		note: "What the [img] description tag does, in the tag reference."
+	},
+	"bio.ref.imagemap.does": {
+		text: "An image with clickable areas. First line: the image. Then one area per line: left top width height (percents), a link or #, and an optional title.",
+		note: "What the [imagemap] description tag does, in the tag reference."
+	},
+	"bio.ref.youtube.does": {
+		text: "A YouTube video, by its id. Past five videos, the rest become links.",
+		note: "What the [youtube] description tag does, in the tag reference."
+	},
+	"bio.ref.audio.does": {
+		text: "An audio player; nothing loads until play is pressed.",
+		note: "What the [audio] description tag does, in the tag reference."
 	}
 } as const satisfies Record<string, Entry>;

@@ -4,7 +4,7 @@
 	import { LucideIcon, loadLucide, lucide } from "@brskins/ui/lucide-icon";
 	import { Input } from "@brskins/ui/primitives/input";
 	import * as Popover from "@brskins/ui/primitives/popover";
-	import { searchIcons } from "../icon-search";
+	import { searchIcons } from "$lib/icon-search";
 
 	let {
 		icon,

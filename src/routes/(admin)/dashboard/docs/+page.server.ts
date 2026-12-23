@@ -1,6 +1,6 @@
 import { lucideIconData } from "@brskins/ui/lucide-icon";
 import { bioIconNames, renderBio } from "$lib/bio/render";
-import { BIO_REFERENCE } from "$lib/bio/reference";
+import { BIO_REFERENCE, bioReference } from "$lib/bio/reference";
 import { tFor } from "$lib/i18n/server";
 import { assertPermissionPage } from "$lib/server/auth";
 
@@ -24,7 +24,7 @@ export async function load({ locals }) {
 	const examples = BIO_REFERENCE.flatMap((g) => g.tags.map((t) => t.example));
 	const icons = await lucideIconData([...new Set([...ICONS, ...examples.flatMap(bioIconNames)])]);
 	const t = tFor(locals);
-	const reference = BIO_REFERENCE.map((group) => ({
+	const reference = bioReference(t).map((group) => ({
 		...group,
 		tags: group.tags.map((tag) => ({
 			...tag,

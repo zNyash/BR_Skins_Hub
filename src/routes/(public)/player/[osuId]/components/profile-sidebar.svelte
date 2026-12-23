@@ -4,6 +4,7 @@
 	import type { PlayerWithSkins } from "$lib/types";
 	import { Card } from "@brskins/ui/card";
 	import { Icon } from "@brskins/ui/icon";
+	import { cn } from "@brskins/ui/utils";
 	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import { hasDescription } from "../profile-tabs";
 	import LinkButton from "./link-button.svelte";
@@ -15,11 +16,13 @@
 	let {
 		player,
 		editable,
-		onReadMore
+		onReadMore,
+		class: className
 	}: {
 		player: PlayerWithSkins;
 		editable: boolean;
 		onReadMore: () => void;
+		class?: string;
 	} = $props();
 
 	const bio = createDraft<string>({
@@ -43,7 +46,10 @@
 
 <aside
 	aria-label={t("public.profile.sidebar")}
-	class="flex max-w-80 shrink-0 grow basis-64 flex-col gap-4 pt-4 max-md:max-w-none"
+	class={cn(
+		"flex max-w-80 shrink-0 grow basis-64 flex-col gap-4 pt-4 max-md:max-w-none",
+		className
+	)}
 >
 	{#if player.bio || hasDescription(player.description) || editable}
 		<Card title={t("public.profile.bio")} level={2}>

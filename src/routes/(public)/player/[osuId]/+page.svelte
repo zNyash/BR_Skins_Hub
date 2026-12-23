@@ -64,6 +64,8 @@
 	// Admins can fill in anyone's Setup tab, e.g. for players who never log in.
 	const canEdit = $derived(isOwner || can(data.user?.role, "content.edit"));
 	const ownerEditing = $derived(isOwner && editing);
+	// While the owner edits the About tab, the editor and its preview take the row; the sidebar goes under.
+	let aboutWide = $state(false);
 	// No bio, description or links: skip the sidebar so the skins take the full width.
 	const hasSidebar = $derived(
 		Boolean(player.bio?.trim()) ||
@@ -283,9 +285,15 @@
 
 	<div class="mt-4 flex w-full max-w-6xl flex-wrap items-start gap-7 px-2 max-sm:px-4">
 		{#if hasSidebar}
-			<ProfileSidebar {player} editable={ownerEditing} onReadMore={() => openTab("about")} />
+			<ProfileSidebar
+				{player}
+				editable={ownerEditing}
+				onReadMore={() => openTab("about")}
+				class={aboutWide ? "order-last" : undefined}
+			/>
 		{/if}
 		<ProfileTabs
+			bind:wide={aboutWide}
 			{player}
 			{isOwner}
 			{canEdit}

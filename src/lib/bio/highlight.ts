@@ -116,6 +116,9 @@ const LANGUAGES: Record<string, { name: string; grammar: Grammar }> = {
 	diff: { name: "Diff", grammar: "diff" }
 };
 
+/** The extensions `[code lang=…]` knows. */
+export const CODE_EXTENSIONS: readonly string[] = Object.keys(LANGUAGES);
+
 const VALID = /^[a-z0-9+#-]{1,20}$/i;
 
 /** What a code block's header shows; null for a value that isn't a short extension. */
