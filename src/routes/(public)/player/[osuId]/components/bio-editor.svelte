@@ -14,6 +14,7 @@
 	import { enterBetweenTags } from "$lib/bio/editor/enter";
 	import { bbcode, bbcodeHighlight } from "$lib/bio/editor/language";
 	import {
+		dampTo,
 		glideAt,
 		GLIDE_MS,
 		mapScroll,
@@ -280,6 +281,7 @@
 			expected.delete(from);
 			// Scrolling a pane by hand takes over from a glide running on it.
 			glides.delete(from);
+			follows.delete(from);
 			leader = from;
 		}
 		if (!view || !to.clientHeight || !from.clientHeight) return;
@@ -297,6 +299,25 @@
 		moveTo(to, top);
 	}
 
+	const follows = new WeakMap<HTMLElement, { target: number }>();
+
+	/** Eases `el` toward its target each frame; the target moves as the other pane keeps scrolling. */
+	function startFollow(el: HTMLElement, top: number) {
+		const follow = { target: top };
+		follows.set(el, follow);
+		let pos = el.scrollTop;
+		let last = performance.now();
+		const step = (now: number) => {
+			if (follows.get(el) !== follow) return;
+			pos = dampTo(pos, follow.target, now - last);
+			last = now;
+			setScroll(el, pos);
+			if (pos !== follow.target) requestAnimationFrame(step);
+			else follows.delete(el);
+		};
+		requestAnimationFrame(step);
+	}
+
 	const glides = new WeakMap<HTMLElement, { from: number; to: number; start: number }>();
 	const reduceMotion = new MediaQuery("prefers-reduced-motion: reduce");
 
@@ -312,11 +333,21 @@
 			running.to = top;
 			return;
 		}
-		if (Math.abs(el.scrollTop - top) < 2) return;
-		if (reduceMotion.current || !shouldGlide(top - el.scrollTop, el.clientHeight)) {
-			setScroll(el, top);
+		if (reduceMotion.current) {
+			if (Math.abs(el.scrollTop - top) >= 2) setScroll(el, top);
 			return;
 		}
+		const follow = follows.get(el);
+		if (follow && !shouldGlide(top - el.scrollTop, el.clientHeight)) {
+			follow.target = top;
+			return;
+		}
+		if (Math.abs(el.scrollTop - top) < 2) return;
+		if (!shouldGlide(top - el.scrollTop, el.clientHeight)) {
+			startFollow(el, top);
+			return;
+		}
+		follows.delete(el);
 		const glide = { from: el.scrollTop, to: top, start: performance.now() };
 		glides.set(el, glide);
 		const step = (now: number) => {

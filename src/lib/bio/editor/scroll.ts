@@ -39,3 +39,12 @@ export function shouldGlide(distance: number, client: number): boolean {
 export function glideAt(from: number, to: number, elapsed: number): number {
 	return from + (to - from) * bezierY(GLIDE_EASE, Math.min(1, elapsed / GLIDE_MS));
 }
+
+// Ordinary scrolling eases the other pane toward its place instead of copying every step.
+export const DAMP_MS = 80;
+
+/** One frame of the damped follow: `elapsed` ms closer from `pos` to `target`. */
+export function dampTo(pos: number, target: number, elapsed: number): number {
+	const next = target + (pos - target) * Math.exp(-elapsed / DAMP_MS);
+	return Math.abs(target - next) < 0.5 ? target : next;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GLIDE_MS, glideAt, mapScroll, shouldGlide } from "./scroll";
+import { DAMP_MS, dampTo, GLIDE_MS, glideAt, mapScroll, shouldGlide } from "./scroll";
 
 const ends = { from: 1000, to: 2000 };
 
@@ -63,4 +63,18 @@ describe("glideAt", () => {
 it("glides only leaps of more than half the pane", () => {
 	expect(shouldGlide(100, 400)).toBe(false);
 	expect(shouldGlide(-250, 400)).toBe(true);
+});
+
+describe("dampTo", () => {
+	it("closes about 63% of the gap every DAMP_MS, whatever the frame rate", () => {
+		expect(dampTo(0, 1000, DAMP_MS)).toBeCloseTo(632, 0);
+		let pos = 0;
+		for (let i = 0; i < 4; i++) pos = dampTo(pos, 1000, DAMP_MS / 4);
+		expect(pos).toBeCloseTo(632, 0);
+	});
+
+	it("lands exactly once it's under half a pixel away", () => {
+		expect(dampTo(999.7, 1000, 1)).toBe(1000);
+		expect(dampTo(500, 100, 1)).toBeLessThan(500);
+	});
 });
