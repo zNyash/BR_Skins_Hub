@@ -12,7 +12,7 @@
 	import { bioCompletions, iconOption } from "$lib/bio/editor/complete";
 	import { enterBetweenTags } from "$lib/bio/editor/enter";
 	import { bbcode, bbcodeHighlight } from "$lib/bio/editor/language";
-	import { mapScroll } from "$lib/bio/editor/scroll";
+	import { mapScroll, type ScrollPoint } from "$lib/bio/editor/scroll";
 	import { useVimCommands } from "$lib/bio/editor/vim";
 	import { formatBio } from "$lib/bio/format";
 	import { OSU_ICONS } from "$lib/bio/osu-icons";
@@ -63,7 +63,9 @@
 		const id = setTimeout(() => (previewText = text), 150);
 		return () => clearTimeout(id);
 	});
-	const html = $derived(renderBio(previewText, { icon: (name) => lucide.icons[name], t }));
+	const html = $derived(
+		renderBio(previewText, { icon: (name) => lucide.icons[name], t, sourceMap: true })
+	);
 	const iconData = (name: string) => lucide.icons[name] ?? OSU_ICONS[name];
 
 	const theme = EditorView.theme({
@@ -261,16 +263,42 @@
 			return;
 		}
 		expected.delete(from);
-		if (!to.clientHeight || !from.clientHeight) return;
+		if (!view || !to.clientHeight || !from.clientHeight) return;
+		const editorToPreview = from === view.scrollDOM;
+		const points = scrollPoints(view);
+		const ends = {
+			from: from.scrollHeight - from.clientHeight,
+			to: to.scrollHeight - to.clientHeight
+		};
 		const top = mapScroll(
-			{ top: from.scrollTop, height: from.scrollHeight, client: from.clientHeight },
-			{ height: to.scrollHeight, client: to.clientHeight }
+			from.scrollTop,
+			editorToPreview ? points : points.map((p) => ({ from: p.to, to: p.from })),
+			ends
 		);
 		if (Math.abs(to.scrollTop - top) < 2) return;
 		expected.set(to, top);
 		to.scrollTop = top;
 	}
 
+	/** Each tag in the preview paired with its line in the editor, as scroll positions (editor → preview).
+	 *  Tags inside a closed box aren't on screen, so they're left out. */
+	function scrollPoints(v: EditorView): ScrollPoint[] {
+		const scroller = v.scrollDOM;
+		const docTop = v.documentTop - scroller.getBoundingClientRect().top + scroller.scrollTop;
+		const previewTop = previewEl.getBoundingClientRect().top - previewEl.scrollTop;
+		const length = v.state.doc.length;
+		const points: ScrollPoint[] = [];
+		for (const el of previewEl.querySelectorAll<HTMLElement>("[data-at]")) {
+			// A closed box's body still reports where it would sit; only its title is on screen.
+			const closed = el.parentElement?.closest("details:not([open])");
+			if (closed && !closed.querySelector(":scope > summary")?.contains(el)) continue;
+			const rects = el.getClientRects();
+			if (rects.length === 0) continue;
+			const at = Math.min(Number(el.dataset.at), length);
+			points.push({ from: docTop + v.lineBlockAt(at).top, to: rects[0].top - previewTop });
+		}
+		return points;
+	}
 	/** Puts text at the cursor (over the selection) and focuses the editor. */
 	function insert(text: string, tidy = false) {
 		if (!view) return;

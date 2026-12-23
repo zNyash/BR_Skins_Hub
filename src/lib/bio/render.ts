@@ -8,16 +8,25 @@ import { rgbToOklch, type Rgb } from "$lib/theme/color";
 import { codeLanguage, highlightCode } from "./highlight";
 import { safeHttpUrl } from "./links";
 import { FLAG_CODES, OSU_ICONS } from "./osu-icons";
-import { parseBio, type BioNode } from "./tree";
+import { parseBio, sourceAt, type BioNode } from "./tree";
 
 export type RenderOptions = {
 	icon: (name: string) => IconData | undefined;
 	/** The viewer's language, for the few words the renderer adds. English by default. */
 	t?: Translate;
+	/** Marks each rendered tag with `data-at`, where it starts in the text: the editor's scroll sync
+	 *  lines the panes up on them. */
+	sourceMap?: boolean;
 };
 
 type Tag = Extract<BioNode, { kind: "tag" }>;
-type Ctx = { icon: RenderOptions["icon"]; t: Translate; youtube: number; depth: number };
+type Ctx = {
+	icon: RenderOptions["icon"];
+	t: Translate;
+	youtube: number;
+	depth: number;
+	sourceMap: boolean;
+};
 /** HTML, and whether it is a block (gets its own row) or inline (joins the text around it). */
 type Out = [html: string, block: boolean];
 
@@ -211,6 +220,14 @@ function fold(summary: string, tag: Tag, ctx: Ctx): string {
 }
 
 function node(n: BioNode, ctx: Ctx): Out {
+	const out = nodeHtml(n, ctx);
+	const at = ctx.sourceMap ? sourceAt(n) : undefined;
+	// Only a tag that rendered starts with an element; one shown as typed starts with its `[`.
+	if (at === undefined || !out[0].startsWith("<")) return out;
+	return [out[0].replace(/^<[a-z0-9]+/, (open) => `${open} data-at="${at}"`), out[1]];
+}
+
+function nodeHtml(n: BioNode, ctx: Ctx): Out {
 	if (n.kind === "text") return [text(n.text), false];
 	if (n.kind === "skip") return ["", false];
 	const inner = () => flow(n.children, ctx, false);
@@ -383,7 +400,13 @@ function node(n: BioNode, ctx: Ctx): Out {
 
 /** The description as HTML, `<div class="bio">…</div>`. */
 export function renderBio(text: string, options: RenderOptions): string {
-	const ctx: Ctx = { icon: options.icon, t: options.t ?? english, youtube: 0, depth: 0 };
+	const ctx: Ctx = {
+		icon: options.icon,
+		t: options.t ?? english,
+		youtube: 0,
+		depth: 0,
+		sourceMap: options.sourceMap ?? false
+	};
 	return `<div class="bio">${flow(parseBio(text), ctx, true)}</div>`;
 }
 

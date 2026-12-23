@@ -20,6 +20,21 @@ export type BioNode =
 
 type Tag = Extract<BioNode, { kind: "tag" }>;
 
+// Where each tag starts in the text, for the editor's scroll sync. Kept beside the tree so the nodes
+// stay plain data.
+const SOURCE = new WeakMap<BioNode, number>();
+
+/** Where the tag's `[` sits in the text it was parsed from (line endings counted as `\n`). */
+export function sourceAt(n: BioNode): number | undefined {
+	return SOURCE.get(n);
+}
+
+function sameSource<T extends BioNode>(from: BioNode, to: T): T {
+	const at = SOURCE.get(from);
+	if (at !== undefined) SOURCE.set(to, at);
+	return to;
+}
+
 /** Tags whose surrounding whitespace means nothing: blocks get their spacing from the layout. */
 export const BLOCK_TAGS: ReadonlySet<string> = new Set([
 	"notice",
@@ -224,6 +239,7 @@ export function parseTree(s: string): BioNode[] {
 			children: [],
 			raw: { open: s.slice(i, open.end), close: null }
 		};
+		SOURCE.set(tag, i);
 		if (VOID_TAGS.has(open.name)) {
 			push(children(), tag);
 			i = open.end;
@@ -288,7 +304,7 @@ function trimWhitespace(nodes: BioNode[], parent: string | null): BioNode[] {
 		if (n.name === "code") {
 			const raw = n.children[0]?.kind === "text" ? n.children[0].text : "";
 			const code = raw.replace(/^[ \t]*\n/, "").replace(/\n[ \t]*$/, "");
-			return { ...n, children: code ? [{ kind: "text", text: code }] : [] };
+			return sameSource(n, { ...n, children: code ? [{ kind: "text", text: code }] : [] });
 		}
 		if (RAW_TAGS.has(n.name)) return n;
 		const children = trimWhitespace(n.children, n.name);
@@ -299,7 +315,7 @@ function trimWhitespace(nodes: BioNode[], parent: string | null): BioNode[] {
 			if (last?.kind === "text")
 				children[children.length - 1] = { kind: "text", text: last.text.trimEnd() };
 		}
-		return { ...n, children: children.filter((c) => c.kind !== "text" || c.text) };
+		return sameSource(n, { ...n, children: children.filter((c) => c.kind !== "text" || c.text) });
 	});
 	const out: BioNode[] = [];
 	mapped.forEach((n, k) => {

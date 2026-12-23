@@ -391,3 +391,24 @@ describe("review fixes", () => {
 		}
 	});
 });
+
+describe("renderBio: source map for the editor's preview", () => {
+	const icon = () => undefined;
+
+	it("marks each rendered tag with where it starts in the text", () => {
+		const text = "hi\n[notice]\n  [heading]A[/heading]\n  x [b]y[/b]\n[/notice]";
+		const html = renderBio(text, { icon, sourceMap: true });
+		for (const tag of ["[notice]", "[heading]", "[b]"]) {
+			expect(html).toContain(`data-at="${text.indexOf(tag)}"`);
+		}
+	});
+
+	it("leaves tags shown as typed unmarked, and adds nothing without the option", () => {
+		expect(renderBio("[nope]x[/nope]", { icon, sourceMap: true })).not.toContain("data-at");
+		expect(renderBio("[notice]x[/notice]", { icon })).not.toContain("data-at");
+	});
+
+	it("counts Windows line endings as one character, like the editor", () => {
+		expect(renderBio("a\r\n[b]x[/b]", { icon, sourceMap: true })).toContain('data-at="2"');
+	});
+});
