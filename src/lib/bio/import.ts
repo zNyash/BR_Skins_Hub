@@ -21,7 +21,8 @@ function side(m: RegExpMatchArray | null, outer: "close" | "open"): Side {
  *  the first `<br>` only ends that line; after a closing block tag, osu! drops the first newline. */
 const osuEmptyLines = (newlines: number) => newlines - 1;
 
-export function osuPageToBio(raw: string): string {
+export function osuPageToBio(input: string): string {
+	const raw = input.replace(/\r\n?/g, "\n");
 	const code = [...raw.matchAll(CODE)].map((m) => [m.index, m.index + m[0].length]);
 	const inCode = (i: number) => code.some(([a, b]) => i > a && i < b);
 	let out = "";

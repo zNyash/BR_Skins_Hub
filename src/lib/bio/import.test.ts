@@ -50,6 +50,10 @@ describe("osuPageToBio", () => {
 		expect(osuPageToBio(code)).toBe(code);
 	});
 
+	it("reads Windows line endings", () => {
+		expect(osuPageToBio("[/notice]\r\n\r\n[notice]")).toBe("[/notice]\n[br]\n[notice]");
+	});
+
 	it("leaves the start and end of the page alone", () => {
 		expect(osuPageToBio("\n\n[centre]a[/centre]\n\n")).toBe("\n\n[centre]a[/centre]\n\n");
 	});
