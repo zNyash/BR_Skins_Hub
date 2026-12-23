@@ -116,7 +116,7 @@
 					{#if recording === i}
 						{t("profile.keys.press")}
 					{:else if slot}
-						<Keycap key={slot} />
+						<Keycap key={slot} popover={false} />
 					{:else}
 						<span class="text-text-muted">{t("profile.keys.click_to_record")}</span>
 					{/if}
