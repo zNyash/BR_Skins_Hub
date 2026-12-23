@@ -3,7 +3,7 @@
 	import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 	import { indentUnit } from "@codemirror/language";
 	import { Compartment, EditorState } from "@codemirror/state";
-	import { EditorView, keymap } from "@codemirror/view";
+	import { EditorView, drawSelection, keymap } from "@codemirror/view";
 	import { onMount } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { PersistedState } from "runed";
@@ -66,8 +66,13 @@
 		".cm-content": { padding: "12px 0", caretColor: "var(--text)" },
 		".cm-line": { padding: "0 12px" },
 		".cm-cursor": { borderLeftColor: "var(--text)" },
-		"&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": {
-			backgroundColor: "oklch(from var(--accent-color) l c h / 0.3)"
+		// CodeMirror draws the selection (Vim's visual mode needs it); the site's own ::selection
+		// colors would leave dark text with no highlight.
+		".cm-selectionLayer .cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground":
+			{ backgroundColor: "oklch(from var(--accent-color) l c h / 0.35)" },
+		".cm-content ::selection, .cm-content::selection": {
+			color: "currentcolor",
+			backgroundColor: "transparent"
 		},
 		".cm-panels": { backgroundColor: "var(--layer-2)", color: "var(--text)" },
 		".cm-tooltip": {
@@ -130,6 +135,7 @@
 				doc: value,
 				extensions: [
 					vimMode.of([]),
+					drawSelection(),
 					history(),
 					indentUnit.of("    "),
 					keymap.of([
