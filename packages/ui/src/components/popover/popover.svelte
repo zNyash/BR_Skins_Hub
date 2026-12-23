@@ -9,7 +9,7 @@
 	import { tick, type Snippet } from "svelte";
 	import { createAttachmentKey } from "svelte/attachments";
 	import type { HTMLAttributes } from "svelte/elements";
-	import { placePopover } from "./place";
+	import { placePopover, type PopoverAlign } from "./place";
 	import { cn, type WithElementRef } from "@brskins/ui/utils";
 
 	const HIDE_DELAY = 120;
@@ -22,6 +22,7 @@
 		hover = true,
 		pin = true,
 		openDelay = 400,
+		align = "start",
 		class: className = "",
 		motion = "rise",
 		onopen,
@@ -37,6 +38,8 @@
 		 *  nothing. Focus, clicks and moving over from another open popover skip it. */
 		openDelay?: number;
 		motion?: "rise" | "fade";
+		/** Line up with the trigger's left edge, or center under it. */
+		align?: PopoverAlign;
 		onopen?: () => void;
 		onclose?: () => void;
 	} = $props();
@@ -73,7 +76,8 @@
 		const { top, left } = placePopover(
 			triggerEl.getBoundingClientRect(),
 			{ width, height },
-			{ width: window.innerWidth, height: window.innerHeight }
+			{ width: window.innerWidth, height: window.innerHeight },
+			align
 		);
 		popoverEl.style.top = `${top}px`;
 		popoverEl.style.left = `${left}px`;

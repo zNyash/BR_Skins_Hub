@@ -20,3 +20,15 @@ describe("placePopover", () => {
 		expect(placePopover(trigger, popover, viewport).left).toBe(692);
 	});
 });
+
+describe("placePopover, centered", () => {
+	const viewport = { width: 1000, height: 800 };
+	it("centers the popover under the trigger", () => {
+		const trigger = { top: 100, left: 300, width: 200, height: 50 };
+		expect(placePopover(trigger, { width: 100, height: 40 }, viewport, "center").left).toBe(350);
+	});
+	it("still stays inside the viewport", () => {
+		const trigger = { top: 100, left: 0, width: 40, height: 50 };
+		expect(placePopover(trigger, { width: 300, height: 40 }, viewport, "center").left).toBe(8);
+	});
+});

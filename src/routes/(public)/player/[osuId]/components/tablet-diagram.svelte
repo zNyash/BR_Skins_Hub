@@ -24,7 +24,7 @@
 <div class={cn("flex min-h-0 flex-col gap-3 rounded-md bg-layer-2 p-3", className)}>
 	{#if box}
 		<div class="[container-type:size] flex min-h-0 flex-1 items-center justify-center">
-			<Popover class="px-2 py-1">
+			<Popover class="px-2 py-1" align="center">
 				{#snippet trigger(props)}
 					<div
 						{...props}
