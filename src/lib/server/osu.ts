@@ -10,8 +10,10 @@ export type OsuProfile = {
 	previous_usernames: string[];
 };
 
-export async function fetchOsuProfile(osuId: number): Promise<OsuProfile> {
-	let profile: Awaited<ReturnType<typeof v2.users.details>>;
+type OsuUser = Awaited<ReturnType<typeof v2.users.details>>;
+
+async function fetchUser(osuId: number): Promise<OsuUser> {
+	let profile: OsuUser;
 	try {
 		await auth.login({
 			type: "v2",
@@ -30,11 +32,21 @@ export async function fetchOsuProfile(osuId: number): Promise<OsuProfile> {
 	}
 
 	if (!profile?.id) error(404, tRequest()("errors.osu.no_user", { id: String(osuId) }));
+	return profile;
+}
 
+export async function fetchOsuProfile(osuId: number): Promise<OsuProfile> {
+	const profile = await fetchUser(osuId);
 	return {
 		id: profile.id,
 		username: profile.username,
 		cover_url: profile.cover_url,
 		previous_usernames: profile.previous_usernames ?? []
 	};
+}
+
+/** The player's osu! userpage as typed (BBCode); empty when they have none. */
+export async function fetchOsuPage(osuId: number): Promise<string> {
+	const profile = await fetchUser(osuId);
+	return profile.page?.raw ?? "";
 }

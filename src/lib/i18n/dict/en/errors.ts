@@ -148,6 +148,10 @@ export default {
 		text: "No osu! user with ID {id}",
 		note: "Error toast when adding a player whose osu! ID doesn't exist; {id} is the number typed."
 	},
+	"errors.osu.no_page": {
+		text: "Your osu! profile has no userpage to import",
+		note: "Error toast when importing the osu! userpage into the description, and the player has none."
+	},
 	"errors.osu.unreachable": {
 		text: "Couldn't reach osu!, try again in a moment",
 		note: "Error toast when the osu! website didn't answer."
