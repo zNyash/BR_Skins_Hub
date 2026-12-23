@@ -1105,5 +1105,179 @@ export default {
 	"profile.bio.youtube": {
 		text: "YouTube video",
 		note: "Screen-reader title of a YouTube video embedded in a player's description."
+	},
+
+	// --- Description tag reference (Formatting help, editor autocomplete, Docs) ---
+	"bio.ref.group.text": {
+		text: "Text",
+		note: "Group title in the description tag reference (Formatting help, Docs)."
+	},
+	"bio.ref.b.does": {
+		text: "Bold, italic, underline and strikethrough. [strike] works like [s].",
+		note: "What the [b] [i] [u] [s] description tag does, in the tag reference."
+	},
+	"bio.ref.size.does": {
+		text: "Text size, as a percent of normal.",
+		note: "What the [size] description tag does, in the tag reference."
+	},
+	"bio.ref.size.number": {
+		text: "30 to 200; outside that it's clamped",
+		note: "Options for the =number setting of [size], in the tag reference."
+	},
+	"bio.ref.color.does": {
+		text: "Text color. Kept readable on every theme: too dark or too light shifts toward the text color.",
+		note: "What the [color] description tag does, in the tag reference."
+	},
+	"bio.ref.color.color": {
+		text: "#rgb, #rrggbb, or a name like red, pink, gold",
+		note: "Options for the =color setting of [color], in the tag reference."
+	},
+	"bio.ref.c.does": {
+		text: "Inline code, in a monospace font.",
+		note: "What the [c] description tag does, in the tag reference."
+	},
+	"bio.ref.spoiler.does": {
+		text: "Hidden text, revealed by clicking it.",
+		note: "What the [spoiler] description tag does, in the tag reference."
+	},
+	"bio.ref.br.does": {
+		text: "A line break. Use it where a block would swallow the line breaks around it. Lowercase only, so [BR] stays text.",
+		note: "What the [br] description tag does, in the tag reference."
+	},
+	"bio.ref.icon.does": {
+		text: "An icon inside text. No closing tag.",
+		note: "What the [icon] description tag does, in the tag reference."
+	},
+	"bio.ref.icon.name": {
+		text: "a Lucide icon (heart, star, …), mode-osu, mode-taiko, mode-catch, mode-mania, or flag-xx (flag-br, flag-pt, …)",
+		note: "Options for the =name setting of [icon], in the tag reference."
+	},
+	"bio.ref.group.blocks": {
+		text: "Blocks",
+		note: "Group title in the description tag reference (Formatting help, Docs)."
+	},
+	"bio.ref.heading.does": {
+		text: "A heading. Line breaks and indentation around blocks never add space.",
+		note: "What the [heading] description tag does, in the tag reference."
+	},
+	"bio.ref.heading.level": {
+		text: "none (largest), 2 or 3",
+		note: "Options for the =level setting of [heading], in the tag reference."
+	},
+	"bio.ref.notice.does": {
+		text: "A box that sets text apart. Notices nest, each plain one a layer lighter.",
+		note: "What the [notice] description tag does, in the tag reference."
+	},
+	"bio.ref.notice.type": {
+		text: "info, warning, danger or success: a color and its icon",
+		note: "Options for the type setting of [notice], in the tag reference."
+	},
+	"bio.ref.notice.color": {
+		text: "a hue from 0 to 360; overrides the type's color",
+		note: "Options for the color setting of [notice], in the tag reference."
+	},
+	"bio.ref.notice.icon": {
+		text: "any icon name, or none to remove the type's icon",
+		note: "Options for the icon setting of [notice], in the tag reference."
+	},
+	"bio.ref.title.does": {
+		text: "A notice's title, written first inside it.",
+		note: "What the [title] description tag does, in the tag reference."
+	},
+	"bio.ref.box.does": {
+		text: "A folded section, closed until clicked. The title can hold other tags.",
+		note: "What the [box] description tag does, in the tag reference."
+	},
+	"bio.ref.box.title": {
+		text: "any text, BBCode included; may be empty",
+		note: "Options for the =title setting of [box], in the tag reference."
+	},
+	"bio.ref.spoilerbox.does": {
+		text: "A folded section titled SPOILER.",
+		note: "What the [spoilerbox] description tag does, in the tag reference."
+	},
+	"bio.ref.centre.does": {
+		text: "Aligns what's inside.",
+		note: "What the [centre] [left] [right] description tag does, in the tag reference."
+	},
+	"bio.ref.list.does": {
+		text: "A list; each [*] starts an item. Text before the first [*] is the list's title.",
+		note: "What the [list] description tag does, in the tag reference."
+	},
+	"bio.ref.list.anything": {
+		text: "numbered list; leave it off for bullets",
+		note: "Options for the =anything setting of [list], in the tag reference."
+	},
+	"bio.ref.quote.does": {
+		text: "A quote, with who said it.",
+		note: "What the [quote] description tag does, in the tag reference."
+	},
+	"bio.ref.quote.name": {
+		text: 'optional; shows "name wrote:"',
+		note: "Options for the =name setting of [quote], in the tag reference."
+	},
+	"bio.ref.code.does": {
+		text: "A code block that keeps its spacing. With a language, it's labeled and colored.",
+		note: "What the [code] description tag does, in the tag reference."
+	},
+	"bio.ref.code.lang": {
+		text: "a file extension: ts, js, json, css, html, py, lua, ini (skin.ini), cfg, yml, c, cpp, cs, rs, go, sql, …; others show as typed",
+		note: "Options for the lang setting of [code], in the tag reference."
+	},
+	"bio.ref.group.links_and_media": {
+		text: "Links and media",
+		note: "Group title in the description tag reference (Formatting help, Docs)."
+	},
+	"bio.ref.url.does": {
+		text: "A link, opened in a new tab. Only http and https links work; others keep just the text.",
+		note: "What the [url] description tag does, in the tag reference."
+	},
+	"bio.ref.url.address": {
+		text: "optional; without it, the text is the address",
+		note: "Options for the =address setting of [url], in the tag reference."
+	},
+	"bio.ref.email.does": {
+		text: "An email link.",
+		note: "What the [email] description tag does, in the tag reference."
+	},
+	"bio.ref.email.address": {
+		text: "optional; without it, the text is the address",
+		note: "Options for the =address setting of [email], in the tag reference."
+	},
+	"bio.ref.profile.does": {
+		text: "A link to an osu! profile.",
+		note: "What the [profile] description tag does, in the tag reference."
+	},
+	"bio.ref.profile.id": {
+		text: "optional user id; without it, the text is the username",
+		note: "Options for the =id setting of [profile], in the tag reference."
+	},
+	"bio.ref.button.does": {
+		text: "A link drawn as a button.",
+		note: "What the [button] description tag does, in the tag reference."
+	},
+	"bio.ref.button.address": {
+		text: "http or https link",
+		note: "Options for the =address setting of [button], in the tag reference."
+	},
+	"bio.ref.button.icon": {
+		text: "optional icon name, written after the address",
+		note: "Options for the icon setting of [button], in the tag reference."
+	},
+	"bio.ref.img.does": {
+		text: "An image, never wider than the page. Loads as you scroll to it.",
+		note: "What the [img] description tag does, in the tag reference."
+	},
+	"bio.ref.imagemap.does": {
+		text: "An image with clickable areas. First line: the image. Then one area per line: left top width height (percents), a link or #, and an optional title.",
+		note: "What the [imagemap] description tag does, in the tag reference."
+	},
+	"bio.ref.youtube.does": {
+		text: "A YouTube video, by its id. Past five videos, the rest become links.",
+		note: "What the [youtube] description tag does, in the tag reference."
+	},
+	"bio.ref.audio.does": {
+		text: "An audio player; nothing loads until play is pressed.",
+		note: "What the [audio] description tag does, in the tag reference."
 	}
 } as const satisfies Record<string, Entry>;

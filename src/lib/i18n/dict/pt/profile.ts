@@ -329,5 +329,63 @@ export default {
 	"profile.bio.wrote": "{name} escreveu:",
 	"profile.bio.spoilerbox": "SPOILER",
 	"profile.bio.show_spoiler": "Mostrar spoiler",
-	"profile.bio.youtube": "Vídeo do YouTube"
+	"profile.bio.youtube": "Vídeo do YouTube",
+
+	// --- Description tag reference ---
+	"bio.ref.group.text": "Texto",
+	"bio.ref.b.does": "Negrito, itálico, sublinhado e tachado. [strike] funciona igual a [s].",
+	"bio.ref.size.does": "Tamanho do texto, em porcentagem do normal.",
+	"bio.ref.size.number": "30 a 200; fora disso, fica no limite",
+	"bio.ref.color.does":
+		"Cor do texto. Sempre legível em qualquer tema: escura ou clara demais, ela se aproxima da cor do texto.",
+	"bio.ref.color.color": "#rgb, #rrggbb ou um nome como red, pink, gold",
+	"bio.ref.c.does": "Código no meio do texto, em fonte monoespaçada.",
+	"bio.ref.spoiler.does": "Texto escondido, que aparece ao clicar.",
+	"bio.ref.br.does":
+		"Uma quebra de linha. Use onde um bloco engoliria as quebras ao redor. Só em minúsculas, então [BR] continua sendo texto.",
+	"bio.ref.icon.does": "Um ícone no meio do texto. Não tem tag de fechar.",
+	"bio.ref.icon.name":
+		"um ícone do Lucide (heart, star, …), mode-osu, mode-taiko, mode-catch, mode-mania ou flag-xx (flag-br, flag-pt, …)",
+	"bio.ref.group.blocks": "Blocos",
+	"bio.ref.heading.does":
+		"Um título. Quebras de linha e recuo ao redor de blocos nunca adicionam espaço.",
+	"bio.ref.heading.level": "nenhum (o maior), 2 ou 3",
+	"bio.ref.notice.does":
+		"Uma caixa que destaca o texto. Avisos podem ficar um dentro do outro, cada um simples uma camada mais clara.",
+	"bio.ref.notice.type": "info, warning, danger ou success: uma cor e o ícone dela",
+	"bio.ref.notice.color": "um matiz de 0 a 360; substitui a cor do tipo",
+	"bio.ref.notice.icon": "qualquer nome de ícone, ou none pra tirar o ícone do tipo",
+	"bio.ref.title.does": "O título de um aviso, escrito primeiro dentro dele.",
+	"bio.ref.box.does":
+		"Uma seção recolhida, fechada até alguém clicar. O título pode ter outras tags.",
+	"bio.ref.box.title": "qualquer texto, BBCode incluso; pode ficar vazio",
+	"bio.ref.spoilerbox.does": "Uma seção recolhida com o título SPOILER.",
+	"bio.ref.centre.does": "Alinha o que estiver dentro.",
+	"bio.ref.list.does":
+		"Uma lista; cada [*] começa um item. O texto antes do primeiro [*] é o título da lista.",
+	"bio.ref.list.anything": "lista numerada; sem ele, a lista é com marcadores",
+	"bio.ref.quote.does": "Uma citação, com quem disse.",
+	"bio.ref.quote.name": 'opcional; mostra "nome escreveu:"',
+	"bio.ref.code.does":
+		"Um bloco de código que mantém o espaçamento. Com uma linguagem, ganha nome e cores.",
+	"bio.ref.code.lang":
+		"uma extensão de arquivo: ts, js, json, css, html, py, lua, ini (skin.ini), cfg, yml, c, cpp, cs, rs, go, sql, …; outras aparecem como digitadas",
+	"bio.ref.group.links_and_media": "Links e mídia",
+	"bio.ref.url.does":
+		"Um link, aberto em outra aba. Só links http e https funcionam; os outros ficam só com o texto.",
+	"bio.ref.url.address": "opcional; sem ele, o texto é o endereço",
+	"bio.ref.email.does": "Um link de email.",
+	"bio.ref.email.address": "opcional; sem ele, o texto é o endereço",
+	"bio.ref.profile.does": "Um link pra um perfil do osu!.",
+	"bio.ref.profile.id": "id do jogador, opcional; sem ele, o texto é o nome",
+	"bio.ref.button.does": "Um link desenhado como botão.",
+	"bio.ref.button.address": "link http ou https",
+	"bio.ref.button.icon": "nome de ícone opcional, escrito depois do endereço",
+	"bio.ref.img.does":
+		"Uma imagem, nunca mais larga que a página. Carrega quando você rola até ela.",
+	"bio.ref.imagemap.does":
+		"Uma imagem com áreas clicáveis. Primeira linha: a imagem. Depois uma área por linha: esquerda topo largura altura (em porcentagem), um link ou #, e um título opcional.",
+	"bio.ref.youtube.does":
+		"Um vídeo do YouTube, pelo id. Depois de cinco vídeos, os outros viram links.",
+	"bio.ref.audio.does": "Um player de áudio; nada carrega até apertar play."
 } satisfies Partial<Record<keyof typeof enProfile, string>>;
