@@ -57,7 +57,7 @@ Combo1: 255,128,0`,
 </script>
 
 {#snippet raw(html: string)}
-	<!-- eslint-disable-next-line svelte/no-at-html-tags -- icon SVGs and highlight.js output (escaped) -->
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- icon SVGs, highlight.js and renderBio output (escaped) -->
 	{@html html}
 {/snippet}
 
@@ -74,7 +74,7 @@ Combo1: 255,128,0`,
 <div class="h-full overflow-y-auto p-4 md:p-6">
 	<div class="mx-auto flex max-w-3xl flex-col gap-6">
 		<div class="flex flex-wrap items-center justify-between gap-4">
-			<h1 class="text-page-title">Description mockups</h1>
+			<h1 class="text-page-title">Description tags</h1>
 			<div class="flex gap-1 rounded-md bg-layer-1 p-1" role="group" aria-label="Look">
 				{#each MOCKUP_LOOKS as option, i (option.label)}
 					<button
@@ -94,6 +94,32 @@ Combo1: 255,128,0`,
 
 		<!-- The look applies to everything below, like a player's page -->
 		<div {style} class="flex flex-col gap-6 rounded-xl bg-surface p-4 text-text">
+			{#each data.reference as group (group.title)}
+				<Card>
+					<div class="flex flex-col gap-6">
+						<h2 class="text-section-title">{group.title}</h2>
+						{#each group.tags as doc (doc.tag)}
+							<section class="flex flex-col gap-3">
+								<h3 class="font-mono text-card-title">{doc.tag}</h3>
+								<p class="text-body text-text-muted">{doc.does}</p>
+								{#if doc.settings.length}
+									<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body">
+										{#each doc.settings as setting (setting.name)}
+											<dt class="font-mono text-accent-color">{setting.name}</dt>
+											<dd class="text-text-muted">{setting.options}</dd>
+										{/each}
+									</dl>
+								{/if}
+								<pre
+									class="rounded-md bg-layer-2 px-3 py-2 font-mono text-caption whitespace-pre-wrap text-text-muted">{doc.example}</pre>
+								{@render raw(doc.html)}
+							</section>
+						{/each}
+					</div>
+				</Card>
+			{/each}
+
+			<h2 class="text-section-title">Hand-built mockups</h2>
 			<Card>
 				<div class="flex flex-col gap-6">
 					{@render section(

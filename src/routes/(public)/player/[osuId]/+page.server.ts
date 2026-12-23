@@ -6,6 +6,8 @@ import { downloadCounts, withDownloads, withViews } from "$lib/server/counts";
 import { tFor } from "$lib/i18n/server";
 import { lookFromStored } from "$lib/look";
 import { EDIT_MODE_COOKIE } from "./edit-mode";
+import { bioIconNames, renderBio } from "$lib/bio/render";
+import { lucideIconData } from "@brskins/ui/lucide-icon";
 
 export async function load({ params, depends, cookies, locals, setHeaders }) {
 	depends("app:player:" + params.osuId, "app:requests");
@@ -32,9 +34,16 @@ export async function load({ params, depends, cookies, locals, setHeaders }) {
 		...withViews(found, views),
 		skins: found.skins.map((s) => withDownloads(s, downloads))
 	};
+	// The description is rendered here, so the page gets HTML and never ships the renderer.
+	const description = found.description?.trim() ? found.description : null;
+	const icons = description ? await lucideIconData(bioIconNames(description)) : {};
+	const about_html = description
+		? renderBio(description, { icon: (name) => icons[name], t: tFor(locals) })
+		: null;
 
 	return {
 		player,
+		about_html,
 		// The staff badge comes from the person's role, never from the player's data.
 		staff: staffRoles.find((r) => r.osu_id === player.osu_id)?.role ?? null,
 		// The theme travels parsed, inside page_look; only what the credit needs comes with it.

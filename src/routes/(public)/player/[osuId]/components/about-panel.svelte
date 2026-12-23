@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { page } from "$app/state";
+	import BioContent from "$comp/bio-content.svelte";
 	import { fmtNumber, t } from "$lib/i18n/t.svelte";
 	import { DESCRIPTION_MAX } from "$lib/limits";
 	import type { PlayerWithSkins } from "$lib/types";
@@ -48,7 +50,7 @@
 		</div>
 	{:else if hasDescription(player.description)}
 		<Card class="max-w-3xl">
-			<p class="text-body whitespace-pre-wrap">{player.description}</p>
+			{#if page.data.about_html}<BioContent html={page.data.about_html} />{/if}
 		</Card>
 	{/if}
 </div>

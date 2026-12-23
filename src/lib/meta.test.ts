@@ -59,6 +59,13 @@ describe("playerMeta", () => {
 		);
 	});
 
+	it("describes the about tab with the description's words only", () => {
+		const about = (description: string) =>
+			playerMeta({ ...nyash, bio: "", description }, withTab(url, "about")).description;
+		expect(about("[centre][b]Hi[/b][/centre]")).toBe("Hi");
+		expect(about("*stars* and_underscores")).toBe("*stars* and_underscores");
+	});
+
 	it("treats an unknown tab as no tab and drops ?q=", () => {
 		expect(playerMeta(nyash, withTab(url, "toString")).ogTitle).toBe("NYASH");
 		const junk = playerMeta(nyash, new URL(`${url.href}?tab=nonsense&q=foo`));

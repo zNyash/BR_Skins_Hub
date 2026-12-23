@@ -5,6 +5,7 @@
 
 import type { TKey } from "$lib/i18n/dict";
 import { english, type Translate } from "$lib/i18n/english";
+import { bioPlainText } from "$lib/bio/render";
 
 export const TITLE_SUFFIX = "BR Skins Hub";
 export const PLAYERS_DESCRIPTION = "Brazilian osu! players, the skins they use and their setups.";
@@ -88,18 +89,9 @@ function setupLine(player: MetaPlayer): string {
 	return parts.filter(Boolean).join(" · ");
 }
 
-// The description is markdown/BBCode; an embed only takes plain text.
-function plainText(text: string): string {
-	return text
-		.replace(/\[\/?[a-z]+(=[^\]]*)?\]/gi, "")
-		.replace(/[*_#>`~]/g, "")
-		.replace(/\s+/g, " ")
-		.trim();
-}
-
 function aboutLine(player: MetaPlayer): string {
 	if (player.bio?.trim()) return player.bio.trim();
-	const description = player.description ? plainText(player.description) : "";
+	const description = player.description ? bioPlainText(player.description) : "";
 	return description ? clip(description, 160) : skinLine(player);
 }
 
