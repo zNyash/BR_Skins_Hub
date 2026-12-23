@@ -212,3 +212,37 @@ describe("parseBio: worst-case input stays fast", () => {
 		fast("[notice]x".repeat(6000));
 	});
 });
+
+describe("review fixes", () => {
+	const fast = (input: string) => {
+		const t0 = performance.now();
+		const nodes = parseBio(input);
+		expect(performance.now() - t0).toBeLessThan(200);
+		expect(treeText(parseTree(input))).toBe(input);
+		return nodes;
+	};
+
+	it("stays fast on named settings that never close", () => {
+		fast("[a x=".repeat(12000));
+	});
+
+	it("stays fast on raw tags that never close", () => {
+		fast("[imagemap]".repeat(6000));
+		fast("[c]".repeat(20000));
+	});
+
+	it("stays fast on values that never close", () => {
+		fast("[a=".repeat(20000));
+	});
+
+	it("keeps the whitespace around a block tag that shows as typed", () => {
+		expect(treeText(parseBio("text\n[heading=5]x[/heading]\nmore"))).toBe(
+			"text\n[heading=5]x[/heading]\nmore"
+		);
+		expect(treeText(parseBio("a [*] b"))).toBe("a [*] b");
+		expect(treeText(parseBio("x [title]y[/title] z"))).toBe("x [title]y[/title] z");
+		expect(treeText(parseBio("see\n[box]no title[/box]\nend"))).toBe(
+			"see\n[box]no title[/box]\nend"
+		);
+	});
+});

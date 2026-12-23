@@ -32,9 +32,10 @@ function ini(hljs: HLJSApi): Language {
 		contains: [
 			hljs.COMMENT(/\/\//, /$/),
 			hljs.COMMENT(/[;#]/, /$/),
-			{ className: "section", begin: /^\s*\[[^\]\n]+\]/ },
+			{ className: "section", begin: /^[ \t]*\[[^\]\n]+\]/ },
 			{
-				begin: /^\s*[^\s:=[;#/][^:=\n]*?(?=\s*[:=])/,
+				// Greedy and within one line: a lazy match with a lookahead was quadratic on long runs of spaces.
+				begin: /^[ \t]*[^\s:=[;#/](?:[^:=\n]*[^\s:=])?(?=[ \t]*[:=])/,
 				className: "attr",
 				starts: {
 					end: /$/,
@@ -121,13 +122,14 @@ const VALID = /^[a-z0-9+#-]{1,20}$/i;
 export function codeLanguage(lang: string): { name: string; ext: string; known: boolean } | null {
 	if (!VALID.test(lang)) return null;
 	const ext = lang.toLowerCase();
-	const known = LANGUAGES[ext];
+	const known = Object.hasOwn(LANGUAGES, ext) ? LANGUAGES[ext] : undefined;
 	return known ? { name: known.name, ext, known: true } : { name: lang, ext: lang, known: false };
 }
 
 /** The code as escaped HTML with hljs-* spans, or null when the language has no grammar here. */
 export function highlightCode(code: string, lang: string): string | null {
-	const known = VALID.test(lang) ? LANGUAGES[lang.toLowerCase()] : undefined;
+	const ext = lang.toLowerCase();
+	const known = VALID.test(lang) && Object.hasOwn(LANGUAGES, ext) ? LANGUAGES[ext] : undefined;
 	if (!known) return null;
 	return hljs.highlight(code, { language: known.grammar, ignoreIllegals: true }).value;
 }

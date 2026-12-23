@@ -45,7 +45,8 @@ const VOID_TAGS = new Set(["*", "br", "icon"]);
 const RAW_TAGS = new Set(["code", "c", "imagemap"]);
 
 const NAME = /[a-z0-9*]+/iy;
-const NAMED = /[ \t]+([a-z][a-z0-9-]*)=(?:"([^"\n]*)"|([^\s\]"]+))/iy;
+// Unquoted values stop at `[`, so text full of brackets can't send each one rescanning the line.
+const NAMED = /[ \t]+([a-z][a-z0-9-]*)=(?:"([^"\n]*)"|([^\s\]"[]+))/iy;
 const NAMED_END = /[ \t]*\]/y;
 const CLOSE = /\[\/([a-z0-9*]+)\]/iy;
 /** Deeper tags show as typed; bounds every recursive walk of the tree, the renderer's included. */
@@ -55,8 +56,24 @@ const MAX_VALUE = 2048;
 
 type Open = { name: string; value: string | null; attrs: Record<string, string>; end: number };
 
+/** For each `[`, where its balancing `]` sits on the same line (-1 if none). One pass, so reading a
+ *  value never scans ahead. */
+function matchBrackets(s: string): Int32Array {
+	const closer = new Int32Array(s.length).fill(-1);
+	const open: number[] = [];
+	for (let k = 0; k < s.length; k++) {
+		const c = s[k];
+		if (c === "[") open.push(k);
+		else if (c === "]") {
+			const at = open.pop();
+			if (at !== undefined) closer[at] = k;
+		} else if (c === "\n") open.length = 0;
+	}
+	return closer;
+}
+
 /** Reads an opening tag at `s[i] === "["`, or null when it isn't one. */
-function readOpen(s: string, i: number): Open | null {
+function readOpen(s: string, i: number, closer: Int32Array): Open | null {
 	NAME.lastIndex = i + 1;
 	const m = NAME.exec(s);
 	if (!m) return null;
@@ -68,20 +85,10 @@ function readOpen(s: string, i: number): Open | null {
 	if (s[j] === "]") return { name, value: null, attrs: {}, end: j + 1 };
 
 	if (s[j] === "=") {
-		// The value runs to the bracket that balances it, so `[box=[b]t[/b]]` keeps its BBCode.
-		let depth = 0;
-		for (let k = j + 1; k < Math.min(s.length, j + 1 + MAX_VALUE); k++) {
-			const c = s[k];
-			if (c === "\n") return null;
-			if (c === "[") depth++;
-			else if (c === "]") {
-				if (depth === 0) {
-					return { name, value: s.slice(j + 1, k), attrs: {}, end: k + 1 };
-				}
-				depth--;
-			}
-		}
-		return null;
+		// The value runs to the bracket that balances the tag's own, so `[box=[b]t[/b]]` keeps its BBCode.
+		const k = closer[i];
+		if (k < 0 || k - (j + 1) > MAX_VALUE) return null;
+		return { name, value: s.slice(j + 1, k), attrs: {}, end: k + 1 };
 	}
 
 	if (s[j] === " " || s[j] === "\t") {
@@ -135,6 +142,7 @@ export function parseTree(s: string): BioNode[] {
 	const openCount = new Map<string, number>();
 	const children = () => (stack.length ? stack[stack.length - 1].children : root);
 	// Where each tag's last closing tag sits: a crossed tag stays a tag only if it closes later.
+	const closer = matchBrackets(s);
 	const lastClose = new Map<string, number>();
 	for (const m of s.matchAll(/\[\/([a-z0-9*]+)\]/gi)) lastClose.set(m[1].toLowerCase(), m.index);
 	// Crossed tags ended early, by name, whose late closing tag is still to come.
@@ -197,7 +205,7 @@ export function parseTree(s: string): BioNode[] {
 			continue;
 		}
 
-		const open = readOpen(s, i);
+		const open = readOpen(s, i, closer);
 		if (!open) {
 			push(children(), { kind: "text", text: "[" });
 			i++;
@@ -220,7 +228,9 @@ export function parseTree(s: string): BioNode[] {
 			push(children(), tag);
 			i = open.end;
 		} else if (RAW_TAGS.has(open.name)) {
-			const found = findClose(s, open.name, open.end);
+			// No closing tag anywhere after it: skip the search, which would scan to the end each time.
+			const found =
+				(lastClose.get(open.name) ?? -1) >= open.end ? findClose(s, open.name, open.end) : null;
 			if (!found) {
 				push(children(), { kind: "text", text: tag.raw.open });
 				i = open.end;
@@ -252,10 +262,25 @@ export function treeText(nodes: BioNode[]): string {
 	return out;
 }
 
-const isBlock = (n: BioNode | undefined) => n?.kind === "tag" && BLOCK_TAGS.has(n.name);
+/** Whether the tag renders as a block. One shown as typed (a bad value, out of place) stays text, so the
+ *  whitespace around it stays too. */
+function rendersAsBlock(n: BioNode | undefined, parent: string | null): boolean {
+	if (n?.kind !== "tag" || !BLOCK_TAGS.has(n.name)) return false;
+	switch (n.name) {
+		case "heading":
+			return n.value === null || n.value === "2" || n.value === "3";
+		case "box":
+			return n.value !== null;
+		case "*":
+			return parent === "list";
+		case "title":
+			return parent === "notice";
+	}
+	return true;
+}
 
 /** The whitespace rules: nothing around or at the edges of blocks, no indentation. */
-function trimWhitespace(nodes: BioNode[]): BioNode[] {
+function trimWhitespace(nodes: BioNode[], parent: string | null): BioNode[] {
 	const kept: BioNode[] = [];
 	for (const n of nodes) if (n.kind !== "skip") push(kept, n);
 	const mapped = kept.map((n): BioNode => {
@@ -266,8 +291,8 @@ function trimWhitespace(nodes: BioNode[]): BioNode[] {
 			return { ...n, children: code ? [{ kind: "text", text: code }] : [] };
 		}
 		if (RAW_TAGS.has(n.name)) return n;
-		const children = trimWhitespace(n.children);
-		if (BLOCK_TAGS.has(n.name)) {
+		const children = trimWhitespace(n.children, n.name);
+		if (rendersAsBlock(n, parent)) {
 			const first = children[0];
 			if (first?.kind === "text") children[0] = { kind: "text", text: first.text.trimStart() };
 			const last = children[children.length - 1];
@@ -280,8 +305,8 @@ function trimWhitespace(nodes: BioNode[]): BioNode[] {
 	mapped.forEach((n, k) => {
 		if (n.kind !== "text") return out.push(n);
 		let t = n.text;
-		if (isBlock(mapped[k - 1])) t = t.trimStart();
-		if (isBlock(mapped[k + 1])) t = t.trimEnd();
+		if (rendersAsBlock(mapped[k - 1], parent)) t = t.trimStart();
+		if (rendersAsBlock(mapped[k + 1], parent)) t = t.trimEnd();
 		if (t) out.push({ kind: "text", text: t });
 	});
 	return out;
@@ -289,5 +314,5 @@ function trimWhitespace(nodes: BioNode[]): BioNode[] {
 
 /** The description as a tree, with Windows line endings read as `\n` and the whitespace rules applied. */
 export function parseBio(text: string): BioNode[] {
-	return trimWhitespace(parseTree(text.replace(/\r\n?/g, "\n")));
+	return trimWhitespace(parseTree(text.replace(/\r\n?/g, "\n")), null);
 }

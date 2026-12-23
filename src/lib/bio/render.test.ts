@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FLAG_CODES, OSU_ICONS } from "./osu-icons";
-import { bioIconNames, bioPlainText, renderBio } from "./render";
+import { bioIconNames, renderBio } from "./render";
 
 const render = (text: string) => renderBio(text, { icon: () => undefined });
 const LINK = 'target="_blank" rel="nofollow ugc noopener noreferrer"';
@@ -246,12 +246,7 @@ describe("renderBio: hostile and broken input", () => {
 	});
 });
 
-describe("bioPlainText and bioIconNames", () => {
-	it("keeps only the words", () => {
-		expect(bioPlainText("[centre][b]Hi[/b][/centre]\nthere")).toBe("Hi there");
-		expect(bioPlainText("un[b]believ[/b]able [img]https://a.b/x.png[/img]")).toBe("unbelievable");
-	});
-
+describe("bioIconNames", () => {
 	it("lists the icons a text uses", () => {
 		expect(bioIconNames("[icon=heart] [icon=Heart] [icon=star]")).toEqual(["heart", "star"]);
 	});
@@ -372,5 +367,27 @@ describe("renderBio: our tags and icons", () => {
 		const html = withIcons(input);
 		expect(performance.now() - t0).toBeLessThan(200);
 		expect(balanced(html)).toBe(true);
+	});
+});
+
+describe("review fixes", () => {
+	it.each(["constructor", "__proto__", "toString"])(
+		"treats %s as an unknown name, never throwing",
+		(key) => {
+			const html = render(
+				`[color=${key}]x[/color][code lang=${key}]y[/code][icon=${key}][notice type=${key}]z[/notice]`
+			);
+			expect(html).not.toContain("undefined");
+			expect(html).not.toContain("data-type");
+			expect(html).toContain(`[color=${key}]x[/color]`);
+		}
+	);
+
+	it("highlights hostile skin.ini quickly", () => {
+		for (const body of ["a" + " ".repeat(59000), " \n".repeat(29000)]) {
+			const t0 = performance.now();
+			render(`[code lang=ini]${body}[/code]`);
+			expect(performance.now() - t0).toBeLessThan(200);
+		}
 	});
 });

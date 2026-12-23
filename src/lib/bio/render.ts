@@ -8,7 +8,7 @@ import { rgbToOklch, type Rgb } from "$lib/theme/color";
 import { codeLanguage, highlightCode } from "./highlight";
 import { safeHttpUrl } from "./links";
 import { FLAG_CODES, OSU_ICONS } from "./osu-icons";
-import { BLOCK_TAGS, parseBio, type BioNode } from "./tree";
+import { parseBio, type BioNode } from "./tree";
 
 export type RenderOptions = {
 	icon: (name: string) => IconData | undefined;
@@ -79,7 +79,9 @@ const NAMED_COLORS: Record<string, string> = {
 };
 
 function colorStyle(value: string): string | null {
-	let hex = NAMED_COLORS[value.toLowerCase()] ?? /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value)?.[1];
+	let hex =
+		(Object.hasOwn(NAMED_COLORS, value.toLowerCase()) ? NAMED_COLORS[value.toLowerCase()] : null) ??
+		/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value)?.[1];
 	if (!hex) return null;
 	if (hex.length === 3) hex = [...hex].map((c) => c + c).join("");
 	const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
@@ -97,14 +99,14 @@ const FLAGS = new Set(FLAG_CODES);
 
 /** Our osu! icons and flags, which need no fetching; everything else is a Lucide name. */
 const isOwnIcon = (name: string) =>
-	name in OSU_ICONS || (name.startsWith("flag-") && FLAGS.has(name.slice(5)));
+	Object.hasOwn(OSU_ICONS, name) || (name.startsWith("flag-") && FLAGS.has(name.slice(5)));
 
 /** An icon by name: our osu! set, then flags, then Lucide. Unknown names draw nothing. */
 function iconHtml(name: string, cls: string, ctx: Ctx): string {
 	const key = name.toLowerCase();
 	if (key.startsWith("flag-") && FLAGS.has(key.slice(5)))
 		return `<img class="${cls}" src="/flags/${key.slice(5)}.svg" alt="">`;
-	const icon = OSU_ICONS[key] ?? ctx.icon(key);
+	const icon = Object.hasOwn(OSU_ICONS, key) ? OSU_ICONS[key] : ctx.icon(key);
 	return icon
 		? `<svg class="${cls}" viewBox="0 0 ${icon.width} ${icon.height}" aria-hidden="true">${icon.body}</svg>`
 		: "";
@@ -119,9 +121,8 @@ function buttonValue(value: string): { url: string; icon: string | null } {
 
 /** A notice's look: its type's or hue's color, and its icon (`icon=none` removes it). */
 function noticeLook(tag: Tag): { type: string | null; hue: number | null; icon: string | null } {
-	const type = NOTICE_TYPES[tag.attrs.type?.toLowerCase() ?? ""]
-		? tag.attrs.type.toLowerCase()
-		: null;
+	const typed = tag.attrs.type?.toLowerCase() ?? "";
+	const type = Object.hasOwn(NOTICE_TYPES, typed) ? typed : null;
 	const color = tag.attrs.color;
 	const hue = color && /^\d{1,3}$/.test(color) && Number(color) <= 360 ? Number(color) : null;
 	const named = tag.attrs.icon?.toLowerCase();
@@ -405,24 +406,4 @@ export function bioIconNames(text: string): string[] {
 		if (name && !isOwnIcon(name.toLowerCase())) names.add(name.toLowerCase());
 	});
 	return [...names];
-}
-
-const NO_TEXT = new Set(["img", "imagemap", "youtube", "audio"]);
-
-/** The description's words only (for link previews and meta descriptions). */
-export function bioPlainText(text: string): string {
-	let out = "";
-	const visit = (nodes: BioNode[]) => {
-		for (const n of nodes) {
-			if (n.kind === "text") out += n.text;
-			else if (n.kind === "tag" && !NO_TEXT.has(n.name)) {
-				const block = BLOCK_TAGS.has(n.name);
-				if (block) out += " ";
-				visit(n.children);
-				if (block) out += " ";
-			}
-		}
-	};
-	visit(parseBio(text));
-	return out.replace(/\s+/g, " ").trim();
 }

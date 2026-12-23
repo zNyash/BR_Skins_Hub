@@ -5,7 +5,7 @@
 
 import type { TKey } from "$lib/i18n/dict";
 import { english, type Translate } from "$lib/i18n/english";
-import { bioPlainText } from "$lib/bio/render";
+import { bioPlainText } from "$lib/bio/plain";
 
 export const TITLE_SUFFIX = "BR Skins Hub";
 export const PLAYERS_DESCRIPTION = "Brazilian osu! players, the skins they use and their setups.";
