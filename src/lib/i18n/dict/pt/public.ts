@@ -207,7 +207,6 @@ export default {
 	"public.setup.on": "Ligado",
 	"public.setup.off": "Desligado",
 	"public.setup.rt_enabled": "Rapid trigger ligado",
-	"public.setup.rt_disabled": "Rapid trigger desligado",
 	"public.setup.rt_unsupported": "Sem rapid trigger",
 	"public.setup.osu_keys": "Teclas do osu!",
 	"public.setup.switch": "Switch",

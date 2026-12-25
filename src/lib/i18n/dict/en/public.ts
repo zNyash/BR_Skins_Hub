@@ -708,10 +708,6 @@ export default {
 		text: "Rapid trigger enabled",
 		note: "Badge on the keyboard card: the player uses rapid trigger."
 	},
-	"public.setup.rt_disabled": {
-		text: "Rapid trigger disabled",
-		note: "Badge on the keyboard card: the keyboard has rapid trigger but it's off."
-	},
 	"public.setup.rt_unsupported": {
 		text: "No rapid trigger",
 		note: "Badge on the keyboard card: the keyboard has no rapid trigger."
