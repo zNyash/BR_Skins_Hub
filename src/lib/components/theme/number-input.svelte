@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { cn } from "@brskins/ui/utils";
 	import { Input } from "@brskins/ui/primitives/input";
-	import { nudge, scrubber, type ScrubRange } from "$lib/theme/scrub";
+	import { nudge, scrubber, type ScrubRange } from "@brskins/ui/scrub";
 
 	let {
 		value = $bindable(),

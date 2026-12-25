@@ -2,7 +2,7 @@
 	import type { Snippet } from "svelte";
 	import { tick } from "svelte";
 	import { Input } from "@brskins/ui/primitives/input";
-	import { nudge, scrubber, type ScrubRange } from "$lib/theme/scrub";
+	import { nudge, scrubber, type ScrubRange } from "@brskins/ui/scrub";
 
 	type Phase = "move" | "end";
 

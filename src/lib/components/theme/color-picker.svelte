@@ -17,7 +17,7 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import ColorSquare from "./color-square.svelte";
-	import { fitRange, type ScrubRange } from "$lib/theme/scrub";
+	import { fitRange, type ScrubRange } from "@brskins/ui/scrub";
 	import ColorTrack from "./color-track.svelte";
 	import PickerField from "./picker-field.svelte";
 

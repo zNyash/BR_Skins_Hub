@@ -3,6 +3,7 @@
 	import type { HTMLAttributes } from "svelte/elements";
 	import { cn, type WithElementRef } from "@brskins/ui/utils";
 	import { Input } from "@brskins/ui/primitives/input";
+	import { nudge, scrubber, type ScrubRange } from "@brskins/ui/scrub";
 
 	type Curve = [number, number, number, number];
 
@@ -58,6 +59,31 @@
 		const next = [...value] as Curve;
 		next[index] = round(index % 2 === 0 ? clamp(n, 0, 1) : clamp(n, yRange[0], yRange[1]));
 		value = next;
+	}
+
+	// The fields scrub like the theme editor's number fields: drag one sideways, or step it
+	// with ArrowUp / ArrowDown. A plain click still focuses it for typing.
+	const fieldRange = (i: number): ScrubRange =>
+		i % 2 === 0 ? { min: 0, max: 1, step: 0.01 } : { min: yRange[0], max: yRange[1], step: 0.01 };
+	const fields = $state<(HTMLInputElement | null)[]>([null, null, null, null]);
+	const scrubbers = [0, 1, 2, 3].map((i) =>
+		scrubber({
+			range: () => fieldRange(i),
+			value: () => value[i],
+			onmove: (n) => set(i, n),
+			onend: (n) => set(i, n),
+			onclick: () => {
+				fields[i]?.focus();
+				fields[i]?.select();
+			}
+		})
+	);
+	const scrubbing = (event: PointerEvent, i: number) =>
+		event.pointerType !== "touch" && document.activeElement !== fields[i];
+	function onfieldkey(event: KeyboardEvent, i: number) {
+		if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+		event.preventDefault();
+		set(i, nudge(value[i], event.key === "ArrowUp" ? 1 : -1, fieldRange(i), event));
 	}
 
 	// Same bisection as the app's bezierY, kept here because the package can't import the app.
@@ -175,11 +201,20 @@
 	<div class={cn("grid grid-cols-2 gap-2", fieldsClass)}>
 		{#each FIELDS as field, i (field)}
 			<Input
+				bind:ref={fields[i]}
 				type="number"
 				step="0.01"
 				aria-label="{label} {field}"
-				class={cn("h-9 w-20 bg-layer-2 px-2 text-caption", fieldClass)}
+				class={cn(
+					"h-9 w-20 cursor-ew-resize bg-layer-2 px-2 text-caption focus:cursor-text",
+					fieldClass
+				)}
 				value={value[i]}
+				onkeydown={(e) => onfieldkey(e, i)}
+				onpointerdown={(e) => scrubbing(e, i) && scrubbers[i].onpointerdown(e)}
+				onpointermove={scrubbers[i].onpointermove}
+				onpointerup={scrubbers[i].onpointerup}
+				onpointercancel={scrubbers[i].onpointercancel}
 				oninput={(e) => {
 					const n = e.currentTarget.valueAsNumber;
 					set(i, n);

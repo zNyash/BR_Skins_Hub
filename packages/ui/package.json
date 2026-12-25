@@ -8,6 +8,7 @@
 		"./utils": "./src/lib/utils.ts",
 		"./hue": "./src/lib/hue.ts",
 		"./dates": "./src/lib/dates.ts",
+		"./scrub": "./src/lib/scrub.ts",
 		"./vite": "./src/vite/index.ts",
 		"./utils.js": "./src/lib/utils.ts",
 		"./primitives/*/index.js": "./src/primitives/*/index.ts",

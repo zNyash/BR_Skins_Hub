@@ -308,7 +308,7 @@ export default {
 	"profile.theme_editor.discard": "Descartar",
 	"profile.theme_editor.minimize": "Minimizar o editor de tema",
 	"profile.theme_editor.restore": "Editor de tema",
-	"profile.theme_editor.more": "Mais: importar, copiar JSON, redefinir",
+	"profile.theme_editor.more": "Mais: importar, exportar, redefinir",
 	"profile.theme_editor.saved": "Tema salvo",
 	"profile.theme_editor.save_failed": "Não deu pra salvar o tema",
 	"profile.page.hide": "Esconder minha página",

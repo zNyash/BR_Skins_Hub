@@ -1062,7 +1062,7 @@ export default {
 		note: "The small pill at the bottom of the screen on phones; tapping it reopens the editor."
 	},
 	"profile.theme_editor.more": {
-		text: "More: import, copy JSON, reset",
+		text: "More: import, export, reset",
 		note: "Screen-reader name of the theme editor's ⋯ menu."
 	},
 	"profile.theme_editor.saved": {
