@@ -51,7 +51,9 @@
 	onNavigate((navigation) => {
 		const from = navigation.from?.url;
 		const to = navigation.to?.url;
-		if (!document.startViewTransition) {
+		// A link that opens the Settings window (the account menu's Settings) skips the fade: the
+		// profile header's named layer would sit above the window for the length of it.
+		if (!document.startViewTransition || to?.searchParams.has("settings")) {
 			entrance.play = entrancePlays(navigation.type, from, to, false);
 			return;
 		}
