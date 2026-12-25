@@ -19,12 +19,16 @@
 	let selected = $state(0);
 
 	const hidden = $derived(filters.slice(count));
+	// "2 filters" when none fit beside it, "2 more filters" after the chips that did.
+	const moreLabel = $derived(
+		t(count ? "public.setup.more_filters" : "public.setup.filter_count", { count: hidden.length })
+	);
 
 	const settingText = (value: string) =>
 		value === "true" ? t("public.setup.on") : value === "false" ? t("public.setup.off") : value;
 
-	// Chip widths come from an invisible copy of the row that always shows every chip (plus "+N"),
-	// so chips that are currently collapsed can still be measured.
+	// Chip widths come from an invisible copy of the row that always shows every chip (plus the
+	// longest "N more filters" label), so chips that are currently collapsed can still be measured.
 	const fit: Attachment<HTMLElement> = (row) => {
 		void filters;
 		const measure = () => {
@@ -57,14 +61,12 @@
 {/snippet}
 
 {#snippet details(filter: Filter)}
-	<p class="mb-3 text-card-title trim">{humanize(filter.path)}</p>
+	<p class="mb-3 text-card-title trim break-words">{humanize(filter.path)}</p>
 	{#if filter.settings.length}
 		<dl class="grid grid-cols-2 gap-x-4 gap-y-2">
 			{#each filter.settings as setting (setting.property)}
 				<div class="flex min-w-0 flex-col gap-1">
-					<dt class="truncate text-label text-text-muted" title={humanize(setting.property)}>
-						{humanize(setting.property)}
-					</dt>
+					<dt class="text-label break-words text-text-muted">{humanize(setting.property)}</dt>
 					<dd class="text-body-strong break-words">{settingText(setting.value)}</dd>
 				</div>
 			{/each}
@@ -87,7 +89,10 @@
 				{#each filters as filter, i (i)}
 					<span class={CHIP}>{@render chipBody(filter)}</span>
 				{/each}
-				<span class={CHIP}>+{filters.length}</span>
+				<span class={CHIP}>
+					{t("public.setup.more_filters", { count: filters.length })}
+					<Icon name="chevron-down" class="size-3 shrink-0" />
+				</span>
 			</div>
 		</div>
 
@@ -118,13 +123,9 @@
 				onopen={() => (selected = 0)}
 			>
 				{#snippet trigger(props)}
-					<button
-						{...props}
-						type="button"
-						class={cn(CHIP, "text-text-muted hover:bg-layer-3")}
-						aria-label={t("public.setup.more_filters", { count: hidden.length })}
-					>
-						+{hidden.length}
+					<button {...props} type="button" class={cn(CHIP, "text-text-muted hover:bg-layer-3")}>
+						{moreLabel}
+						<Icon name="chevron-down" class="size-3 shrink-0" />
 					</button>
 				{/snippet}
 				{#if hidden.length > 1}
@@ -139,7 +140,7 @@
 								role="tab"
 								aria-selected={selected === i}
 								class={cn(
-									"shrink-0 truncate rounded-md p-2 text-start text-body text-text-muted",
+									"shrink-0 rounded-md p-2 text-start text-body break-words text-text-muted",
 									selected === i && "bg-layer-3 text-text"
 								)}
 								onpointerenter={() => (selected = i)}

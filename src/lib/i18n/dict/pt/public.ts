@@ -241,6 +241,8 @@ export default {
 	"public.setup.no_filters": "Sem filtros",
 	"public.setup.more_filters.one": "Mais {count} filtro",
 	"public.setup.more_filters.other": "Mais {count} filtros",
+	"public.setup.filter_count.one": "{count} filtro",
+	"public.setup.filter_count.other": "{count} filtros",
 
 	// --- Privacy page ---
 	"public.privacy.title": "Privacidade",

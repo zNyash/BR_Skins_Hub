@@ -808,11 +808,19 @@ export default {
 	},
 	"public.setup.more_filters.one": {
 		text: "{count} more filter",
-		note: "Screen-reader name of the '+1' button that lists the tablet filters that didn't fit."
+		note: "Tablet card: the button after the filter chips that opens the one that didn't fit."
 	},
 	"public.setup.more_filters.other": {
 		text: "{count} more filters",
-		note: "Screen-reader name of the '+N' button that lists the tablet filters that didn't fit."
+		note: "Tablet card: the button after the filter chips that opens the ones that didn't fit."
+	},
+	"public.setup.filter_count.one": {
+		text: "{count} filter",
+		note: "Tablet card: the button that opens the tablet's one filter when no chip fits beside it."
+	},
+	"public.setup.filter_count.other": {
+		text: "{count} filters",
+		note: "Tablet card: the button that opens the tablet's filters when no chip fits beside them."
 	},
 
 	// --- Privacy page ---
