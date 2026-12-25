@@ -292,10 +292,10 @@
 							class="bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3"
 							aria-labelledby="ce-{id}-color-label"
 						>
-							{picked?.name ?? "–"}
+							{picked?.name ?? t("profile.field.not_set")}
 						</Select.Trigger>
 						<Select.Content>
-							<Select.Item value="">–</Select.Item>
+							<Select.Item value="">{t("profile.field.not_set")}</Select.Item>
 							{#each linked?.colors ?? [] as color (color.name)}
 								<Select.Item value={color.name}>
 									<span
@@ -327,10 +327,10 @@
 							class="bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3"
 							aria-labelledby="ce-limiter-label"
 						>
-							{draft.frame_limiter || "–"}
+							{draft.frame_limiter || t("profile.field.not_set")}
 						</Select.Trigger>
 						<Select.Content>
-							<Select.Item value="">–</Select.Item>
+							<Select.Item value="">{t("profile.field.not_set")}</Select.Item>
 							{#each FRAME_LIMITERS[draft.client] as option (option)}
 								<Select.Item value={option}>{option}</Select.Item>
 							{/each}
