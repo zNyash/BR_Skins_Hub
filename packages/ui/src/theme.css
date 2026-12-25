@@ -205,8 +205,91 @@
 	border-radius: inherit;
 }
 
-/* Reduced motion for the shadcn menus, dialogs, popovers and tooltips (tw-animate-css): they
-   keep their fade but no longer zoom or slide. Unlayered, so it beats the zoom/slide utilities. */
+/* Popups (menus, selects, popovers, tooltips, dialogs, sheets) move with CSS transitions between
+   their open look and the look bits-ui marks with data-starting-style (the frame they appear) and
+   data-ending-style (while they close; bits-ui waits for the transition before removing them). A
+   transition turns around from wherever it is, so closing a menu halfway through opening shrinks
+   it back from there; tw-animate-css keyframes jumped to fully open first, then closed.
+   The duration-* and ease-* utilities on the element set the timing. Reduced motion: fade only. */
+@utility popup-fade {
+	transition-property: opacity;
+	transition-duration: var(--tw-duration, var(--duration-fast));
+	transition-timing-function: var(--tw-ease, var(--ease-out));
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 0;
+	}
+}
+
+/* Centered (dialogs): grows in place. `--popup-scale` lets one dialog change how much. The centering
+   uses `translate`, so this never sets it; a dialog that slides sets `--tw-translate-*` instead. */
+@utility popup-zoom {
+	transition-property: opacity, scale, translate;
+	transition-duration: var(--tw-duration, var(--duration-fast));
+	transition-timing-function: var(--tw-ease, var(--ease-out));
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 0;
+		@media (prefers-reduced-motion: no-preference) {
+			scale: var(--popup-scale, 0.95);
+		}
+	}
+}
+
+/* Anchored to a trigger: grows out of it (the origin comes from bits-ui) and moves away from it. */
+@utility popup-float {
+	transition-property: opacity, scale, translate;
+	transition-duration: var(--tw-duration, var(--duration-fast));
+	transition-timing-function: var(--tw-ease, var(--ease-out));
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 0;
+		@media (prefers-reduced-motion: no-preference) {
+			scale: 0.95;
+			&[data-side="bottom"] {
+				translate: 0 calc(var(--spacing) * -2);
+			}
+			&[data-side="top"] {
+				translate: 0 calc(var(--spacing) * 2);
+			}
+			&[data-side="left"] {
+				translate: calc(var(--spacing) * 2) 0;
+			}
+			&[data-side="right"] {
+				translate: calc(var(--spacing) * -2) 0;
+			}
+		}
+	}
+}
+
+/* Sheets: slide in from their side. */
+@utility popup-slide {
+	transition-property: opacity, translate;
+	transition-duration: var(--tw-duration, var(--duration-slow));
+	transition-timing-function: var(--tw-ease, var(--ease-out));
+	&[data-starting-style],
+	&[data-ending-style] {
+		opacity: 0;
+		@media (prefers-reduced-motion: no-preference) {
+			&[data-side="bottom"] {
+				translate: 0 calc(var(--spacing) * 10);
+			}
+			&[data-side="top"] {
+				translate: 0 calc(var(--spacing) * -10);
+			}
+			&[data-side="left"] {
+				translate: calc(var(--spacing) * -10) 0;
+			}
+			&[data-side="right"] {
+				translate: calc(var(--spacing) * 10) 0;
+			}
+		}
+	}
+}
+
+/* Reduced motion for what still uses tw-animate-css (the drawer's overlay, the theme panel's
+   picker): they keep their fade but no longer zoom or slide. Unlayered, so it beats the zoom/slide
+   utilities. */
 @media (prefers-reduced-motion: reduce) {
 	[class*="animate-in"],
 	[class*="animate-out"] {

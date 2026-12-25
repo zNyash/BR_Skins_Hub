@@ -170,7 +170,7 @@
 			// A big window needs longer than the dialog's 100ms to read as opening; it leaves a bit
 			// faster than it came. Phones: a full screen rises a little instead of scaling.
 			"duration-slow data-closed:duration-base",
-			"max-[899px]:ease-(--ease-drawer) max-[899px]:data-open:zoom-in-100 max-[899px]:data-open:slide-in-from-bottom-6 max-[899px]:data-closed:zoom-out-100 max-[899px]:data-closed:slide-out-to-bottom-6"
+			"max-[899px]:ease-(--ease-drawer) max-[899px]:[--popup-scale:1] max-[899px]:motion-safe:data-ending-style:translate-y-6 max-[899px]:motion-safe:data-starting-style:translate-y-6"
 		)}
 	>
 		<Dialog.Title class="sr-only">{t("profile.settings.title")}</Dialog.Title>

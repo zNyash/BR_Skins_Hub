@@ -108,10 +108,10 @@
 <DialogPrimitive.Root bind:open>
 	<DialogPrimitive.Portal>
 		<DialogPrimitive.Overlay
-			class="viewer-fade fixed inset-0 z-50 bg-black/90 data-closed:animate-out data-closed:fade-out-0"
+			class="fixed inset-0 z-50 bg-black/90 popup-fade duration-slow data-closed:duration-base"
 		/>
 		<DialogPrimitive.Content
-			class="fixed inset-0 z-50 flex flex-col text-text outline-none data-closed:animate-out data-closed:fade-out-0"
+			class="fixed inset-0 z-50 flex flex-col text-text popup-fade duration-slow outline-none data-closed:duration-base"
 			onkeydown={onKeydown}
 			onOpenAutoFocus={(event) => {
 				// The first focusable is the Download link: a held Enter would download the skin.
@@ -243,29 +243,17 @@
 </DialogPrimitive.Root>
 
 <style>
-	/* Opening: the backdrop fades in and the image grows from 97% (just a fade with reduced motion). */
-	:global(.viewer-fade) {
-		animation: viewer-fade 200ms var(--ease-out);
-	}
+	/* The backdrop and the viewer fade (popup-fade); the image also grows from 97% as it opens and
+	   shrinks back as it closes. A transition on the states bits-ui marks, so closing halfway through
+	   opening turns around from where it is. Reduced motion: the fade alone. */
 	.viewer-pop {
-		animation: viewer-pop 200ms var(--ease-out);
+		transition: scale var(--duration-slow) var(--ease-out);
 	}
 
-	@keyframes viewer-fade {
-		from {
-			opacity: 0;
-		}
-	}
-	@keyframes viewer-pop {
-		from {
-			opacity: 0;
+	@media (prefers-reduced-motion: no-preference) {
+		:global([data-starting-style]) .viewer-pop,
+		:global([data-ending-style]) .viewer-pop {
 			scale: 0.97;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.viewer-pop {
-			animation-name: viewer-fade;
 		}
 	}
 </style>
