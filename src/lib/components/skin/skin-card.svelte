@@ -79,11 +79,14 @@
 				</span>
 			{/if}
 
-			<span class="ml-auto flex shrink-0 items-center gap-1 tabular-nums">
-				<Icon name="arrow-down-to-line" class="size-4" />
-				{fmtNumber(skin.download_count)}
-				<span class="sr-only">{t("public.skin.downloads_suffix")}</span>
-			</span>
+			<!-- A list full of zeros reads as nobody using the site. -->
+			{#if skin.download_count > 0}
+				<span class="ml-auto flex shrink-0 items-center gap-1 tabular-nums">
+					<Icon name="arrow-down-to-line" class="size-4" />
+					{fmtNumber(skin.download_count)}
+					<span class="sr-only">{t("public.skin.downloads_suffix")}</span>
+				</span>
+			{/if}
 		</div>
 	</div>
 </article>
