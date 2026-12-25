@@ -360,6 +360,10 @@ export default {
 		text: "Intensity",
 		note: "Theme panel: slider label, how much color the layers and text get (0-200%)."
 	},
+	"theme.panel.intensity_default": {
+		text: "default",
+		note: "Small mark under the intensity slider (theme panel and Settings) at 100%, the site's own intensity."
+	},
 	"theme.panel.intensity_all": {
 		text: "Scales the layers and text. Exact colors stay as picked.",
 		note: "Theme panel: under Intensity, when some layer or text colors follow the page."

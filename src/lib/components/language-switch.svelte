@@ -21,7 +21,8 @@
 
 	const NAMES = { en: "English", pt: "Português" } as const;
 
-	// Shows the current language (flag + code); clicking switches to the other one.
+	// The navbar button shows the language a click switches to (flag + code); the menu row names
+	// the current one.
 	const current = $derived(locale());
 	const other = $derived(current === "pt" ? "en" : "pt");
 	let busy = $state(false);
@@ -40,8 +41,8 @@
 	}
 </script>
 
-{#snippet flag()}
-	{#if current === "pt"}
+{#snippet flag(lang: "en" | "pt")}
+	{#if lang === "pt"}
 		<IFlagBr class="h-3 w-4 shrink-0" />
 	{:else}
 		<IFlagUs class="h-3 w-4 shrink-0" />
@@ -53,11 +54,11 @@
 		{...rest}
 		type="button"
 		class={cn("w-full", className)}
-		title={t("lang.switch_label")}
+		title={t("lang.switch_to", { name: NAMES[other] })}
 		disabled={busy}
 		onclick={switchTo}
 	>
-		<span class="flex w-5 shrink-0 justify-center">{@render flag()}</span>
+		<span class="flex w-5 shrink-0 justify-center">{@render flag(current)}</span>
 		<span class="flex-1 text-left">{t("lang.item", { name: NAMES[current] })}</span>
 	</button>
 {:else}
@@ -65,12 +66,12 @@
 		variant="ghost"
 		size="sm"
 		class={className}
-		aria-label={t("lang.switch_label")}
-		title={t("lang.switch_label")}
+		aria-label={t("lang.switch_to", { name: NAMES[other] })}
+		title={t("lang.switch_to", { name: NAMES[other] })}
 		disabled={busy}
 		onclick={switchTo}
 	>
-		{@render flag()}
-		{current.toUpperCase()}
+		{@render flag(other)}
+		{other.toUpperCase()}
 	</Button>
 {/if}

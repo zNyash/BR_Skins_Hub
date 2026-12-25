@@ -23,7 +23,7 @@ export default {
 		note: "Footer of every public page, followed by the site creator's name as a link."
 	},
 	"public.user.skin_page": {
-		text: "Skin Page",
+		text: "My page",
 		note: "Account menu (click your avatar in the navbar): opens your own player page."
 	},
 	"public.user.settings": {
@@ -707,10 +707,6 @@ export default {
 	"public.setup.rt_enabled": {
 		text: "Rapid trigger enabled",
 		note: "Badge on the keyboard card: the player uses rapid trigger."
-	},
-	"public.setup.rt_disabled": {
-		text: "Rapid trigger disabled",
-		note: "Badge on the keyboard card: the keyboard has rapid trigger but it's off."
 	},
 	"public.setup.rt_unsupported": {
 		text: "No rapid trigger",

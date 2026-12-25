@@ -214,6 +214,10 @@ export default {
 		text: "Color",
 		note: "Mouse and keyboard editor: the device's color, picked from the catalog's list or typed."
 	},
+	"profile.field.not_set": {
+		text: "Not set",
+		note: "Setup editors: the empty choice of a select (a device's color, the frame limiter)."
+	},
 	"profile.field.area_w": {
 		text: "Area width",
 		note: "Tablet editor: the active area's width, in mm."

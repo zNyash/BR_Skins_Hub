@@ -138,7 +138,7 @@ export function tabletDiagram(
 }
 
 export type Client = "lazer" | "stable";
-export const CLIENT_LABELS: Record<Client, string> = { lazer: "lazer", stable: "stable" };
+export const CLIENT_LABELS: Record<Client, string> = { lazer: "osu! lazer", stable: "osu! stable" };
 
 /** The frame limiter settings each client offers, as its options menu names them. */
 export const FRAME_LIMITERS: Record<Client, readonly string[]> = {

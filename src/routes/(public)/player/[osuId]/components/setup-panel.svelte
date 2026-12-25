@@ -39,7 +39,6 @@
 
 	const RT_BADGE = {
 		enabled: { text: "public.setup.rt_enabled", variant: "accent" },
-		disabled: { text: "public.setup.rt_disabled", variant: "soft" },
 		unsupported: { text: "public.setup.rt_unsupported", variant: "soft" }
 	} satisfies Record<string, { text: TKey; variant: BadgeVariant }>;
 
@@ -169,7 +168,8 @@
 			{/snippet}
 			{#snippet rtBadge()}
 				{@const rt = setup.keyboard?.rapid_trigger}
-				{#if rt}
+				<!-- Rapid trigger off is the usual case, so it gets no badge. -->
+				{#if rt && rt !== "disabled"}
 					<Badge variant={RT_BADGE[rt].variant}>{tr(RT_BADGE[rt].text)}</Badge>
 				{/if}
 			{/snippet}

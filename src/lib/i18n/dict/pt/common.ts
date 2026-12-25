@@ -6,7 +6,7 @@ export default {
 	"common.close": "Fechar",
 	"common.confirm": "Confirmar",
 	"lang.item": "Idioma: {name}",
-	"lang.switch_label": "Idioma",
+	"lang.switch_to": "Mudar para {name}",
 	"common.hue": "Matiz",
 	"common.hue_value": "Valor da matiz",
 	"common.bigger_photo": "Foto maior de {title}",

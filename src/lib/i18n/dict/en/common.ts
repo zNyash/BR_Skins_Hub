@@ -9,9 +9,9 @@ export default {
 		text: "Language: {name}",
 		note: "Profile menu row that switches the site language; {name} is the current language's own name (English, Português)."
 	},
-	"lang.switch_label": {
-		text: "Language",
-		note: "Accessible label of the language switch in the navbar."
+	"lang.switch_to": {
+		text: "Switch to {name}",
+		note: "Accessible label and tooltip of the language switch; {name} is the other language's own name (English, Português)."
 	},
 	"common.hue": {
 		text: "Hue",

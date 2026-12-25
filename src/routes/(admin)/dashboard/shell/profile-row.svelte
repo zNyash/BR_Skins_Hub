@@ -89,6 +89,13 @@
 	{/if}
 {/snippet}
 
+<!-- Marks a link that leaves the site. -->
+{#snippet externalMark(item: MenuItem)}
+	{#if item.external}
+		<Icon name="external-link" class="ml-auto size-4 shrink-0 text-text-muted" />
+	{/if}
+{/snippet}
+
 {#snippet bell()}
 	{#if onbell}
 		<button
@@ -146,7 +153,8 @@
 					<a
 						{...{ href: item.href, target: item.external ? "_blank" : undefined }}
 						class={itemRow}
-						onclick={onnavigate}>{@render itemIcon(item)}{t(item.label)}</a
+						onclick={onnavigate}
+						>{@render itemIcon(item)}{t(item.label)}{@render externalMark(item)}</a
 					>
 				{/each}
 				<LanguageSwitch item class={itemRow} />
@@ -176,7 +184,7 @@
 							{#snippet child({ props })}
 								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 								<a {...props} href={item.href} target={item.external ? "_blank" : undefined}
-									>{@render itemIcon(item)}{t(item.label)}</a
+									>{@render itemIcon(item)}{t(item.label)}{@render externalMark(item)}</a
 								>
 							{/snippet}
 						</DropdownMenu.Item>
