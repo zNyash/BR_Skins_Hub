@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorChips, bannerImage, faces, moreFromPlayers } from "./skin-page";
+import { authorChips, bannerImage, faces, galleryFold, moreFromPlayers } from "./skin-page";
 
 describe("authorChips", () => {
 	it("keeps the names and drops the separators", () => {
@@ -83,5 +83,14 @@ describe("moreFromPlayers", () => {
 
 	it("is empty when the skin isn't in the list", () => {
 		expect(moreFromPlayers("missing", [skin("s1", [use("p1")])])).toEqual([]);
+	});
+});
+
+describe("galleryFold", () => {
+	it("never has more columns than tiles, and folds the rest into +N", () => {
+		expect(galleryFold(3, 4)).toEqual({ columns: 3, more: 0 });
+		expect(galleryFold(4, 4)).toEqual({ columns: 4, more: 0 });
+		expect(galleryFold(8, 4)).toEqual({ columns: 4, more: 5 });
+		expect(galleryFold(1, 2)).toEqual({ columns: 1, more: 0 });
 	});
 });

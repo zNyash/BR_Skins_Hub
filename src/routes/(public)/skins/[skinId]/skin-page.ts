@@ -57,3 +57,11 @@ export function moreFromPlayers<S extends RankedSkin>(
 		.slice(0, limit)
 		.map((s) => s.skin);
 }
+
+/**
+ * One gallery row at a width: as many columns as tiles, up to `columns`, and how many images the
+ * last tile stands for as "+N" when they don't fit (itself included).
+ */
+export function galleryFold(tiles: number, columns: number): { columns: number; more: number } {
+	return { columns: Math.min(tiles, columns), more: tiles > columns ? tiles - columns + 1 : 0 };
+}

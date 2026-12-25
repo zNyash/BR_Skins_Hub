@@ -1,36 +1,56 @@
 import { page as appPage } from "$app/state";
 import { mergeDictionary } from "$lib/i18n/core";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import ScreenshotGrid from "./screenshot-grid.svelte";
+// The row hides folded tiles with Tailwind classes, so the test needs the real stylesheet.
+import "../../../layout.css";
 
 // Rendered without the root layout, so the page carries no dictionary.
 Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
 const gif = (n: number) => `data:image/gif;base64,R0lGODlhAQABAAAAACw=#${n}`;
-const images = [gif(1), gif(2), gif(3)];
+const images = (count: number) => Array.from({ length: count }, (_, i) => gif(i + 1));
+const visible = () =>
+	page
+		.getByRole("button")
+		.elements()
+		.filter((el) => el.checkVisibility());
+
+// The desktop row: 4 columns from lg.
+beforeAll(() => page.viewport(1280, 800));
 
 describe("ScreenshotGrid", () => {
-	it("opens the viewer on the tile clicked", async () => {
+	it("leaves the main image out", async () => {
+		expect(window.innerWidth).toBeGreaterThanOrEqual(1024);
 		const onopen = vi.fn();
-		render(ScreenshotGrid, { images, onopen });
-		expect(page.getByRole("button").elements()).toHaveLength(3);
+		render(ScreenshotGrid, { images: images(4), main: 0, onopen });
+		expect(visible()).toHaveLength(3);
 		await page.getByRole("button", { name: "View preview 2 full size" }).click();
 		expect(onopen).toHaveBeenCalledWith(1, expect.any(HTMLButtonElement));
 	});
 
-	it("hands back a tile for focus", async () => {
-		const { component } = render(ScreenshotGrid, { images, onopen: () => {} });
-		expect(component.tile(2)).toBe(
-			page.getByRole("button", { name: "View preview 3 full size" }).element()
-		);
+	it("folds the rest into +N", async () => {
+		const onopen = vi.fn();
+		render(ScreenshotGrid, { images: images(6), main: 0, onopen });
+		const tiles = visible();
+		expect(tiles).toHaveLength(4);
+		expect(tiles[3].textContent).toContain("+2");
+		(tiles[3] as HTMLButtonElement).click();
+		expect(onopen).toHaveBeenCalledWith(4, expect.any(HTMLButtonElement));
 	});
 
-	it("shows no grid for one image or none", async () => {
-		render(ScreenshotGrid, { images: [gif(1)], onopen: () => {} });
-		expect(page.getByRole("button").elements()).toHaveLength(0);
-		render(ScreenshotGrid, { images: [], onopen: () => {} });
+	it("hands back the +N tile for a folded image", async () => {
+		const { component } = render(ScreenshotGrid, { images: images(6), main: 0, onopen: () => {} });
+		const tiles = visible();
+		expect(component.tile(5)).toBe(tiles[3]);
+		expect(component.tile(1)).toBe(tiles[0]);
+		expect(component.tile(0)).toBeUndefined();
+	});
+
+	it("shows no row for one image", async () => {
+		render(ScreenshotGrid, { images: images(1), main: 0, onopen: () => {} });
 		expect(page.getByRole("button").elements()).toHaveLength(0);
 	});
 });

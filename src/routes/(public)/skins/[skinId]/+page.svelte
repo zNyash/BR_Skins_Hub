@@ -186,6 +186,7 @@
 					bind:this={grid}
 					images={data.skin.preview_images}
 					hashes={data.skin.preview_hashes}
+					main={banner}
 					onopen={openViewer}
 				/>
 			</div>
