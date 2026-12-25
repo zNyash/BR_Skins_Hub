@@ -175,7 +175,9 @@
 		}}
 		class={cn(
 			"inset-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:max-w-none",
-			"min-[900px]:inset-auto min-[900px]:top-1/2 min-[900px]:left-1/2 min-[900px]:grid min-[900px]:h-[min(700px,92vh)] min-[900px]:w-[min(1040px,94vw)] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2 min-[900px]:grid-cols-[232px_1fr] min-[900px]:rounded-xl min-[900px]:shadow-float",
+			// Wide screens: a fixed width, and as tall as the open section up to 700px (taller ones
+			// scroll inside). The floor keeps the short sections from making the window jump.
+			"min-[900px]:inset-auto min-[900px]:top-1/2 min-[900px]:left-1/2 min-[900px]:h-auto min-[900px]:max-h-[min(700px,92vh)] min-[900px]:min-h-[min(480px,92vh)] min-[900px]:w-[min(880px,94vw)] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2 min-[900px]:rounded-xl min-[900px]:shadow-float",
 			// A big window needs longer than the dialog's 100ms to read as opening; it leaves a bit
 			// faster than it came. Phones: a full screen rises a little instead of scaling.
 			"duration-slow data-closed:duration-base",
@@ -187,14 +189,18 @@
 		<!-- Wide screens: the sidebar. -->
 		<nav
 			aria-label={t("profile.settings.title")}
-			class="hidden min-h-0 flex-col gap-1 overflow-y-auto p-4 shadow-[inset_-1px_0_0_0_var(--layer-2)] min-[900px]:flex"
+			class="hidden min-h-0 w-58 shrink-0 flex-col gap-1 overflow-y-auto p-4 shadow-[inset_-1px_0_0_0_var(--layer-2)] min-[900px]:flex"
 		>
-			{#each SETTINGS_GROUPS as group (group.label)}
-				<h2
-					class="px-2 pt-3 pb-1 text-caption font-semibold tracking-wide text-text-muted uppercase first:pt-1"
-				>
-					{t(group.label)}
-				</h2>
+			{#each SETTINGS_GROUPS as group, i (i)}
+				{#if group.label}
+					<h2
+						class="px-2 pt-3 pb-1 text-caption font-semibold tracking-wide text-text-muted uppercase first:pt-1"
+					>
+						{t(group.label)}
+					</h2>
+				{:else if i > 0}
+					<div class="h-3 shrink-0" aria-hidden="true"></div>
+				{/if}
 				{#each group.sections as item (item.id)}
 					<button
 						type="button"
@@ -241,11 +247,13 @@
 					aria-label={t("profile.settings.title")}
 					class="flex flex-1 flex-col gap-6 overflow-y-auto p-4"
 				>
-					{#each SETTINGS_GROUPS as group (group.label)}
+					{#each SETTINGS_GROUPS as group, i (i)}
 						<div class="flex flex-col gap-2">
-							<h2 class="px-1 text-caption font-semibold tracking-wide text-text-muted uppercase">
-								{t(group.label)}
-							</h2>
+							{#if group.label}
+								<h2 class="px-1 text-caption font-semibold tracking-wide text-text-muted uppercase">
+									{t(group.label)}
+								</h2>
+							{/if}
 							<div
 								class="flex flex-col overflow-hidden rounded-lg bg-layer-2 [&>*+*]:shadow-[0_-1px_0_0_var(--layer-3)]"
 							>

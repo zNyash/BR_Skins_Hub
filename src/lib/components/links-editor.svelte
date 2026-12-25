@@ -1,7 +1,14 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
 	import { t } from "$lib/i18n/t.svelte";
-	import { detectLink, hasBlankLink, isBlankLink, normalizeLink, type LinkType } from "$lib/links";
+	import {
+		detectLink,
+		hasBlankLink,
+		isBlankLink,
+		LINK_NAMES,
+		normalizeLink,
+		type LinkType
+	} from "$lib/links";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
@@ -45,8 +52,9 @@
 		if (detected && detected.type !== "custom") link.type = detected.type;
 	}
 
-	// Platforms keep their own names (shown capitalized); only "custom" is a word to translate.
-	const typeName = (type: LinkType) => (type === "custom" ? t("profile.links.custom") : type);
+	// Platforms keep their own names; only "custom" is a word to translate.
+	const typeName = (type: LinkType) =>
+		type === "custom" ? t("profile.links.custom") : LINK_NAMES[type];
 
 	// On leaving the field, a platform URL is cut down to its handle (what gets saved anyway).
 	function tidy(link: { type: LinkType; value: string }) {
@@ -57,13 +65,16 @@
 {#each links as link, i (i)}
 	<div class="flex items-center gap-2">
 		<Select.Root type="single" bind:value={link.type}>
+			<!-- A fixed column, so every row's text field starts at the same x. -->
 			<Select.Trigger
-				class="w-28 capitalize {layers.field} {layers.raise}"
-				aria-label={t("profile.links.type")}>{typeName(link.type)}</Select.Trigger
+				class="w-32 min-w-0 shrink-0 {layers.field} {layers.raise}"
+				aria-label={t("profile.links.type")}
 			>
+				<span class="truncate">{typeName(link.type)}</span>
+			</Select.Trigger>
 			<Select.Content>
 				{#each LINK_TYPES as type (type)}
-					<Select.Item value={type} class="capitalize">{typeName(type)}</Select.Item>
+					<Select.Item value={type}>{typeName(type)}</Select.Item>
 				{/each}
 			</Select.Content>
 		</Select.Root>

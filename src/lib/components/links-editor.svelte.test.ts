@@ -12,9 +12,7 @@ describe("LinksEditor", () => {
 	it("switches the platform as a URL is typed, and keeps the handle on leaving", async () => {
 		render(Harness, { initial: [{ type: "custom", value: "" }] });
 		await page.getByRole("textbox", { name: "Link" }).fill("https://www.twitter.com/VitorNyash_");
-		await expect
-			.element(page.getByRole("combobox", { name: "Link type" }))
-			.toHaveTextContent("twitter");
+		await expect.element(page.getByRole("combobox", { name: "Link type" })).toHaveTextContent("X");
 
 		await userEvent.tab();
 		await expect
@@ -36,6 +34,6 @@ describe("LinksEditor", () => {
 		await page.getByRole("textbox", { name: "Link" }).fill("https://t");
 		await expect
 			.element(page.getByRole("combobox", { name: "Link type" }))
-			.toHaveTextContent("kick");
+			.toHaveTextContent("Kick");
 	});
 });

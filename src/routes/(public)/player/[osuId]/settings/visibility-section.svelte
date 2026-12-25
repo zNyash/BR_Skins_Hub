@@ -74,9 +74,8 @@
 </script>
 
 <SettingsGroup
-	danger
-	title={t("profile.settings.danger.title")}
-	description={t("profile.settings.danger.text")}
+	title={t("profile.settings.visibility.title")}
+	description={t("profile.settings.visibility.text")}
 >
 	<SettingsRow
 		label={t(hidden ? "profile.page.show" : "profile.page.hide")}
@@ -92,6 +91,13 @@
 			{t(hidden ? "profile.page.show" : "profile.page.hide")}
 		</Button>
 	</SettingsRow>
+</SettingsGroup>
+
+<SettingsGroup
+	danger
+	title={t("profile.settings.danger.title")}
+	description={t("profile.settings.danger.text")}
+>
 	<SettingsRow
 		label={t("profile.page.delete")}
 		description={t("profile.page.delete_hint", { days: SELF_DELETE_NOTICE_DAYS })}
