@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { t } from "$lib/i18n/t.svelte";
+	import { fmtNumber, t } from "$lib/i18n/t.svelte";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PUBLIC_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
@@ -29,6 +29,10 @@
 />
 <main class="main">
 	<section class="section">
+		<h1 class="pb-2 text-page-title text-text">
+			{t("public.nav.skins")}
+			<span class="font-normal text-text-muted tabular-nums">{fmtNumber(data.skins.length)}</span>
+		</h1>
 		<SearchToolbar
 			list={skins}
 			placeholder={t("public.skins.search_placeholder")}

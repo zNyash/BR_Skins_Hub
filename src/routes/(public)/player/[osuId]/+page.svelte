@@ -169,7 +169,7 @@
 	     grow out of the player's row on the players list (see $lib/morph). -->
 	<header
 		data-morph-player={player.osu_id}
-		class="w-full max-w-6xl px-2 [view-transition-name:profile-header] max-sm:px-4"
+		class="w-full max-w-6xl px-2 pt-2 [view-transition-name:profile-header] max-sm:px-4"
 	>
 		<!-- osu! profile covers are 2400×640, so the banner keeps that shape and only scales. Only a real
 		     cover morphs: a missing or broken one just fades in with the page. -->

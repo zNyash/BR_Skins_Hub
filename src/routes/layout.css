@@ -13,7 +13,7 @@
 }
 
 @utility main {
-	@apply mt-12 flex w-full flex-col items-center justify-center;
+	@apply mt-2 flex w-full flex-col items-center justify-center sm:mt-4;
 }
 
 @utility section {

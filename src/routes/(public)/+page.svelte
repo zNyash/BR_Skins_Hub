@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { intlLocale } from "$lib/i18n/core";
-	import { locale, t } from "$lib/i18n/t.svelte";
+	import { fmtNumber, locale, t } from "$lib/i18n/t.svelte";
 	import PlayerBadge from "$comp/player-badge.svelte";
 	import { sortedBadges } from "$lib/badges";
 	import { playerPath } from "$lib/paths";
@@ -34,6 +34,10 @@
 />
 <main class="main">
 	<section class="section">
+		<h1 class="pb-2 text-page-title text-text">
+			{t("public.nav.players")}
+			<span class="font-normal text-text-muted tabular-nums">{fmtNumber(data.players.length)}</span>
+		</h1>
 		<!-- Who edited their page lately. Hidden while searching, so results start at the top. No
 		     data-morph here: only the list rows morph into the profile. -->
 		{#if active.length > 0 && !q.value.trim()}
