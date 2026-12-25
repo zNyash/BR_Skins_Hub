@@ -21,8 +21,7 @@
 
 	const NAMES = { en: "English", pt: "Português" } as const;
 
-	// The navbar button shows the language a click switches to (flag + code); the menu row names
-	// the current one.
+	// Both show the current language; a click switches to the other one.
 	const current = $derived(locale());
 	const other = $derived(current === "pt" ? "en" : "pt");
 	let busy = $state(false);
@@ -71,7 +70,7 @@
 		disabled={busy}
 		onclick={switchTo}
 	>
-		{@render flag(other)}
-		{other.toUpperCase()}
+		{@render flag(current)}
+		{current.toUpperCase()}
 	</Button>
 {/if}
