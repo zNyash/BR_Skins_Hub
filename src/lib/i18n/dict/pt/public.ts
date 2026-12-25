@@ -77,6 +77,7 @@ export default {
 	"public.skin.used_by.other": "Usada por {count} jogadores",
 	"public.skin.more_players.one": "Mostrar mais {count} jogador",
 	"public.skin.more_players.other": "Mostrar mais {count} jogadores",
+	"public.skin.more_from": "Mais desses jogadores",
 	"public.skin.show_less": "Mostrar menos",
 
 	// --- Image carousel and viewer ---

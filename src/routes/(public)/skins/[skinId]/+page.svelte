@@ -16,7 +16,9 @@
 	import { formatBytes } from "$lib/bytes";
 	import { dev } from "$app/environment";
 	import { optimizedSrcset } from "$lib/images";
-	import { placeholderUrl } from "$lib/thumbhash";
+	import { aspectRatio, placeholderUrl } from "$lib/thumbhash";
+	import SkinCard from "$comp/skin/skin-card.svelte";
+	import { useEntrance } from "$lib/entrance.svelte";
 	import DownloadButton from "./download-button.svelte";
 	import AuthorChips from "./author-chips.svelte";
 	import UsedByChips from "./used-by-chips.svelte";
@@ -40,6 +42,11 @@
 	);
 	// The optimizer couldn't serve the banner (say, over the month's limit): use the original.
 	let bannerFailed = $derived.by(() => (data.skin._id, false));
+	const bannerRatio = $derived(
+		banner === null ? 16 / 9 : aspectRatio(data.skin.preview_hashes?.[banner])
+	);
+	// "More from these players" comes in by rows, like the skins list.
+	const enter = useEntrance();
 
 	function openViewer(index: number, opener: HTMLElement) {
 		viewerIndex = index;
@@ -84,9 +91,9 @@
 <PageMeta meta={skinMeta(data.skin, page.url, t)} />
 <main class="main">
 	<div class="section flex flex-col gap-4">
-		<!-- Banner: one of the images, with the name and the download over its bottom. -->
+		<!-- The main image whole beside the panel; one column below lg, image first. -->
 		<div
-			class="group relative flex min-h-[clamp(14rem,30vw,20rem)] items-end overflow-hidden rounded-lg bg-layer-1"
+			class="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:items-start"
 		>
 			{#if banner !== null}
 				{@const image = data.skin.preview_images[banner]}
@@ -94,41 +101,49 @@
 					bind:this={bannerButton}
 					type="button"
 					aria-label={t("public.carousel.view_full", { n: banner + 1 })}
-					class="absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-color"
+					class="mx-auto max-h-[70vh] w-full max-w-full cursor-zoom-in overflow-hidden rounded-lg bg-layer-1 focus-visible:outline-2 focus-visible:outline-accent-color"
+					style="aspect-ratio: {bannerRatio}"
 					onclick={(e) => openViewer(banner, e.currentTarget)}
 				>
 					<img
 						src={image}
 						srcset={bannerFailed ? undefined : optimizedSrcset(image, !dev)}
-						sizes="(min-width: 1024px) 1040px, 100vw"
+						sizes="(min-width: 1024px) 680px, 100vw"
 						loading="eager"
 						decoding="async"
 						alt=""
 						onerror={() => (bannerFailed = true)}
 						style={bannerPlaceholder ? `background-image: url("${bannerPlaceholder}")` : undefined}
-						class="size-full bg-cover bg-center object-cover"
+						class="size-full bg-contain bg-center bg-no-repeat object-contain"
 					/>
 				</button>
 			{/if}
-			<div
-				class="pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-40% to-crust/90"
-			></div>
-			{#if data.user}
-				<ReportMenu
-					target={{ type: "skin", id: data.skin._id, name: data.skin.name }}
-					dashboardHref={can(data.user?.role, "content.edit")
-						? resolve(`/dashboard/skins/${data.skin._id}`)
-						: undefined}
-				/>
-			{/if}
-			<div class="relative flex w-full flex-wrap items-end justify-between gap-4 p-4">
-				<div class="flex min-w-0 flex-col gap-2">
-					<h1 class="text-page-title text-balance break-words text-text">{data.skin.name}</h1>
+
+			<aside
+				class="flex flex-col gap-4 rounded-lg bg-layer-1 p-4 {banner === null
+					? 'lg:col-span-2'
+					: ''}"
+			>
+				<div class="flex flex-col gap-2">
+					<div class="flex items-start justify-between gap-2">
+						<h1 class="min-w-0 text-page-title text-balance break-words text-text">
+							{data.skin.name}
+						</h1>
+						{#if data.user}
+							<ReportMenu
+								inline
+								target={{ type: "skin", id: data.skin._id, name: data.skin.name }}
+								dashboardHref={can(data.user?.role, "content.edit")
+									? resolve(`/dashboard/skins/${data.skin._id}`)
+									: undefined}
+							/>
+						{/if}
+					</div>
 					{#if data.skin.author}
 						<AuthorChips parts={data.skin.author_parts} />
 					{/if}
 				</div>
-				<div class="flex w-full gap-2 sm:w-auto">
+				<div class="flex gap-2">
 					{@render downloadButton("flex-1")}
 					<Button
 						variant="secondary"
@@ -140,15 +155,11 @@
 						<Icon name={clipboard.copied ? "check" : "link"} class="size-4" />
 					</Button>
 				</div>
-			</div>
-		</div>
-
-		<!-- Phones read banner, panel, then the screenshots; wide screens put the panel on the right. -->
-		<div class="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
-			<aside class="flex flex-col gap-4 rounded-lg bg-layer-1 p-4 lg:col-start-2 lg:row-start-1">
 				<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-caption">
-					<dt class="text-text-muted">{t("public.skin.downloads_label")}</dt>
-					<dd class="text-text tabular-nums">{fmtNumber(downloads)}</dd>
+					{#if downloads > 0}
+						<dt class="text-text-muted">{t("public.skin.downloads_label")}</dt>
+						<dd class="text-text tabular-nums">{fmtNumber(downloads)}</dd>
+					{/if}
 					<dt class="text-text-muted">{t("public.skin.added")}</dt>
 					<dd class="text-text">
 						<RelativeTime
@@ -181,16 +192,29 @@
 					<p class="text-caption text-text-muted">{t("public.skin.no_players")}</p>
 				{/if}
 			</aside>
-			<div class="min-w-0 lg:col-start-1 lg:row-start-1">
-				<ScreenshotGrid
-					bind:this={grid}
-					images={data.skin.preview_images}
-					hashes={data.skin.preview_hashes}
-					main={banner}
-					onopen={openViewer}
-				/>
-			</div>
 		</div>
+
+		<ScreenshotGrid
+			bind:this={grid}
+			images={data.skin.preview_images}
+			hashes={data.skin.preview_hashes}
+			main={banner}
+			onopen={openViewer}
+		/>
+
+		{#if data.moreFrom.length > 0}
+			<section aria-labelledby="more-from" class="flex flex-col gap-2">
+				<h2 id="more-from" class="text-label text-text-muted">{t("public.skin.more_from")}</h2>
+				<div
+					class="grid enter-rows gap-4 sm:grid-cols-2 lg:grid-cols-3"
+					data-enter={enter.on ? "" : undefined}
+				>
+					{#each data.moreFrom as skin, i (skin._id)}
+						<SkinCard {skin} players={skin.players} style="--i: {i}" />
+					{/each}
+				</div>
+			</section>
+		{/if}
 	</div>
 </main>
 
@@ -200,5 +224,5 @@
 	skin={{ ...data.skin, author: data.skin.author_parts.map((part) => part.text).join("") }}
 	download={downloadButton}
 	opener={viewerOpener}
-	onclose={(i) => grid?.tile(i) ?? bannerButton}
+	onclose={(i) => (i === banner ? bannerButton : grid?.tile(i)) ?? bannerButton}
 />

@@ -12,7 +12,7 @@
 </script>
 
 {#if chips.length > 0}
-	<p class="flex flex-wrap items-center gap-1 text-caption">
+	<div class="flex flex-wrap items-center gap-1 text-caption">
 		<span class="text-text-muted">{t("public.skin.by_prefix")}</span>
 		{#each chips as chip, i (i)}
 			{#if chip.osu_id}
@@ -30,5 +30,5 @@
 				>
 			{/if}
 		{/each}
-	</p>
+	</div>
 {/if}

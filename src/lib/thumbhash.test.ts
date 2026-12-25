@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { unzlibSync } from "fflate";
-import { encodePng, hashFromRgba, placeholderUrl } from "./thumbhash";
+import { aspectRatio, encodePng, hashFromRgba, placeholderUrl } from "./thumbhash";
 
 // A 100×56 picture: a left-to-right gradient, like a screenshot squeezed down.
 function gradient(width = 100, height = 56) {
@@ -43,5 +43,13 @@ describe("placeholderUrl", () => {
 		expect(placeholderUrl(undefined)).toBeUndefined();
 		expect(placeholderUrl("")).toBeUndefined();
 		expect(placeholderUrl("!!not base64")).toBeUndefined();
+	});
+});
+
+describe("aspectRatio", () => {
+	it("reads the image's shape from its hash, and falls back to 16:9", () => {
+		expect(aspectRatio(hashFromRgba(100, 50, gradient(100, 50).rgba))).toBeCloseTo(2, 0);
+		expect(aspectRatio(undefined)).toBe(16 / 9);
+		expect(aspectRatio("not base64!")).toBe(16 / 9);
 	});
 });

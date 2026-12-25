@@ -253,6 +253,10 @@ export default {
 		text: "Show {count} more players",
 		note: "Screen-reader label of the +N circle after the first faces under Used by, on the skin page, plural."
 	},
+	"public.skin.more_from": {
+		text: "More from these players",
+		note: "Heading over the skins that this skin's players also use, on the skin page."
+	},
 	"public.skin.show_less": {
 		text: "Show less",
 		note: "Button beside Used by that folds the faces back to the first ones, on the skin page."

@@ -2,7 +2,7 @@
 // it's uploaded, and turned into a blurry picture right in the page, so a card shows something
 // on its very first render instead of an empty box.
 import { zlibSync } from "fflate";
-import { rgbaToThumbHash, thumbHashToRGBA } from "thumbhash";
+import { rgbaToThumbHash, thumbHashToApproximateAspectRatio, thumbHashToRGBA } from "thumbhash";
 
 const toBase64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
 const fromBase64 = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -107,5 +107,17 @@ export function placeholderUrl(hash: string | undefined): string | undefined {
 		return `data:image/png;base64,${toBase64(encodePng(w, h, rgba))}`;
 	} catch {
 		return undefined;
+	}
+}
+
+/** The image's width over its height, from its ThumbHash, so its box has the right shape before
+ * it loads. 16:9 (a screenshot) for no or a broken hash. */
+export function aspectRatio(hash: string | undefined): number {
+	if (!hash) return 16 / 9;
+	try {
+		const ratio = thumbHashToApproximateAspectRatio(fromBase64(hash));
+		return Number.isFinite(ratio) && ratio > 0 ? ratio : 16 / 9;
+	} catch {
+		return 16 / 9;
 	}
 }
