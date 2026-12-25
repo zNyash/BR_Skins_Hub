@@ -192,6 +192,20 @@
 		if (!root?.contains(event.relatedTarget as Node | null)) open = false;
 	}
 
+	// A tap outside closes the panel and lets go of the field. Phones (iOS above all) keep an
+	// input focused when you tap blank space, so focusout alone never fires there.
+	$effect(() => {
+		if (!showPanel) return;
+		const close = (event: PointerEvent) => {
+			const target = event.target as Node;
+			if (root?.contains(target) || panel?.contains(target)) return;
+			open = false;
+			input?.blur();
+		};
+		document.addEventListener("pointerdown", close, true);
+		return () => document.removeEventListener("pointerdown", close, true);
+	});
+
 	$effect(() => {
 		if (!panel || !root) return;
 		const el = panel;
@@ -282,11 +296,15 @@
 									open = true;
 									sync();
 								}}
-								onpointerdown={() => (open = true)}
 								onkeydown={handleKeydown}
 								onfocus={sync}
 								onkeyup={sync}
-								onclick={sync}
+								onclick={() => {
+									// A click, not pointerdown: on a phone a scroll that starts on the field
+									// sends pointerdown too, but only a real tap sends a click.
+									open = true;
+									sync();
+								}}
 								onselect={sync}
 								onscroll={sync}
 							/>

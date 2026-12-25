@@ -154,7 +154,7 @@
 					autocomplete="off"
 					aria-expanded={showList}
 					oninput={() => (open = true)}
-					onpointerdown={() => (open = true)}
+					onclick={() => (open = true)}
 				/>
 			{/snippet}
 		</CommandPrimitive.Input>
