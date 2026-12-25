@@ -161,27 +161,9 @@
 		save: () =>
 			request("/api/me/skins", { method: "PATCH", body: { skin_ids: skinOrder.map((s) => s._id) } })
 	});
-
-	// openTab keeps the scroll (noScroll), so a switch made with the bar stuck would leave you deep
-	// in the new panel. Instead the panel's top comes back to just under the bar.
-	let content = $state<HTMLElement | null>(null);
-	let bar = $state<HTMLElement | null>(null);
-	let shownTab: ProfileTab | null = null;
-	$effect(() => {
-		const tab = active;
-		const before = shownTab;
-		shownTab = tab;
-		if (!content || !bar || before === null || before === tab) return;
-		const stuckAt = parseFloat(getComputedStyle(bar).top);
-		// Where the bar sits when it isn't stuck: the first thing in the section, under its padding.
-		const natural =
-			content.getBoundingClientRect().top + parseFloat(getComputedStyle(content).paddingTop);
-		if (natural < stuckAt) window.scrollTo({ top: window.scrollY + natural - stuckAt });
-	});
 </script>
 
 <section
-	bind:this={content}
 	aria-label={t("public.profile.content")}
 	class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4"
 >
@@ -190,13 +172,7 @@
 	     The search goes along, as typed, even if it hasn't reached the address bar yet. -->
 	<!-- One tab and nothing to edit: a bar with a single tab says nothing, so it goes. -->
 	{#if visible.length > 1 || canEdit}
-		<!-- Sticks right under the fixed 44px navbar (h-11), opaque so the cards pass under it. -->
-		<Tabs.Root
-			bind:ref={bar}
-			bind:value={() => active, (tab) => openTab(tab)}
-			activationMode="manual"
-			class="sticky top-11 z-30 bg-surface"
-		>
+		<Tabs.Root bind:value={() => active, (tab) => openTab(tab)} activationMode="manual">
 			<Tabs.List
 				variant="line"
 				aria-label={t("public.profile.sections")}
