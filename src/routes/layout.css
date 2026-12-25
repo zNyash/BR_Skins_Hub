@@ -169,8 +169,33 @@
 /* A part with no partner on the new page (its row is off screen) leaves with the old page. */
 ::view-transition-old(player-avatar):only-child,
 ::view-transition-old(player-name):only-child,
-::view-transition-old(player-cover):only-child {
+::view-transition-old(player-cover):only-child,
+::view-transition-old(skin-image):only-child,
+::view-transition-old(skin-name):only-child {
 	animation: vt-fade-out 100ms var(--ease-out) both;
+}
+
+/* A skin card turning into its skin page and back, with the player morph's timing: the card's
+   image glides into the main image and its name into the title. The card's carousel is captured
+   as shown, so if it was on another preview it crossfades into the main one on the way. */
+::view-transition-group(skin-image),
+::view-transition-group(skin-name) {
+	animation-duration: 300ms;
+	animation-timing-function: var(--ease-out);
+}
+/* The card's 16:9 crop and the page's box (16:9 or wider) differ in shape: like the player cover,
+   both keep their crop instead of stretching. */
+::view-transition-old(skin-image),
+::view-transition-new(skin-image) {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	overflow: clip;
+}
+::view-transition-old(skin-name),
+::view-transition-new(skin-name) {
+	width: auto;
+	height: 100%;
 }
 /* The names exist only on the morphing player's scope, and never for reduced motion, which keeps
    the plain crossfade. The new page only has a marked scope when its side morphs too. */
@@ -183,6 +208,12 @@
 	}
 	[data-morphing] [data-morph="cover"] {
 		view-transition-name: player-cover;
+	}
+	[data-morphing] [data-morph="skin-image"] {
+		view-transition-name: skin-image;
+	}
+	[data-morphing] [data-morph="skin-name"] {
+		view-transition-name: skin-name;
 	}
 	:root:has([data-morphing])::view-transition-new(root) {
 		animation-delay: 80ms;

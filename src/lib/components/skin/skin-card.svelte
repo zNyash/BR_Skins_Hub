@@ -37,11 +37,14 @@
 	);
 </script>
 
+<!-- data-morph: the image and name turn into the skin page's on click (see $lib/morph). -->
 <article
 	{style}
+	data-morph-skin={skin._id}
 	class="group/card relative flex flex-col overflow-clip rounded-lg bg-layer-1 transition-colors duration-fast hover:bg-layer-2 has-[a:focus-visible]:bg-layer-2 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent-color"
 >
-	<div class={cn(hidden && "brightness-60 grayscale")}>
+	<!-- The rounded corners reach the image, so its morph snapshot has them too. -->
+	<div data-morph="skin-image" class={cn("radius-t-inherit", hidden && "brightness-60 grayscale")}>
 		<ImageCarousel {skin} />
 	</div>
 
@@ -59,6 +62,7 @@
 	<div class={cn("relative flex flex-1 flex-col gap-2 p-2", hidden && "opacity-60")}>
 		<a
 			href={resolve("/(public)/skins/[skinId]", { skinId: skin._id })}
+			data-morph="skin-name"
 			class="line-clamp-2 outline-none after:absolute after:inset-0"
 		>
 			{skin.name}

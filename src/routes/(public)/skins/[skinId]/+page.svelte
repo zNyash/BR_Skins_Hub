@@ -93,8 +93,10 @@
 <PageMeta meta={skinMeta(data.skin, page.url, t)} />
 <main class="main">
 	<div class="section flex flex-col gap-4">
-		<!-- The main image whole beside the panel; one column below lg, image first. -->
+		<!-- The main image whole beside the panel; one column below lg, image first. The data-morph
+		     parts are where a skin card's image and name land (see $lib/morph). -->
 		<div
+			data-morph-skin={data.skin._id}
 			class="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)] lg:items-start"
 		>
 			{#if banner !== null}
@@ -102,6 +104,7 @@
 				<button
 					bind:this={bannerButton}
 					type="button"
+					data-morph="skin-image"
 					aria-label={t("public.carousel.view_full", { n: banner + 1 })}
 					class="w-full cursor-zoom-in overflow-hidden rounded-lg bg-layer-1 focus-visible:outline-2 focus-visible:outline-accent-color"
 					style="aspect-ratio: {bannerRatio}"
@@ -128,7 +131,10 @@
 			>
 				<div class="flex flex-col gap-2">
 					<div class="flex items-start justify-between gap-2">
-						<h1 class="min-w-0 text-page-title text-balance break-words text-text">
+						<h1
+							data-morph="skin-name"
+							class="min-w-0 text-page-title text-balance break-words text-text"
+						>
 							{data.skin.name}
 						</h1>
 						{#if data.user}
