@@ -17,6 +17,7 @@ export const CARD_INFO: Record<CardId, { title: TKey; add: TKey; icon: string }>
 	in_game: { title: "profile.card.in_game", add: "profile.add.in_game", icon: "gamepad-2" },
 	pc: { title: "profile.card.pc", add: "profile.add.pc", icon: "cpu" }
 };
+// "tall" is no longer laid out; kept until the dashboard's setup preview drops it.
 export type Shape = "full" | "half" | "tall";
 type MainInput = "tablet" | "mouse";
 
@@ -58,29 +59,21 @@ export function hasSetup(setup?: Setup | null): boolean {
 
 /**
  * Each card's shape in the two-column grid, so any combination fills the space without gaps:
- * keyboard on top; layout K when tablet, mouse and monitor are all there; otherwise a wide tablet,
- * mouse and monitor paired side by side, in-game joining a lone one; anything alone full width.
+ * keyboard and tablet full width on top (the tablet's drawing needs the room, and a tall tablet
+ * beside shorter cards left a hole), then mouse and monitor paired side by side, in-game joining a
+ * lone one; anything alone full width.
  */
 export function setupLayout(present: ReadonlySet<CardId>): { id: CardId; shape: Shape }[] {
 	const layout: { id: CardId; shape: Shape }[] = [];
 	if (present.has("keyboard")) layout.push({ id: "keyboard", shape: "full" });
+	if (present.has("tablet")) layout.push({ id: "tablet", shape: "full" });
 
-	if (present.has("tablet") && present.has("mouse") && present.has("monitor")) {
-		layout.push(
-			{ id: "tablet", shape: "tall" },
-			{ id: "mouse", shape: "half" },
-			{ id: "monitor", shape: "half" }
-		);
-		if (present.has("in_game")) layout.push({ id: "in_game", shape: "full" });
-	} else {
-		if (present.has("tablet")) layout.push({ id: "tablet", shape: "full" });
-		const halves = (["mouse", "monitor"] as const).filter((id) => present.has(id)) as CardId[];
-		const gameJoins = halves.length === 1 && present.has("in_game");
-		if (gameJoins) halves.push("in_game");
-		const shape: Shape = halves.length === 2 ? "half" : "full";
-		for (const id of halves) layout.push({ id, shape });
-		if (present.has("in_game") && !gameJoins) layout.push({ id: "in_game", shape: "full" });
-	}
+	const halves = (["mouse", "monitor"] as const).filter((id) => present.has(id)) as CardId[];
+	const gameJoins = halves.length === 1 && present.has("in_game");
+	if (gameJoins) halves.push("in_game");
+	const shape: Shape = halves.length === 2 ? "half" : "full";
+	for (const id of halves) layout.push({ id, shape });
+	if (present.has("in_game") && !gameJoins) layout.push({ id: "in_game", shape: "full" });
 
 	if (present.has("pc")) layout.push({ id: "pc", shape: "full" });
 	return layout;
@@ -88,23 +81,19 @@ export function setupLayout(present: ReadonlySet<CardId>): { id: CardId; shape: 
 
 export type SetupRow = {
 	key: CardId;
-	kind: "full" | "pair" | "split";
+	kind: "full" | "pair";
 	items: { id: CardId; shape: Shape }[];
 };
 
 /**
  * The layout as rows, so a card that grows (an editor) only pushes what's below it: a full card
- * alone, two halves side by side, or the tall card beside the stack of halves after it.
+ * alone, or two halves side by side.
  */
 export function setupRows(layout: readonly { id: CardId; shape: Shape }[]): SetupRow[] {
 	const rows: SetupRow[] = [];
 	for (let i = 0; i < layout.length; i++) {
 		const card = layout[i];
-		if (card.shape === "tall") {
-			const items = [card];
-			while (layout[i + 1]?.shape === "half") items.push(layout[++i]);
-			rows.push({ key: card.id, kind: "split", items });
-		} else if (card.shape === "half" && layout[i + 1]?.shape === "half") {
+		if (card.shape === "half" && layout[i + 1]?.shape === "half") {
 			rows.push({ key: card.id, kind: "pair", items: [card, layout[++i]] });
 		} else {
 			rows.push({ key: card.id, kind: "full", items: [card] });
@@ -213,7 +202,7 @@ export function keyboardBody(
 
 /**
  * How many filter chips (from the start) fit on one row. When they don't all fit, the rest collapse
- * into a "+N" chip, which needs room too. `gap` is the space between chips.
+ * into an "N more filters" chip, which needs room too. `gap` is the space between chips.
  */
 export function visibleChips(
 	widths: number[],
