@@ -4,7 +4,7 @@
 	import favicon from "$lib/assets/favicon.svg";
 	import { t } from "$lib/i18n/t.svelte";
 	import { htmlLang } from "$lib/i18n/core";
-	import { carriedLook, lookStyle, pickLook, type Look } from "$lib/look";
+	import { carriedLook, carriedOn, lookStyle, pickLook, type Look } from "$lib/look";
 	import { themeColor } from "$lib/theme-color";
 	import { transitionKind } from "$lib/transition";
 	import { startMorph } from "$lib/morph";
@@ -24,7 +24,7 @@
 	const look = $derived(
 		pickLook({
 			preview: lookPreview.value,
-			page: pageLook !== undefined ? pageLook : lookCarried.value,
+			page: pageLook !== undefined ? pageLook : carriedOn(lookCarried.value, page.url.pathname),
 			viewer: data.user?.look ?? null,
 			useMine: data.user?.use_my_color ?? false,
 			replaceOthers: data.user?.replace_others ?? false
@@ -44,11 +44,16 @@
 	// would otherwise drop a color being tried out, with no warning since the guard lets it through.
 	afterNavigate((n) => {
 		if (n.from?.url.pathname !== n.to?.url.pathname) lookPreview.value = null;
+		// The carried look has stopped showing by now (carriedOn); forget it, so Back to that skin
+		// later doesn't bring it back.
+		if (lookCarried.value && lookCarried.value.path !== n.to?.url.pathname) {
+			lookCarried.value = undefined;
+		}
 	});
 
 	// A skin opened from a profile keeps that player's colors ($lib/look carriedLook). Set before the
 	// page changes, so it lands in the same frame as the new page; the old page is still a profile
-	// then, and its own look wins.
+	// then, and its own look wins. Leaving clears nothing here: see carriedOn.
 	onNavigate((n) => {
 		lookCarried.value = carriedLook({
 			from: n.from?.url,

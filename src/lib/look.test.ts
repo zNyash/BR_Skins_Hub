@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_THEME } from "./theme/default-theme";
-import { carriedLook, isEmptyLook, lookFromStored, lookStyle, pickLook, type Look } from "./look";
+import {
+	carriedLook,
+	carriedOn,
+	isEmptyLook,
+	lookFromStored,
+	lookStyle,
+	pickLook,
+	type Look
+} from "./look";
 
 const A: Look = { hue: 100, chroma: 1, theme: null };
 const B: Look = { hue: 200, chroma: 1, theme: null };
@@ -92,10 +100,16 @@ describe("carriedLook", () => {
 	const url = (path: string) => new URL(path, "https://x.test");
 	const profile = url("/player/1");
 	const skin = url("/skins/abc");
+	const carried = { path: "/skins/abc", look: A };
 
 	it("a profile's look follows to a skin opened from it, even an empty one", () => {
-		expect(carriedLook({ from: profile, to: skin, fromLook: A, current: undefined })).toBe(A);
-		expect(carriedLook({ from: profile, to: skin, fromLook: null, current: undefined })).toBeNull();
+		expect(carriedLook({ from: profile, to: skin, fromLook: A, current: undefined })).toEqual(
+			carried
+		);
+		expect(carriedLook({ from: profile, to: skin, fromLook: null, current: undefined })).toEqual({
+			path: "/skins/abc",
+			look: null
+		});
 	});
 
 	it("the skins list carries nothing", () => {
@@ -105,19 +119,28 @@ describe("carriedLook", () => {
 		).toBeUndefined();
 	});
 
-	it("staying on the skin page keeps it", () => {
-		const to = url("/skins/abc?image=2");
-		expect(carriedLook({ from: skin, to, fromLook: undefined, current: A })).toBe(A);
-	});
-
-	it("any other page drops it, another skin included", () => {
-		for (const to of [url("/skins/def"), profile, url("/")]) {
-			expect(carriedLook({ from: skin, to, fromLook: undefined, current: A })).toBeUndefined();
-		}
-	});
-
 	it("a profile linking anywhere but a skin carries nothing", () => {
 		const to = url("/skins");
 		expect(carriedLook({ from: profile, to, fromLook: A, current: undefined })).toBeUndefined();
+	});
+
+	// Leaving the skin page keeps the value until the new page is up, so the old page never
+	// flashes the site colors on its way out; carriedOn reads it only on its own skin page.
+	it("leaving the skin page doesn't drop it early", () => {
+		for (const to of [url("/skins/def"), profile, url("/")]) {
+			expect(carriedLook({ from: skin, to, fromLook: undefined, current: carried })).toBe(carried);
+		}
+	});
+});
+
+describe("carriedOn", () => {
+	const carried = { path: "/skins/abc", look: A };
+
+	it("shows only on the skin page it was carried to", () => {
+		expect(carriedOn(carried, "/skins/abc")).toBe(A);
+		expect(carriedOn({ path: "/skins/abc", look: null }, "/skins/abc")).toBeNull();
+		expect(carriedOn(carried, "/skins/def")).toBeUndefined();
+		expect(carriedOn(carried, "/")).toBeUndefined();
+		expect(carriedOn(undefined, "/skins/abc")).toBeUndefined();
 	});
 });

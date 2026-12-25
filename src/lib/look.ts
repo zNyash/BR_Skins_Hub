@@ -63,20 +63,29 @@ export function lookStyle(look: Look | null): string | null {
 
 const isSkinPage = (url: URL) => /^\/skins\/[^/]+\/?$/.test(url.pathname);
 
+/** A profile's look borrowed by the skin page at `path` (null: a profile that sets nothing). */
+export type Carried = { path: string; look: Look | null };
+
 /**
- * The look a skin page borrows from the profile it was opened from, so a player's skin keeps
- * their colors. `fromLook` is the page being left's page_look (undefined off a profile). Staying
- * on the same path (the image viewer's query) keeps what's carried; any other page drops it.
- * Returns undefined for nothing carried, or the profile's look (null: a profile that sets nothing).
+ * What a navigation does to the carried look, so a player's skin keeps their colors. `fromLook`
+ * is the page being left's page_look (undefined off a profile). Profile → skin page carries it;
+ * everything else leaves it as it is: it stops showing once the path changes (carriedOn), on the
+ * same render as the new page, so the old page never flashes the site colors on its way out.
  */
 export function carriedLook(args: {
 	from: URL | undefined;
 	to: URL | undefined;
 	fromLook: Look | null | undefined;
-	current: Look | null | undefined;
-}): Look | null | undefined {
+	current: Carried | undefined;
+}): Carried | undefined {
 	const { from, to, fromLook, current } = args;
-	if (!from || !to) return undefined;
-	if (from.pathname === to.pathname) return current;
-	return fromLook !== undefined && isSkinPage(to) ? fromLook : undefined;
+	if (from && to && fromLook !== undefined && isSkinPage(to)) {
+		return { path: to.pathname, look: fromLook };
+	}
+	return current;
+}
+
+/** The carried look for the page at `pathname`, or undefined when it was carried elsewhere. */
+export function carriedOn(carried: Carried | undefined, pathname: string): Look | null | undefined {
+	return carried?.path === pathname ? carried.look : undefined;
 }
