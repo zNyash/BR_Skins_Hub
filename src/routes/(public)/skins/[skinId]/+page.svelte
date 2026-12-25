@@ -19,7 +19,7 @@
 	import { placeholderUrl } from "$lib/thumbhash";
 	import DownloadButton from "./download-button.svelte";
 	import AuthorChips from "./author-chips.svelte";
-	import FacePile from "./face-pile.svelte";
+	import UsedByChips from "./used-by-chips.svelte";
 	import ScreenshotGrid from "./screenshot-grid.svelte";
 	import { bannerImage } from "./skin-page";
 
@@ -175,7 +175,7 @@
 				{/if}
 				{#if playerCount > 0}
 					{#key data.skin._id}
-						<FacePile players={data.skin.players} />
+						<UsedByChips players={data.skin.players} />
 					{/key}
 				{:else}
 					<p class="text-caption text-text-muted">{t("public.skin.no_players")}</p>

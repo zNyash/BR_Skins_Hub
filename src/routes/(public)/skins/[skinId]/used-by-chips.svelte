@@ -26,13 +26,11 @@
 			>
 		{/if}
 	</div>
-	<div class="flex flex-wrap gap-1">
+	<div class="flex flex-wrap gap-1 text-caption">
 		{#each pile.shown as player, i (player._id)}
 			<a
 				href={playerPath(player.osu_id)}
-				title={player.name}
-				aria-label={player.name}
-				class="rounded-full transition-transform duration-fast hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-accent-color motion-reduce:transition-none {i >=
+				class="inline-flex h-6 min-w-0 items-center gap-1 rounded-full bg-layer-2 pr-2 pl-0.5 font-medium text-text transition-colors duration-fast hover:bg-layer-3 focus-visible:outline-2 focus-visible:outline-accent-color {i >=
 				FIRST_FACES
 					? 'animate-face-in motion-reduce:animate-none'
 					: ''}"
@@ -42,17 +40,18 @@
 					osuId={player.osu_id}
 					name={player.name}
 					hue={player.hue}
-					size="sm"
+					size="xs"
 					round
-					class="size-9 text-sm ring-2 ring-layer-1"
+					class="size-5 shrink-0 text-[9px]"
 				/>
+				<span class="truncate">{player.name}</span>
 			</a>
 		{/each}
 		{#if pile.more > 0}
 			<button
 				type="button"
 				aria-label={t("public.skin.more_players", { count: pile.more })}
-				class="grid size-9 place-items-center rounded-full bg-layer-3 text-caption font-medium text-text transition-colors duration-fast hover:bg-layer-4 focus-visible:outline-2 focus-visible:outline-accent-color"
+				class="inline-flex h-6 items-center rounded-full bg-layer-2 px-2 font-medium text-text tabular-nums transition-colors duration-fast hover:bg-layer-3 focus-visible:outline-2 focus-visible:outline-accent-color"
 				onclick={() => (expanded = true)}>+{pile.more}</button
 			>
 		{/if}
@@ -60,7 +59,7 @@
 </section>
 
 <style>
-	/* Faces added by "+N" pop in one after another. */
+	/* Chips added by "+N" pop in one after another. */
 	:global(.animate-face-in) {
 		animation: face-in 200ms ease-out backwards;
 	}

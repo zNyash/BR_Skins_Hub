@@ -5,7 +5,7 @@
 	import { playerPath } from "$lib/paths";
 	import { authorChips } from "./skin-page";
 
-	// Over the banner image: see-through chips, so the screenshot behind them shows through.
+	// In the skin panel: linked names are filled chips like Used by's, plain names outlined.
 	let { parts }: { parts: AuthorPart[] } = $props();
 
 	const chips = $derived(authorChips(parts));
@@ -18,14 +18,14 @@
 			{#if chip.osu_id}
 				<a
 					href={playerPath(chip.osu_id)}
-					class="inline-flex h-6 items-center gap-1 rounded-full bg-white/10 pr-2 pl-0.5 font-medium text-text backdrop-blur-sm transition-colors duration-fast hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-accent-color"
+					class="inline-flex h-6 items-center gap-1 rounded-full bg-layer-2 pr-2 pl-0.5 font-medium text-text transition-colors duration-fast hover:bg-layer-3 focus-visible:outline-2 focus-visible:outline-accent-color"
 				>
 					<Avatar osuId={chip.osu_id} name={chip.text} size="xs" round class="size-5 text-[9px]" />
 					{chip.text}
 				</a>
 			{:else}
 				<span
-					class="inline-flex h-6 items-center rounded-full px-2 text-text-muted shadow-[inset_0_0_0_1px_rgb(255_255_255/0.16)]"
+					class="inline-flex h-6 items-center rounded-full px-2 text-text-muted ring-1 ring-border ring-inset"
 					>{chip.text}</span
 				>
 			{/if}
