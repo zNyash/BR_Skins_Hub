@@ -388,17 +388,30 @@
 								>{Math.round(value.chroma * 100)}%</span
 							>
 						</div>
-						<Slider
-							type="single"
-							min={0}
-							max={MAX_INTENSITY}
-							step={0.05}
-							value={value.chroma}
-							thumbLabel={t("theme.panel.intensity")}
-							onValueChange={(chroma: number) =>
-								chroma !== value.chroma && onchange({ ...value, chroma }, "chroma")}
-							onValueCommit={() => settle()}
-						/>
+						<!-- mb-5 keeps room for the "default" mark under the track. -->
+						<div class="relative mb-5">
+							<Slider
+								type="single"
+								min={0}
+								max={MAX_INTENSITY}
+								step={0.05}
+								value={value.chroma}
+								thumbLabel={t("theme.panel.intensity")}
+								onValueChange={(chroma: number) =>
+									chroma !== value.chroma && onchange({ ...value, chroma }, "chroma")}
+								onValueCommit={() => settle()}
+							/>
+							<!-- The thumb stays inside the track, so value v sits at 8px (half the thumb) plus
+							     v/max of the rest. -->
+							<span
+								class="pointer-events-none absolute top-full flex -translate-x-1/2 flex-col items-center text-caption text-text-muted"
+								style:left="calc(8px + (100% - 16px) * {1 / MAX_INTENSITY})"
+								aria-hidden="true"
+							>
+								<span class="h-1 w-px bg-text-muted"></span>
+								{t("theme.panel.intensity_default")}
+							</span>
+						</div>
 						<p class="text-caption text-text-muted">{intensityNote}</p>
 					</div>
 				{/if}

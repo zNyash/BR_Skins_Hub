@@ -99,6 +99,7 @@ export default {
 	"theme.picker.back_to_curve": "Voltar pra curva",
 	"theme.panel.page_color": "Cor da página",
 	"theme.panel.intensity": "Intensidade",
+	"theme.panel.intensity_default": "padrão",
 	"theme.panel.intensity_all":
 		"Age nas camadas e no texto. Cores exatas ficam como foram escolhidas.",
 	"theme.panel.intensity_none":

@@ -63,15 +63,28 @@
 			{/if}
 		</div>
 		<div class="flex items-center gap-4">
-			<Slider
-				type="single"
-				thumbLabel={t("profile.theme.intensity")}
-				value={percent}
-				min={0}
-				max={MAX_INTENSITY * 100}
-				step={5}
-				onValueChange={(next) => (draft.chroma = next / 100)}
-			/>
+			<!-- mb-5 keeps room for the "default" mark under the track. -->
+			<div class="relative mb-5 flex-1">
+				<Slider
+					type="single"
+					thumbLabel={t("profile.theme.intensity")}
+					value={percent}
+					min={0}
+					max={MAX_INTENSITY * 100}
+					step={5}
+					onValueChange={(next) => (draft.chroma = next / 100)}
+				/>
+				<!-- The thumb stays inside the track, so value v sits at 8px (half the thumb) plus
+				     v/max of the rest. -->
+				<span
+					class="pointer-events-none absolute top-full flex -translate-x-1/2 flex-col items-center text-caption text-text-muted"
+					style:left="calc(8px + (100% - 16px) * {1 / MAX_INTENSITY})"
+					aria-hidden="true"
+				>
+					<span class="h-1 w-px bg-text-muted"></span>
+					{t("theme.panel.intensity_default")}
+				</span>
+			</div>
 			<span class="w-12 shrink-0 text-right text-body text-text-muted tabular-nums">{percent}%</span
 			>
 		</div>
