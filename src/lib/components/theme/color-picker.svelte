@@ -17,7 +17,9 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import ColorSquare from "./color-square.svelte";
+	import { fitRange, type ScrubRange } from "$lib/theme/scrub";
 	import ColorTrack from "./color-track.svelte";
+	import PickerField from "./picker-field.svelte";
 
 	type Phase = "move" | "end";
 
@@ -58,27 +60,33 @@
 		onchange(withAbsolute(value, fit, pageHue), phase);
 	}
 
-	// -- Fields: applied on Enter or blur, as one step.
+	// -- Fields: typed values apply on Enter or blur, arrows and drags on the letter step them.
 
 	const offsetText = (h: number) => `${h >= 0 ? "+" : ""}${Math.round(h)}°`;
 	const hueText = $derived(value.follow ? offsetText(value.h) : `${Math.round(value.h)}°`);
 
-	function numberField(
-		event: Event & { currentTarget: HTMLInputElement },
-		apply: (n: number) => void
-	) {
-		const n = parseFloat(event.currentTarget.value.replace(",", "."));
-		if (Number.isFinite(n)) apply(n);
-		else event.currentTarget.value = event.currentTarget.defaultValue;
-	}
+	// One step per 2px for L and α, per 1px for C and H; Shift moves 10× as far.
+	const RANGES = {
+		l: { min: 0, max: 100, step: 1, fine: 0.1 },
+		c: { min: 0, max: 0.4, step: 0.001, pxPerStep: 1 },
+		alpha: { min: 0, max: 100, step: 1 }
+	} satisfies Record<string, ScrubRange>;
+	// A following color's field is its offset from the page hue.
+	const hueRange = $derived<ScrubRange>({
+		min: value.follow ? -180 : 0,
+		max: value.follow ? 180 : 360,
+		step: 1,
+		wrap: true,
+		pxPerStep: 1
+	});
 
-	const setL = (n: number) => set({ l: Math.min(100, Math.max(0, n)) }, "end", false);
-	const setC = (n: number) => set({ c: Math.min(0.4, Math.max(0, n)) }, "end", false);
-	const setAlpha = (n: number) => set({ alpha: Math.min(100, Math.max(0, n)) / 100 }, "end", false);
-	function setHue(n: number) {
-		// A following color's field is its offset from the page hue.
-		if (value.follow) onchange({ ...value, h: ((((n + 180) % 360) + 360) % 360) - 180 }, "end");
-		else set({ h: n }, "end", false);
+	const setL = (n: number, phase: Phase) => set({ l: fitRange(n, RANGES.l) }, phase, false);
+	const setC = (n: number, phase: Phase) => set({ c: fitRange(n, RANGES.c) }, phase, false);
+	const setAlpha = (n: number, phase: Phase) =>
+		set({ alpha: fitRange(n, RANGES.alpha) / 100 }, phase, false);
+	function setHue(n: number, phase: Phase) {
+		if (value.follow) onchange({ ...value, h: fitRange(n, hueRange) }, phase);
+		else set({ h: fitRange(n, hueRange) }, phase, false);
 	}
 
 	// -- The CSS box: any CSS color, which makes the color exact.
@@ -167,42 +175,54 @@
 			</span>
 		</div>
 
-		{#snippet row(
-			kind: "l" | "c" | "h" | "alpha",
-			letter: string,
-			label: string,
-			text: string,
-			apply: (n: number) => void
-		)}
-			<div class="flex items-center gap-2">
-				<span class="w-3 text-caption text-text-muted" aria-hidden="true">{letter}</span>
-				<ColorTrack
-					{kind}
-					color={abs}
-					{label}
-					onchange={(n, phase) => set({ [kind]: n }, phase, kind !== "alpha")}
-				/>
-				{#key text}
-					<Input
-						aria-label={label}
-						value={text}
-						class="h-8 w-16 shrink-0 bg-layer-3 px-2 text-right text-caption tabular-nums"
-						onchange={(event) => numberField(event, apply)}
-						onkeydown={(event) => event.key === "Enter" && event.currentTarget.blur()}
-					/>
-				{/key}
-			</div>
+		{#snippet track(kind: "l" | "c" | "h" | "alpha", label: string)}
+			<ColorTrack
+				{kind}
+				color={abs}
+				{label}
+				onchange={(n, phase) => set({ [kind]: n }, phase, kind !== "alpha")}
+			/>
 		{/snippet}
-		{@render row("l", "L", t("theme.picker.lightness"), `${Number(abs.l.toFixed(1))}`, setL)}
-		{@render row("c", "C", t("theme.picker.chroma"), fmtC(abs.c), setC)}
-		{@render row("h", "H", t("common.hue"), hueText, setHue)}
-		{@render row(
-			"alpha",
-			"α",
-			t("theme.picker.alpha"),
-			`${Math.round(abs.alpha * 100)}%`,
-			setAlpha
-		)}
+		<PickerField
+			letter="L"
+			label={t("theme.picker.lightness")}
+			text={`${Number(abs.l.toFixed(1))}`}
+			value={abs.l}
+			range={RANGES.l}
+			apply={setL}
+		>
+			{@render track("l", t("theme.picker.lightness"))}
+		</PickerField>
+		<PickerField
+			letter="C"
+			label={t("theme.picker.chroma")}
+			text={fmtC(abs.c)}
+			value={abs.c}
+			range={RANGES.c}
+			apply={setC}
+		>
+			{@render track("c", t("theme.picker.chroma"))}
+		</PickerField>
+		<PickerField
+			letter="H"
+			label={t("common.hue")}
+			text={hueText}
+			value={value.follow ? value.h : abs.h}
+			range={hueRange}
+			apply={setHue}
+		>
+			{@render track("h", t("common.hue"))}
+		</PickerField>
+		<PickerField
+			letter="α"
+			label={t("theme.picker.alpha")}
+			text={`${Math.round(abs.alpha * 100)}%`}
+			value={abs.alpha * 100}
+			range={RANGES.alpha}
+			apply={setAlpha}
+		>
+			{@render track("alpha", t("theme.picker.alpha"))}
+		</PickerField>
 
 		{#if swatches.length}
 			<div class="flex flex-col gap-1">
