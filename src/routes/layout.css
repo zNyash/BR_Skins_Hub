@@ -24,6 +24,43 @@
 	@apply grid w-full max-w-5xl grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3;
 }
 
+/* A list's cards come in by rows ($lib/entrance): each child sets --i (its index), the grid sets
+   --cols to match its columns and --row-offset for rows above it (the players list's Recently
+   active). Rows past the 8th start with it, so nothing far down the page waits. */
+@keyframes row-in {
+	from {
+		opacity: 0;
+		translate: 0 8px;
+	}
+}
+
+@utility enter-rows {
+	--cols: 1;
+	@variant md {
+		--cols: 2;
+	}
+	@variant lg {
+		--cols: 3;
+	}
+	&[data-enter] > * {
+		animation: row-in 300ms var(--ease-out) both;
+		animation-delay: calc(
+			min(round(down, var(--i, 0) / var(--cols)) + var(--row-offset, 0), 8) * 50ms
+		);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		&[data-enter] > * {
+			animation-name: fade-in-only;
+		}
+	}
+}
+
+@keyframes fade-in-only {
+	from {
+		opacity: 0;
+	}
+}
+
 /* Download button: the arrow drops out of the bottom and comes back in from the top. */
 @keyframes download-drop {
 	0% {

@@ -18,12 +18,15 @@
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { RelativeTime } from "@brskins/ui/relative-time";
 	import { recentlyActive } from "./recently-active";
+	import { useEntrance } from "$lib/entrance.svelte";
 
 	let { data } = $props();
 
 	const q = useUrlQuery();
 	const players = useListQuery(() => data.players, PUBLIC_PLAYER_LIST, q);
 	const active = $derived(recentlyActive(data.players));
+	// The cards come in by rows: Recently active as the first, the list's rows after it.
+	const enter = useEntrance();
 </script>
 
 <PageMeta
@@ -38,7 +41,10 @@
 				<h2 id="recently-active" class="text-label text-text-muted">
 					{t("public.players.recently_active")}
 				</h2>
-				<ul class="-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:thin]">
+				<ul
+					class="-m-1 flex enter-rows gap-2 overflow-x-auto p-1 [scrollbar-width:thin]"
+					data-enter={enter.on ? "" : undefined}
+				>
 					{#each active as player (player._id)}
 						<li class="shrink-0">
 							<a
@@ -68,15 +74,19 @@
 		{#if players.results.length === 0 && q.value.trim()}
 			<SearchEmpty noun="players" query={q.value} onclear={() => (q.value = "")} />
 		{/if}
-		<div class="common-grid">
-			{#each players.results as player (player._id)}
+		<div
+			class="common-grid enter-rows"
+			style:--row-offset={active.length > 0 && !q.value.trim() ? 1 : 0}
+			data-enter={enter.on ? "" : undefined}
+		>
+			{#each players.results as player, i (player._id)}
 				<!-- data-morph: these turn into the profile header on click (see $lib/morph). -->
 				<!-- Experiment: a ring in the player's own hue on hover, with no fade (cards above too). A card
 				     with no cover, or one that failed to load, takes a dark tone of that hue. -->
 				<ListRow
 					href={playerPath(player.osu_id)}
 					class="hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))] data-no-cover:bg-[oklch(25%_0.05_var(--player-hue))] data-no-cover:hover:bg-[oklch(28%_0.06_var(--player-hue))]"
-					style="--player-hue: {fallbackHue(player.hue)}"
+					style="--player-hue: {fallbackHue(player.hue)}; --i: {i}"
 					backgroundImage={player.cover_url}
 					backgroundProps={{ "data-morph": "cover" }}
 					data-morph-player={player.osu_id}

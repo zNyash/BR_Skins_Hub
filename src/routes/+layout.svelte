@@ -8,6 +8,7 @@
 	import { themeColor } from "$lib/theme-color";
 	import { transitionKind } from "$lib/transition";
 	import { startMorph } from "$lib/morph";
+	import { entrance, entrancePlays } from "$lib/entrance.svelte";
 	import { lookPreview } from "$lib/look-preview.svelte";
 	import { ConfirmDialog } from "@brskins/ui/confirm-dialog";
 	import { Toaster } from "@brskins/ui/primitives/sonner";
@@ -47,12 +48,17 @@
 	// old and new screen on the GPU, so nothing re-renders meanwhile. Older browsers just switch.
 	// The motion (and its plain-fade version for reduced motion) lives in layout.css.
 	onNavigate((navigation) => {
-		if (!document.startViewTransition) return;
 		const from = navigation.from?.url;
 		const to = navigation.to?.url;
+		if (!document.startViewTransition) {
+			entrance.play = entrancePlays(navigation.type, from, to, false);
+			return;
+		}
 		document.documentElement.dataset.transition = transitionKind(from, to);
 		// A player row and their profile header morph into each other, both ways ($lib/morph).
 		const morph = startMorph(from, to);
+		// The lists' cards come in by rows ($lib/entrance), except while a morph moves one of them.
+		entrance.play = entrancePlays(navigation.type, from, to, morph !== null);
 		return new Promise((resolve) => {
 			let started = false;
 			const transition = document.startViewTransition(async () => {

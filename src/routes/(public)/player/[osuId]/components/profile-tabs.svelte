@@ -31,6 +31,7 @@
 	import { openSettings } from "../settings/settings-window.svelte";
 	import SetupPanel from "./setup-panel.svelte";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
+	import { useEntrance } from "$lib/entrance.svelte";
 
 	const LABELS: Record<ProfileTab, TKey> = {
 		skins: "public.profile.tab.skins",
@@ -106,6 +107,8 @@
 		})
 	);
 	const visible = $derived(tabs.visible);
+	// The Skins grid comes in by rows when the page is reached by a link (not on tab switches).
+	const enter = useEntrance();
 
 	const tabOf = (url: URL) => tabs.pick(url.searchParams.get("tab"));
 	const active = $derived(tabOf(page.url));
@@ -261,9 +264,14 @@
 			{#if skins.results.length === 0 && q.value.trim()}
 				<SearchEmpty noun="skins" query={q.value} onclear={() => (q.value = "")} />
 			{/if}
-			<div class="common-grid" use:sortable={{ onMove: moveSkin, disabled: !dragEnabled }}>
-				{#each shownSkins.shown as skin (skin._id)}
+			<div
+				class="common-grid enter-rows"
+				data-enter={enter.on ? "" : undefined}
+				use:sortable={{ onMove: moveSkin, disabled: !dragEnabled }}
+			>
+				{#each shownSkins.shown as skin, i (skin._id)}
 					<div
+						style="--i: {i}"
 						data-sortable-item
 						animate:flip={{ duration: 150 }}
 						class={cn("relative", SORTABLE_GHOST_CLASS)}

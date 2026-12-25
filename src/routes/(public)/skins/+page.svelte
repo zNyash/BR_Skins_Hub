@@ -10,6 +10,7 @@
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import SkinCard from "$comp/skin/skin-card.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
+	import { useEntrance } from "$lib/entrance.svelte";
 
 	let { data } = $props();
 
@@ -20,6 +21,7 @@
 		() => skins.results,
 		() => [q.value]
 	);
+	const enter = useEntrance();
 </script>
 
 <PageMeta
@@ -35,9 +37,9 @@
 		{#if skins.results.length === 0 && q.value.trim()}
 			<SearchEmpty noun="skins" query={q.value} onclear={() => (q.value = "")} />
 		{/if}
-		<div class="common-grid">
-			{#each shown.shown as skin (skin._id)}
-				<SkinCard {skin} players={skin.players} />
+		<div class="common-grid enter-rows" data-enter={enter.on ? "" : undefined}>
+			{#each shown.shown as skin, i (skin._id)}
+				<SkinCard {skin} players={skin.players} style="--i: {i}" />
 			{/each}
 		</div>
 		{#if shown.remaining > 0}

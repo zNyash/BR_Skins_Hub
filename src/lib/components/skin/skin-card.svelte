@@ -14,13 +14,16 @@
 	let {
 		skin,
 		players = [],
-		hidden = false
+		hidden = false,
+		style
 	}: {
 		skin: Skin;
 		/** Who uses the skin, shown as "used by" avatars. Left empty on a player's own page. */
 		players?: CardPlayer[];
 		/** The player hid this skin from their page; shown dimmed when revealed. */
 		hidden?: boolean;
+		/** For the grid's entrance (--i, see enter-rows in layout.css). */
+		style?: string;
 	} = $props();
 
 	const MAX_AVATARS = 3;
@@ -35,6 +38,7 @@
 </script>
 
 <article
+	{style}
 	class="group/card relative flex flex-col overflow-clip rounded-lg bg-layer-1 transition-colors duration-fast hover:bg-layer-2 has-[a:focus-visible]:bg-layer-2 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-accent-color"
 >
 	<div class={cn(hidden && "brightness-60 grayscale")}>
