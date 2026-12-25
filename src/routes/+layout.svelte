@@ -58,7 +58,7 @@
 			return;
 		}
 		document.documentElement.dataset.transition = transitionKind(from, to);
-		// A player row and their profile header morph into each other, both ways ($lib/morph).
+		// A player row and their profile header, or a skin card and its page, morph into each other, both ways ($lib/morph).
 		const morph = startMorph(from, to);
 		// The lists' cards come in by rows ($lib/entrance), except while a morph moves one of them.
 		entrance.play = entrancePlays(navigation.type, from, to, morph !== null);
