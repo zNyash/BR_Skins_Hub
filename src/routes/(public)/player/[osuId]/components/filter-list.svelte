@@ -2,13 +2,14 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
-	import { Switch } from "@brskins/ui/primitives/switch";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 	import { cn } from "@brskins/ui/utils";
 	import { expoOut } from "svelte/easing";
 	import type { TransitionConfig } from "svelte/transition";
 	import { t } from "$lib/i18n/t.svelte";
 	import { humanize, type OtdFilter } from "../otd";
+	import SwitchField from "./switch-field.svelte";
+	import UnitInput from "./unit-input.svelte";
 	import { KNOWN_FILTERS, knownFilter, type KnownFilter } from "$lib/setup/known-filters";
 
 	let { filters = $bindable([]) }: { filters: OtdFilter[] } = $props();
@@ -143,28 +144,24 @@
 									{@const field = known.fields.find((k) => k.property === setting.property)}
 									{@const id = `f${i}-${setting.property}`}
 									{#if field?.kind === "bool"}
-										<label for={id} class="flex flex-col gap-2">
-											<span class="text-label">{field.label}</span>
-											<span class="flex h-11 items-center min-[900px]:h-9">
-												<Switch
-													{id}
-													bind:checked={
-														() => setting.value === "true",
-														(on) => (setting.value = on ? "true" : "false")
-													}
-												/>
-											</span>
-										</label>
+										<SwitchField
+											{id}
+											label={field.label}
+											bind:checked={
+												() => setting.value === "true",
+												(on) => (setting.value = on ? "true" : "false")
+											}
+										/>
 									{:else}
 										<div class="flex flex-col gap-2">
 											<label for={id} class="text-label">
 												{field?.label ?? humanize(setting.property)}
-												{#if field?.unit}<span class="text-text-muted">({field.unit})</span>{/if}
 											</label>
-											<Input
+											<UnitInput
 												{id}
 												inputmode="decimal"
-												class="bg-layer-1"
+												unit={field?.unit}
+												class="bg-layer-3"
 												bind:value={setting.value}
 											/>
 										</div>
@@ -178,7 +175,7 @@
 									id="f{i}-name"
 									placeholder={t("profile.filters.name_placeholder")}
 									maxlength={100}
-									class="bg-layer-1"
+									class="bg-layer-3"
 									bind:value={filter.path}
 								/>
 							</div>
@@ -192,14 +189,14 @@
 											aria-label={t("profile.filters.setting_name", { n: j + 1 })}
 											placeholder="Latency"
 											maxlength={60}
-											class="bg-layer-1"
+											class="bg-layer-3"
 											bind:value={setting.property}
 										/>
 										<Input
 											aria-label={t("profile.filters.setting_value", { n: j + 1 })}
 											placeholder="2"
 											maxlength={60}
-											class="bg-layer-1"
+											class="bg-layer-3"
 											bind:value={setting.value}
 										/>
 										<Button

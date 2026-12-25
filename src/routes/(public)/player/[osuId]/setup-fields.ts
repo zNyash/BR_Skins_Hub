@@ -19,6 +19,8 @@ export type Field = {
 	number?: boolean;
 	whole?: boolean;
 	wide?: boolean;
+	/** A width × height pair on one row: `key` is the first, `pair.key` the second. */
+	pair?: { key: keyof Draft; labels: [TKey, TKey] };
 };
 
 const MODEL: Field = { key: "model", label: "profile.field.model", wide: true };
@@ -51,8 +53,15 @@ export const FIELDS: Record<Exclude<CardId, "pc">, Field[]> = {
 		MODEL,
 		{ key: "refresh_hz", label: "public.setup.refresh_rate", unit: "Hz", number: true },
 		{ key: "size_in", label: "public.setup.size", unit: "in", number: true },
-		{ key: "res_w", label: "profile.field.res_w", unit: "px", number: true, whole: true },
-		{ key: "res_h", label: "profile.field.res_h", unit: "px", number: true, whole: true }
+		{
+			key: "res_w",
+			label: "public.setup.resolution",
+			unit: "px",
+			number: true,
+			whole: true,
+			wide: true,
+			pair: { key: "res_h", labels: ["profile.field.res_w", "profile.field.res_h"] }
+		}
 	],
 	in_game: [
 		{ key: "sensitivity", label: "public.setup.sensitivity", unit: "×", number: true },
@@ -75,11 +84,6 @@ export const PC_FIELDS: Field[] = [
 	{ key: "ram", label: "public.setup.ram" },
 	{ key: "cooler", label: "public.setup.cooler" }
 ];
-export const RT_OPTIONS = {
-	enabled: "profile.rt.enabled",
-	disabled: "profile.rt.disabled",
-	unsupported: "profile.rt.unsupported"
-} satisfies Record<string, TKey>;
 export const MAX_DRIVES = 8;
 
 export function draftFromCard(saved: Draft | undefined): Draft {

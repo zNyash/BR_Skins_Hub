@@ -11,8 +11,6 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { Input } from "@brskins/ui/primitives/input";
-	import { Switch } from "@brskins/ui/primitives/switch";
 	import type { MainInputDraft } from "../main-input.svelte";
 	import { otdSettingsHint, parseOtdSettings, type OtdProfile } from "../otd";
 	import { sendSetup } from "../save-setup";
@@ -29,7 +27,9 @@
 		type TabletDraft
 	} from "../tablet-draft";
 	import FilterList from "./filter-list.svelte";
+	import SwitchField from "./switch-field.svelte";
 	import TabletDiagram from "./tablet-diagram.svelte";
+	import UnitInput from "./unit-input.svelte";
 
 	// The tablet card's editor, shown in its place while Edit is on. It saves through the page's
 	// unsaved bar; the main-input switch shares the panel's draft with the mouse's.
@@ -124,63 +124,52 @@
 	});
 </script>
 
-{#snippet numberField(key: keyof Draft, label: TKey, unit: string)}
-	{@const b = num(key)}
-	<div class="flex min-w-0 flex-col gap-2">
-		<label for="te-{key}" class="text-label">
-			{t(label)} <span class="text-text-muted">({unit})</span>
-		</label>
-		<Input id="te-{key}" type="number" step="any" class="bg-layer-2" bind:value={b.get, b.set} />
-	</div>
-{/snippet}
-
 {#snippet pairRow(a: keyof Draft, b: keyof Draft, sep: string, label: TKey, labels: [TKey, TKey])}
 	{@const x = num(a)}
 	{@const y = num(b)}
-	<div class="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3">
-		<span class="text-label">{t(label)}</span>
-		<div class="flex items-center gap-2">
-			<Input
+	<div class="flex min-w-0 flex-col gap-2">
+		<span class="text-label" id="te-{a}-label">{t(label)}</span>
+		<div class="flex items-center gap-2" role="group" aria-labelledby="te-{a}-label">
+			<UnitInput
 				type="number"
 				step="any"
-				aria-label="{t(labels[0])} (mm)"
-				class="area-num bg-layer-2"
+				unit="mm"
+				aria-label={t(labels[0])}
+				inputClass="area-num"
 				bind:value={x.get, x.set}
 			/>
 			<span class="text-caption text-text-muted">{sep}</span>
-			<Input
+			<UnitInput
 				type="number"
 				step="any"
-				aria-label="{t(labels[1])} (mm)"
-				class="area-num bg-layer-2"
+				unit="mm"
+				aria-label={t(labels[1])}
+				inputClass="area-num"
 				bind:value={y.get, y.set}
 			/>
-			<span class="w-6 shrink-0 text-caption text-text-muted">mm</span>
 		</div>
 	</div>
 {/snippet}
 
 {#snippet rotationRow()}
 	{@const rot = num("rotation")}
-	<div class="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3">
+	<div class="flex min-w-0 flex-col gap-2">
 		<label for="te-rotation" class="text-label">{t("public.setup.rotation")}</label>
-		<div class="flex items-center gap-2">
-			<Input
-				id="te-rotation"
-				type="number"
-				step="any"
-				class="area-num min-w-0 flex-1 bg-layer-2"
-				bind:value={rot.get, rot.set}
-			/>
-			<span class="w-6 shrink-0 text-caption text-text-muted">°</span>
-		</div>
+		<UnitInput
+			id="te-rotation"
+			type="number"
+			step="any"
+			unit="°"
+			inputClass="area-num"
+			bind:value={rot.get, rot.set}
+		/>
 	</div>
 {/snippet}
 
 <div
 	role="region"
 	aria-labelledby="te-title"
-	class="tablet-editor @container relative flex flex-col gap-5 rounded-lg bg-layer-1 p-4 ring-1 ring-layer-3"
+	class="tablet-editor @container relative flex flex-col gap-4 rounded-lg bg-layer-1 p-4 ring-1 ring-layer-3"
 	ondragover={(e) => {
 		if (!e.dataTransfer?.types.includes("Files")) return;
 		e.preventDefault();
@@ -282,6 +271,11 @@
 			class="device-section flex flex-col gap-3"
 			aria-label={t("profile.tablet.model_section")}
 		>
+			<SwitchField
+				id="te-main"
+				label={t("profile.editor.main_input")}
+				bind:checked={() => main.is("tablet"), (on) => main.set("tablet", on)}
+			/>
 			<!-- Linked to a device that was since deleted: the typed model shows, as on the card. -->
 			{#if changing}
 				<div class="flex flex-col gap-2">
@@ -351,10 +345,6 @@
 					/>
 				</div>
 			{/if}
-			<label class="flex items-center justify-between gap-3 text-body">
-				{t("profile.editor.main_input")}
-				<Switch bind:checked={() => main.is("tablet"), (on) => main.set("tablet", on)} />
-			</label>
 		</section>
 
 		<section class="area-section flex flex-col gap-3" aria-labelledby="te-area">
@@ -398,9 +388,11 @@
 								: t("profile.tablet.full_size_hint")}
 						</span>
 					</summary>
-					<div class="grid grid-cols-2 gap-3 px-3 pt-1 pb-3">
-						{@render numberField("full_w", "profile.tablet.full_width", "mm")}
-						{@render numberField("full_h", "profile.tablet.full_height", "mm")}
+					<div class="px-3 pt-1 pb-3">
+						{@render pairRow("full_w", "full_h", "×", "profile.tablet.size", [
+							"profile.tablet.full_width",
+							"profile.tablet.full_height"
+						])}
 					</div>
 				</details>
 			{/if}

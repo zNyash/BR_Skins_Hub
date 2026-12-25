@@ -262,17 +262,9 @@ export default {
 		text: "This is my main input",
 		note: "Switch on the tablet and mouse editors: the device the player aims with."
 	},
-	"profile.rt.enabled": {
-		text: "Enabled",
-		note: "Keyboard editor, rapid trigger menu: the player uses it."
-	},
-	"profile.rt.disabled": {
-		text: "Disabled",
-		note: "Keyboard editor, rapid trigger menu: the keyboard has it but it's off."
-	},
-	"profile.rt.unsupported": {
-		text: "Not supported",
-		note: "Keyboard editor, rapid trigger menu: the keyboard has no rapid trigger."
+	"profile.editor.rt_distance": {
+		text: "Distance",
+		note: "Keyboard editor: the rapid trigger distance, in mm, shown beside the Rapid trigger switch when press and release are the same."
 	},
 	"profile.editor.rt_press": {
 		text: "Press",
