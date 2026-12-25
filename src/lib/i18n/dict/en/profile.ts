@@ -831,6 +831,18 @@ export default {
 	},
 
 	// --- About and bio ---
+	"profile.bio.hint": {
+		text: "A line or two beside your skins. The long version goes in the About tab.",
+		note: "Help under the short bio's text box in Edit mode."
+	},
+	"profile.sidebar.edit_links": {
+		text: "Edit links",
+		note: "Button beside the Links heading in Edit mode; opens Settings on Links."
+	},
+	"profile.sidebar.add_links": {
+		text: "Add links",
+		note: "Button under the Links heading in Edit mode when the player has no links yet; opens Settings on Links."
+	},
 	"profile.bio.too_long": {
 		text: "Your bio is too long",
 		note: "Error toast when saving a bio over the length limit."

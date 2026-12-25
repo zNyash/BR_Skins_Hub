@@ -13,7 +13,6 @@
 	import { playerMeta } from "$lib/meta";
 	import { claimView } from "./views";
 	import { openTab } from "$lib/page-url.svelte";
-	import { hasDescription } from "./profile-tabs";
 	import { viewsLabel } from "./skin-card-meta";
 	import ProfileSidebar from "./components/profile-sidebar.svelte";
 	import HiddenBanner from "./components/hidden-banner.svelte";
@@ -67,8 +66,7 @@
 	const ownerEditing = $derived(isOwner && editing);
 	// No bio, description or links: skip the sidebar so the skins take the full width.
 	const hasSidebar = $derived(
-		Boolean(player.bio?.trim()) ||
-			hasDescription(player.description) ||
+		Boolean(player.bio?.trim() || data.about_preview) ||
 			(player.links?.length ?? 0) > 0 ||
 			ownerEditing
 	);
@@ -290,7 +288,12 @@
 
 	<div class="mt-4 flex w-full max-w-6xl flex-wrap items-start gap-7 px-2 max-sm:px-4">
 		{#if hasSidebar}
-			<ProfileSidebar {player} editable={ownerEditing} onReadMore={() => openTab("about")} />
+			<ProfileSidebar
+				{player}
+				editable={ownerEditing}
+				preview={data.about_preview}
+				onReadMore={() => openTab("about")}
+			/>
 		{/if}
 		<ProfileTabs
 			bind:this={tabs}

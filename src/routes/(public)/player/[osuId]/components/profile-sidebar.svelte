@@ -4,44 +4,32 @@
 	import type { PlayerWithSkins } from "$lib/types";
 	import { Card } from "@brskins/ui/card";
 	import { Icon } from "@brskins/ui/icon";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { cn } from "@brskins/ui/utils";
-	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import { hasDescription } from "../profile-tabs";
 	import LinkButton from "./link-button.svelte";
-	import { BIO_MAX } from "$lib/limits";
-	import { registerEditor } from "$lib/unsaved/context.svelte";
-	import { createDraft } from "$lib/unsaved/draft.svelte";
-	import { sendProfile } from "../save-profile";
+	import BioField from "./bio-field.svelte";
+	import { openSettingsAt } from "../settings/settings-window.svelte";
 
 	let {
 		player,
 		editable,
+		preview,
 		onReadMore,
 		class: className
 	}: {
 		player: PlayerWithSkins;
 		editable: boolean;
+		/** The long description as a short plain line, for a player with no short bio. */
+		preview: string | null;
 		onReadMore: () => void;
 		class?: string;
 	} = $props();
 
-	const bio = createDraft<string>({
-		loaded: () => player.bio ?? "",
-		isChanged: (draft, base) => draft !== base,
-		problem: (draft) => (draft.trim().length > BIO_MAX ? t("profile.bio.too_long") : null),
-		send: (draft) => sendProfile({ bio: draft })
-	});
-
-	registerEditor({
-		isDirty: () => editable && bio.isDirty(),
-		reset: bio.reset,
-		save: bio.save
-	});
-
 	// Stored links can be URLs in any form, even on the wrong platform: shown as what they are.
 	const links = $derived((player.links ?? []).map(normalizeLink));
 	let linksOpen = $state(false);
-	const length = $derived(bio.draft.trim().length);
+	const line = $derived(player.bio?.trim() || preview);
 </script>
 
 <aside
@@ -51,20 +39,13 @@
 		className
 	)}
 >
-	{#if player.bio || hasDescription(player.description) || editable}
-		<Card title={t("public.profile.bio")} level={2}>
+	{#if line || editable}
+		<!-- No heading: the short bio speaks for itself, like GitHub's or Bandcamp's. -->
+		<Card level={2}>
 			{#if editable}
-				<Textarea
-					aria-label={t("public.profile.bio")}
-					rows={4}
-					class="bg-layer-2"
-					bind:value={bio.draft}
-				/>
-				<span class="text-caption {length > BIO_MAX ? 'text-error' : 'text-text-muted'}">
-					{length}/{BIO_MAX}
-				</span>
-			{:else if player.bio}
-				<p class="text-body whitespace-pre-line">{player.bio}</p>
+				<BioField {player} />
+			{:else}
+				<p class="text-body whitespace-pre-line">{line}</p>
 			{/if}
 
 			{#if !editable && hasDescription(player.description)}
@@ -79,7 +60,36 @@
 		</Card>
 	{/if}
 
-	{#if links.length > 0}
+	{#if editable}
+		<!-- Links are kept in Settings; Edit mode gives them a heading and a way there. -->
+		<div class="flex flex-col gap-2 max-md:rounded-lg max-md:bg-layer-1 max-md:p-4">
+			<div class="flex items-center justify-between gap-2">
+				<h2 class="text-card-title text-accent-color">{t("public.profile.links")}</h2>
+				{#if links.length > 0}
+					<Button variant="secondary" size="sm" onclick={() => openSettingsAt("links")}>
+						<Icon name="pencil" class="size-4" />{t("profile.sidebar.edit_links")}
+					</Button>
+				{/if}
+			</div>
+			{#if links.length > 0}
+				<ul aria-label={t("public.profile.links")} class="flex flex-wrap gap-2">
+					{#each links as link, i (i)}
+						<li>
+							<LinkButton
+								type={link.type}
+								value={link.value}
+								class="max-md:h-10 max-md:bg-layer-2 max-md:hover:bg-layer-3"
+							/>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<Button variant="secondary" class="w-fit" onclick={() => openSettingsAt("links")}>
+					<Icon name="plus" class="size-4" />{t("profile.sidebar.add_links")}
+				</Button>
+			{/if}
+		</div>
+	{:else if links.length > 0}
 		<!-- Phones: a card that folds the links away, so the skins start sooner. Wider: a plain list. -->
 		<div class="flex flex-col max-md:rounded-lg max-md:bg-layer-1">
 			<h2 class="md:hidden">

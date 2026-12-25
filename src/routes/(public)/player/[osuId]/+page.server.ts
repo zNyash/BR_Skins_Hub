@@ -7,6 +7,9 @@ import { tFor } from "$lib/i18n/server";
 import { lookFromStored } from "$lib/look";
 import { EDIT_MODE_COOKIE } from "./edit-mode";
 import { bioIconNames, renderBio } from "$lib/bio/render";
+import { bioPlainText } from "$lib/bio/plain";
+import { clip } from "$lib/meta";
+import { BIO_MAX } from "$lib/limits";
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 import { lucideIconData } from "@brskins/ui/lucide-icon";
@@ -53,6 +56,8 @@ export async function load({ params, depends, cookies, locals, setHeaders }) {
 	return {
 		player,
 		about_html,
+		// The short line's stand-in when the player wrote only the long description.
+		about_preview: description ? clip(bioPlainText(description), BIO_MAX) : null,
 		// The staff badge comes from the person's role, never from the player's data.
 		staff: staffRoles.find((r) => r.osu_id === player.osu_id)?.role ?? null,
 		// The theme travels parsed, inside page_look; only what the credit needs comes with it.

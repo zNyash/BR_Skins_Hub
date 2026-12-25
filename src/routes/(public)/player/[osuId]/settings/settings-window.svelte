@@ -36,6 +36,11 @@
 		startOnList = true;
 		pushState(settingsUrl(currentUrl(), section), { settings: section, settingsOpened: true });
 	}
+
+	/** Opens the window on one section, like a ?settings= link (the links card's Edit links). */
+	export function openSettingsAt(section: SettingsSection) {
+		pushState(settingsUrl(currentUrl(), section), { settings: section, settingsOpened: true });
+	}
 	/* eslint-enable svelte/no-navigation-without-resolve */
 </script>
 
