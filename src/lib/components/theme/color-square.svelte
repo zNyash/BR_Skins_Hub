@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { clampRgb, inSrgbGamut, oklchToRgb } from "$lib/theme/color";
-	import { clampToGamut, SQUARE_C_MAX } from "$lib/theme/picker";
+	import { createChartRenderer, type ChartRenderer } from "@colordx/gpu";
+	import { clampRgb, oklchToRgb } from "$lib/theme/color";
+	import { clampToGamut, maxChroma, SQUARE_C_MAX } from "$lib/theme/picker";
 	import { cn } from "@brskins/ui/utils";
 
 	let {
@@ -20,39 +21,106 @@
 		class?: string;
 	} = $props();
 
-	// Drawn small and scaled up: the plane is smooth, so this keeps redraws cheap while dragging.
-	const W = 112;
-	const H = 80;
+	// The GPU draws the plane at the screen's real resolution, edge included, fast enough to
+	// repaint every frame of a hue drag. Without WebGL2 the CPU draws a small copy (the inside is
+	// smooth, so stretching it is fine) and clips it to the exact edge at full resolution.
+	// Outside sRGB the canvas is transparent: the stripes are the CSS background under it.
+	const SMALL_W = 112;
+	const SMALL_H = 80;
+	const EDGE: [number, number, number, number] = [1, 1, 1, 0.55];
 	let canvas = $state<HTMLCanvasElement>();
+	let size = $state({ w: 0, h: 0 });
+	let gpu: ChartRenderer | null | undefined;
 	let frame = 0;
 
 	$effect(() => {
+		const el = canvas;
+		if (!el) return;
+		const observer = new ResizeObserver(() => {
+			const dpr = Math.ceil(window.devicePixelRatio || 1);
+			const rect = el.getBoundingClientRect();
+			size = { w: Math.round(rect.width * dpr), h: Math.round(rect.height * dpr) };
+		});
+		observer.observe(el);
+		return () => {
+			observer.disconnect();
+			gpu?.destroy();
+			gpu = undefined;
+		};
+	});
+
+	$effect(() => {
 		const hue = h;
-		const ctx = canvas?.getContext("2d");
-		if (!ctx) return;
+		const { w, h: height } = size;
+		const el = canvas;
+		if (!el || w === 0 || height === 0) return;
 		cancelAnimationFrame(frame);
 		frame = requestAnimationFrame(() => {
-			const image = ctx.createImageData(W, H);
-			for (let y = 0; y < H; y++) {
-				const ll = 100 - ((y + 0.5) / H) * 100;
-				for (let x = 0; x < W; x++) {
-					const cc = ((x + 0.5) / W) * SQUARE_C_MAX;
-					const i = (y * W + x) * 4;
-					let rgb: number[];
-					if (inSrgbGamut({ l: ll, c: cc, h: hue }))
-						rgb = clampRgb(oklchToRgb({ l: ll, c: cc, h: hue }));
-					// Outside sRGB: thin stripes on a dark ground.
-					else rgb = (x + y) % 6 < 2 ? [0.2, 0.2, 0.22] : [0.13, 0.13, 0.15];
-					image.data[i] = rgb[0] * 255;
-					image.data[i + 1] = rgb[1] * 255;
-					image.data[i + 2] = rgb[2] * 255;
-					image.data[i + 3] = 255;
-				}
+			if (el.width !== w || el.height !== height) {
+				el.width = w;
+				el.height = height;
 			}
-			ctx.putImageData(image, 0, 0);
+			if (gpu === undefined) gpu = createChartRenderer(el, { model: "oklch" });
+			const dpr = Math.ceil(window.devicePixelRatio || 1);
+			const painted = gpu?.paint({
+				plane: "cl",
+				transpose: true,
+				value: hue,
+				xMax: 1,
+				yMax: SQUARE_C_MAX,
+				gamuts: [{ space: "srgb", fill: true, border: EDGE }],
+				borderWidth: dpr
+			});
+			if (!painted) paintOnCpu(el, hue, dpr);
 		});
 		return () => cancelAnimationFrame(frame);
 	});
+
+	function paintOnCpu(el: HTMLCanvasElement, hue: number, dpr: number) {
+		const ctx = el.getContext("2d");
+		if (!ctx) return;
+		const small = new OffscreenCanvas(SMALL_W, SMALL_H);
+		const sctx = small.getContext("2d");
+		if (!sctx) return;
+		const image = sctx.createImageData(SMALL_W, SMALL_H);
+		for (let y = 0; y < SMALL_H; y++) {
+			const ll = 100 - ((y + 0.5) / SMALL_H) * 100;
+			for (let x = 0; x < SMALL_W; x++) {
+				// Past the edge too, so the stretched copy has no dark seam under the clip.
+				const rgb = clampRgb(
+					oklchToRgb({ l: ll, c: ((x + 0.5) / SMALL_W) * SQUARE_C_MAX, h: hue })
+				);
+				const i = (y * SMALL_W + x) * 4;
+				image.data[i] = rgb[0] * 255;
+				image.data[i + 1] = rgb[1] * 255;
+				image.data[i + 2] = rgb[2] * 255;
+				image.data[i + 3] = 255;
+			}
+		}
+		sctx.putImageData(image, 0, 0);
+
+		// The edge, one point per device pixel row.
+		const edge = new Path2D();
+		for (let y = 0; y <= el.height; y++) {
+			const x = (maxChroma(100 - (y / el.height) * 100, hue) / SQUARE_C_MAX) * el.width;
+			if (y === 0) edge.moveTo(x, y);
+			else edge.lineTo(x, y);
+		}
+		const area = new Path2D(edge);
+		area.lineTo(0, el.height);
+		area.lineTo(0, 0);
+		area.closePath();
+
+		ctx.clearRect(0, 0, el.width, el.height);
+		ctx.save();
+		ctx.clip(area);
+		ctx.imageSmoothingQuality = "high";
+		ctx.drawImage(small, 0, 0, el.width, el.height);
+		ctx.restore();
+		ctx.strokeStyle = `rgb(255 255 255 / ${EDGE[3]})`;
+		ctx.lineWidth = dpr;
+		ctx.stroke(edge);
+	}
 
 	const round = (n: number, d: number) => Number(n.toFixed(d));
 
@@ -122,10 +190,18 @@
 	onpointercancel={onpointerup}
 	{onkeydown}
 >
-	<canvas bind:this={canvas} width={W} height={H} class="size-full" aria-hidden="true"></canvas>
+	<!-- Outside sRGB: the stripes show through the canvas. -->
+	<div class="stripes absolute inset-0" aria-hidden="true"></div>
+	<canvas bind:this={canvas} class="relative size-full" aria-hidden="true"></canvas>
 	<span
 		class="pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-[0_0_0_2px_white,0_0_0_3px_rgb(0_0_0/0.5)]"
 		style:left="{(c / SQUARE_C_MAX) * 100}%"
 		style:top="{100 - l}%"
 	></span>
 </div>
+
+<style>
+	.stripes {
+		background: repeating-linear-gradient(135deg, var(--layer-2) 0 2px, var(--crust) 2px 6px);
+	}
+</style>

@@ -54,6 +54,7 @@
 		"@codemirror/language": "^6.13.1",
 		"@codemirror/state": "^6.7.6",
 		"@codemirror/view": "^6.44.4",
+		"@colordx/gpu": "^2.0.0",
 		"@floating-ui/dom": "^1.8.1",
 		"@fontsource/figtree": "^5.3.1",
 		"@jsquash/oxipng": "2.3.0",
