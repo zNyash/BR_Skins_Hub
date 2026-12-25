@@ -13,6 +13,7 @@
 	import { PLAYERS_DESCRIPTION, staticMeta } from "$lib/meta";
 	import Avatar from "$comp/avatar.svelte";
 	import { ListRow } from "@brskins/ui/list-row";
+	import { fallbackHue } from "$lib/avatar-fallback";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { RelativeTime } from "@brskins/ui/relative-time";
@@ -42,7 +43,8 @@
 						<li class="shrink-0">
 							<a
 								href={playerPath(player.osu_id)}
-								class="flex w-28 flex-col items-center gap-2 rounded-lg bg-layer-1 p-3 text-center transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-accent-color"
+								class="flex w-28 flex-col items-center gap-2 rounded-lg bg-layer-1 p-3 text-center transition-colors duration-fast hover:bg-layer-2 hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))] focus-visible:outline-2 focus-visible:outline-accent-color"
+								style="--player-hue: {fallbackHue(player.hue)}"
 							>
 								<Avatar size="md" osuId={player.osu_id} name={player.name} hue={player.hue} />
 								<span class="w-full truncate text-body-strong text-text">{player.name}</span>
@@ -69,8 +71,11 @@
 		<div class="common-grid">
 			{#each players.results as player (player._id)}
 				<!-- data-morph: these turn into the profile header on click (see $lib/morph). -->
+				<!-- Experiment: a ring in the player's own hue on hover, with no fade (cards above too). -->
 				<ListRow
 					href={playerPath(player.osu_id)}
+					class="hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))]"
+					style="--player-hue: {fallbackHue(player.hue)}"
 					backgroundImage={player.cover_url}
 					backgroundProps={{ "data-morph": "cover" }}
 					data-morph-player={player.osu_id}
