@@ -22,21 +22,26 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import * as Select from "@brskins/ui/primitives/select";
 	import * as ToggleGroup from "@brskins/ui/primitives/toggle-group";
-	import { Switch } from "@brskins/ui/primitives/switch";
 	import { cn } from "@brskins/ui/utils";
 	import {
 		cardChanged,
 		cardDraftFrom,
 		cardPatch,
 		clearCard,
+		rawInputOn,
+		rtOn,
+		setRawInput,
+		setRt,
 		type CardDraft,
 		type PlainCard
 	} from "../card-draft";
 	import type { MainInputDraft } from "../main-input.svelte";
 	import { sendSetup } from "../save-setup";
-	import { FIELDS, MAX_DRIVES, PC_FIELDS, RT_OPTIONS, type Field } from "../setup-fields";
+	import { FIELDS, MAX_DRIVES, PC_FIELDS, type Draft, type Field } from "../setup-fields";
 	import { keepTyped, pickDevice, replaceWithTyped, typeModel } from "../tablet-draft";
 	import KeybindInput from "./keybind-input.svelte";
+	import SwitchField from "./switch-field.svelte";
+	import UnitInput from "./unit-input.svelte";
 
 	// The plain in-place form for the cards without an editor of their own yet: every field the old
 	// Setup dialog had. Saves through the page's unsaved bar.
@@ -68,6 +73,12 @@
 	let changing = $state(false);
 	let changeQuery = $state("");
 
+	const unitOf = (f: Field) => (f.unit === "in" ? t("public.setup.inches") : f.unit);
+	const num = (key: keyof Draft) => ({
+		get: () => draft[key] as number | null | undefined,
+		set: (v: number | null | undefined) => ((draft as Record<string, unknown>)[key] = v)
+	});
+
 	function fetchCatalog(type: LinkableCard) {
 		if (Array.isArray(catalog)) return;
 		loadDevices(type).then(
@@ -80,19 +91,36 @@
 {#snippet field(f: Field)}
 	{@const inputId = `ce-${id}-${f.key}`}
 	<div class={cn("flex min-w-0 flex-col gap-2", f.wide && "@md:col-span-2")}>
-		<label for={inputId} class="text-label">
-			{t(f.label)}
-			{#if f.unit}<span class="text-text-muted"
-					>({f.unit === "in" ? t("public.setup.inches") : f.unit})</span
-				>{/if}
-		</label>
-		{#if f.number}
-			<Input
+		<label for={inputId} class="text-label">{t(f.label)}</label>
+		{#if f.pair}
+			{@const x = num(f.key)}
+			{@const y = num(f.pair.key)}
+			<div class="flex items-center gap-2">
+				<UnitInput
+					id={inputId}
+					type="number"
+					step={f.whole ? 1 : "any"}
+					unit={unitOf(f)}
+					aria-label={t(f.pair.labels[0])}
+					bind:value={x.get, x.set}
+				/>
+				<span class="text-caption text-text-muted">×</span>
+				<UnitInput
+					type="number"
+					step={f.whole ? 1 : "any"}
+					unit={unitOf(f)}
+					aria-label={t(f.pair.labels[1])}
+					bind:value={y.get, y.set}
+				/>
+			</div>
+		{:else if f.number}
+			{@const v = num(f.key)}
+			<UnitInput
 				id={inputId}
 				type="number"
 				step={f.whole ? 1 : "any"}
-				class="bg-layer-2"
-				bind:value={draft[f.key] as number | null | undefined}
+				unit={unitOf(f)}
+				bind:value={v.get, v.set}
 			/>
 		{:else}
 			<Input
@@ -207,6 +235,15 @@
 			guard.save();
 		}}
 	>
+		{#if id === "mouse"}
+			<SwitchField
+				id="ce-mouse-main"
+				label={t("profile.editor.main_input")}
+				class="@md:col-span-2"
+				bind:checked={() => main.is("mouse"), (on) => main.set("mouse", on)}
+			/>
+		{/if}
+
 		{#if id === "in_game"}
 			<!-- The main client decides the frame limiter's options. Clicking the picked one again
 			     unpicks it, and the frame limiter goes back to free text. -->
@@ -306,36 +343,23 @@
 		{/each}
 
 		{#if id === "keyboard"}
-			<div class="flex min-w-0 flex-col gap-2">
-				<span class="text-label" id="ce-rt-label">{t("public.setup.rapid_trigger")}</span>
-				<Select.Root type="single" bind:value={card.draft.rt}>
-					<Select.Trigger
-						class="bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3"
-						aria-labelledby="ce-rt-label"
-					>
-						{card.draft.rt in RT_OPTIONS
-							? t(RT_OPTIONS[card.draft.rt as keyof typeof RT_OPTIONS])
-							: "–"}
-					</Select.Trigger>
-					<Select.Content>
-						<Select.Item value="">–</Select.Item>
-						{#each Object.entries(RT_OPTIONS) as [value, label] (value)}
-							<Select.Item {value}>{t(label)}</Select.Item>
-						{/each}
-					</Select.Content>
-				</Select.Root>
-			</div>
+			<SwitchField
+				id="ce-rt"
+				label={t("public.setup.rapid_trigger")}
+				bind:checked={() => rtOn(card.draft), (on) => setRt(card.draft, on)}
+			/>
 			{#if card.draft.rt === "enabled"}
 				{@render field({
 					key: "rt_press",
-					label: card.draft.splitRelease ? "profile.editor.rt_press" : "public.setup.rapid_trigger",
+					label: card.draft.splitRelease ? "profile.editor.rt_press" : "profile.editor.rt_distance",
 					unit: "mm",
 					number: true
 				})}
-				<label class="flex items-center justify-between gap-3 text-body @md:col-span-2">
-					{t("profile.editor.split_release")}
-					<Switch bind:checked={card.draft.splitRelease} />
-				</label>
+				<SwitchField
+					id="ce-split-release"
+					label={t("profile.editor.split_release")}
+					bind:checked={card.draft.splitRelease}
+				/>
 				{#if card.draft.splitRelease}
 					{@render field({
 						key: "rt_release",
@@ -349,26 +373,11 @@
 		{/if}
 
 		{#if id === "in_game"}
-			<div class="flex min-w-0 flex-col gap-2">
-				<span class="text-label" id="ce-raw-label">{t("public.setup.raw_input")}</span>
-				<Select.Root type="single" bind:value={card.draft.rawInput}>
-					<Select.Trigger
-						class="bg-layer-2 hover:bg-layer-3 data-[state=open]:bg-layer-3"
-						aria-labelledby="ce-raw-label"
-					>
-						{card.draft.rawInput === "on"
-							? t("public.setup.on")
-							: card.draft.rawInput === "off"
-								? t("public.setup.off")
-								: "–"}
-					</Select.Trigger>
-					<Select.Content>
-						<Select.Item value="">–</Select.Item>
-						<Select.Item value="on">{t("public.setup.on")}</Select.Item>
-						<Select.Item value="off">{t("public.setup.off")}</Select.Item>
-					</Select.Content>
-				</Select.Root>
-			</div>
+			<SwitchField
+				id="ce-raw-input"
+				label={t("public.setup.raw_input")}
+				bind:checked={() => rawInputOn(card.draft), (on) => setRawInput(card.draft, on)}
+			/>
 		{/if}
 
 		{#if id === "pc"}
@@ -417,13 +426,6 @@
 					</Button>
 				{/if}
 			</fieldset>
-		{/if}
-
-		{#if id === "mouse"}
-			<label class="flex items-center justify-between gap-3 text-body @md:col-span-2">
-				{t("profile.editor.main_input")}
-				<Switch bind:checked={() => main.is("mouse"), (on) => main.set("mouse", on)} />
-			</label>
 		{/if}
 	</form>
 </section>

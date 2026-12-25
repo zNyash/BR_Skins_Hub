@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Setup } from "$lib/setup/setup";
 import type { Id } from "$convex/_generated/dataModel";
-import { cardChanged, cardDraftFrom, cardPatch } from "./card-draft";
+import { cardChanged, cardDraftFrom, cardPatch, rtOn, setRawInput, setRt } from "./card-draft";
 import { pickDevice } from "./tablet-draft";
 
 const setup: Setup = {
@@ -43,6 +43,23 @@ describe("card draft", () => {
 		expect(cardPatch("in_game", d).in_game?.raw_input).toBe(false);
 		d.rawInput = "";
 		expect(cardPatch("in_game", d).in_game).not.toHaveProperty("raw_input");
+	});
+
+	it('the rapid trigger switch keeps a saved "unsupported" until it\'s flipped', () => {
+		const d = cardDraftFrom("keyboard", { keyboard: { rapid_trigger: "unsupported" } });
+		const before = cardDraftFrom("keyboard", { keyboard: { rapid_trigger: "unsupported" } });
+		expect(rtOn(d)).toBe(false);
+		expect(cardChanged(before, d)).toBe(false);
+		setRt(d, true);
+		setRt(d, false);
+		expect(cardPatch("keyboard", d).keyboard?.rapid_trigger).toBe("disabled");
+	});
+
+	it("an unset raw input stays unset until its switch is flipped", () => {
+		const d = cardDraftFrom("in_game", { in_game: { sensitivity: 1 } });
+		expect(cardPatch("in_game", d).in_game).not.toHaveProperty("raw_input");
+		setRawInput(d, false);
+		expect(cardPatch("in_game", d).in_game?.raw_input).toBe(false);
 	});
 
 	it("empty values are dropped and an empty card is null", () => {

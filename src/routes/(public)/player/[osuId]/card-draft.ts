@@ -7,8 +7,8 @@ import { draftFromCard, type Draft } from "./setup-fields";
 export type PlainCard = Exclude<CardId, "tablet">;
 
 /**
- * A card other than the tablet while it's being edited. Selects work on strings, so rapid trigger
- * and raw input live beside the card and are converted when it's sent. `linked` and `keptModel`
+ * A card other than the tablet while it's being edited. Rapid trigger and raw input live beside the
+ * card as their saved strings and are converted when it's sent. `linked` and `keptModel`
  * are the tablet draft's: keyboard, mouse and monitor link catalog devices the same way.
  */
 export type CardDraft = {
@@ -42,6 +42,17 @@ export function cardDraftFrom(
 		rawInput: raw === undefined ? "" : raw ? "on" : "off",
 		osuKeys: osuSlots(setup.keyboard?.keybinds?.osu)
 	};
+}
+
+// Rapid trigger and raw input are switches in the editor. Unset reads as off and stays unset until
+// the switch is flipped; a saved "unsupported" rapid trigger also reads as off and is kept as is.
+export const rtOn = (d: CardDraft) => d.rt === "enabled";
+export function setRt(d: CardDraft, on: boolean) {
+	d.rt = on ? "enabled" : "disabled";
+}
+export const rawInputOn = (d: CardDraft) => d.rawInput === "on";
+export function setRawInput(d: CardDraft, on: boolean) {
+	d.rawInput = on ? "on" : "off";
 }
 
 /** Empties the card; saving it then removes the card, and the bar's Reset brings it back. */
