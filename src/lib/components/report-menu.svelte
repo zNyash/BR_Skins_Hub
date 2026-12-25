@@ -13,27 +13,37 @@
 	// card header instead. `dashboardHref` only for staff who may open the target's dashboard
 	// editor, `onEditTheme` only for staff who may edit the player's theme; `canReport` is off on
 	// the person's own page. The parent leaves it out when it would be empty.
+	// `onToggleEdit` / `onOpenSettings`: the profile's Edit and Settings, shown here only on phones,
+	// where the tab row has no room for them. With nothing else in it, the menu is phones-only.
 	let {
 		target,
 		canReport = true,
 		dashboardHref,
 		onEditTheme,
+		editing = false,
+		onToggleEdit,
+		onOpenSettings,
 		inline = false
 	}: {
 		target: ReportTarget;
 		canReport?: boolean;
 		dashboardHref?: string;
 		onEditTheme?: () => void;
+		editing?: boolean;
+		onToggleEdit?: () => void;
+		onOpenSettings?: () => void;
 		inline?: boolean;
 	} = $props();
 
 	let reporting = $state(false);
+	const phoneOnly = $derived(!canReport && !dashboardHref && !onEditTheme);
 </script>
 
 <div
 	class={cn(
 		!inline &&
-			"absolute top-3 right-3 z-10 opacity-0 transition-opacity duration-fast group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
+			"absolute top-3 right-3 z-10 opacity-0 transition-opacity duration-fast group-hover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100",
+		phoneOnly && "sm:hidden"
 	)}
 >
 	<DropdownMenu.Root>
@@ -51,6 +61,19 @@
 			{/snippet}
 		</DropdownMenu.Trigger>
 		<DropdownMenu.Content align="end" class="w-auto">
+			{#if onToggleEdit}
+				<DropdownMenu.Item onSelect={onToggleEdit} class="sm:hidden">
+					<Icon name="pencil" class="size-4" />
+					{t(editing ? "profile.edit.on" : "profile.edit.off")}
+					{#if editing}<span class="ml-auto size-2 rounded-full bg-accent-color"></span>{/if}
+				</DropdownMenu.Item>
+			{/if}
+			{#if onOpenSettings}
+				<DropdownMenu.Item onSelect={onOpenSettings} class="sm:hidden">
+					<Icon name="settings" class="size-4" />
+					{t("profile.tab.settings")}
+				</DropdownMenu.Item>
+			{/if}
 			{#if dashboardHref}
 				<DropdownMenu.Item>
 					{#snippet child({ props })}

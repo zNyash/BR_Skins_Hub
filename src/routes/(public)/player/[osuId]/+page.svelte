@@ -28,7 +28,7 @@
 	import { rememberEditMode } from "./edit-mode";
 	import ThemeEditorShell from "./components/theme-editor-shell.svelte";
 	import { openThemeEditor, themeEditor } from "./theme-editor.svelte";
-	import SettingsWindow from "./settings/settings-window.svelte";
+	import SettingsWindow, { openSettings } from "./settings/settings-window.svelte";
 	import { legacySettingsRedirect, openSection } from "./settings/settings-url";
 	import { cn } from "@brskins/ui/utils";
 
@@ -53,6 +53,7 @@
 
 	// svelte-ignore state_referenced_locally
 	let editing = $state(data.edit_mode === true);
+	let tabs = $state<ProfileTabs | null>(null);
 
 	// Remembers which cover failed, not just "a cover failed": moving to another player's page
 	// (same component, new data) must not hide their banner too.
@@ -178,12 +179,15 @@
 			data-morph={showCover ? "cover" : undefined}
 			class="group relative aspect-2400/640 w-full overflow-hidden rounded-lg rounded-b-none bg-layer-1"
 		>
-			{#if data.user && (canReport || dashboardHref || canEditTheme)}
+			{#if data.user && (canReport || dashboardHref || canEditTheme || canEdit)}
 				<ReportMenu
 					target={{ type: "player", id: player._id, name: player.name }}
 					{canReport}
 					{dashboardHref}
 					onEditTheme={canEditTheme ? editTheme : undefined}
+					{editing}
+					onToggleEdit={canEdit ? () => tabs?.setEditing(!editing) : undefined}
+					onOpenSettings={isOwner ? openSettings : undefined}
 				/>
 			{/if}
 			{#if showCover}
@@ -293,6 +297,7 @@
 			/>
 		{/if}
 		<ProfileTabs
+			bind:this={tabs}
 			bind:wide={aboutWide}
 			{player}
 			{isOwner}

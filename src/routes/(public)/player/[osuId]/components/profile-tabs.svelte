@@ -129,7 +129,8 @@
 
 	// Edit on/off swaps every Setup card between its view and its editor, so the card nearest the
 	// top of the screen (or the one whose pencil was clicked) is kept where it was.
-	async function setEditing(on: boolean, anchor: () => HTMLElement | null = topmostCard) {
+	// Exported for the banner's "…" menu, which holds Edit on phones.
+	export async function setEditing(on: boolean, anchor: () => HTMLElement | null = topmostCard) {
 		if (!on && !guard.allow()) return false;
 		await keepInPlace(anchor, () => {
 			editing = on;
@@ -206,7 +207,8 @@
 					{/each}
 				</div>
 				{#if canEdit}
-					<div class="ml-auto flex items-center gap-2">
+					<!-- Phones: Edit and Settings move to the banner's "…" menu, so the tabs keep one line. -->
+					<div class="ml-auto flex items-center gap-2 max-sm:hidden">
 						<!-- A toggle, not a tab: it never changes the open tab, only shows the edit controls. -->
 						<Toggle
 							bind:pressed={() => editing, setEditing}
