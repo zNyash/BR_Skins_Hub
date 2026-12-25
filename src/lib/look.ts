@@ -60,3 +60,23 @@ export function lookStyle(look: Look | null): string | null {
 	}
 	return `html:root{${decls.join(";")}}`;
 }
+
+const isSkinPage = (url: URL) => /^\/skins\/[^/]+\/?$/.test(url.pathname);
+
+/**
+ * The look a skin page borrows from the profile it was opened from, so a player's skin keeps
+ * their colors. `fromLook` is the page being left's page_look (undefined off a profile). Staying
+ * on the same path (the image viewer's query) keeps what's carried; any other page drops it.
+ * Returns undefined for nothing carried, or the profile's look (null: a profile that sets nothing).
+ */
+export function carriedLook(args: {
+	from: URL | undefined;
+	to: URL | undefined;
+	fromLook: Look | null | undefined;
+	current: Look | null | undefined;
+}): Look | null | undefined {
+	const { from, to, fromLook, current } = args;
+	if (!from || !to) return undefined;
+	if (from.pathname === to.pathname) return current;
+	return fromLook !== undefined && isSkinPage(to) ? fromLook : undefined;
+}

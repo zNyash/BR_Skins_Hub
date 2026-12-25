@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_THEME } from "./theme/default-theme";
-import { isEmptyLook, lookFromStored, lookStyle, pickLook, type Look } from "./look";
+import { carriedLook, isEmptyLook, lookFromStored, lookStyle, pickLook, type Look } from "./look";
 
 const A: Look = { hue: 100, chroma: 1, theme: null };
 const B: Look = { hue: 200, chroma: 1, theme: null };
@@ -85,5 +85,39 @@ describe("intensity", () => {
 		expect(accent(lookStyle({ hue: 200, chroma: 0, theme: null }))).toBe(
 			accent(lookStyle({ hue: 200, chroma: 1, theme: DEFAULT_THEME as never }))
 		);
+	});
+});
+
+describe("carriedLook", () => {
+	const url = (path: string) => new URL(path, "https://x.test");
+	const profile = url("/player/1");
+	const skin = url("/skins/abc");
+
+	it("a profile's look follows to a skin opened from it, even an empty one", () => {
+		expect(carriedLook({ from: profile, to: skin, fromLook: A, current: undefined })).toBe(A);
+		expect(carriedLook({ from: profile, to: skin, fromLook: null, current: undefined })).toBeNull();
+	});
+
+	it("the skins list carries nothing", () => {
+		const from = url("/skins");
+		expect(
+			carriedLook({ from, to: skin, fromLook: undefined, current: undefined })
+		).toBeUndefined();
+	});
+
+	it("staying on the skin page keeps it", () => {
+		const to = url("/skins/abc?image=2");
+		expect(carriedLook({ from: skin, to, fromLook: undefined, current: A })).toBe(A);
+	});
+
+	it("any other page drops it, another skin included", () => {
+		for (const to of [url("/skins/def"), profile, url("/")]) {
+			expect(carriedLook({ from: skin, to, fromLook: undefined, current: A })).toBeUndefined();
+		}
+	});
+
+	it("a profile linking anywhere but a skin carries nothing", () => {
+		const to = url("/skins");
+		expect(carriedLook({ from: profile, to, fromLook: A, current: undefined })).toBeUndefined();
 	});
 });

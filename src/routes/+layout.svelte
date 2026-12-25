@@ -4,13 +4,14 @@
 	import favicon from "$lib/assets/favicon.svg";
 	import { t } from "$lib/i18n/t.svelte";
 	import { htmlLang } from "$lib/i18n/core";
-	import { lookStyle, pickLook, type Look } from "$lib/look";
+	import { carriedLook, lookStyle, pickLook, type Look } from "$lib/look";
 	import { themeColor } from "$lib/theme-color";
 	import { transitionKind } from "$lib/transition";
 	import { startMorph } from "$lib/morph";
 	import { entrancePlays } from "$lib/entrance";
 	import { entrance } from "$lib/entrance.svelte";
 	import { lookPreview } from "$lib/look-preview.svelte";
+	import { lookCarried } from "$lib/carried-look.svelte";
 	import { ConfirmDialog } from "@brskins/ui/confirm-dialog";
 	import { Toaster } from "@brskins/ui/primitives/sonner";
 	import { toast } from "svelte-sonner";
@@ -23,7 +24,7 @@
 	const look = $derived(
 		pickLook({
 			preview: lookPreview.value,
-			page: pageLook,
+			page: pageLook !== undefined ? pageLook : lookCarried.value,
 			viewer: data.user?.look ?? null,
 			useMine: data.user?.use_my_color ?? false,
 			replaceOthers: data.user?.replace_others ?? false
@@ -43,6 +44,18 @@
 	// would otherwise drop a color being tried out, with no warning since the guard lets it through.
 	afterNavigate((n) => {
 		if (n.from?.url.pathname !== n.to?.url.pathname) lookPreview.value = null;
+	});
+
+	// A skin opened from a profile keeps that player's colors ($lib/look carriedLook). Set before the
+	// page changes, so it lands in the same frame as the new page; the old page is still a profile
+	// then, and its own look wins.
+	onNavigate((n) => {
+		lookCarried.value = carriedLook({
+			from: n.from?.url,
+			to: n.to?.url,
+			fromLook: pageLook,
+			current: lookCarried.value
+		});
 	});
 
 	// Pages and profile tabs change with the browser's View Transitions: it animates snapshots of the
