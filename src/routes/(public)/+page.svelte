@@ -38,7 +38,7 @@
 				<h2 id="recently-active" class="text-label text-text-muted">
 					{t("public.players.recently_active")}
 				</h2>
-				<ul class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+				<ul class="-m-1 flex gap-2 overflow-x-auto p-1 [scrollbar-width:thin]">
 					{#each active as player (player._id)}
 						<li class="shrink-0">
 							<a
