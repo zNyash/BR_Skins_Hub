@@ -42,13 +42,15 @@
 	const shape = $derived(round ? "rounded-full" : "shape-squircle rounded-md");
 </script>
 
-<Avatar.Root class="{sizes[size]} {shape} bg-layer-3 after:hidden {className}">
-	<Avatar.Image src={osuAvatar(osuId, avatarUrl)} {alt} class={shape} />
-	<!-- One solid color in the player's own hue: a dark tone of it, the letter a light one. -->
-	<Avatar.Fallback
-		class="{shape} text-[length:inherit] font-bold"
+<Avatar.Root class="{sizes[size]} {shape} relative bg-layer-3 after:hidden {className}">
+	<!-- One solid color in the player's own hue: a dark tone of it, the letters a light one. It stays
+	     under the photo, which fades in over it once loaded (and never shows if it fails). -->
+	<div
+		aria-hidden="true"
+		class="absolute inset-0 flex items-center justify-center {shape} text-[length:inherit] font-bold"
 		style="background: oklch(40% 0.08 {h}); color: oklch(88% 0.06 {h})"
 	>
 		{#if letters}{letters}{:else}<Icon name="user-round" class="size-1/2" />{/if}
-	</Avatar.Fallback>
+	</div>
+	<Avatar.Image src={osuAvatar(osuId, avatarUrl)} {alt} class="relative {shape} avatar-fade-in" />
 </Avatar.Root>

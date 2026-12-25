@@ -55,6 +55,12 @@
 	}
 }
 
+/* An avatar's photo fades in over its initials once it has loaded ($comp/avatar.svelte); the
+   library shows it by switching display, which starts the animation. */
+@utility avatar-fade-in {
+	animation: fade-in-only 250ms var(--ease-out);
+}
+
 @keyframes fade-in-only {
 	from {
 		opacity: 0;
