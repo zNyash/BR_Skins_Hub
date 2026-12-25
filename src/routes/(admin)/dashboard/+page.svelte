@@ -10,6 +10,7 @@
 	import { getDashboardLayout } from "./context";
 	import EmptyState from "./components/empty-state.svelte";
 	import SignupsCard from "./components/signups-card.svelte";
+	import PageFrame from "./components/page-frame.svelte";
 	import { can } from "$convex/lib/roles";
 	import { DASHBOARD_PLAYER_LIST, DASHBOARD_SKIN_LIST, skinCountByPlayer } from "./lists";
 	import { PLAYER_CHIPS, SKIN_CHIPS, countMatches } from "./chips";
@@ -109,145 +110,137 @@
 <!-- Needs attention links are resolve() plus a ?q= query, which the rule can't follow. -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
 
-<div class="h-full overflow-y-auto p-4 md:p-6">
-	<div class="mx-auto flex max-w-3xl flex-col gap-6">
-		<h1 class="text-page-title">{t("dashboard.section.home")}</h1>
+<PageFrame title={t("dashboard.section.home")}>
+	{#if waiting.length > 0}
+		<Card title={t("dashboard.home.waiting")} icon="inbox" level={2}>
+			<ul class="flex flex-col gap-2">
+				{#each waiting as row (row.href)}
+					<li>
+						<a
+							href={row.href}
+							class="flex min-h-12 items-center gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
+						>
+							<Icon name={row.icon} class="size-4 shrink-0 text-text-muted" />
+							<span class="min-w-0 flex-1">{row.label}</span>
+							<Icon name="chevron-right" class="size-4 shrink-0 text-text-muted" />
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</Card>
+	{/if}
 
-		{#if waiting.length > 0}
-			<Card title={t("dashboard.home.waiting")} icon="inbox" level={2}>
-				<ul class="flex flex-col gap-2">
-					{#each waiting as row (row.href)}
-						<li>
-							<a
-								href={row.href}
-								class="flex min-h-12 items-center gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
-							>
-								<Icon name={row.icon} class="size-4 shrink-0 text-text-muted" />
-								<span class="min-w-0 flex-1">{row.label}</span>
-								<Icon name="chevron-right" class="size-4 shrink-0 text-text-muted" />
-							</a>
-						</li>
-					{/each}
-				</ul>
-			</Card>
-		{/if}
+	{#if data.signups}
+		<SignupsCard signups={data.signups} />
+	{/if}
 
-		{#if data.signups}
-			<SignupsCard signups={data.signups} />
-		{/if}
+	{#if can(data.user?.role, "content.edit")}
+		<div class="grid grid-cols-2 gap-4">
+			<button
+				type="button"
+				class="flex min-h-16 items-center gap-3 rounded-lg bg-accent-color p-4 text-left text-body-strong text-on-accent transition-[filter] duration-fast hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color"
+				onclick={() => (playerDialogOpen = true)}
+			>
+				<Icon name="user-plus" />
+				{t("dashboard.home.new_player")}
+			</button>
+			<button
+				type="button"
+				class="flex min-h-16 items-center gap-3 rounded-lg bg-layer-1 p-4 text-left text-body-strong transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color"
+				onclick={() => (skinDialogOpen = true)}
+			>
+				<Icon name="plus" />
+				{t("dashboard.home.new_skin")}
+			</button>
+		</div>
 
-		{#if can(data.user?.role, "content.edit")}
-			<div class="grid grid-cols-2 gap-4">
-				<button
-					type="button"
-					class="flex min-h-16 items-center gap-3 rounded-lg bg-accent-color p-4 text-left text-body-strong text-on-accent transition-[filter] duration-fast hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color"
-					onclick={() => (playerDialogOpen = true)}
-				>
-					<Icon name="user-plus" />
-					{t("dashboard.home.new_player")}
-				</button>
-				<button
-					type="button"
-					class="flex min-h-16 items-center gap-3 rounded-lg bg-layer-1 p-4 text-left text-body-strong transition-colors duration-fast hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color"
-					onclick={() => (skinDialogOpen = true)}
-				>
-					<Icon name="plus" />
-					{t("dashboard.home.new_skin")}
-				</button>
-			</div>
-
-			<Card title={t("dashboard.home.recent")} icon="history" level={2}>
-				{#if recent.length === 0}
-					<EmptyState icon="history" title={t("dashboard.home.recent_empty")} />
-				{:else}
-					<ul class="flex flex-col gap-2">
-						{#each recent as item (item.kind + item.doc._id)}
-							<li>
-								<a
-									href={item.kind === "player"
-										? resolve(`/dashboard/players/${item.doc._id}`)
-										: resolve(`/dashboard/skins/${item.doc._id}`)}
-									class="flex min-h-16 items-center gap-3 rounded-md bg-layer-2 p-3 transition-colors duration-fast hover:bg-layer-3"
-								>
-									{#if item.kind === "player"}
-										<Avatar
-											osuId={item.doc.osu_id}
-											name={item.doc.name}
-											hue={item.doc.hue}
-											size="sm"
-										/>
-									{:else}
-										<div class="h-10 w-16 shrink-0 overflow-hidden rounded-md bg-layer-3">
-											{#if item.doc.preview_images[0]}
-												<img
-													src={item.doc.preview_images[0]}
-													alt=""
-													class="size-full object-cover"
-												/>
-											{/if}
-										</div>
-									{/if}
-									<span class="min-w-0 flex-1 truncate text-body-strong">{item.doc.name}</span>
-									<span class="shrink-0 text-caption text-text-muted">
-										{item.kind === "player"
-											? t("dashboard.home.kind_player")
-											: t("dashboard.home.kind_skin")}
-										{#if item.doc.updated_at !== undefined}
-											· {timeAgo(item.doc.updated_at, Date.now(), locale(), t("common.just_now"))}
-										{/if}
-									</span>
-								</a>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</Card>
-		{/if}
-
-		<Card title={t("dashboard.home.attention")} icon="circle-alert" level={2}>
-			{#if attention.length === 0}
-				<EmptyState icon="circle-check" title={t("dashboard.home.all_good")} />
-			{:else if layoutCtx.isDesktop}
-				<ul class="flex flex-col gap-2">
-					{#each attention as row (row.href)}
-						<li>
-							<a
-								href={row.href}
-								class="flex min-h-12 items-center justify-between gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
-							>
-								<span>{row.label}</span>
-								<span class="text-body-strong text-accent-color tabular-nums">{row.count}</span>
-							</a>
-						</li>
-					{/each}
-				</ul>
+		<Card title={t("dashboard.home.recent")} icon="history" level={2}>
+			{#if recent.length === 0}
+				<EmptyState icon="history" title={t("dashboard.home.recent_empty")} />
 			{:else}
-				<ul class="-mx-4 no-scrollbar flex snap-x gap-3 overflow-x-auto px-4">
-					{#each attention as row (row.href)}
-						<li class="shrink-0 snap-start">
+				<ul class="flex flex-col gap-2">
+					{#each recent as item (item.kind + item.doc._id)}
+						<li>
 							<a
-								href={row.href}
-								class="flex min-h-24 w-40 flex-col justify-between gap-2 rounded-md bg-layer-2 p-3"
+								href={item.kind === "player"
+									? resolve(`/dashboard/players/${item.doc._id}`)
+									: resolve(`/dashboard/skins/${item.doc._id}`)}
+								class="flex min-h-16 items-center gap-3 rounded-md bg-layer-2 p-3 transition-colors duration-fast hover:bg-layer-3"
 							>
-								<span class="text-value-lg text-accent-color tabular-nums">{row.count}</span>
-								<span class="text-caption text-text-muted">{row.label}</span>
+								{#if item.kind === "player"}
+									<Avatar
+										osuId={item.doc.osu_id}
+										name={item.doc.name}
+										hue={item.doc.hue}
+										size="sm"
+									/>
+								{:else}
+									<div class="h-10 w-16 shrink-0 overflow-hidden rounded-md bg-layer-3">
+										{#if item.doc.preview_images[0]}
+											<img src={item.doc.preview_images[0]} alt="" class="size-full object-cover" />
+										{/if}
+									</div>
+								{/if}
+								<span class="min-w-0 flex-1 truncate text-body-strong">{item.doc.name}</span>
+								<span class="shrink-0 text-caption text-text-muted">
+									{item.kind === "player"
+										? t("dashboard.home.kind_player")
+										: t("dashboard.home.kind_skin")}
+									{#if item.doc.updated_at !== undefined}
+										· {timeAgo(item.doc.updated_at, Date.now(), locale(), t("common.just_now"))}
+									{/if}
+								</span>
 							</a>
 						</li>
 					{/each}
 				</ul>
 			{/if}
 		</Card>
+	{/if}
 
-		{#if data.roadmap && (data.roadmap.now.length > 0 || data.roadmap.next.length > 0)}
-			<Card title={t("dashboard.home.roadmap")} icon="map" level={2}>
-				<div class="flex flex-col gap-4">
-					{@render roadmapGroup(t("dashboard.home.roadmap_now"), data.roadmap.now)}
-					{@render roadmapGroup(t("dashboard.home.roadmap_next"), data.roadmap.next)}
-				</div>
-			</Card>
+	<Card title={t("dashboard.home.attention")} icon="circle-alert" level={2}>
+		{#if attention.length === 0}
+			<EmptyState icon="circle-check" title={t("dashboard.home.all_good")} />
+		{:else if layoutCtx.isDesktop}
+			<ul class="flex flex-col gap-2">
+				{#each attention as row (row.href)}
+					<li>
+						<a
+							href={row.href}
+							class="flex min-h-12 items-center justify-between gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
+						>
+							<span>{row.label}</span>
+							<span class="text-body-strong text-accent-color tabular-nums">{row.count}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<ul class="-mx-4 no-scrollbar flex snap-x gap-3 overflow-x-auto px-4">
+				{#each attention as row (row.href)}
+					<li class="shrink-0 snap-start">
+						<a
+							href={row.href}
+							class="flex min-h-24 w-40 flex-col justify-between gap-2 rounded-md bg-layer-2 p-3"
+						>
+							<span class="text-value-lg text-accent-color tabular-nums">{row.count}</span>
+							<span class="text-caption text-text-muted">{row.label}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
 		{/if}
-	</div>
-</div>
+	</Card>
+
+	{#if data.roadmap && (data.roadmap.now.length > 0 || data.roadmap.next.length > 0)}
+		<Card title={t("dashboard.home.roadmap")} icon="map" level={2}>
+			<div class="flex flex-col gap-4">
+				{@render roadmapGroup(t("dashboard.home.roadmap_now"), data.roadmap.now)}
+				{@render roadmapGroup(t("dashboard.home.roadmap_next"), data.roadmap.next)}
+			</div>
+		</Card>
+	{/if}
+</PageFrame>
 
 {#snippet roadmapGroup(label: string, cards: RoadmapCard[])}
 	{#if cards.length > 0}

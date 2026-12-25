@@ -19,6 +19,7 @@
 	import { resetFix } from "./actions";
 	import LineRow from "./line-row.svelte";
 	import { readSaved, topVisibleKey, writeSaved } from "./scroll-memory";
+	import PageFrame from "../components/page-frame.svelte";
 
 	let { data } = $props();
 
@@ -108,83 +109,81 @@
 
 <svelte:window onpagehide={save} />
 
-<div bind:this={scroller} {onscroll} class="h-full overflow-y-auto p-4 md:p-6">
-	<div class="mx-auto flex max-w-5xl flex-col gap-6">
-		<div class="flex flex-col gap-2">
-			<h1 class="text-page-title">{t("translations.title")}</h1>
-			<p class="text-body text-text-muted">{t("translations.intro")}</p>
-		</div>
-
-		<div class="flex flex-col gap-3">
-			<div class="flex flex-wrap items-center gap-4">
-				<div class="relative min-w-60 flex-1">
-					<Icon
-						name="search"
-						class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
-					/>
-					<Input
-						type="search"
-						class="bg-layer-1 pl-9"
-						placeholder={t("translations.search")}
-						aria-label={t("translations.search")}
-						bind:value={query}
-					/>
-				</div>
-				<label class="flex items-center gap-2 text-body">
-					<Switch bind:checked={editEnglish} size="sm" />
-					{t("translations.edit_english")}
-				</label>
+<PageFrame
+	bind:ref={scroller}
+	{onscroll}
+	title={t("translations.title")}
+	intro={t("translations.intro")}
+>
+	<div class="flex flex-col gap-3">
+		<div class="flex flex-wrap items-center gap-4">
+			<div class="relative min-w-60 flex-1">
+				<Icon
+					name="search"
+					class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
+				/>
+				<Input
+					type="search"
+					class="bg-layer-1 pl-9"
+					placeholder={t("translations.search")}
+					aria-label={t("translations.search")}
+					bind:value={query}
+				/>
 			</div>
-			<FilterChips
-				label={t("translations.filter_label")}
-				{chips}
-				value={filter}
-				total={lines.length}
-				onchange={(id) => (filter = id as Filter | null)}
-			/>
+			<label class="flex items-center gap-2 text-body">
+				<Switch bind:checked={editEnglish} size="sm" />
+				{t("translations.edit_english")}
+			</label>
 		</div>
-
-		{#if filter === "unused"}
-			{#if shownUnused.length}
-				<p class="text-body text-text-muted">{t("translations.unused_intro")}</p>
-				<ul class="flex flex-col gap-2">
-					{#each shownUnused as row (`${row.key}:${row.locale}`)}
-						<li class="flex flex-wrap items-center gap-3 rounded-lg bg-layer-1 p-4">
-							<div class="flex min-w-0 flex-1 flex-col gap-1">
-								<code class="font-mono text-caption break-all text-text-muted">
-									{row.key} · {row.locale}
-								</code>
-								<p class="text-body break-words">{row.text}</p>
-							</div>
-							<Button
-								size="sm"
-								variant="ghost"
-								disabled={deleting !== null}
-								onclick={() => deleteUnused(row.key, row.locale)}
-							>
-								<Icon name="trash-2" />
-								{t("translations.delete")}
-							</Button>
-						</li>
-					{/each}
-				</ul>
-			{:else}
-				<EmptyState icon="languages" title={t("translations.empty")} />
-			{/if}
-		{:else}
-			{#each groups as [area, areaLines] (area)}
-				<section class="flex flex-col gap-3">
-					<h2 class="flex items-baseline gap-2 text-section-title">
-						<span class="font-mono">{area}</span>
-						<span class="text-caption text-text-muted tabular-nums">{areaLines.length}</span>
-					</h2>
-					{#each areaLines as line (line.key)}
-						<LineRow {line} {editEnglish} {nameOf} />
-					{/each}
-				</section>
-			{:else}
-				<EmptyState icon="languages" title={t("translations.empty")} />
-			{/each}
-		{/if}
+		<FilterChips
+			label={t("translations.filter_label")}
+			{chips}
+			value={filter}
+			total={lines.length}
+			onchange={(id) => (filter = id as Filter | null)}
+		/>
 	</div>
-</div>
+
+	{#if filter === "unused"}
+		{#if shownUnused.length}
+			<p class="text-body text-text-muted">{t("translations.unused_intro")}</p>
+			<ul class="flex flex-col gap-2">
+				{#each shownUnused as row (`${row.key}:${row.locale}`)}
+					<li class="flex flex-wrap items-center gap-3 rounded-lg bg-layer-1 p-4">
+						<div class="flex min-w-0 flex-1 flex-col gap-1">
+							<code class="font-mono text-caption break-all text-text-muted">
+								{row.key} · {row.locale}
+							</code>
+							<p class="text-body break-words">{row.text}</p>
+						</div>
+						<Button
+							size="sm"
+							variant="ghost"
+							disabled={deleting !== null}
+							onclick={() => deleteUnused(row.key, row.locale)}
+						>
+							<Icon name="trash-2" />
+							{t("translations.delete")}
+						</Button>
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<EmptyState icon="languages" title={t("translations.empty")} />
+		{/if}
+	{:else}
+		{#each groups as [area, areaLines] (area)}
+			<section class="flex flex-col gap-3">
+				<h2 class="flex items-baseline gap-2 text-section-title">
+					<span class="font-mono">{area}</span>
+					<span class="text-caption text-text-muted tabular-nums">{areaLines.length}</span>
+				</h2>
+				{#each areaLines as line (line.key)}
+					<LineRow {line} {editEnglish} {nameOf} />
+				{/each}
+			</section>
+		{:else}
+			<EmptyState icon="languages" title={t("translations.empty")} />
+		{/each}
+	{/if}
+</PageFrame>

@@ -58,6 +58,7 @@
 </script>
 
 <!--
+	The list's padding matches PageFrame's, so its title starts where every other section's does.
 	One tree for both layouts: only classes change when `isDesktop` flips (resizing across 900px),
 	so the editor subtree, and the unsaved draft created inside it, is never remounted. The resize
 	handle and the drawer chrome are conditional siblings of the editor, not its parents.
@@ -65,7 +66,7 @@
 <div class={ctx.isDesktop ? "flex h-full" : "h-full"}>
 	<div
 		class={ctx.isDesktop
-			? ["flex min-w-0 flex-col gap-3 py-4 pl-4", alone && "pr-4"]
+			? ["flex min-w-0 flex-col gap-3 py-6 pl-6", alone && "pr-6"]
 			: "flex h-full flex-col gap-3 p-4"}
 		style:flex={ctx.isDesktop ? "1 0 360px" : undefined}
 	>
@@ -77,7 +78,7 @@
 	<!-- On the phone with nothing open the editor (the "Select a …" page) stays mounted but hidden. -->
 	<div
 		class={ctx.isDesktop
-			? ["relative min-w-[440px] p-4", alone && "hidden"]
+			? ["relative min-w-[440px] py-6 pr-6 pl-4", alone && "hidden"]
 			: [
 					"drawer fixed inset-x-0 top-24 bottom-0 z-30 flex-col rounded-t-xl bg-layer-1 shadow-float",
 					hasItem ? "flex" : "hidden",

@@ -10,6 +10,7 @@
 	import EmptyState from "../components/empty-state.svelte";
 	import { timeAgo } from "../format";
 	import { DAY_MS, SELF_DELETE_PURGE_DAYS } from "$convex/lib/autoProfile";
+	import PageFrame from "../components/page-frame.svelte";
 
 	let { data } = $props();
 
@@ -66,62 +67,55 @@
 	}
 </script>
 
-<div class="h-full overflow-y-auto p-4 md:p-6">
-	<div class="mx-auto flex max-w-3xl flex-col gap-6">
-		<h1 class="text-page-title">{t("dashboard.section.deleted")}</h1>
-		<p class="text-body text-text-muted">
-			{t("dashboard.deleted.intro")}
-		</p>
-
-		{#if total === 0}
-			<EmptyState icon="trash-2" title={t("dashboard.deleted.empty")} />
+<PageFrame title={t("dashboard.section.deleted")} intro={t("dashboard.deleted.intro")}>
+	{#if total === 0}
+		<EmptyState icon="trash-2" title={t("dashboard.deleted.empty")} />
+	{/if}
+	{#each GROUPS as group (group.table)}
+		{@const items = data.deleted[group.table]}
+		{#if items.length > 0}
+			<Card title={t(group.title)} icon={group.icon} level={2}>
+				<ul class="flex flex-col gap-2">
+					{#each items as item (item._id)}
+						<li class="flex flex-wrap items-center gap-3 rounded-md bg-layer-2 p-3">
+							<div class="flex min-w-0 flex-1 flex-col">
+								<span class="truncate text-body-strong">{item.name}</span>
+								<span class="text-caption text-text-muted">
+									{#if "deleted_self" in item && item.deleted_self}
+										{t("dashboard.deleted.by_player", {
+											ago: timeAgo(item.deleted_at, Date.now(), locale(), t("common.just_now")),
+											date: new Date(
+												item.deleted_at + SELF_DELETE_PURGE_DAYS * DAY_MS
+											).toLocaleDateString(locale())
+										})}
+									{:else}
+										{t("dashboard.deleted.by", {
+											name: nameOf(item.deleted_by),
+											ago: timeAgo(item.deleted_at, Date.now(), locale(), t("common.just_now"))
+										})}
+									{/if}
+								</span>
+							</div>
+							<Button
+								size="sm"
+								disabled={busy === item._id}
+								onclick={() => restore(group.table, item._id, item.name)}
+							>
+								{t("dashboard.deleted.restore")}
+							</Button>
+							<Button
+								size="sm"
+								variant="ghost"
+								class="text-error hover:bg-layer-3"
+								disabled={busy === item._id}
+								onclick={() => purge(group.table, item._id, item.name)}
+							>
+								{t("dashboard.deleted.purge")}
+							</Button>
+						</li>
+					{/each}
+				</ul>
+			</Card>
 		{/if}
-		{#each GROUPS as group (group.table)}
-			{@const items = data.deleted[group.table]}
-			{#if items.length > 0}
-				<Card title={t(group.title)} icon={group.icon} level={2}>
-					<ul class="flex flex-col gap-2">
-						{#each items as item (item._id)}
-							<li class="flex flex-wrap items-center gap-3 rounded-md bg-layer-2 p-3">
-								<div class="flex min-w-0 flex-1 flex-col">
-									<span class="truncate text-body-strong">{item.name}</span>
-									<span class="text-caption text-text-muted">
-										{#if "deleted_self" in item && item.deleted_self}
-											{t("dashboard.deleted.by_player", {
-												ago: timeAgo(item.deleted_at, Date.now(), locale(), t("common.just_now")),
-												date: new Date(
-													item.deleted_at + SELF_DELETE_PURGE_DAYS * DAY_MS
-												).toLocaleDateString(locale())
-											})}
-										{:else}
-											{t("dashboard.deleted.by", {
-												name: nameOf(item.deleted_by),
-												ago: timeAgo(item.deleted_at, Date.now(), locale(), t("common.just_now"))
-											})}
-										{/if}
-									</span>
-								</div>
-								<Button
-									size="sm"
-									disabled={busy === item._id}
-									onclick={() => restore(group.table, item._id, item.name)}
-								>
-									{t("dashboard.deleted.restore")}
-								</Button>
-								<Button
-									size="sm"
-									variant="ghost"
-									class="text-error hover:bg-layer-3"
-									disabled={busy === item._id}
-									onclick={() => purge(group.table, item._id, item.name)}
-								>
-									{t("dashboard.deleted.purge")}
-								</Button>
-							</li>
-						{/each}
-					</ul>
-				</Card>
-			{/if}
-		{/each}
-	</div>
-</div>
+	{/each}
+</PageFrame>

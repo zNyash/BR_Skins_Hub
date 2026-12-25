@@ -16,6 +16,7 @@
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
 	import LinkDeviceDialog from "../dialogs/link-device-dialog.svelte";
 	import { groupPlayers, linkGroups, type LinkGroup } from "../setup-link-groups";
+	import PageFrame from "../components/page-frame.svelte";
 
 	const ROW =
 		"flex flex-col gap-3 rounded-md bg-layer-2 p-3 min-[900px]:flex-row min-[900px]:items-center";
@@ -135,111 +136,107 @@
 	</div>
 {/snippet}
 
-<div class="h-full overflow-y-auto p-4 md:p-6">
-	<div class="mx-auto flex max-w-3xl flex-col gap-6">
-		<h1 class="text-page-title">{t("dashboard.section.setups")}</h1>
+<PageFrame title={t("dashboard.section.setups")}>
+	<Tabs.Root bind:value={tab} class="flex flex-col gap-4">
+		<Tabs.List aria-label={t("dashboard.section.setups")}>
+			<Tabs.Trigger value="waiting">
+				{t("dashboard.setups.tab_waiting", { count: groups.length })}
+			</Tabs.Trigger>
+			<Tabs.Trigger value="ignored">
+				{t("dashboard.setups.tab_ignored", { count: ignoredGroups.length })}
+			</Tabs.Trigger>
+		</Tabs.List>
 
-		<Tabs.Root bind:value={tab} class="flex flex-col gap-4">
-			<Tabs.List aria-label={t("dashboard.section.setups")}>
-				<Tabs.Trigger value="waiting">
-					{t("dashboard.setups.tab_waiting", { count: groups.length })}
-				</Tabs.Trigger>
-				<Tabs.Trigger value="ignored">
-					{t("dashboard.setups.tab_ignored", { count: ignoredGroups.length })}
-				</Tabs.Trigger>
-			</Tabs.List>
+		<Tabs.Content value="waiting">
+			<Card level={2}>
+				{#if groups.length === 0}
+					<EmptyState icon="circle-check" title={t("dashboard.home.nothing_to_link")} />
+				{:else}
+					<ul class="flex flex-col gap-2">
+						{#each groups as group (group.type + group.key)}
+							<li class={ROW}>
+								{@render groupInfo(group)}
+								<div class="flex shrink-0 gap-2">
+									<!-- A close match can still be a different device (Akko FUN60 HE vs TAC75 HE), so
+									     Create is always offered. -->
+									<Button
+										type="button"
+										variant="secondary"
+										class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
+										onclick={() => createFor(group)}
+									>
+										<Icon name="plus" />
+										{t("dashboard.home.create_device")}
+									</Button>
+									<Button
+										type="button"
+										variant="secondary"
+										class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
+										onclick={() => (linking = group)}
+									>
+										{t("dashboard.home.choose")}
+									</Button>
+									<DropdownMenu.Root>
+										<DropdownMenu.Trigger>
+											{#snippet child({ props })}
+												<Button
+													{...props}
+													type="button"
+													variant="secondary"
+													aria-label={t("dashboard.home.more_for", { name: group.label })}
+													class="size-11 bg-layer-3 p-0 hover:bg-layer-4 min-[900px]:size-8"
+												>
+													<Icon name="ellipsis" />
+												</Button>
+											{/snippet}
+										</DropdownMenu.Trigger>
+										<DropdownMenu.Content align="end">
+											<DropdownMenu.Item onSelect={() => ignore(group, false)}>
+												<Icon name="eye-off" class="size-4" />
+												{t("dashboard.home.ignore")}
+											</DropdownMenu.Item>
+											<DropdownMenu.Item onSelect={() => ignore(group, true)}>
+												<Icon name="ban" class="size-4" />
+												{t("dashboard.home.ignore_forever")}
+											</DropdownMenu.Item>
+										</DropdownMenu.Content>
+									</DropdownMenu.Root>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</Card>
+		</Tabs.Content>
 
-			<Tabs.Content value="waiting">
-				<Card level={2}>
-					{#if groups.length === 0}
-						<EmptyState icon="circle-check" title={t("dashboard.home.nothing_to_link")} />
-					{:else}
-						<ul class="flex flex-col gap-2">
-							{#each groups as group (group.type + group.key)}
-								<li class={ROW}>
-									{@render groupInfo(group)}
-									<div class="flex shrink-0 gap-2">
-										<!-- A close match can still be a different device (Akko FUN60 HE vs TAC75 HE), so
-										     Create is always offered. -->
-										<Button
-											type="button"
-											variant="secondary"
-											class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
-											onclick={() => createFor(group)}
-										>
-											<Icon name="plus" />
-											{t("dashboard.home.create_device")}
-										</Button>
-										<Button
-											type="button"
-											variant="secondary"
-											class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
-											onclick={() => (linking = group)}
-										>
-											{t("dashboard.home.choose")}
-										</Button>
-										<DropdownMenu.Root>
-											<DropdownMenu.Trigger>
-												{#snippet child({ props })}
-													<Button
-														{...props}
-														type="button"
-														variant="secondary"
-														aria-label={t("dashboard.home.more_for", { name: group.label })}
-														class="size-11 bg-layer-3 p-0 hover:bg-layer-4 min-[900px]:size-8"
-													>
-														<Icon name="ellipsis" />
-													</Button>
-												{/snippet}
-											</DropdownMenu.Trigger>
-											<DropdownMenu.Content align="end">
-												<DropdownMenu.Item onSelect={() => ignore(group, false)}>
-													<Icon name="eye-off" class="size-4" />
-													{t("dashboard.home.ignore")}
-												</DropdownMenu.Item>
-												<DropdownMenu.Item onSelect={() => ignore(group, true)}>
-													<Icon name="ban" class="size-4" />
-													{t("dashboard.home.ignore_forever")}
-												</DropdownMenu.Item>
-											</DropdownMenu.Content>
-										</DropdownMenu.Root>
-									</div>
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				</Card>
-			</Tabs.Content>
-
-			<Tabs.Content value="ignored">
-				<Card level={2}>
-					{#if ignoredGroups.length === 0}
-						<EmptyState icon="eye-off" title={t("dashboard.setups.none_ignored")} />
-					{:else}
-						<ul class="flex flex-col gap-2">
-							{#each ignoredGroups as group (group.type + group.key + group.ignored)}
-								<li class={ROW}>
-									{@render groupInfo(group)}
-									<div class="flex shrink-0 gap-2">
-										<Button
-											type="button"
-											variant="secondary"
-											class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
-											onclick={() => unignore(group)}
-										>
-											<Icon name="undo-2" />
-											{t("dashboard.home.unignore")}
-										</Button>
-									</div>
-								</li>
-							{/each}
-						</ul>
-					{/if}
-				</Card>
-			</Tabs.Content>
-		</Tabs.Root>
-	</div>
-</div>
+		<Tabs.Content value="ignored">
+			<Card level={2}>
+				{#if ignoredGroups.length === 0}
+					<EmptyState icon="eye-off" title={t("dashboard.setups.none_ignored")} />
+				{:else}
+					<ul class="flex flex-col gap-2">
+						{#each ignoredGroups as group (group.type + group.key + group.ignored)}
+							<li class={ROW}>
+								{@render groupInfo(group)}
+								<div class="flex shrink-0 gap-2">
+									<Button
+										type="button"
+										variant="secondary"
+										class="h-11 bg-layer-3 hover:bg-layer-4 min-[900px]:h-8"
+										onclick={() => unignore(group)}
+									>
+										<Icon name="undo-2" />
+										{t("dashboard.home.unignore")}
+									</Button>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</Card>
+		</Tabs.Content>
+	</Tabs.Root>
+</PageFrame>
 
 <LinkDeviceDialog group={linking} devices={data.devices} onClose={() => (linking = null)} />
 <DeviceCreatorDialog
