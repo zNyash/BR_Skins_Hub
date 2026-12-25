@@ -44,8 +44,7 @@
 		canEdit,
 		siteSkins,
 		requests = [],
-		editing = $bindable(false),
-		wide = $bindable(false)
+		editing = $bindable(false)
 	}: {
 		player: PlayerWithSkins;
 		isOwner: boolean;
@@ -55,8 +54,6 @@
 		/** The player's own pending skin requests; empty for everyone else. */
 		requests?: Doc<"skinRequests">[];
 		editing?: boolean;
-		/** The owner is editing the About tab: the description editor wants the whole row. */
-		wide?: boolean;
 	} = $props();
 
 	// A moved order waits for the unsaved bar. It's kept apart from the player data, so a reload
@@ -112,9 +109,6 @@
 
 	const tabOf = (url: URL) => tabs.pick(url.searchParams.get("tab"));
 	const active = $derived(tabOf(page.url));
-	$effect(() => {
-		wide = ownerEditing && active === "about";
-	});
 	useTabs(tabOf);
 	const hiddenCount = $derived(player.skins.filter((s) => s.hidden).length);
 
@@ -168,7 +162,7 @@
 
 <section
 	aria-label={t("public.profile.content")}
-	class={cn("flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4", wide && "basis-full")}
+	class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4"
 >
 	<!-- The URL is the only source of truth: a click asks openTab to change ?tab=, and the bar
 	     follows `active`, so a cancelled navigation (unsaved changes) leaves it where it was.
