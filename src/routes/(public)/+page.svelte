@@ -81,21 +81,22 @@
 			<span class="font-normal text-text-muted tabular-nums">{fmtNumber(data.players.length)}</span>
 		</h1>
 		<!-- Who edited their page lately. Hidden while searching, so results start at the top. No
-		     data-morph here: only the list rows morph into the profile. -->
+		     data-morph here: only the list rows morph into the profile. The cards stretch to fill the
+		     row and scroll sideways once they'd go under 112 px. -->
 		{#if active.length > 0 && !searching}
 			<section aria-labelledby="recently-active" class="flex flex-col gap-2">
 				<h2 id="recently-active" class="text-label text-text-muted">
 					{t("public.players.recently_active")}
 				</h2>
 				<ul
-					class="-m-1 flex enter-rows gap-2 overflow-x-auto overflow-y-hidden p-1 [scrollbar-width:thin]"
+					class="-m-1 grid enter-rows auto-cols-[minmax(7rem,1fr)] grid-flow-col gap-2 overflow-x-auto overflow-y-hidden p-1 [scrollbar-width:thin]"
 					data-enter={enter.on ? "" : undefined}
 				>
 					{#each active as player (player._id)}
-						<li class="shrink-0">
+						<li class="min-w-0">
 							<a
 								href={playerPath(player.osu_id)}
-								class="flex w-28 flex-col items-center gap-2 rounded-lg bg-layer-1 p-3 text-center transition-colors duration-fast hover:bg-layer-2 hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))] focus-visible:outline-2 focus-visible:outline-accent-color"
+								class="flex h-full flex-col items-center gap-2 rounded-lg bg-layer-1 p-3 text-center transition-colors duration-fast hover:bg-layer-2 hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))] focus-visible:outline-2 focus-visible:outline-accent-color"
 								style="--player-hue: {fallbackHue(player.hue)}"
 							>
 								<Avatar
