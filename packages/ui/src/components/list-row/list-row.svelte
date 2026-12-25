@@ -26,7 +26,16 @@
 
 	// Remembers which image failed, so a dead link shows the plain row instead of a broken image.
 	let failed = $state<string | null>(null);
+	let loaded = $state<string | null>(null);
 	const showImage = $derived(Boolean(backgroundImage) && backgroundImage !== failed);
+	// No image on screen yet: none, a failed one, or one still loading. Callers can style the row
+	// for it with data-no-cover; the image fades in once it has loaded.
+	const covered = $derived(showImage && loaded === backgroundImage);
+
+	// An image from the cache can finish before hydration, so its load event never reaches us.
+	function checkLoaded(img: HTMLImageElement) {
+		if (img.complete && img.naturalWidth > 0) loaded = img.getAttribute("src");
+	}
 </script>
 
 <!-- Callers pass an href they already built with resolve(). -->
@@ -36,7 +45,7 @@
 	{...rest}
 	{href}
 	aria-current={current ? "true" : undefined}
-	data-no-cover={showImage ? undefined : ""}
+	data-no-cover={covered ? undefined : ""}
 	class={cn(
 		"relative isolate flex min-h-14 items-center gap-2 overflow-hidden rounded-lg p-2 transition-colors duration-fast",
 		current ? "bg-layer-3" : "bg-layer-1 hover:bg-layer-2",
@@ -48,8 +57,13 @@
 			{...backgroundProps}
 			src={backgroundImage}
 			alt=""
+			onload={() => (loaded = backgroundImage ?? null)}
 			onerror={() => (failed = backgroundImage ?? null)}
-			class="pointer-events-none absolute inset-0 size-full object-cover opacity-20"
+			{@attach checkLoaded}
+			class={cn(
+				"pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-slow ease-out",
+				covered ? "opacity-20" : "opacity-0"
+			)}
 		/>
 	{/if}
 	<div class="relative z-10 flex min-w-0 flex-1 items-center gap-2">
