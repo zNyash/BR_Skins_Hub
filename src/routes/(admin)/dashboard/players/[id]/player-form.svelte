@@ -114,7 +114,13 @@
 	{tab}
 >
 	{#snippet avatar()}
-		<Avatar osuId={player.osu_id} name={player.name} hue={player.hue} size="md" />
+		<Avatar
+			osuId={player.osu_id}
+			name={player.name}
+			hue={player.hue}
+			avatarUrl={player.avatar_url}
+			size="md"
+		/>
 	{/snippet}
 	{#snippet actions()}
 		<a

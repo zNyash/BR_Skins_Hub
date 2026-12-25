@@ -14,6 +14,7 @@
 		alt = "",
 		name,
 		hue,
+		avatarUrl,
 		round = false,
 		class: className = ""
 	}: {
@@ -22,6 +23,8 @@
 		alt?: string;
 		name?: string | null;
 		hue?: number | null;
+		/** osu!'s versioned address from the player row, when the caller has it. */
+		avatarUrl?: string | null;
 		/** A circle instead of the squircle (the skin page's faces and author chips). */
 		round?: boolean;
 		class?: string;
@@ -40,7 +43,7 @@
 </script>
 
 <Avatar.Root class="{sizes[size]} {shape} bg-layer-3 after:hidden {className}">
-	<Avatar.Image src={osuAvatar(osuId)} {alt} class={shape} />
+	<Avatar.Image src={osuAvatar(osuId, avatarUrl)} {alt} class={shape} />
 	<!-- One solid color in the player's own hue: a dark tone of it, the letter a light one. -->
 	<Avatar.Fallback
 		class="{shape} text-[length:inherit] font-bold"

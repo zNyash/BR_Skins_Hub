@@ -40,6 +40,7 @@ export const getUser = serverQuery({
 		return {
 			...user,
 			player_id: player?._id ?? null,
+			avatar_url: player?.avatar_url ?? null,
 			hue: player?.hue ?? null,
 			chroma_scale: player?.chroma_scale ?? null,
 			theme: theme?.theme ?? null
@@ -92,11 +93,12 @@ export const login = serverMutation({
 		username: v.string(),
 		locale: v.optional(locale),
 		cover_url: v.optional(v.string()),
+		avatar_url: v.optional(v.string()),
 		previous_usernames: v.array(v.string()),
 		account: osuAccountValidator
 	},
 	handler: async (ctx, args): Promise<LoginResult> => {
-		const { osu_id, username, cover_url, previous_usernames, account } = args;
+		const { osu_id, username, cover_url, avatar_url, previous_usernames, account } = args;
 		const now = Date.now();
 		const earlier = await ctx.db
 			.query("loginEvents")
@@ -129,7 +131,12 @@ export const login = serverMutation({
 			);
 		}
 		if (existing) {
-			await syncExisting(ctx, existing, { name: username, cover_url, previous_usernames });
+			await syncExisting(ctx, existing, {
+				name: username,
+				cover_url,
+				avatar_url,
+				previous_usernames
+			});
 			return await done({ session: true, outcome: "existing_player" });
 		}
 
@@ -146,7 +153,13 @@ export const login = serverMutation({
 			return await done({ session: true, outcome: "no_page_capped" });
 		}
 
-		await insertFromOsu(ctx, { osu_id, name: username, cover_url, previous_usernames });
+		await insertFromOsu(ctx, {
+			osu_id,
+			name: username,
+			cover_url,
+			avatar_url,
+			previous_usernames
+		});
 		await ctx.db.insert("inbox", { osu_id, kind: "profile_created", created_at: now });
 		return await done({ session: true, outcome: "created", player_osu_id: osu_id });
 	}

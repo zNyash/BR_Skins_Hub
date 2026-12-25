@@ -36,7 +36,7 @@ export async function load({ locals, depends, cookies }) {
 			translator: locals.user.translator,
 			username: authUser?.username ?? null,
 			player_id: authUser?.player_id ?? null,
-			avatar_url: osuAvatar(locals.user.osu_id),
+			avatar_url: osuAvatar(locals.user.osu_id, authUser?.avatar_url),
 			look: lookFromStored(authUser?.hue, authUser?.chroma_scale ?? undefined, authUser?.theme),
 			use_my_color: !authUser?.site_hue_off,
 			replace_others: authUser?.replace_others ?? false

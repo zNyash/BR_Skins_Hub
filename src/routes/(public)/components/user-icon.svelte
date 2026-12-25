@@ -33,6 +33,7 @@
 				<Avatar
 					osuId={user.osu_id}
 					name={user.username}
+					avatarUrl={user.avatar_url}
 					hue={user.look.hue}
 					alt={user.username ?? ""}
 					size="nav"

@@ -224,6 +224,7 @@
 					osuId={player.osu_id}
 					name={player.name}
 					hue={player.hue}
+					avatarUrl={player.avatar_url}
 					size="lg"
 					alt={t("public.profile.avatar_alt", { name: player.name })}
 				/>

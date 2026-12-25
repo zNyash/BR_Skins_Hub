@@ -75,6 +75,7 @@ export async function GET(event: RequestEvent) {
 		username: profile.username,
 		locale: event.locals.locale,
 		cover_url: profile.cover_url,
+		avatar_url: profile.avatar_url,
 		previous_usernames: profile.previous_usernames ?? [],
 		account: accountOf(profile as MeProfile)
 	});

@@ -1,4 +1,9 @@
-export function osuAvatar(osu_id: number): string {
+/**
+ * The player's osu! avatar: the versioned address saved at their last login, so a new avatar shows
+ * instead of a cached old one, else the plain one (cached for a month).
+ */
+export function osuAvatar(osu_id: number, saved?: string | null): string {
+	if (saved?.startsWith("https://a.ppy.sh/")) return saved;
 	return `https://a.ppy.sh/${osu_id}`;
 }
 

@@ -7,6 +7,7 @@ export type OsuProfile = {
 	id: number;
 	username: string;
 	cover_url?: string;
+	avatar_url?: string;
 	previous_usernames: string[];
 };
 
@@ -41,6 +42,7 @@ export async function fetchOsuProfile(osuId: number): Promise<OsuProfile> {
 		id: profile.id,
 		username: profile.username,
 		cover_url: profile.cover_url,
+		avatar_url: profile.avatar_url,
 		previous_usernames: profile.previous_usernames ?? []
 	};
 }

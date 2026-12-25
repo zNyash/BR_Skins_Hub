@@ -25,6 +25,7 @@ export const POST: RequestHandler = async (event) => {
 		osu_id,
 		name: profile.username,
 		cover_url: profile.cover_url,
+		avatar_url: profile.avatar_url,
 		previous_usernames: profile.previous_usernames,
 		only_if_exists: true
 	});

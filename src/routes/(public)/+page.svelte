@@ -52,7 +52,13 @@
 								class="flex w-28 flex-col items-center gap-2 rounded-lg bg-layer-1 p-3 text-center transition-colors duration-fast hover:bg-layer-2 hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))] focus-visible:outline-2 focus-visible:outline-accent-color"
 								style="--player-hue: {fallbackHue(player.hue)}"
 							>
-								<Avatar size="md" osuId={player.osu_id} name={player.name} hue={player.hue} />
+								<Avatar
+									size="md"
+									osuId={player.osu_id}
+									name={player.name}
+									hue={player.hue}
+									avatarUrl={player.avatar_url}
+								/>
 								<span class="w-full truncate text-body-strong text-text">{player.name}</span>
 								<RelativeTime
 									timestamp={player.edited_at}
@@ -93,7 +99,13 @@
 				>
 					{#snippet leading()}
 						<div data-morph="avatar" class="shrink-0">
-							<Avatar size="sm" osuId={player.osu_id} name={player.name} hue={player.hue} />
+							<Avatar
+								size="sm"
+								osuId={player.osu_id}
+								name={player.name}
+								hue={player.hue}
+								avatarUrl={player.avatar_url}
+							/>
 						</div>
 					{/snippet}
 					{@const caption = players.caption(player)}

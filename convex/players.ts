@@ -246,16 +246,22 @@ export const deleteOwn = serverMutation({
 });
 
 // Previous usernames are curated by admins, so new ones are added but none are dropped.
-type OsuFields = { name: string; cover_url?: string; previous_usernames: string[] };
+type OsuFields = {
+	name: string;
+	cover_url?: string;
+	avatar_url?: string;
+	previous_usernames: string[];
+};
 
 /** Brings a live player up to date with their osu! profile. */
 export async function syncExisting(ctx: MutationCtx, existing: Doc<"players">, fields: OsuFields) {
-	const { name, cover_url, previous_usernames } = fields;
+	const { name, cover_url, avatar_url, previous_usernames } = fields;
 	const now = Date.now();
 	const usernames = mergeUsernames(existing.previous_usernames ?? [], previous_usernames);
 	const changed =
 		existing.name !== name ||
 		existing.cover_url !== cover_url ||
+		existing.avatar_url !== avatar_url ||
 		!sameValue(usernames, existing.previous_usernames ?? []);
 	// Every write here makes the cached whole-table queries read all players again, so a
 	// login that changes nothing only refreshes synced_at, and at most once a day.
@@ -263,6 +269,7 @@ export async function syncExisting(ctx: MutationCtx, existing: Doc<"players">, f
 		await ctx.db.patch(existing._id, {
 			name,
 			cover_url,
+			avatar_url,
 			previous_usernames: usernames,
 			updated_at: now,
 			synced_at: now
@@ -286,19 +293,18 @@ export const syncFromOsu = serverMutation({
 		osu_id: v.number(),
 		name: v.string(),
 		cover_url: v.optional(v.string()),
+		avatar_url: v.optional(v.string()),
 		previous_usernames: v.array(v.string()),
 		only_if_exists: v.boolean()
 	},
-	handler: async (ctx, { osu_id, name, cover_url, previous_usernames, only_if_exists }) => {
+	handler: async (ctx, { osu_id, only_if_exists, ...fields }) => {
 		const existing = await findByOsuId(ctx, osu_id);
 		// A deleted player stays deleted: logging in again neither restores nor re-creates it.
 		if (existing?.deleted_at !== undefined) return null;
 
-		if (existing) return await syncExisting(ctx, existing, { name, cover_url, previous_usernames });
+		if (existing) return await syncExisting(ctx, existing, fields);
 		if (only_if_exists) return null;
-		return await ctx.db.get(
-			await insertFromOsu(ctx, { osu_id, name, cover_url, previous_usernames })
-		);
+		return await ctx.db.get(await insertFromOsu(ctx, { osu_id, ...fields }));
 	}
 });
 

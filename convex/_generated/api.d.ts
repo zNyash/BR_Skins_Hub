@@ -22,6 +22,7 @@ import type * as lib_deviceMatch from "../lib/deviceMatch.js";
 import type * as lib_devices from "../lib/devices.js";
 import type * as lib_functions from "../lib/functions.js";
 import type * as lib_insertSkin from "../lib/insertSkin.js";
+import type * as lib_intensity from "../lib/intensity.js";
 import type * as lib_links from "../lib/links.js";
 import type * as lib_live from "../lib/live.js";
 import type * as lib_order from "../lib/order.js";
@@ -76,6 +77,7 @@ declare const fullApi: ApiFromModules<{
   "lib/devices": typeof lib_devices;
   "lib/functions": typeof lib_functions;
   "lib/insertSkin": typeof lib_insertSkin;
+  "lib/intensity": typeof lib_intensity;
   "lib/links": typeof lib_links;
   "lib/live": typeof lib_live;
   "lib/order": typeof lib_order;

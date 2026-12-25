@@ -69,6 +69,7 @@
 				<Avatar
 					osuId={user.osu_id}
 					name={user.username}
+					avatarUrl={user.avatar_url}
 					hue={user.look.hue}
 					size="xs"
 					class={cn("size-[22px]!", youActive && "outline-2 outline-offset-1 outline-accent-color")}

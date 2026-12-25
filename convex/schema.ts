@@ -27,6 +27,8 @@ export default defineSchema({
 		name: v.string(),
 		osu_id: v.number(),
 		cover_url: v.optional(v.string()),
+		/** osu!'s own avatar address, versioned (a.ppy.sh/<id>?<version>.png); saved on login. */
+		avatar_url: v.optional(v.string()),
 		hue: v.optional(v.number()),
 		/** Scales the generated colors' chroma, 0 to 2. Missing = 1. Only used when the player has no theme. */
 		chroma_scale: v.optional(v.number()),

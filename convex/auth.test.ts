@@ -88,6 +88,14 @@ describe("login", () => {
 		vi.stubEnv("OWNER_OSU_ID", String(OWNER));
 	});
 
+	it("saves osu!'s avatar address", async () => {
+		const t = convexTest(schema, modules);
+		await login(t, { avatar_url: "https://a.ppy.sh/1?1700000000.png" });
+		expect((await players(t))[0].avatar_url).toBe("https://a.ppy.sh/1?1700000000.png");
+		await login(t, { avatar_url: "https://a.ppy.sh/1?1800000000.png" });
+		expect((await players(t))[0].avatar_url).toBe("https://a.ppy.sh/1?1800000000.png");
+	});
+
 	it("makes a page for a new Brazilian account, once", async () => {
 		const t = convexTest(schema, modules);
 		expect(await login(t)).toMatchObject({

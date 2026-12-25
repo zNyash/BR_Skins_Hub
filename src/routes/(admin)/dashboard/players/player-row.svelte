@@ -25,7 +25,13 @@
 
 <ListRow {href} {current}>
 	{#snippet leading()}
-		<Avatar osuId={player.osu_id} name={player.name} hue={player.hue} size="sm" />
+		<Avatar
+			osuId={player.osu_id}
+			name={player.name}
+			hue={player.hue}
+			avatarUrl={player.avatar_url}
+			size="sm"
+		/>
 	{/snippet}
 	<p class="flex min-w-0 items-baseline gap-2">
 		<span class="truncate text-body-strong">{player.name}</span>
