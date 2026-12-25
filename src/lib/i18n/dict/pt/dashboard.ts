@@ -98,7 +98,6 @@ export default {
 	"dashboard.home.recent_empty": "Nada editado ainda",
 	"dashboard.home.kind_player": "Jogador",
 	"dashboard.home.kind_skin": "Skin",
-	"dashboard.home.to_link": "Setups pra vincular",
 	"dashboard.setups.tab_waiting": "Pra vincular ({count})",
 	"dashboard.setups.tab_ignored": "Ignorados ({count})",
 	"dashboard.setups.none_ignored": "Nada ignorado.",
@@ -489,7 +488,7 @@ export default {
 	"dashboard.osk.invalid": "Esse arquivo não é um .osk válido",
 
 	// --- Requests: players' skin requests and the review screen ---
-	"dashboard.home.skin_requests": "Pedidos de skin",
+	"dashboard.home.waiting": "Esperando por você",
 	"dashboard.home.more_players": "+{count}",
 	"dashboard.home.roadmap": "Roadmap",
 	"dashboard.home.roadmap_now": "Agora",
@@ -498,8 +497,8 @@ export default {
 	"dashboard.home.reports_count.other": "{count} denúncias abertas",
 	"dashboard.home.setups_count.one": "{count} dispositivo pra vincular",
 	"dashboard.home.setups_count.other": "{count} dispositivos pra vincular",
-	"dashboard.home.skin_requests_count.one": "{count} pedido esperando",
-	"dashboard.home.skin_requests_count.other": "{count} pedidos esperando",
+	"dashboard.home.skin_requests_count.one": "{count} pedido de skin",
+	"dashboard.home.skin_requests_count.other": "{count} pedidos de skin",
 	"dashboard.requests.empty": "Nenhum pedido esperando",
 	"dashboard.requests.empty_text": "Quando um jogador pedir uma skin nova, ela aparece aqui.",
 	"dashboard.requests.select": "Escolha um pedido pra revisar",
