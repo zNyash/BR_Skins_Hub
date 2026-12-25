@@ -166,20 +166,22 @@
 						</div>
 					{/snippet}
 					{@const caption = players.caption(player)}
+					<!-- Badges get their own line under the name, so a device line on the right never squeezes
+					     the name itself. -->
 					<p class="flex min-w-0 items-baseline gap-2">
 						<span data-morph="name" class="truncate text-name text-text">{player.name}</span>
-						{#if player.staff || player.badges?.length}
-							<span class="flex shrink-0 items-center gap-1 self-center">
-								{#if player.staff}<PlayerBadge badge={{ staff: player.staff }} compact />{/if}
-								{#each sortedBadges(player.badges) as badge (badge.id)}
-									<PlayerBadge {badge} compact />
-								{/each}
-							</span>
-						{/if}
 						{#if caption}
 							<span class="shrink-0 text-caption text-text-muted">{caption}</span>
 						{/if}
 					</p>
+					{#if player.staff || player.badges?.length}
+						<span class="flex items-center gap-1">
+							{#if player.staff}<PlayerBadge badge={{ staff: player.staff }} compact />{/if}
+							{#each sortedBadges(player.badges) as badge (badge.id)}
+								<PlayerBadge {badge} compact />
+							{/each}
+						</span>
+					{/if}
 					{#snippet trailing()}
 						{@const filled = presentCards(player.setup)}
 						{@const cards = CARD_IDS.filter((id) => filled.has(id))}
