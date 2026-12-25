@@ -3,7 +3,8 @@ import type { TKey } from "$lib/i18n/dict";
 export type SettingsSection = "links" | "visibility" | "appearance";
 
 export const SETTINGS_GROUPS: readonly {
-	label: TKey;
+	/** Left out for a group of one section, whose own name says it all. */
+	label?: TKey;
 	sections: readonly { id: SettingsSection; label: TKey; icon: string }[];
 }[] = [
 	{
@@ -14,7 +15,6 @@ export const SETTINGS_GROUPS: readonly {
 		]
 	},
 	{
-		label: "profile.settings.group.appearance",
 		sections: [{ id: "appearance", label: "profile.settings.section.appearance", icon: "palette" }]
 	}
 ];

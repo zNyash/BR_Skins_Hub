@@ -38,10 +38,6 @@ export default {
 		text: "Your page",
 		note: "Heading of the first group in the settings window's sidebar; the sections under it are about your profile page."
 	},
-	"profile.settings.group.appearance": {
-		text: "Appearance",
-		note: "Heading of the second group in the settings window's sidebar; the sections under it are about how the site looks to you."
-	},
 	"profile.settings.section.links": {
 		text: "Links",
 		note: "Settings window sidebar: the section for your links."
@@ -78,13 +74,21 @@ export default {
 		text: "Shown on your profile under your bio.",
 		note: "Settings window, Links section: under the group title."
 	},
+	"profile.settings.visibility.title": {
+		text: "Who sees your page",
+		note: "Settings window, Visibility section: title of the group with the Hide my page / Show my page button."
+	},
+	"profile.settings.visibility.text": {
+		text: "Happens right away. You can undo it any time.",
+		note: "Settings window, Visibility section: under 'Who sees your page'. Hiding doesn't wait for the save bar."
+	},
 	"profile.settings.danger.title": {
 		text: "Danger zone",
-		note: "Settings window, Visibility section: title of the group with hide and delete, shown in the error color."
+		note: "Settings window, Visibility section: title of the group with delete, shown in the error color."
 	},
 	"profile.settings.danger.text": {
-		text: "These happen right away, after you confirm.",
-		note: "Settings window, Visibility section: under 'Danger zone'. Hide and delete don't wait for the save bar."
+		text: "Happens right away, after you confirm.",
+		note: "Settings window, Visibility section: under 'Danger zone'. Deleting doesn't wait for the save bar."
 	},
 	"profile.settings.color.title": {
 		text: "Page color",
