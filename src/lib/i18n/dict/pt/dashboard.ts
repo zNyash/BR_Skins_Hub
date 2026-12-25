@@ -247,7 +247,7 @@ export default {
 	"dashboard.players.select": "Escolha um jogador",
 	"dashboard.players.gone": "Esse jogador não existe mais",
 	"dashboard.players.back": "Voltar pros jogadores",
-	"dashboard.players.setup_dots": "Setup {filled}/6",
+	"dashboard.players.setup_count": "Setup {filled}/6",
 	"dashboard.players.subtitle": "osu! #{id}",
 	"dashboard.players.sync": "Sincronizar com o osu!",
 	"dashboard.players.synced": "Sincronizado com o osu!",
