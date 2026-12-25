@@ -4,9 +4,7 @@
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
-	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
-	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import MotionGroup from "$comp/theme/motion-group.svelte";
 	import RadiusGroup from "$comp/theme/radius-group.svelte";
 	import ThemePanel, { type PanelState } from "$comp/theme/theme-panel.svelte";
@@ -17,6 +15,7 @@
 	import { createHistory } from "$lib/theme/history";
 	import type { Theme } from "$lib/theme/model";
 	import { parseThemeJson } from "$lib/theme/theme-json";
+	import { downloadJson, fileDrop, pickJsonFile } from "$lib/theme/theme-files";
 	import PageFrame from "../components/page-frame.svelte";
 
 	type Step = { theme: Theme; hue: number };
@@ -78,22 +77,18 @@
 		resetPreview = null;
 	});
 
-	let importOpen = $state(false);
-	let importText = $state("");
-	let importError = $state<string | null>(null);
-
-	async function copy(text: () => string, done: string) {
+	async function copyCss() {
 		try {
-			await navigator.clipboard.writeText(text());
-			toast.success(done);
+			await navigator.clipboard.writeText(themeToCss(theme));
+			toast.success(t("theme.css_copied"));
 		} catch (e) {
 			toast.error((e as Error).message);
 		}
 	}
 
-	const copyCss = () => copy(() => themeToCss(theme), t("theme.css_copied"));
-	const copyJson = () =>
-		copy(() => JSON.stringify($state.snapshot(theme), null, "\t"), t("theme.json_copied"));
+	// The same JSON DEFAULT_THEME holds, tabs and all.
+	const exportFile = () =>
+		downloadJson("site-theme.json", JSON.stringify($state.snapshot(theme), null, "\t"));
 
 	async function reset() {
 		const confirmed = await askConfirm({
@@ -106,23 +101,17 @@
 		if (confirmed) commit({ theme: structuredClone(DEFAULT_THEME), hue });
 	}
 
-	function openImport() {
-		importText = "";
-		importError = null;
-		importOpen = true;
-	}
-
-	function submitImport(event: SubmitEvent) {
-		event.preventDefault();
-		const result = parseThemeJson(importText, t);
+	function importText(text: string) {
+		const result = parseThemeJson(text, t);
 		if (!result.ok) {
-			importError = result.error;
+			toast.error(result.error);
 			return;
 		}
 		commit({ theme: result.theme, hue });
-		importOpen = false;
 		toast.success(t("theme.imported"));
 	}
+
+	const importFailed = (message: string) => toast.error(message);
 </script>
 
 <PageFrame title={t("dashboard.section.theme")} width="full" class="@container">
@@ -160,13 +149,13 @@
 					{/snippet}
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content align="end">
-					<DropdownMenu.Item onSelect={openImport}>
+					<DropdownMenu.Item onSelect={() => pickJsonFile(importText, importFailed)}>
 						<Icon name="upload" class="size-4" />
-						{t("theme.import_json")}
+						{t("theme.import_file")}
 					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={copyJson}>
-						<Icon name="copy" class="size-4" />
-						{t("theme.copy_json")}
+					<DropdownMenu.Item onSelect={exportFile}>
+						<Icon name="download" class="size-4" />
+						{t("theme.export_file")}
 					</DropdownMenu.Item>
 					<DropdownMenu.Item onSelect={reset}>
 						<Icon name="rotate-ccw" class="size-4" />
@@ -197,8 +186,10 @@
 			</svelte:boundary>
 		</div>
 
+		<!-- A .json file dropped on the panel imports it, like Import file. -->
 		<div
-			class="flex max-h-[calc(100dvh-48px)] min-h-0 flex-col overflow-hidden rounded-xl bg-layer-1 @min-[1000px]:sticky @min-[1000px]:top-6 @min-[1000px]:w-[360px] @min-[1000px]:shrink-0"
+			{@attach fileDrop(importText, importFailed)}
+			class="flex max-h-[calc(100dvh-48px)] min-h-0 flex-col overflow-hidden rounded-xl bg-layer-1 data-dropping:ring-2 data-dropping:ring-accent-color data-dropping:ring-inset @min-[1000px]:sticky @min-[1000px]:top-6 @min-[1000px]:w-[360px] @min-[1000px]:shrink-0"
 		>
 			<ThemePanel
 				value={panel}
@@ -238,33 +229,3 @@
 		</div>
 	</div>
 </PageFrame>
-
-<Dialog.Root bind:open={importOpen}>
-	<Dialog.Content closeLabel={t("common.close")} class="sm:max-w-lg">
-		<form class="flex flex-col gap-4" onsubmit={submitImport}>
-			<Dialog.Header>
-				<Dialog.Title>{t("theme.import_json")}</Dialog.Title>
-				<Dialog.Description>{t("theme.import_text")}</Dialog.Description>
-			</Dialog.Header>
-			<div class="flex flex-col gap-2">
-				<Textarea
-					bind:value={importText}
-					aria-label={t("theme.import_field")}
-					aria-invalid={importError ? true : undefined}
-					aria-describedby={importError ? "import-error" : undefined}
-					class="h-48 bg-layer-2 font-mono text-caption"
-					oninput={() => (importError = null)}
-				/>
-				{#if importError}
-					<p id="import-error" class="text-caption text-error">{importError}</p>
-				{/if}
-			</div>
-			<Dialog.Footer>
-				<Button variant="secondary" onclick={() => (importOpen = false)}
-					>{t("common.cancel")}</Button
-				>
-				<Button type="submit" disabled={importText.trim() === ""}>{t("theme.import")}</Button>
-			</Dialog.Footer>
-		</form>
-	</Dialog.Content>
-</Dialog.Root>

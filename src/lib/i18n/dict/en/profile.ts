@@ -1041,10 +1041,6 @@ export default {
 		text: "The draft goes back to the site's colors. Nothing changes until you save.",
 		note: "Body of the confirmation before resetting the theme draft."
 	},
-	"profile.theme_editor.import_text": {
-		text: "Paste a theme exported with Copy JSON. It replaces the draft, page color included.",
-		note: "Under the theme editor's Import JSON dialog title."
-	},
 	"profile.theme_editor.discard_title": {
 		text: "Discard your theme changes?",
 		note: "Confirmation when closing or leaving the theme editor with unsaved changes."

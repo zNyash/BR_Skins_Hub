@@ -303,8 +303,6 @@ export default {
 	"profile.theme_editor.reset": "Voltar ao padrão do site",
 	"profile.theme_editor.reset_text":
 		"O rascunho volta às cores do site. Nada muda até você salvar.",
-	"profile.theme_editor.import_text":
-		"Cole um tema exportado com Copiar JSON. Ele substitui o rascunho, junto com a cor da página.",
 	"profile.theme_editor.discard_title": "Descartar as mudanças no tema?",
 	"profile.theme_editor.discard_text": "Suas edições no tema não foram salvas.",
 	"profile.theme_editor.discard": "Descartar",
