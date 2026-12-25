@@ -14,6 +14,7 @@
 	import { DASHBOARD_SKIN_LIST } from "../lists";
 	import { SKIN_CHIPS, countMatches } from "../chips";
 	import SkinCreatorDialog from "../dialogs/skin-creator-dialog.svelte";
+	import EmptyState from "../components/empty-state.svelte";
 	import ListPane from "../components/list-pane.svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";
 	import SkinRow from "./skin-row.svelte";
@@ -55,7 +56,6 @@
 		get results() {
 			return listQuery.results;
 		},
-		openCreator,
 		listHref: () => q.hrefWith(resolve("/dashboard/skins"))
 	});
 </script>
@@ -65,25 +65,28 @@
 
 <ListPane
 	hasItem={page.params.id !== undefined}
+	empty={data.skins.length === 0}
 	onClose={() => goto(q.hrefWith(resolve("/dashboard/skins")))}
 >
 	{#snippet list()}
 		{@render header()}
-		<ul class="scroll-list flex min-h-0 flex-1 flex-col gap-2">
-			{#each listQuery.results as skin (skin._id)}
-				<li>
-					<SkinRow {skin} href={skinHref(skin._id)} current={skin._id === page.params.id} />
-				</li>
-			{:else}
-				<li>
-					{#if q.value.trim()}
+		{#if data.skins.length === 0}
+			<div class="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-layer-1">
+				<EmptyState icon="palette" title={t("dashboard.skins.empty")} />
+			</div>
+		{:else}
+			<ul class="scroll-list flex min-h-0 flex-1 flex-col gap-2">
+				{#each listQuery.results as skin (skin._id)}
+					<li>
+						<SkinRow {skin} href={skinHref(skin._id)} current={skin._id === page.params.id} />
+					</li>
+				{:else}
+					<li>
 						<SearchEmpty noun="skins" query={q.value} onclear={() => (q.value = "")} />
-					{:else}
-						<p class="p-4 text-center text-body text-text-muted">{t("dashboard.skins.empty")}</p>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	{/snippet}
 	{#snippet editor()}
 		{@render children()}

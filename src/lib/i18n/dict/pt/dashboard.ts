@@ -241,7 +241,7 @@ export default {
 		"Sincronizado com o OpenTabletDriver {ago} · {added} novos, {updated} atualizados · {skipped} pulados",
 
 	// --- Players ---
-	"dashboard.players.empty": "Nenhum jogador ainda.",
+	"dashboard.players.empty": "Nenhum jogador ainda",
 	"dashboard.players.search": "Buscar jogadores",
 	"dashboard.players.filter": "Filtrar jogadores",
 	"dashboard.players.select": "Escolha um jogador",
@@ -276,7 +276,7 @@ export default {
 	"dashboard.players.hide_skin": "Esconder do perfil",
 
 	// --- Skins ---
-	"dashboard.skins.empty": "Nenhuma skin ainda.",
+	"dashboard.skins.empty": "Nenhuma skin ainda",
 	"dashboard.skins.search": "Buscar skins",
 	"dashboard.skins.filter": "Filtrar skins",
 	"dashboard.skins.select": "Escolha uma skin",
@@ -317,7 +317,7 @@ export default {
 	"dashboard.skins.thumbnail": "Miniatura",
 
 	// --- Devices ---
-	"dashboard.devices.empty": "Nenhum dispositivo ainda.",
+	"dashboard.devices.empty": "Nenhum dispositivo ainda",
 	"dashboard.devices.search": "Buscar dispositivos",
 	"dashboard.devices.filter": "Filtrar dispositivos",
 	"dashboard.devices.select": "Escolha um dispositivo",

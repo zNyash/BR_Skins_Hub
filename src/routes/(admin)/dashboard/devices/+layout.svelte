@@ -17,6 +17,7 @@
 	import { syncSummary } from "../format";
 	import { type Chip } from "../chips";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
+	import EmptyState from "../components/empty-state.svelte";
 	import ListPane from "../components/list-pane.svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";
 	import DeviceRow from "./device-row.svelte";
@@ -89,7 +90,6 @@
 		get results() {
 			return listQuery.results;
 		},
-		openCreator,
 		listHref: () => q.hrefWith(resolve("/dashboard/devices"))
 	});
 </script>
@@ -99,29 +99,32 @@
 
 <ListPane
 	hasItem={page.params.id !== undefined}
+	empty={data.devices.length === 0}
 	onClose={() => goto(q.hrefWith(resolve("/dashboard/devices")))}
 >
 	{#snippet list()}
 		{@render header()}
-		<ul class="scroll-list flex min-h-0 flex-1 flex-col gap-2">
-			{#each listQuery.results as device (device._id)}
-				<li>
-					<DeviceRow
-						{device}
-						href={deviceHref(device._id)}
-						current={device._id === page.params.id}
-					/>
-				</li>
-			{:else}
-				<li>
-					{#if q.value.trim()}
+		{#if data.devices.length === 0}
+			<div class="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-layer-1">
+				<EmptyState icon="cpu" title={t("dashboard.devices.empty")} />
+			</div>
+		{:else}
+			<ul class="scroll-list flex min-h-0 flex-1 flex-col gap-2">
+				{#each listQuery.results as device (device._id)}
+					<li>
+						<DeviceRow
+							{device}
+							href={deviceHref(device._id)}
+							current={device._id === page.params.id}
+						/>
+					</li>
+				{:else}
+					<li>
 						<SearchEmpty noun="devices" query={q.value} onclear={() => (q.value = "")} />
-					{:else}
-						<p class="p-4 text-center text-body text-text-muted">{t("dashboard.devices.empty")}</p>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	{/snippet}
 	{#snippet editor()}
 		{@render children()}

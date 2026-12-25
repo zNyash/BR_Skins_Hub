@@ -800,8 +800,8 @@ export default {
 
 	// --- Players ---
 	"dashboard.players.empty": {
-		text: "No players yet.",
-		note: "The dashboard's player list when there are none."
+		text: "No players yet",
+		note: "Empty state filling the dashboard's players section when there are none."
 	},
 	"dashboard.players.search": {
 		text: "Search players",
@@ -928,8 +928,8 @@ export default {
 
 	// --- Skins ---
 	"dashboard.skins.empty": {
-		text: "No skins yet.",
-		note: "The dashboard's skin list when there are none."
+		text: "No skins yet",
+		note: "Empty state filling the dashboard's skins section when there are none."
 	},
 	"dashboard.skins.search": {
 		text: "Search skins",
@@ -1070,8 +1070,8 @@ export default {
 
 	// --- Devices ---
 	"dashboard.devices.empty": {
-		text: "No devices yet.",
-		note: "The dashboard's device list when there are none."
+		text: "No devices yet",
+		note: "Empty state filling the dashboard's devices section when there are none."
 	},
 	"dashboard.devices.search": {
 		text: "Search devices",

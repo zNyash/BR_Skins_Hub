@@ -14,6 +14,7 @@
 	import { DASHBOARD_PLAYER_LIST, skinCountByPlayer } from "../lists";
 	import { PLAYER_CHIPS, countMatches } from "../chips";
 	import PlayerCreatorDialog from "../dialogs/player-creator-dialog.svelte";
+	import EmptyState from "../components/empty-state.svelte";
 	import ListPane from "../components/list-pane.svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";
 	import PlayerRow from "./player-row.svelte";
@@ -62,7 +63,6 @@
 		get skinCounts() {
 			return skinCounts;
 		},
-		openCreator,
 		listHref: () => q.hrefWith(resolve("/dashboard/players"))
 	});
 </script>
@@ -72,31 +72,34 @@
 
 <ListPane
 	hasItem={page.params.id !== undefined}
+	empty={data.players.length === 0}
 	onClose={() => goto(q.hrefWith(resolve("/dashboard/players")))}
 >
 	{#snippet list()}
 		{@render header()}
-		<ul class="scroll-list flex min-h-0 flex-1 flex-col gap-2">
-			{#each listQuery.results as player (player._id)}
-				<li>
-					<PlayerRow
-						{player}
-						href={playerHref(player._id)}
-						skinCount={skinCounts.get(player._id) ?? 0}
-						current={player._id === page.params.id}
-						caption={listQuery.caption(player)}
-					/>
-				</li>
-			{:else}
-				<li>
-					{#if q.value.trim()}
+		{#if data.players.length === 0}
+			<div class="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-layer-1">
+				<EmptyState icon="users" title={t("dashboard.players.empty")} />
+			</div>
+		{:else}
+			<ul class="scroll-list flex min-h-0 flex-1 flex-col gap-2">
+				{#each listQuery.results as player (player._id)}
+					<li>
+						<PlayerRow
+							{player}
+							href={playerHref(player._id)}
+							skinCount={skinCounts.get(player._id) ?? 0}
+							current={player._id === page.params.id}
+							caption={listQuery.caption(player)}
+						/>
+					</li>
+				{:else}
+					<li>
 						<SearchEmpty noun="players" query={q.value} onclear={() => (q.value = "")} />
-					{:else}
-						<p class="p-4 text-center text-body text-text-muted">{t("dashboard.players.empty")}</p>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	{/snippet}
 	{#snippet editor()}
 		{@render children()}

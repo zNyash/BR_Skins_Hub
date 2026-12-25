@@ -13,7 +13,6 @@ export type LayoutContext = {
 
 type ListContext<T> = {
 	results: T[];
-	openCreator: () => void;
 	listHref: () => string;
 };
 
