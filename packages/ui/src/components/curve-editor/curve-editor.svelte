@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 	import { cn, type WithElementRef } from "@brskins/ui/utils";
 	import { Input } from "@brskins/ui/primitives/input";
@@ -12,6 +13,11 @@
 		samples = [],
 		startLabel = "Start handle",
 		endLabel = "End handle",
+		aspect = 1,
+		plotClass,
+		fieldsClass,
+		fieldClass,
+		children,
 		class: className,
 		ref = $bindable(null),
 		...rest
@@ -23,9 +29,17 @@
 		/** Screen-reader names of the two drag points. */
 		startLabel?: string;
 		endLabel?: string;
+		/** Plot width over height; the plot keeps its 200-unit height and grows wider. */
+		aspect?: number;
+		plotClass?: string;
+		fieldsClass?: string;
+		fieldClass?: string;
+		/** Goes after the four fields, in the same row. */
+		children?: Snippet;
 	} = $props();
 
 	const SIZE = 200;
+	const WIDTH = $derived(SIZE * aspect);
 	const PAD = 24;
 	const FIELDS = ["x1", "y1", "x2", "y2"] as const;
 
@@ -33,7 +47,7 @@
 	const yMin = $derived(Math.min(0, yRange[0]));
 	const yMax = $derived(Math.max(1, yRange[1]));
 
-	const px = (x: number) => PAD + x * (SIZE - 2 * PAD);
+	const px = (x: number) => PAD + x * (WIDTH - 2 * PAD);
 	const py = (y: number) => SIZE - PAD - ((y - yMin) / (yMax - yMin)) * (SIZE - 2 * PAD);
 
 	const round = (n: number) => Math.round(n * 100) / 100;
@@ -87,8 +101,8 @@
 	function drag(event: PointerEvent, xi: number) {
 		const svg = (event.currentTarget as SVGElement).ownerSVGElement!;
 		const box = svg.getBoundingClientRect();
-		const scale = SIZE / box.width;
-		const x = ((event.clientX - box.left) * scale - PAD) / (SIZE - 2 * PAD);
+		const scale = WIDTH / box.width;
+		const x = ((event.clientX - box.left) * scale - PAD) / (WIDTH - 2 * PAD);
 		const y =
 			yMin + ((SIZE - PAD - (event.clientY - box.top) * scale) / (SIZE - 2 * PAD)) * (yMax - yMin);
 		const next = [...value] as Curve;
@@ -111,10 +125,11 @@
 
 <div bind:this={ref} {...rest} class={cn("flex items-start gap-3", className)}>
 	<svg
-		viewBox="0 0 {SIZE} {SIZE}"
+		viewBox="0 0 {WIDTH} {SIZE}"
 		role="group"
 		aria-label={label}
-		class="size-40 shrink-0 rounded-md bg-layer-2"
+		class={cn("size-40 shrink-0 rounded-md bg-layer-2", plotClass)}
+		style:aspect-ratio={aspect}
 		style:touch-action="none"
 	>
 		<g class="stroke-layer-4" stroke-width="1" fill="none">
@@ -157,13 +172,13 @@
 			/>
 		{/each}
 	</svg>
-	<div class="grid grid-cols-2 gap-2">
+	<div class={cn("grid grid-cols-2 gap-2", fieldsClass)}>
 		{#each FIELDS as field, i (field)}
 			<Input
 				type="number"
 				step="0.01"
 				aria-label="{label} {field}"
-				class="h-9 w-20 bg-layer-2 px-2 text-caption"
+				class={cn("h-9 w-20 bg-layer-2 px-2 text-caption", fieldClass)}
 				value={value[i]}
 				oninput={(e) => {
 					const n = e.currentTarget.valueAsNumber;
@@ -174,5 +189,6 @@
 				}}
 			/>
 		{/each}
+		{@render children?.()}
 	</div>
 </div>

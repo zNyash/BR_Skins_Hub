@@ -107,7 +107,7 @@
 		label={t("theme.lightness")}
 	/>
 
-	<div class="flex flex-col gap-2">
+	<div class="flex flex-col gap-2 border-t border-layer-2 pt-4">
 		<span class="text-body-strong">{t("theme.chroma")}</span>
 		<Segmented
 			label={t("theme.chroma_mode")}
@@ -145,11 +145,12 @@
 				names={LAYER_NAMES}
 				range={CHROMA_RANGE}
 				label={t("theme.chroma_curve")}
+				showLabel={false}
 			/>
 		{/if}
 	</div>
 
-	<div class="flex flex-col gap-2">
+	<div class="flex flex-col gap-2 border-t border-layer-2 pt-4">
 		<label class="flex items-center justify-between gap-3">
 			<span class="text-body-strong">{t("theme.panel.layers_follow")}</span>
 			<Switch checked={draft.layers.hue.follow} onCheckedChange={setHueFollow} />

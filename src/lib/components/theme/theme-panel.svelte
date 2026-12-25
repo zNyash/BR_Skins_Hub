@@ -592,7 +592,10 @@
 			role="dialog"
 			aria-label={paneLabel}
 			tabindex="-1"
-			class="fixed z-50 flex w-72 animate-in flex-col gap-3 overflow-y-auto rounded-lg bg-layer-2 p-3 text-body text-text shadow-float transition-none fade-in-0"
+			class={cn(
+				"fixed z-50 flex animate-in flex-col gap-3 overflow-y-auto rounded-lg bg-layer-2 p-3 text-body text-text shadow-float transition-none fade-in-0",
+				pane.kind === "curve" ? "w-80" : "w-72"
+			)}
 			{onkeydown}
 		>
 			{#if pane.kind === "color"}
