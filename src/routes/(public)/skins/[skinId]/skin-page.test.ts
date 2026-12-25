@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { authorChips, bannerImage, faces } from "./skin-page";
+import { authorChips, bannerImage, faces, moreFromPlayers } from "./skin-page";
 
 describe("authorChips", () => {
 	it("keeps the names and drops the separators", () => {
@@ -32,5 +32,56 @@ describe("bannerImage", () => {
 	it("uses the first image, none without images", () => {
 		expect(bannerImage(["a", "b"])).toBe(0);
 		expect(bannerImage([])).toBeNull();
+	});
+});
+
+describe("moreFromPlayers", () => {
+	const use = (id: string, hidden = false) => ({ _id: id, hidden });
+	const skin = (
+		id: string,
+		players: { _id: string; hidden: boolean }[],
+		downloads = 0,
+		name = id
+	) => ({
+		_id: id,
+		name,
+		download_count: downloads,
+		players
+	});
+	const ids = (skins: { _id: string }[]) => skins.map((s) => s._id);
+
+	it("ranks by shared players, then downloads, then name", () => {
+		const skins = [
+			skin("s0", [use("p1"), use("p2")]),
+			skin("s1", [use("p1")], 5, "C"),
+			skin("s2", [use("p1"), use("p2")], 0),
+			skin("s3", [use("p2")], 5, "A"),
+			skin("s4", [use("p2")], 5, "B"),
+			skin("s5", [use("p1")], 1, "A")
+		];
+		expect(ids(moreFromPlayers("s0", skins))).toEqual(["s2", "s3", "s4", "s1", "s5"]);
+	});
+
+	it("leaves out this skin, skins nobody shares and hidden relations", () => {
+		const skins = [
+			skin("s0", [use("p1", true), use("p2")]),
+			skin("s1", [use("p1")]),
+			skin("s2", [use("p2", true)]),
+			skin("s3", [use("p3")]),
+			skin("s4", [use("p2")])
+		];
+		expect(ids(moreFromPlayers("s0", skins))).toEqual(["s4"]);
+	});
+
+	it("stops at 6", () => {
+		const skins = [
+			skin("s0", [use("p1")]),
+			...Array.from({ length: 8 }, (_, i) => skin(`o${i}`, [use("p1")]))
+		];
+		expect(moreFromPlayers("s0", skins)).toHaveLength(6);
+	});
+
+	it("is empty when the skin isn't in the list", () => {
+		expect(moreFromPlayers("missing", [skin("s1", [use("p1")])])).toEqual([]);
 	});
 });

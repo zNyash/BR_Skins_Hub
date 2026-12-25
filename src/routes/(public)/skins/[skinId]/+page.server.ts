@@ -2,10 +2,11 @@ import { error } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
 import { mutateAsServer } from "$lib/server/convex";
 import { FIVE_MINUTES, browserCache, cachedQuery, clearCache } from "$lib/server/cache";
-import { withDownloads } from "$lib/server/counts";
+import { downloadCounts, withDownloads } from "$lib/server/counts";
 import { directDownloadUrl, driveFileSize } from "$lib/server/drive";
 import { tFor } from "$lib/i18n/server";
 import { sourceName, sourcesOf } from "$convex/lib/sources";
+import { moreFromPlayers } from "./skin-page";
 
 export async function load({ params, depends, locals, setHeaders }) {
 	depends("app:skin:" + params.skinId);
@@ -13,9 +14,11 @@ export async function load({ params, depends, locals, setHeaders }) {
 
 	const found = await cachedQuery(api.skins.get, { id: params.skinId }, FIVE_MINUTES);
 	if (!found) error(404, tFor(locals)("public.error.skin_not_found"));
-	const [downloads, authorLinks] = await Promise.all([
+	const [downloads, authorLinks, allSkins, allDownloads] = await Promise.all([
 		cachedQuery(api.skins.downloadsFor, { id: found._id }),
-		cachedQuery(api.skins.authorLinks, {}, FIVE_MINUTES)
+		cachedQuery(api.skins.authorLinks, {}, FIVE_MINUTES),
+		cachedQuery(api.skins.listWithPlayers, {}),
+		downloadCounts()
 	]);
 	// The author is free text; names in it that are players on the site link to them.
 	const author_parts = found.author
@@ -50,5 +53,14 @@ export async function load({ params, depends, locals, setHeaders }) {
 		};
 	});
 	const extras = skin.extras ? shown.pop() : undefined;
-	return { skin: { ...skin, sources: shown, extras } };
+
+	// Cards only need who uses the skin, not whole player records.
+	const moreFrom = moreFromPlayers(
+		found._id,
+		allSkins.map((s) => withDownloads(s, allDownloads))
+	).map(({ players, ...other }) => ({
+		...other,
+		players: players.filter((p) => !p.hidden).map((p) => ({ osu_id: p.osu_id, name: p.name }))
+	}));
+	return { skin: { ...skin, sources: shown, extras }, moreFrom };
 }

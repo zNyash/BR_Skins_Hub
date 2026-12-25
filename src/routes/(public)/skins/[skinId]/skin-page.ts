@@ -21,3 +21,39 @@ export function faces<T>(players: T[], expanded: boolean): { shown: T[]; more: n
 export function bannerImage(images: string[]): number | null {
 	return images.length > 0 ? 0 : null;
 }
+
+export const MORE_FROM = 6;
+
+type RankedSkin = {
+	_id: string;
+	name: string;
+	download_count: number;
+	players: { _id: string; hidden: boolean }[];
+};
+
+/**
+ * "More from these players": the other skins this skin's players have on their page, the ones
+ * most of them share first, then the most downloaded, then by name. A skin a player hid from their
+ * page doesn't count for them, on either side.
+ */
+export function moreFromPlayers<S extends RankedSkin>(
+	skinId: string,
+	skins: S[],
+	limit = MORE_FROM
+): S[] {
+	const visible = (skin: RankedSkin) => skin.players.filter((p) => !p.hidden).map((p) => p._id);
+	const self = skins.find((s) => s._id === skinId);
+	const users = new Set(self ? visible(self) : []);
+	return skins
+		.filter((s) => s._id !== skinId)
+		.map((skin) => ({ skin, shared: visible(skin).filter((id) => users.has(id)).length }))
+		.filter((s) => s.shared > 0)
+		.sort(
+			(a, b) =>
+				b.shared - a.shared ||
+				b.skin.download_count - a.skin.download_count ||
+				a.skin.name.localeCompare(b.skin.name)
+		)
+		.slice(0, limit)
+		.map((s) => s.skin);
+}
