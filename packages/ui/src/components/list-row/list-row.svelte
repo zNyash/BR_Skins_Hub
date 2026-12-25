@@ -23,6 +23,9 @@
 		children: Snippet;
 		trailing?: Snippet;
 	} = $props();
+
+	// Remembers which image failed, so a dead link shows the plain row instead of a broken image.
+	let failed = $state<string | null>(null);
 </script>
 
 <!-- Callers pass an href they already built with resolve(). -->
@@ -38,11 +41,12 @@
 		className
 	)}
 >
-	{#if backgroundImage}
+	{#if backgroundImage && backgroundImage !== failed}
 		<img
 			{...backgroundProps}
 			src={backgroundImage}
 			alt=""
+			onerror={() => (failed = backgroundImage ?? null)}
 			class="pointer-events-none absolute inset-0 size-full object-cover opacity-20"
 		/>
 	{/if}
