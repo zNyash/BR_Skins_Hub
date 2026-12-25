@@ -22,23 +22,14 @@ export default {
 		text: "Reset",
 		note: "Confirm button of the reset confirmation."
 	},
-	"theme.import_json": {
-		text: "Import JSON",
-		note: "Theme page button and dialog title: paste a theme saved as JSON."
+	"theme.import_file": {
+		text: "Import file…",
+		note: "Theme menu item: opens the file picker to load a theme saved as a .json file. It replaces the draft."
 	},
-	"theme.import_text": {
-		text: "Paste a theme exported with Copy JSON. It replaces the draft.",
-		note: "Under the Import JSON dialog's title."
-	},
-	"theme.import_field": {
-		text: "Theme JSON",
-		note: "Screen-reader name of the Import JSON text box."
-	},
-	"theme.import": { text: "Import", note: "Submit button of the Import JSON dialog." },
 	"theme.imported": { text: "Theme imported", note: "Toast after importing a theme." },
 	"theme.not_json": {
 		text: "Not valid JSON",
-		note: "Import JSON error when the pasted text isn't JSON."
+		note: "Theme import error when the file isn't JSON."
 	},
 	"theme.too_large": {
 		text: "Theme is too large",
@@ -46,20 +37,19 @@ export default {
 	},
 	"theme.invalid_color": {
 		text: "Invalid color",
-		note: "Import JSON error for a color that can't be read, after the field's path."
+		note: "Theme import error for a color that can't be read, after the field's path."
 	},
-	"theme.copy_json": {
-		text: "Copy JSON",
-		note: "Theme page button: copy the draft as JSON."
+	"theme.export_file": {
+		text: "Export file",
+		note: "Theme menu item: downloads the draft as a .json file."
 	},
 	"theme.copy_css": {
 		text: "Copy CSS",
 		note: "Theme page button: copy the draft as CSS for the site's tokens file."
 	},
-	"theme.json_copied": { text: "JSON copied", note: "Toast after Copy JSON." },
 	"theme.css_copied": { text: "CSS copied", note: "Toast after Copy CSS." },
 	"theme.more": {
-		text: "More: import, copy JSON, reset",
+		text: "More: import, export, reset",
 		note: "Screen-reader name of the ⋯ menu on phones."
 	},
 	"theme.preview_failed": {

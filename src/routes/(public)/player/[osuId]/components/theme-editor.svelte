@@ -8,13 +8,12 @@
 	import { contrastReport } from "$lib/theme/contrast";
 	import { siteDefaultPlayerTheme } from "$lib/theme/default-theme";
 	import { exportThemeFile, parseThemeFile } from "$lib/theme/player-theme";
+	import { downloadJson, fileDrop, pickJsonFile, themeFileName } from "$lib/theme/theme-files";
 	import ThemePanel, { type PanelState } from "$comp/theme/theme-panel.svelte";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
-	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
-	import { Textarea } from "@brskins/ui/primitives/textarea";
 	import { errorMessage } from "../save-profile";
 	import {
 		closeThemeEditor,
@@ -49,9 +48,6 @@
 	);
 
 	let busy = $state(false);
-	let importOpen = $state(false);
-	let importText = $state("");
-	let importError = $state<string | null>(null);
 
 	async function save() {
 		const target = themeEditor.target;
@@ -113,26 +109,15 @@
 			});
 	}
 
-	async function exportJson() {
-		try {
-			await navigator.clipboard.writeText(exportThemeFile($state.snapshot(draft)));
-			toast.success(t("theme.json_copied"));
-		} catch (e) {
-			toast.error((e as Error).message);
-		}
+	function exportFile() {
+		const name = themeFileName(page.data.player?.name ?? "");
+		downloadJson(name, exportThemeFile($state.snapshot(draft)));
 	}
 
-	function openImport() {
-		importText = "";
-		importError = null;
-		importOpen = true;
-	}
-
-	function submitImport(event: SubmitEvent) {
-		event.preventDefault();
-		const result = parseThemeFile(importText, t);
+	function importText(text: string) {
+		const result = parseThemeFile(text, t);
 		if (!result.ok) {
-			importError = result.error;
+			toast.error(result.error);
 			return;
 		}
 		// A plain generator theme carries no hue, so the page keeps its own.
@@ -140,12 +125,17 @@
 			draft: { theme: result.file.theme, hue: result.file.hue ?? draft.hue },
 			chroma: themeEditor.chroma
 		});
-		importOpen = false;
 		toast.success(t("theme.imported"));
 	}
+
+	const importFailed = (message: string) => toast.error(message);
 </script>
 
-<div class="flex min-h-0 flex-1 flex-col">
+<!-- A .json file dropped anywhere on the editor imports it, like Import file. -->
+<div
+	class="flex min-h-0 flex-1 flex-col data-dropping:ring-2 data-dropping:ring-accent-color data-dropping:ring-inset"
+	{@attach fileDrop(importText, importFailed)}
+>
 	<header class="flex items-center gap-2 border-b border-layer-2 px-4 py-3">
 		<h2 class="min-w-0 flex-1 truncate text-section-title">{title}</h2>
 		<Button
@@ -180,13 +170,13 @@
 				{/snippet}
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="end">
-				<DropdownMenu.Item onSelect={openImport}>
+				<DropdownMenu.Item onSelect={() => pickJsonFile(importText, importFailed)}>
 					<Icon name="upload" class="size-4" />
-					{t("theme.import_json")}
+					{t("theme.import_file")}
 				</DropdownMenu.Item>
-				<DropdownMenu.Item onSelect={exportJson}>
-					<Icon name="copy" class="size-4" />
-					{t("theme.copy_json")}
+				<DropdownMenu.Item onSelect={exportFile}>
+					<Icon name="download" class="size-4" />
+					{t("theme.export_file")}
 				</DropdownMenu.Item>
 				<DropdownMenu.Item onSelect={reset}>
 					<Icon name="rotate-ccw" class="size-4" />
@@ -212,33 +202,3 @@
 		{/snippet}
 	</ThemePanel>
 </div>
-
-<Dialog.Root bind:open={importOpen}>
-	<Dialog.Content closeLabel={t("common.close")} class="sm:max-w-lg">
-		<form class="flex flex-col gap-4" onsubmit={submitImport}>
-			<Dialog.Header>
-				<Dialog.Title>{t("theme.import_json")}</Dialog.Title>
-				<Dialog.Description>{t("profile.theme_editor.import_text")}</Dialog.Description>
-			</Dialog.Header>
-			<div class="flex flex-col gap-2">
-				<Textarea
-					bind:value={importText}
-					aria-label={t("theme.import_field")}
-					aria-invalid={importError ? true : undefined}
-					aria-describedby={importError ? "theme-import-error" : undefined}
-					class="h-48 bg-layer-2 font-mono text-caption"
-					oninput={() => (importError = null)}
-				/>
-				{#if importError}
-					<p id="theme-import-error" class="text-caption text-error">{importError}</p>
-				{/if}
-			</div>
-			<Dialog.Footer>
-				<Button variant="secondary" onclick={() => (importOpen = false)}>
-					{t("common.cancel")}
-				</Button>
-				<Button type="submit" disabled={importText.trim() === ""}>{t("theme.import")}</Button>
-			</Dialog.Footer>
-		</form>
-	</Dialog.Content>
-</Dialog.Root>
