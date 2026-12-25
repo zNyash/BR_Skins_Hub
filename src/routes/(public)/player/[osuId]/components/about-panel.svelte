@@ -61,7 +61,7 @@
 			/>
 		{/await}
 	{:else if hasDescription(player.description)}
-		<Card class="max-w-3xl">
+		<Card>
 			{#if page.data.about_html}<BioContent html={page.data.about_html} />{/if}
 		</Card>
 	{/if}
