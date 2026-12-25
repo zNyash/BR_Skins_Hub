@@ -87,10 +87,9 @@ describe("moreFromPlayers", () => {
 });
 
 describe("galleryFold", () => {
-	it("never has more columns than tiles, and folds the rest into +N", () => {
-		expect(galleryFold(3, 4)).toEqual({ columns: 3, more: 0 });
+	it("keeps its columns with few tiles, and folds the rest into +N", () => {
+		expect(galleryFold(1, 4)).toEqual({ columns: 4, more: 0 });
 		expect(galleryFold(4, 4)).toEqual({ columns: 4, more: 0 });
 		expect(galleryFold(8, 4)).toEqual({ columns: 4, more: 5 });
-		expect(galleryFold(1, 2)).toEqual({ columns: 1, more: 0 });
 	});
 });

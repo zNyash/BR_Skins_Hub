@@ -63,5 +63,5 @@ export function moreFromPlayers<S extends RankedSkin>(
  * last tile stands for as "+N" when they don't fit (itself included).
  */
 export function galleryFold(tiles: number, columns: number): { columns: number; more: number } {
-	return { columns: Math.min(tiles, columns), more: tiles > columns ? tiles - columns + 1 : 0 };
+	return { columns, more: tiles > columns ? tiles - columns + 1 : 0 };
 }
