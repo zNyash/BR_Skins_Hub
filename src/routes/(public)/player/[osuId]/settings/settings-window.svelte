@@ -40,7 +40,7 @@
 </script>
 
 <script lang="ts">
-	import { untrack } from "svelte";
+	import { onMount, untrack } from "svelte";
 	import { invalidateAll, replaceState } from "$app/navigation";
 	import { page } from "$app/state";
 	import { t } from "$lib/i18n/t.svelte";
@@ -84,8 +84,12 @@
 	// Back with pending changes turns `section` null until the effect below pushes it back; the
 	// window keeps showing the last one meanwhile, so it never starts closing (or loses the shake).
 	const shown = $derived(section ?? (guard.dirty || guard.saving ? last : null));
-	// Hidden, not unmounted, while the theme sheet is open, so the pending changes wait for it.
-	const open = $derived(shown !== null && !themeEditor.open);
+	// Closed until the page has mounted: a page that loads with ?settings (the account menu's
+	// Settings) then opens it like the button does, scaling up with the fade, instead of showing it
+	// at once. Hidden, not unmounted, while the theme sheet is open, so the pending changes wait.
+	let mounted = $state(false);
+	onMount(() => (mounted = true));
+	const open = $derived(mounted && shown !== null && !themeEditor.open);
 	const current = $derived(SECTIONS.find((s) => s.id === shown));
 
 	// Phones only: the section list in place of a section.
