@@ -205,10 +205,7 @@
 		{#if data.moreFrom.length > 0}
 			<section aria-labelledby="more-from" class="flex flex-col gap-2">
 				<h2 id="more-from" class="text-label text-text-muted">{t("public.skin.more_from")}</h2>
-				<div
-					class="grid enter-rows gap-4 sm:grid-cols-2 lg:grid-cols-3"
-					data-enter={enter.on ? "" : undefined}
-				>
+				<div class="common-grid enter-rows" data-enter={enter.on ? "" : undefined}>
 					{#each data.moreFrom as skin, i (skin._id)}
 						<SkinCard {skin} players={skin.players} style="--i: {i}" />
 					{/each}

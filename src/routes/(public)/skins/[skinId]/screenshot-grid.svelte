@@ -26,6 +26,13 @@
 	// Phones, from sm, from lg.
 	const folds = $derived([2, 3, 4].map((cap) => galleryFold(tiles.length, cap)));
 	const HIDE = ["max-sm:hidden", "sm:max-lg:hidden", "lg:hidden"];
+	// Each tile's width at each breakpoint, so the browser picks a file sharp enough for it.
+	const sizes = $derived(
+		`(min-width: 1024px) ${Math.round(1040 / folds[2].columns)}px, ` +
+			`(min-width: 640px) ${Math.round(100 / folds[1].columns)}vw, ${Math.round(100 / folds[0].columns)}vw`
+	);
+	// On screen at this width. getClientRects, not checkVisibility, which Safari only has from 17.4.
+	const shown = (el: HTMLElement | undefined) => (el?.getClientRects().length ?? 0) > 0;
 	const SHOW = ["sm:hidden", "max-sm:hidden lg:hidden", "max-lg:hidden"];
 
 	const buttons: HTMLElement[] = $state([]);
@@ -36,9 +43,9 @@
 	export function tile(index: number): HTMLElement | undefined {
 		const at = tiles.findIndex((tile) => tile.index === index);
 		if (at === -1) return undefined;
-		if (buttons[at]?.checkVisibility()) return buttons[at];
+		if (shown(buttons[at])) return buttons[at];
 		// Folded at this width: the last tile on screen is the "+N".
-		return buttons.findLast((button) => button?.checkVisibility());
+		return buttons.findLast(shown);
 	}
 </script>
 
@@ -63,7 +70,7 @@
 				<img
 					{src}
 					srcset={failed.has(index) ? undefined : optimizedSrcset(src, !dev)}
-					sizes="(min-width: 1024px) 260px, 50vw"
+					{sizes}
 					loading="lazy"
 					decoding="async"
 					alt=""

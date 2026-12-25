@@ -49,6 +49,14 @@ describe("ScreenshotGrid", () => {
 		expect(component.tile(0)).toBeUndefined();
 	});
 
+	it("asks for an image as wide as its tile", async () => {
+		render(ScreenshotGrid, { images: images(2), main: 0, onopen: () => {} });
+		const img = visible()[0].querySelector("img");
+		expect(img?.getAttribute("sizes")).toBe(
+			"(min-width: 1024px) 1040px, (min-width: 640px) 100vw, 100vw"
+		);
+	});
+
 	it("shows no row for one image", async () => {
 		render(ScreenshotGrid, { images: images(1), main: 0, onopen: () => {} });
 		expect(page.getByRole("button").elements()).toHaveLength(0);
