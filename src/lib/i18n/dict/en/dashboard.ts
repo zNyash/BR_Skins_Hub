@@ -313,10 +313,6 @@ export default {
 		text: "Skin",
 		note: "In 'Recently edited', marks a row as a skin, followed by when."
 	},
-	"dashboard.home.to_link": {
-		text: "Setups to link",
-		note: "Home card: devices players typed in their setup that aren't linked to the device catalog yet."
-	},
 	"dashboard.setups.tab_waiting": {
 		text: "To link ({count})",
 		note: "Tab on the Setups to link page: typed devices still waiting for a catalog link."
@@ -1639,9 +1635,9 @@ export default {
 	},
 
 	// --- Requests: players' skin requests and the review screen ---
-	"dashboard.home.skin_requests": {
-		text: "Skin requests",
-		note: "Home card title: skins players asked to add, waiting for review."
+	"dashboard.home.waiting": {
+		text: "Waiting for you",
+		note: "Title of the card at the top of dashboard Home listing work waiting for staff: skin requests, open reports, devices to link. Hidden when nothing waits."
 	},
 	"dashboard.home.more_players": {
 		text: "+{count} more",
@@ -1676,12 +1672,12 @@ export default {
 		note: "Home card row linking to the Setups to link page, plural."
 	},
 	"dashboard.home.skin_requests_count.one": {
-		text: "{count} request waiting",
-		note: "Home card row linking to the Requests section, singular."
+		text: "{count} skin request",
+		note: "Row in Home's 'Waiting for you' card linking to the Skin requests page, singular."
 	},
 	"dashboard.home.skin_requests_count.other": {
-		text: "{count} requests waiting",
-		note: "Home card row linking to the Requests section, plural."
+		text: "{count} skin requests",
+		note: "Row in Home's 'Waiting for you' card linking to the Skin requests page, plural."
 	},
 	"dashboard.requests.empty": {
 		text: "No requests waiting",

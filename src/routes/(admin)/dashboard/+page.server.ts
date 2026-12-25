@@ -7,24 +7,20 @@ import { lucideIconData } from "@brskins/ui/lucide-icon";
 import { progress, type Card } from "$convex/lib/roadmap";
 import { homeRoadmap } from "./home-roadmap";
 
-// Home's open-report count, the number of skin requests waiting, the Owner's Sign-ups switches, and
-// the roadmap's Now and Next for those who can see the roadmap.
+// The Owner's Sign-ups switches and the roadmap's Now and Next for those who can see the roadmap.
+// The waiting counts (requests, reports) come from the admin layout, shared with the sidebar.
 export async function load({ locals, depends }) {
 	// A Translator with no role has no Home: their dashboard is the Translations page.
 	if (!hasPermission(locals, "dashboard.home")) redirect(302, "/dashboard/translations");
-	depends("app:reports");
-	depends("app:requests");
 	depends("app:signups");
 	depends("app:roadmap");
 	const user = locals.user!;
 	const actor = { actor_osu_id: user.osu_id };
-	const [openReports, requests, signups, roadmap] = await Promise.all([
-		can(user.role, "reports.review") ? queryAsServer(api.reports.openCount, actor) : 0,
-		can(user.role, "requests.handle") ? queryAsServer(api.skinRequests.pending, actor) : [],
+	const [signups, roadmap] = await Promise.all([
 		can(user.role, "signups.manage") ? queryAsServer(api.siteSettings.signups, actor) : null,
 		can(user.role, "roadmap.view") ? loadRoadmap(actor) : null
 	]);
-	return { openReports, pendingRequests: requests.length, signups, roadmap };
+	return { signups, roadmap };
 }
 
 async function loadRoadmap(actor: { actor_osu_id: number }) {

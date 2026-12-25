@@ -59,6 +59,32 @@
 		linkGroups(data.players, data.devices, data.ignored_models).filter((g) => !g.ignored).length
 	);
 
+	// Work waiting on staff, each row linking to its section; the counts are the sidebar's pills.
+	const waiting = $derived(
+		[
+			{
+				icon: "brush",
+				href: resolve("/dashboard/requests"),
+				count: data.pending.requests ?? 0,
+				key: "dashboard.home.skin_requests_count" as const
+			},
+			{
+				icon: "flag",
+				href: resolve("/dashboard/reports"),
+				count: data.pending.reports ?? 0,
+				key: "dashboard.home.reports_count" as const
+			},
+			{
+				icon: "link",
+				href: resolve("/dashboard/setups"),
+				count: can(data.user?.role, "requests.handle") ? devicesToLink : 0,
+				key: "dashboard.home.setups_count" as const
+			}
+		]
+			.filter((r) => r.count > 0)
+			.map((r) => ({ ...r, label: t(r.key, { count: r.count }) }))
+	);
+
 	const recent = $derived(recentlyEdited(data.players, data.skins, 6));
 
 	const attention = $derived.by(() => {
@@ -87,20 +113,27 @@
 	<div class="mx-auto flex max-w-3xl flex-col gap-6">
 		<h1 class="text-page-title">{t("dashboard.section.home")}</h1>
 
-		{#if data.signups}
-			<SignupsCard signups={data.signups} />
+		{#if waiting.length > 0}
+			<Card title={t("dashboard.home.waiting")} icon="inbox" level={2}>
+				<ul class="flex flex-col gap-2">
+					{#each waiting as row (row.href)}
+						<li>
+							<a
+								href={row.href}
+								class="flex min-h-12 items-center gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
+							>
+								<Icon name={row.icon} class="size-4 shrink-0 text-text-muted" />
+								<span class="min-w-0 flex-1">{row.label}</span>
+								<Icon name="chevron-right" class="size-4 shrink-0 text-text-muted" />
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</Card>
 		{/if}
 
-		{#if data.openReports > 0}
-			<Card title={t("dashboard.reports.title")} icon="flag" level={2}>
-				<a
-					href={resolve("/dashboard/reports")}
-					class="flex min-h-12 items-center justify-between gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
-				>
-					<span>{t("dashboard.home.reports_count", { count: data.openReports })}</span>
-					<Icon name="chevron-right" class="size-4 text-text-muted" />
-				</a>
-			</Card>
+		{#if data.signups}
+			<SignupsCard signups={data.signups} />
 		{/if}
 
 		{#if can(data.user?.role, "content.edit")}
@@ -168,30 +201,6 @@
 						{/each}
 					</ul>
 				{/if}
-			</Card>
-		{/if}
-
-		{#if data.pendingRequests > 0}
-			<Card title={t("dashboard.home.skin_requests")} icon="inbox" level={2}>
-				<a
-					href={resolve("/dashboard/requests")}
-					class="flex min-h-12 items-center justify-between gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
-				>
-					<span>{t("dashboard.home.skin_requests_count", { count: data.pendingRequests })}</span>
-					<Icon name="chevron-right" class="size-4 text-text-muted" />
-				</a>
-			</Card>
-		{/if}
-
-		{#if devicesToLink > 0}
-			<Card title={t("dashboard.home.to_link")} icon="link" level={2}>
-				<a
-					href={resolve("/dashboard/setups")}
-					class="flex min-h-12 items-center justify-between gap-3 rounded-md bg-layer-2 p-3 text-body transition-colors duration-fast hover:bg-layer-3"
-				>
-					<span>{t("dashboard.home.setups_count", { count: devicesToLink })}</span>
-					<Icon name="chevron-right" class="size-4 text-text-muted" />
-				</a>
 			</Card>
 		{/if}
 
