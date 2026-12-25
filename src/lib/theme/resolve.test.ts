@@ -22,7 +22,7 @@ describe("colorAt", () => {
 describe("resolvePalette", () => {
 	it("gives a status matching the accent the accent's L and C at its own hue", () => {
 		const palette = resolvePalette(DEFAULT_THEME);
-		expect(palette.success).toEqual({ l: 72, c: 0.19, h: 145, follow: false });
+		expect(palette.success).toEqual({ l: 78, c: 0.145, h: 145, follow: false });
 		expect(palette["on-error"]).toEqual({ l: 13, c: 0.1, h: 25, follow: false });
 	});
 

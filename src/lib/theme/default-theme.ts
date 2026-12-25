@@ -7,7 +7,7 @@ const exact = (l: number, c: number, h: number): Color => ({ l, c, h, follow: fa
 const matchedStatus = (h: number): StatusEntry => ({
 	matchAccent: true,
 	h,
-	color: exact(75, 0.16, h),
+	color: exact(78, 0.145, h),
 	on: exact(13, 0.1, h)
 });
 
@@ -24,8 +24,8 @@ export const DEFAULT_THEME: Theme = {
 		overrides: {}
 	},
 	text: follow(92, 0.012),
-	textMuted: follow(70, 0.012),
-	accent: { l: 72, c: 0.19, h: 5, follow: true },
+	textMuted: follow(74, 0.012),
+	accent: { l: 78, c: 0.145, h: 5, follow: true },
 	onAccent: follow(13, 0.1),
 	status: {
 		success: matchedStatus(145),

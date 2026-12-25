@@ -15,18 +15,18 @@
 
 	/* Text */
 	--text: oklch(92% 0.012 var(--hue));
-	--text-muted: oklch(70% 0.012 var(--hue));
+	--text-muted: oklch(74% 0.012 var(--hue));
 
 	/* Accent */
-	--accent-color: oklch(72% 0.19 calc(var(--hue) + 5));
+	--accent-color: oklch(78% 0.145 calc(var(--hue) + 5));
 	--on-accent-color: oklch(13% 0.1 var(--hue));
 
 	/* Status */
-	--success: oklch(72% 0.19 145);
+	--success: oklch(78% 0.145 145);
 	--on-success: oklch(13% 0.1 145);
-	--warning: oklch(72% 0.19 90);
+	--warning: oklch(78% 0.145 90);
 	--on-warning: oklch(13% 0.1 90);
-	--error: oklch(72% 0.19 25);
+	--error: oklch(78% 0.145 25);
 	--on-error: oklch(13% 0.1 25);
 	--destructive: oklch(68% 0.2 25);
 

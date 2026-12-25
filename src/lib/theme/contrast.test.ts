@@ -11,10 +11,10 @@ describe("contrastReport", () => {
 		expect(a.lc).toBeCloseTo(90, 0);
 		expect(a.pass).toBe(true);
 		const b = find("text-muted", "layer-5");
-		expect(b.lc).toBeCloseTo(29.6, 0);
+		expect(b.lc).toBeCloseTo(36.2, 0);
 		expect(b.pass).toBe(false);
 		const c = find("on-accent-color", "accent-color");
-		expect(c.lc).toBeCloseTo(51, 0);
-		expect(c.pass).toBe(false);
+		expect(c.lc).toBeCloseTo(60.9, 0);
+		expect(c.pass).toBe(true);
 	});
 });
