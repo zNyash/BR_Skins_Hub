@@ -19,6 +19,9 @@
 	import { RelativeTime } from "@brskins/ui/relative-time";
 	import { recentlyActive } from "./recently-active";
 	import { useEntrance } from "$lib/entrance.svelte";
+	import { onMount, untrack } from "svelte";
+	import ShowControl from "./show-control.svelte";
+	import { deviceLine, parseShow, showFromQuery, type Show } from "./show-device";
 
 	let { data } = $props();
 
@@ -27,6 +30,26 @@
 	const active = $derived(recentlyActive(data.players));
 	// The cards come in by rows: Recently active as the first, the list's rows after it.
 	const enter = useEntrance(() => q.value);
+
+	// What each row spells out. The visitor's pick is kept in this browser; it's read after mount,
+	// while the rows are still coming in. A has:setup:<device> search switches it for as long as the
+	// filter is there, without saving; picking during it wins, and removing it goes back to the pick.
+	const SHOW_KEY = "players-show";
+	let saved = $state<Show>("setup");
+	let show = $state<Show>("setup");
+	const asked = $derived(showFromQuery(q.value));
+	onMount(() => {
+		saved = parseShow(localStorage.getItem(SHOW_KEY));
+		show = asked ?? saved;
+	});
+	$effect(() => {
+		const next = asked;
+		show = next ?? untrack(() => saved);
+	});
+	function pickShow(next: Show) {
+		saved = show = next;
+		localStorage.setItem(SHOW_KEY, next);
+	}
 </script>
 
 <PageMeta
@@ -80,7 +103,11 @@
 			list={players}
 			placeholder={t("public.players.search_placeholder")}
 			total={data.players.length}
-		/>
+		>
+			{#snippet countAction()}
+				<ShowControl value={show} onchange={pickShow} />
+			{/snippet}
+		</SearchToolbar>
 		{#if players.results.length === 0 && q.value.trim()}
 			<SearchEmpty noun="players" query={q.value} onclear={() => (q.value = "")} />
 		{/if}
@@ -130,22 +157,43 @@
 					{#snippet trailing()}
 						{@const filled = presentCards(player.setup)}
 						{@const cards = CARD_IDS.filter((id) => filled.has(id))}
-						<div class="flex flex-col items-end gap-1">
-							<span>{t("public.players.skin_count", { count: player.skin_count })}</span>
-							{#if cards.length > 0}
-								<!-- Which setup cards the player filled, in the Setup tab's order. -->
-								<span
-									class="flex items-center gap-1"
-									aria-label={t("public.players.setup_cards", {
-										cards: cards.map((id) => t(CARD_INFO[id].title)).join(", ")
-									})}
-									role="img"
-								>
-									{#each cards as id (id)}
-										<span title={t(CARD_INFO[id].title)}>
-											<Icon name={CARD_INFO[id].icon} class="size-3.5" />
-										</span>
-									{/each}
+						{#snippet setupIcons()}
+							<!-- Which setup cards the player filled, in the Setup tab's order; the one Show
+							     picked stays lit. -->
+							<span
+								class="flex items-center gap-1"
+								aria-label={t("public.players.setup_cards", {
+									cards: cards.map((id) => t(CARD_INFO[id].title)).join(", ")
+								})}
+								role="img"
+							>
+								{#each cards as id (id)}
+									<span
+										title={t(CARD_INFO[id].title)}
+										class={show !== "setup" && id !== show ? "opacity-40" : ""}
+									>
+										<Icon name={CARD_INFO[id].icon} class="size-3.5" />
+									</span>
+								{/each}
+							</span>
+						{/snippet}
+						<div class="flex min-w-0 flex-col items-end gap-1">
+							{#if show === "setup"}
+								<span>{t("public.players.skin_count", { count: player.skin_count })}</span>
+								{#if cards.length > 0}{@render setupIcons()}{/if}
+							{:else}
+								{@const line = deviceLine(player.setup, show)}
+								{#if line}
+									<span class="max-w-44 truncate text-text" title={line}>{line}</span>
+								{:else}
+									<span aria-label={t("public.players.no_device")}>—</span>
+								{/if}
+								<span class="flex items-center gap-1">
+									{t("public.players.skin_count", { count: player.skin_count })}
+									{#if cards.length > 0}
+										<span aria-hidden="true">·</span>
+										{@render setupIcons()}
+									{/if}
 								</span>
 							{/if}
 						</div>

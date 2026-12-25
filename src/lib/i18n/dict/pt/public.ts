@@ -44,6 +44,10 @@ export default {
 	"public.players.skin_count.one": "{count} skin",
 	"public.players.skin_count.other": "{count} skins",
 	"public.players.setup_cards": "Setup: {cards}",
+	"public.players.show": "Mostrar",
+	"public.players.show_setup": "Setup",
+	"public.players.show_menu": "Mostrar: {choice}",
+	"public.players.no_device": "Não informado",
 
 	// --- Skins list and skin cards ---
 	"public.skins.search_placeholder": "Buscar skins",

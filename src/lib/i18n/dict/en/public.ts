@@ -133,6 +133,22 @@ export default {
 		text: "Setup: {cards}",
 		note: "Screen-reader text for the small icons on a player's row; {cards} lists the setup cards they filled, e.g. 'Tablet, Keyboard'."
 	},
+	"public.players.show": {
+		text: "Show",
+		note: "Label of the control above the players list that picks what each row spells out: the setup icons or one device."
+	},
+	"public.players.show_setup": {
+		text: "Setup",
+		note: "Option of the Show control: each row shows the small icons of the setup cards the player filled."
+	},
+	"public.players.show_menu": {
+		text: "Show: {choice}",
+		note: "The Show control on phones, a menu button; {choice} is the picked option, e.g. 'Keyboard'."
+	},
+	"public.players.no_device": {
+		text: "Not listed",
+		note: "Screen-reader text for the dash on a row whose player didn't list the device the Show control picked."
+	},
 
 	// --- Skins list and skin cards ---
 	"public.skins.search_placeholder": {
