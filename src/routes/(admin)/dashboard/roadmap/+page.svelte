@@ -18,6 +18,7 @@
 	import { currentUrl } from "$lib/page-url.svelte";
 	import { getDashboardLayout } from "../context";
 	import type { Stage } from "$convex/lib/roadmap";
+	import PageFrame from "../components/page-frame.svelte";
 
 	const COLUMNS: { stage: Exclude<Stage, "shipped">; icon: string }[] = [
 		{ stage: "ideas", icon: "lightbulb" },
@@ -133,9 +134,8 @@
 
 <svelte:window onfocus={() => invalidate("app:roadmap")} onkeydown={onUndoKeys} />
 
-<div class="flex h-full flex-col gap-4 p-4">
-	<header class="flex flex-wrap items-center gap-3">
-		<h1 class="text-page-title">{t("dashboard.section.roadmap")}</h1>
+<PageFrame title={t("dashboard.section.roadmap")} width="full" scroll={false}>
+	{#snippet actions()}
 		<div
 			class="relative order-last w-full min-[900px]:order-none min-[900px]:ml-auto min-[900px]:w-64"
 		>
@@ -157,7 +157,7 @@
 				{t("dashboard.roadmap.idea")}
 			</Button>
 		{/if}
-	</header>
+	{/snippet}
 
 	{#if !layout.isDesktop}
 		<nav
@@ -241,7 +241,7 @@
 			</div>
 		{/if}
 	</div>
-</div>
+</PageFrame>
 
 <CardDrawer {board} {drag} id={openId} onClose={closeCard} onOpen={openCard} />
 <GroupNameDialog {board} {drag} />

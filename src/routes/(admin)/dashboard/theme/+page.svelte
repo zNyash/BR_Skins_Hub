@@ -17,6 +17,7 @@
 	import { createHistory } from "$lib/theme/history";
 	import type { Theme } from "$lib/theme/model";
 	import { parseThemeJson } from "$lib/theme/theme-json";
+	import PageFrame from "../components/page-frame.svelte";
 
 	type Step = { theme: Theme; hue: number };
 
@@ -124,122 +125,119 @@
 	}
 </script>
 
-<div class="@container h-full overflow-y-auto p-4 min-[900px]:p-6">
-	<div class="flex flex-col gap-4 min-[900px]:gap-6">
-		<header class="flex flex-wrap items-center justify-between gap-3">
-			<div class="flex min-w-0 flex-1 flex-col gap-1">
-				<h1 class="text-page-title">{t("dashboard.section.theme")}</h1>
-				<p class="hidden text-caption text-text-muted min-[900px]:block">
-					{t("theme.draft_saved")}
-				</p>
-			</div>
-			<div class="flex flex-wrap gap-2">
-				<Button
-					variant="ghost"
-					size="icon"
-					aria-label={t("theme.panel.undo")}
-					disabled={!canUndo}
-					onclick={undo}
-				>
-					<Icon name="undo-2" />
-				</Button>
-				<Button
-					variant="ghost"
-					size="icon"
-					aria-label={t("theme.panel.redo")}
-					disabled={!canRedo}
-					onclick={redo}
-				>
-					<Icon name="redo-2" />
-				</Button>
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<Button {...props} variant="secondary" size="icon" aria-label={t("theme.more")}>
-								<Icon name="ellipsis" />
-							</Button>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content align="end">
-						<DropdownMenu.Item onSelect={openImport}>
-							<Icon name="upload" class="size-4" />
-							{t("theme.import_json")}
-						</DropdownMenu.Item>
-						<DropdownMenu.Item onSelect={copyJson}>
-							<Icon name="copy" class="size-4" />
-							{t("theme.copy_json")}
-						</DropdownMenu.Item>
-						<DropdownMenu.Item onSelect={reset}>
-							<Icon name="rotate-ccw" class="size-4" />
-							{t("theme.reset")}
-						</DropdownMenu.Item>
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
-				<Button onclick={copyCss}>
-					<Icon name="copy" />
-					{t("theme.copy_css")}
-				</Button>
-			</div>
-		</header>
-
-		<!-- Narrow: the preview comes first. Wide: the preview left, the panel as a column on the right. -->
-		<div
-			class="flex flex-col gap-4 @min-[1000px]:flex-row @min-[1000px]:items-start @min-[1000px]:gap-6"
-		>
-			<div class="min-w-0 flex-1 @min-[1000px]:sticky @min-[1000px]:top-6">
-				<!-- One bad token mustn't take the controls down with the preview; the next edit retries. -->
-				<svelte:boundary onerror={(_, reset) => (resetPreview = reset)}>
-					<Preview {theme} {hue} />
-					{#snippet failed(error)}
-						<p role="alert" class="rounded-xl bg-layer-1 p-4 text-caption text-error">
-							{t("theme.preview_failed", { error: (error as Error).message })}
-						</p>
-					{/snippet}
-				</svelte:boundary>
-			</div>
-
-			<div
-				class="flex max-h-[calc(100dvh-48px)] min-h-0 flex-col overflow-hidden rounded-xl bg-layer-1 @min-[1000px]:sticky @min-[1000px]:top-6 @min-[1000px]:w-[360px] @min-[1000px]:shrink-0"
+<PageFrame title={t("dashboard.section.theme")} width="full" class="@container">
+	{#snippet intro()}
+		<p class="hidden text-caption text-text-muted min-[900px]:block">
+			{t("theme.draft_saved")}
+		</p>
+	{/snippet}
+	{#snippet actions()}
+		<div class="flex flex-wrap gap-2">
+			<Button
+				variant="ghost"
+				size="icon"
+				aria-label={t("theme.panel.undo")}
+				disabled={!canUndo}
+				onclick={undo}
 			>
-				<ThemePanel
-					value={panel}
-					{onchange}
-					onsettle={() => history.endGroup()}
-					onundo={undo}
-					onredo={redo}
-				>
-					{#snippet extra()}
-						<!-- Pointer up and blur end a drag or an edit: the next change is a new step. -->
-						<!-- svelte-ignore a11y_no_static_element_interactions -->
-						<div
-							class="flex flex-col gap-4"
-							onpointerup={() => history.endGroup()}
-							onfocusout={() => history.endGroup()}
-						>
-							<section class="flex flex-col gap-2">
-								<h3 class="px-2 text-label tracking-wide text-text-muted uppercase">
-									{t("theme.group.radius")}
-								</h3>
-								<div class="flex flex-col gap-3 px-2">
-									<RadiusGroup bind:radius={theme.radius} />
-								</div>
-							</section>
-							<section class="flex flex-col gap-2">
-								<h3 class="px-2 text-label tracking-wide text-text-muted uppercase">
-									{t("theme.group.motion")}
-								</h3>
-								<div class="flex flex-col gap-3 px-2">
-									<MotionGroup bind:motion={theme.motion} />
-								</div>
-							</section>
-						</div>
+				<Icon name="undo-2" />
+			</Button>
+			<Button
+				variant="ghost"
+				size="icon"
+				aria-label={t("theme.panel.redo")}
+				disabled={!canRedo}
+				onclick={redo}
+			>
+				<Icon name="redo-2" />
+			</Button>
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props })}
+						<Button {...props} variant="secondary" size="icon" aria-label={t("theme.more")}>
+							<Icon name="ellipsis" />
+						</Button>
 					{/snippet}
-					{#snippet actions()}{/snippet}
-				</ThemePanel>
-			</div>
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end">
+					<DropdownMenu.Item onSelect={openImport}>
+						<Icon name="upload" class="size-4" />
+						{t("theme.import_json")}
+					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={copyJson}>
+						<Icon name="copy" class="size-4" />
+						{t("theme.copy_json")}
+					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={reset}>
+						<Icon name="rotate-ccw" class="size-4" />
+						{t("theme.reset")}
+					</DropdownMenu.Item>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+			<Button onclick={copyCss}>
+				<Icon name="copy" />
+				{t("theme.copy_css")}
+			</Button>
+		</div>
+	{/snippet}
+
+	<!-- Narrow: the preview comes first. Wide: the preview left, the panel as a column on the right. -->
+	<div
+		class="flex flex-col gap-4 @min-[1000px]:flex-row @min-[1000px]:items-start @min-[1000px]:gap-6"
+	>
+		<div class="min-w-0 flex-1 @min-[1000px]:sticky @min-[1000px]:top-6">
+			<!-- One bad token mustn't take the controls down with the preview; the next edit retries. -->
+			<svelte:boundary onerror={(_, reset) => (resetPreview = reset)}>
+				<Preview {theme} {hue} />
+				{#snippet failed(error)}
+					<p role="alert" class="rounded-xl bg-layer-1 p-4 text-caption text-error">
+						{t("theme.preview_failed", { error: (error as Error).message })}
+					</p>
+				{/snippet}
+			</svelte:boundary>
+		</div>
+
+		<div
+			class="flex max-h-[calc(100dvh-48px)] min-h-0 flex-col overflow-hidden rounded-xl bg-layer-1 @min-[1000px]:sticky @min-[1000px]:top-6 @min-[1000px]:w-[360px] @min-[1000px]:shrink-0"
+		>
+			<ThemePanel
+				value={panel}
+				{onchange}
+				onsettle={() => history.endGroup()}
+				onundo={undo}
+				onredo={redo}
+			>
+				{#snippet extra()}
+					<!-- Pointer up and blur end a drag or an edit: the next change is a new step. -->
+					<!-- svelte-ignore a11y_no_static_element_interactions -->
+					<div
+						class="flex flex-col gap-4"
+						onpointerup={() => history.endGroup()}
+						onfocusout={() => history.endGroup()}
+					>
+						<section class="flex flex-col gap-2">
+							<h3 class="px-2 text-label tracking-wide text-text-muted uppercase">
+								{t("theme.group.radius")}
+							</h3>
+							<div class="flex flex-col gap-3 px-2">
+								<RadiusGroup bind:radius={theme.radius} />
+							</div>
+						</section>
+						<section class="flex flex-col gap-2">
+							<h3 class="px-2 text-label tracking-wide text-text-muted uppercase">
+								{t("theme.group.motion")}
+							</h3>
+							<div class="flex flex-col gap-3 px-2">
+								<MotionGroup bind:motion={theme.motion} />
+							</div>
+						</section>
+					</div>
+				{/snippet}
+				{#snippet actions()}{/snippet}
+			</ThemePanel>
 		</div>
 	</div>
-</div>
+</PageFrame>
 
 <Dialog.Root bind:open={importOpen}>
 	<Dialog.Content closeLabel={t("common.close")} class="sm:max-w-lg">
