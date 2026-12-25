@@ -1,3 +1,5 @@
+Banner and face pile replaced by `2026-12-25-skin-page-redesign-design.md`.
+
 # Skin page layout: banner, screenshot grid, face pile
 
 Date: 2026-12-17. Mock: https://claude.ai/artifact/EFZr2RMKotHDfCMGvjrboL (tab "D · Banner + grid").
