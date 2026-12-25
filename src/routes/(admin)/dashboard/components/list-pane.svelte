@@ -12,8 +12,18 @@
 		list,
 		editor,
 		hasItem,
+		empty = false,
 		onClose
-	}: { list: Snippet; editor: Snippet; hasItem: boolean; onClose: () => void } = $props();
+	}: {
+		list: Snippet;
+		editor: Snippet;
+		hasItem: boolean;
+		// The list has nothing at all: its empty state fills the page and the editor pane is hidden.
+		empty?: boolean;
+		onClose: () => void;
+	} = $props();
+
+	const alone = $derived(empty && !hasItem);
 
 	// Keep the context object: its fields are getters and must be read reactively.
 	const ctx = getDashboardLayout();
@@ -55,7 +65,7 @@
 <div class={ctx.isDesktop ? "flex h-full" : "h-full"}>
 	<div
 		class={ctx.isDesktop
-			? "flex min-w-0 flex-col gap-3 py-4 pl-4"
+			? ["flex min-w-0 flex-col gap-3 py-4 pl-4", alone && "pr-4"]
 			: "flex h-full flex-col gap-3 p-4"}
 		style:flex={ctx.isDesktop ? "1 0 360px" : undefined}
 	>
@@ -67,7 +77,7 @@
 	<!-- On the phone with nothing open the editor (the "Select a …" page) stays mounted but hidden. -->
 	<div
 		class={ctx.isDesktop
-			? "relative min-w-[440px] p-4"
+			? ["relative min-w-[440px] p-4", alone && "hidden"]
 			: [
 					"drawer fixed inset-x-0 top-24 bottom-0 z-30 flex-col rounded-t-xl bg-layer-1 shadow-float",
 					hasItem ? "flex" : "hidden",

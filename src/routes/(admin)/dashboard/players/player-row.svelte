@@ -48,16 +48,7 @@
 		<div class="flex flex-col items-end gap-1">
 			<div class="flex items-center gap-2">
 				<span>{t("public.players.skin_count", { count: skinCount })}</span>
-				<span
-					class="flex gap-1"
-					role="img"
-					aria-label={t("dashboard.players.setup_dots", { filled })}
-				>
-					{#each { length: 6 }, i (i)}
-						<span class="size-2 rounded-full {i < filled ? 'bg-accent-color' : 'bg-layer-4'}"
-						></span>
-					{/each}
-				</span>
+				<span>{t("dashboard.players.setup_count", { filled })}</span>
 			</div>
 			{#if player.updated_at !== undefined}
 				<span>{timeAgo(player.updated_at, Date.now(), locale(), t("common.just_now"))}</span>

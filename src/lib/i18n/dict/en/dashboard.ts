@@ -796,8 +796,8 @@ export default {
 
 	// --- Players ---
 	"dashboard.players.empty": {
-		text: "No players yet.",
-		note: "The dashboard's player list when there are none."
+		text: "No players yet",
+		note: "Empty state filling the dashboard's players section when there are none."
 	},
 	"dashboard.players.search": {
 		text: "Search players",
@@ -819,9 +819,9 @@ export default {
 		text: "Back to players",
 		note: "Link under 'This player doesn't exist anymore'."
 	},
-	"dashboard.players.setup_dots": {
+	"dashboard.players.setup_count": {
 		text: "Setup {filled}/6",
-		note: "Screen-reader name of the six dots on a player row: how many setup cards are filled."
+		note: "On a player row, beside the skin count: how many of the six setup cards are filled."
 	},
 	"dashboard.players.subtitle": {
 		text: "osu! #{id}",
@@ -924,8 +924,8 @@ export default {
 
 	// --- Skins ---
 	"dashboard.skins.empty": {
-		text: "No skins yet.",
-		note: "The dashboard's skin list when there are none."
+		text: "No skins yet",
+		note: "Empty state filling the dashboard's skins section when there are none."
 	},
 	"dashboard.skins.search": {
 		text: "Search skins",
@@ -1066,8 +1066,8 @@ export default {
 
 	// --- Devices ---
 	"dashboard.devices.empty": {
-		text: "No devices yet.",
-		note: "The dashboard's device list when there are none."
+		text: "No devices yet",
+		note: "Empty state filling the dashboard's devices section when there are none."
 	},
 	"dashboard.devices.search": {
 		text: "Search devices",
