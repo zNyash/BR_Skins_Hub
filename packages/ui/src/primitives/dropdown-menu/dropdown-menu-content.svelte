@@ -23,7 +23,7 @@
 		{sideOffset}
 		{align}
 		class={cn(
-			"z-50 w-(--bits-dropdown-menu-anchor-width) min-w-32 origin-(--bits-floating-transform-origin) popup-float overflow-x-hidden overflow-y-auto rounded-md bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-fast outline-none data-closed:overflow-hidden",
+			"relative isolate z-50 w-(--bits-dropdown-menu-anchor-width) min-w-32 origin-(--bits-floating-transform-origin) popup-float overflow-x-hidden overflow-y-auto rounded-md bg-layer-2 p-1 text-text shadow-float duration-fast outline-none data-closed:overflow-hidden",
 			className
 		)}
 		{...restProps}

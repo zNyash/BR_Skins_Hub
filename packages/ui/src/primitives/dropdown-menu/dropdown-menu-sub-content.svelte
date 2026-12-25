@@ -13,7 +13,7 @@
 	bind:ref
 	data-slot="dropdown-menu-sub-content"
 	class={cn(
-		"w-auto min-w-[96px] origin-(--bits-floating-transform-origin) popup-float rounded-md bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-fast",
+		"isolate z-50 w-auto min-w-36 origin-(--bits-floating-transform-origin) popup-float overflow-x-hidden overflow-y-auto rounded-md bg-layer-2 p-1 text-text shadow-float duration-fast outline-none",
 		className
 	)}
 	{...restProps}
