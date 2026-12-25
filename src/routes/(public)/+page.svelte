@@ -71,10 +71,11 @@
 		<div class="common-grid">
 			{#each players.results as player (player._id)}
 				<!-- data-morph: these turn into the profile header on click (see $lib/morph). -->
-				<!-- Experiment: a ring in the player's own hue on hover, with no fade (cards above too). -->
+				<!-- Experiment: a ring in the player's own hue on hover, with no fade (cards above too). A card
+				     with no cover, or one that failed to load, takes a dark tone of that hue. -->
 				<ListRow
 					href={playerPath(player.osu_id)}
-					class="hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))]"
+					class="hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))] data-no-cover:bg-[oklch(25%_0.05_var(--player-hue))] data-no-cover:hover:bg-[oklch(28%_0.06_var(--player-hue))]"
 					style="--player-hue: {fallbackHue(player.hue)}"
 					backgroundImage={player.cover_url}
 					backgroundProps={{ "data-morph": "cover" }}

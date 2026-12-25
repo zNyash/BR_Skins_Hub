@@ -26,6 +26,7 @@
 
 	// Remembers which image failed, so a dead link shows the plain row instead of a broken image.
 	let failed = $state<string | null>(null);
+	const showImage = $derived(Boolean(backgroundImage) && backgroundImage !== failed);
 </script>
 
 <!-- Callers pass an href they already built with resolve(). -->
@@ -35,13 +36,14 @@
 	{...rest}
 	{href}
 	aria-current={current ? "true" : undefined}
+	data-no-cover={showImage ? undefined : ""}
 	class={cn(
 		"relative isolate flex min-h-14 items-center gap-2 overflow-hidden rounded-lg p-2 transition-colors duration-fast",
 		current ? "bg-layer-3" : "bg-layer-1 hover:bg-layer-2",
 		className
 	)}
 >
-	{#if backgroundImage && backgroundImage !== failed}
+	{#if showImage}
 		<img
 			{...backgroundProps}
 			src={backgroundImage}
