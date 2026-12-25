@@ -58,6 +58,21 @@
 		onend: (n) => apply(n, "end"),
 		onclick: () => input?.focus()
 	});
+
+	// The field itself scrubs too, like the other number fields: a plain click focuses it and
+	// selects the text, and once focused, presses select text as usual. Touch keeps the plain tap.
+	const fieldScrub = scrubber({
+		range: () => range,
+		value: () => value,
+		onmove: (n) => apply(n, "move"),
+		onend: (n) => apply(n, "end"),
+		onclick: () => {
+			input?.focus();
+			input?.select();
+		}
+	});
+	const scrubbing = (event: PointerEvent) =>
+		event.pointerType !== "touch" && document.activeElement !== input;
 </script>
 
 <div class="flex items-center gap-2">
@@ -70,8 +85,12 @@
 	<Input
 		bind:ref={input}
 		aria-label={label}
-		class="h-8 w-16 shrink-0 bg-layer-3 px-2 text-right text-caption tabular-nums"
+		class="h-8 w-16 shrink-0 cursor-ew-resize bg-layer-3 px-2 text-right text-caption tabular-nums focus:cursor-text"
 		{onchange}
 		{onkeydown}
+		onpointerdown={(event) => scrubbing(event) && fieldScrub.onpointerdown(event)}
+		onpointermove={fieldScrub.onpointermove}
+		onpointerup={fieldScrub.onpointerup}
+		onpointercancel={fieldScrub.onpointercancel}
 	/>
 </div>
