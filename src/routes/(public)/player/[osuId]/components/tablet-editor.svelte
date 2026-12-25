@@ -301,34 +301,37 @@
 					/>
 				</div>
 			{:else if draft.device_id && linked}
-				<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
-					<div
-						class="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-layer-4 text-text-muted"
-					>
-						{#if linked?.image_url}
-							<img src={linked.image_url} alt="" class="size-full object-contain" />
-						{:else}
-							<Icon name="tablet" class="size-5" />
-						{/if}
+				<div class="flex flex-col gap-2">
+					<span class="text-label">{t("profile.field.model")}</span>
+					<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
+						<div
+							class="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-layer-4 text-text-muted"
+						>
+							{#if linked?.image_url}
+								<img src={linked.image_url} alt="" class="size-full object-contain" />
+							{:else}
+								<Icon name="tablet" class="size-5" />
+							{/if}
+						</div>
+						<div class="flex min-w-0 flex-1 flex-col gap-1">
+							<span class="truncate text-body-strong">{linked?.name ?? draft.model}</span>
+							<span class="text-caption text-text-muted">
+								{t("profile.editor.from_catalog")}{#if lockedSize}&nbsp;· {lockedSize.w} × {lockedSize.h}
+									mm{/if}
+							</span>
+						</div>
+						<Button
+							variant="ghost"
+							size="sm"
+							class="hover:bg-layer-3"
+							onclick={() => {
+								changeQuery = "";
+								changing = true;
+							}}
+						>
+							{t("profile.editor.change")}
+						</Button>
 					</div>
-					<div class="flex min-w-0 flex-1 flex-col gap-1">
-						<span class="truncate text-body-strong">{linked?.name ?? draft.model}</span>
-						<span class="text-caption text-text-muted">
-							{t("profile.editor.from_catalog")}{#if lockedSize}&nbsp;· {lockedSize.w} × {lockedSize.h}
-								mm{/if}
-						</span>
-					</div>
-					<Button
-						variant="ghost"
-						size="sm"
-						class="hover:bg-layer-3"
-						onclick={() => {
-							changeQuery = "";
-							changing = true;
-						}}
-					>
-						{t("profile.editor.change")}
-					</Button>
 				</div>
 			{:else}
 				<div class="flex flex-col gap-2">
@@ -420,16 +423,8 @@
 </div>
 
 <style>
-	/* The area inputs are narrow: no spinner arrows (arrow keys and the wheel still step the
-	   value), tighter padding and equal-width digits, so values like 152.4 fit whole. */
+	/* The area inputs are narrow: tighter padding, so values like 152.4 fit whole. */
 	:global(.area-num) {
 		padding-inline: 8px;
-		font-variant-numeric: tabular-nums;
-		appearance: textfield;
-	}
-	:global(.area-num)::-webkit-inner-spin-button,
-	:global(.area-num)::-webkit-outer-spin-button {
-		appearance: none;
-		margin: 0;
 	}
 </style>
