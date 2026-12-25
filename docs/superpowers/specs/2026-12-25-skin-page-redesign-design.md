@@ -40,7 +40,7 @@ More from these players
   its own aspect ratio. No text and no fade over it.
 - Its box takes the image's shape before it loads, read from its thumbhash
   (`thumbHashToApproximateAspectRatio`), so nothing jumps; 16:9 when there's no hash.
-- Capped at 70vh. A narrower picture is centred on `bg-layer-1` inside that box.
+- Never taller than 16:9 for its width: a taller picture is centred on `bg-layer-1` inside a 16:9 box. Wider pictures keep their own shape.
 - Clicking it opens the viewer at that image, as today.
 - No images: the panel takes the whole width and no image box is drawn.
 

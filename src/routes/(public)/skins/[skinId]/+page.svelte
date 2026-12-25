@@ -42,8 +42,10 @@
 	);
 	// The optimizer couldn't serve the banner (say, over the month's limit): use the original.
 	let bannerFailed = $derived.by(() => (data.skin._id, false));
+	// The box takes the image's shape, but never gets taller than 16:9: a taller picture sits
+	// centred in it instead of pushing the page down.
 	const bannerRatio = $derived(
-		banner === null ? 16 / 9 : aspectRatio(data.skin.preview_hashes?.[banner])
+		Math.max(16 / 9, banner === null ? 16 / 9 : aspectRatio(data.skin.preview_hashes?.[banner]))
 	);
 	// "More from these players" comes in by rows, like the skins list.
 	const enter = useEntrance();
@@ -101,7 +103,7 @@
 					bind:this={bannerButton}
 					type="button"
 					aria-label={t("public.carousel.view_full", { n: banner + 1 })}
-					class="mx-auto max-h-[70vh] w-full max-w-full cursor-zoom-in overflow-hidden rounded-lg bg-layer-1 focus-visible:outline-2 focus-visible:outline-accent-color"
+					class="w-full cursor-zoom-in overflow-hidden rounded-lg bg-layer-1 focus-visible:outline-2 focus-visible:outline-accent-color"
 					style="aspect-ratio: {bannerRatio}"
 					onclick={(e) => openViewer(banner, e.currentTarget)}
 				>
