@@ -27,10 +27,10 @@ import {
 const shapes = (...ids: CardId[]) => setupLayout(new Set(ids)).map((c) => `${c.id}:${c.shape}`);
 
 describe("setupLayout", () => {
-	it("keeps the tablet full width even when mouse and monitor are both there", () => {
+	it("uses layout K when tablet, mouse and monitor are all there", () => {
 		expect(shapes("keyboard", "tablet", "mouse", "monitor", "in_game", "pc")).toEqual([
 			"keyboard:full",
-			"tablet:full",
+			"tablet:tall",
 			"mouse:half",
 			"monitor:half",
 			"in_game:full",
@@ -55,6 +55,9 @@ describe("setupLayout", () => {
 			const layout = setupLayout(new Set<CardId>(["keyboard", ...present, "pc"]));
 			const halves = layout.filter((c) => c.shape === "half");
 			expect(halves.length % 2).toBe(0);
+			if (layout.some((c) => c.shape === "tall")) {
+				expect(halves.map((c) => c.id)).toEqual(["mouse", "monitor"]);
+			}
 		}
 	});
 });
@@ -247,14 +250,17 @@ describe("setupRows", () => {
 			(r) => `${r.kind}:${r.items.map((c) => c.id).join(",")}`
 		);
 
-	it("two halves make a pair", () => {
+	it("a tall card takes the halves after it as its stack", () => {
 		expect(rows("keyboard", "tablet", "mouse", "monitor", "in_game", "pc")).toEqual([
 			"full:keyboard",
-			"full:tablet",
-			"pair:mouse,monitor",
+			"split:tablet,mouse,monitor",
 			"full:in_game",
 			"full:pc"
 		]);
+	});
+
+	it("two halves make a pair", () => {
+		expect(rows("mouse", "monitor", "in_game")).toEqual(["pair:mouse,monitor", "full:in_game"]);
 	});
 });
 

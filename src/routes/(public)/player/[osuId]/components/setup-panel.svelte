@@ -11,7 +11,8 @@
 		rtSingle,
 		setupLayout,
 		setupRows,
-		type CardId
+		type CardId,
+		type Shape
 	} from "$lib/setup/setup";
 	import { cn } from "@brskins/ui/utils";
 	import { t as tr } from "$lib/i18n/t.svelte";
@@ -151,7 +152,7 @@
 	</button>
 {/snippet}
 
-{#snippet slot(id: CardId)}
+{#snippet slot(id: CardId, shape: Shape)}
 	{@const info = CARD_INFO[id]}
 	<div class="slot @container flex min-w-0 flex-col" data-card={id}>
 		{#if isOpen(id)}
@@ -228,13 +229,26 @@
 					</div>
 				{:else if id === "tablet" && setup.tablet}
 					{@const t = setup.tablet}
-					<!-- The drawing gets a full-width row of its own, under the numbers it draws. -->
-					<div class={TILES}>
-						{@render tile("public.setup.area", pair(t.area_w, t.area_h), "mm")}
-						{@render tile("public.setup.rotation", t.rotation, "°")}
-					</div>
-					<TabletDiagram tablet={t} class="h-50" />
-					<FilterChips filters={t.filters ?? []} />
+					{#snippet tabletInfo()}
+						<div class={TILES}>
+							{@render tile("public.setup.area", pair(t.area_w, t.area_h), "mm")}
+							{@render tile("public.setup.rotation", t.rotation, "°")}
+						</div>
+					{/snippet}
+					{#if shape === "tall"}
+						<!-- Mouse + Monitor set the height; the diagram takes what's left. -->
+						{@render tabletInfo()}
+						<TabletDiagram
+							tablet={t}
+							class="tall-diagram min-h-0 flex-1 basis-0 max-md:h-50 max-md:flex-none"
+						/>
+						<FilterChips filters={t.filters ?? []} />
+					{:else}
+						<!-- Nothing beside it to pair with: full width, the drawing on a row of its own. -->
+						{@render tabletInfo()}
+						<TabletDiagram tablet={t} class="h-50" />
+						<FilterChips filters={t.filters ?? []} />
+					{/if}
 				{:else if id === "mouse" && setup.mouse}
 					{@const m = setup.mouse}
 					<div class={TILES}>
@@ -287,16 +301,30 @@
 {/snippet}
 
 <!-- Rows, not one grid: an open card never changes its width or column, it only grows, so only
-     what's below it moves. -->
+     what's below it moves. The tablet and the Mouse/Monitor stack are two columns that grow on
+     their own (one grid would stretch the other side to match). -->
 <div class="board flex flex-col gap-4" role="tabpanel" data-edit={editing || undefined}>
 	{#each rows as g (g.key)}
 		{@const anyOpen = g.items.some((c) => isOpen(c.id))}
 		<div animate:glide class="min-w-0">
 			{#if g.kind === "full"}
-				{@render slot(g.items[0].id)}
+				{@render slot(g.items[0].id, g.items[0].shape)}
+			{:else if g.kind === "split"}
+				<div
+					class={cn(
+						"grid grid-cols-1 gap-4 md:grid-cols-2",
+						anyOpen && "split-open md:items-start"
+					)}
+				>
+					{@render slot(g.items[0].id, g.items[0].shape)}
+					<!-- The last card stretches, so a tablet taller than the stack leaves no hole under it. -->
+					<div class="flex min-w-0 flex-col gap-4 [&>.slot:last-child]:flex-1">
+						{#each g.items.slice(1) as c (c.id)}{@render slot(c.id, c.shape)}{/each}
+					</div>
+				</div>
 			{:else}
 				<div class={cn("grid grid-cols-1 gap-4 md:grid-cols-2", anyOpen && "md:items-start")}>
-					{#each g.items as c (c.id)}{@render slot(c.id)}{/each}
+					{#each g.items as c (c.id)}{@render slot(c.id, c.shape)}{/each}
 				</div>
 			{/if}
 		</div>
@@ -308,6 +336,14 @@
 	   pick a node inside the card being swapped and nudge the page. */
 	.board {
 		overflow-anchor: none;
+	}
+
+	/* The tall tablet's drawing fills whatever its stretched card leaves. While the stack beside
+	   it is being edited the card stops stretching, so the drawing keeps a height of its own. */
+	@media (width >= 48rem) {
+		.split-open :global(.tall-diagram) {
+			min-height: 10rem;
+		}
 	}
 
 	/* Edit off: the owner's view is the visitor's, except a faint pencil while hovering a card,
