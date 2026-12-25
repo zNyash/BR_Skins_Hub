@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { entrancePlays } from "./entrance.svelte";
+import { entrancePlays } from "./entrance";
 
 const list = new URL("https://x/");
 const skins = new URL("https://x/skins");

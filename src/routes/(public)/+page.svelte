@@ -26,7 +26,7 @@
 	const players = useListQuery(() => data.players, PUBLIC_PLAYER_LIST, q);
 	const active = $derived(recentlyActive(data.players));
 	// The cards come in by rows: Recently active as the first, the list's rows after it.
-	const enter = useEntrance();
+	const enter = useEntrance(() => q.value);
 </script>
 
 <PageMeta
@@ -42,7 +42,7 @@
 					{t("public.players.recently_active")}
 				</h2>
 				<ul
-					class="-m-1 flex enter-rows gap-2 overflow-x-auto p-1 [scrollbar-width:thin]"
+					class="-m-1 flex enter-rows gap-2 overflow-x-auto overflow-y-hidden p-1 [scrollbar-width:thin]"
 					data-enter={enter.on ? "" : undefined}
 				>
 					{#each active as player (player._id)}

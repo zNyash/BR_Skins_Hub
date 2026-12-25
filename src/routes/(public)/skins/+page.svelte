@@ -21,7 +21,7 @@
 		() => skins.results,
 		() => [q.value]
 	);
-	const enter = useEntrance();
+	const enter = useEntrance(() => q.value);
 </script>
 
 <PageMeta

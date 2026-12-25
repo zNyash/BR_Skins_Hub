@@ -8,7 +8,8 @@
 	import { themeColor } from "$lib/theme-color";
 	import { transitionKind } from "$lib/transition";
 	import { startMorph } from "$lib/morph";
-	import { entrance, entrancePlays } from "$lib/entrance.svelte";
+	import { entrancePlays } from "$lib/entrance";
+	import { entrance } from "$lib/entrance.svelte";
 	import { lookPreview } from "$lib/look-preview.svelte";
 	import { ConfirmDialog } from "@brskins/ui/confirm-dialog";
 	import { Toaster } from "@brskins/ui/primitives/sonner";

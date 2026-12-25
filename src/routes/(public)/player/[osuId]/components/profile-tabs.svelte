@@ -108,7 +108,7 @@
 	);
 	const visible = $derived(tabs.visible);
 	// The Skins grid comes in by rows when the page is reached by a link (not on tab switches).
-	const enter = useEntrance();
+	const enter = useEntrance(() => q.value);
 
 	const tabOf = (url: URL) => tabs.pick(url.searchParams.get("tab"));
 	const active = $derived(tabOf(page.url));
