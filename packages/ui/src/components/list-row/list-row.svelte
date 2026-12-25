@@ -26,15 +26,16 @@
 
 	// Remembers which image failed, so a dead link shows the plain row instead of a broken image.
 	let failed = $state<string | null>(null);
-	let loaded = $state<string | null>(null);
+	// The image is assumed there, so one from the cache paints with the page. Only one found still
+	// loading on mount is hidden, then fades in when it arrives.
+	let pending = $state<string | null>(null);
 	const showImage = $derived(Boolean(backgroundImage) && backgroundImage !== failed);
-	// No image on screen yet: none, a failed one, or one still loading. Callers can style the row
-	// for it with data-no-cover; the image fades in once it has loaded.
-	const covered = $derived(showImage && loaded === backgroundImage);
+	// No image on screen: none, a failed one, or one still loading. Callers can style the row for it
+	// with data-no-cover.
+	const covered = $derived(showImage && pending !== backgroundImage);
 
-	// An image from the cache can finish before hydration, so its load event never reaches us.
 	function checkLoaded(img: HTMLImageElement) {
-		if (img.complete && img.naturalWidth > 0) loaded = img.getAttribute("src");
+		if (!img.complete || img.naturalWidth === 0) pending = img.getAttribute("src");
 	}
 </script>
 
@@ -57,7 +58,7 @@
 			{...backgroundProps}
 			src={backgroundImage}
 			alt=""
-			onload={() => (loaded = backgroundImage ?? null)}
+			onload={() => (pending = null)}
 			onerror={() => (failed = backgroundImage ?? null)}
 			{@attach checkLoaded}
 			class={cn(
