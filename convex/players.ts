@@ -75,12 +75,14 @@ export const listForStaff = serverQuery({
 export const listWithSkinCounts = query({
 	args: {},
 	handler: async (ctx) => {
-		const [players, relations, skins] = await Promise.all([
+		const [players, relations, skins, devices] = await Promise.all([
 			ctx.db.query("players").collect(),
 			ctx.db.query("playerSkins").collect(),
-			ctx.db.query("skins").collect()
+			ctx.db.query("skins").collect(),
+			ctx.db.query("devices").collect()
 		]);
 		const liveSkins = new Set(live(skins).map((s) => s._id));
+		const deviceNames = new Map(live(devices).map((d) => [d._id, d.name]));
 		const counts = new Map<Id<"players">, number>();
 		for (const r of relations) {
 			if (r.hidden || !liveSkins.has(r.skin_id)) continue;
@@ -89,10 +91,27 @@ export const listWithSkinCounts = query({
 		// A page with nothing on it stays off the list until it gets a skin or a setup.
 		return players
 			.filter(isPublic)
-			.map((p) => ({ ...p, skin_count: counts.get(p._id) ?? 0 }))
+			.map((p) => ({
+				...p,
+				setup: catalogNames(p.setup, deviceNames),
+				skin_count: counts.get(p._id) ?? 0
+			}))
 			.filter((p) => p.skin_count > 0 || hasSetupData(p.setup));
 	}
 });
+
+/** The setup with each linked card's model replaced by its catalog name, as the profile shows it.
+ * A deleted device isn't in `names`, so its card keeps the typed model. */
+function catalogNames(setup: Doc<"players">["setup"], names: Map<Id<"devices">, string>) {
+	if (!setup) return setup;
+	const shown = { ...setup };
+	for (const card of LINKABLE_CARDS) {
+		const id = shown[card]?.device_id;
+		const name = id && names.get(id);
+		if (name) Object.assign(shown, { [card]: { ...shown[card], model: name } });
+	}
+	return shown;
+}
 
 /** Every player's view count (new counter rows only; add the legacy `views` field on top).
  * Its own query so a view only re-runs this small one, not the lists. */

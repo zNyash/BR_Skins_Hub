@@ -55,6 +55,29 @@ describe("hidden and empty players", () => {
 		expect(names.sort()).toEqual(["with-setup", "with-skin"]);
 	});
 
+	it("the players list names a linked device as the catalog does", async () => {
+		const t = convexTest(schema, modules);
+		await t.run(async (ctx) => {
+			const live = await ctx.db.insert("devices", { name: "AULA HERO 68 HE", type: "keyboard" });
+			const gone = await ctx.db.insert("devices", {
+				name: "Old Mouse",
+				type: "mouse",
+				deleted_at: 1
+			});
+			await ctx.db.insert("players", {
+				name: "linked",
+				osu_id: 6,
+				setup: {
+					keyboard: { model: "aula hero 68 he", device_id: live },
+					mouse: { model: "my mouse", device_id: gone }
+				}
+			});
+		});
+		const [player] = await t.query(api.players.listWithSkinCounts, {});
+		expect(player.setup?.keyboard?.model).toBe("AULA HERO 68 HE");
+		expect(player.setup?.mouse?.model).toBe("my mouse");
+	});
+
 	it("the public players.list leaves out disabled players", async () => {
 		const { t } = await setup();
 		const ids = (await t.query(api.players.list, {})).map((p) => p.osu_id);
