@@ -239,6 +239,7 @@
 		void text;
 		sync();
 	});
+	const filtering = $derived(total !== undefined && list.results.length < total);
 </script>
 
 <div class="flex flex-col gap-2">
@@ -393,11 +394,13 @@
 			{/if}
 		</Command.Root>
 	</div>
-	{#if total !== undefined || countAction}
+	<!-- The count only while it says something: with nothing filtered out, the page's title (or tab)
+	     already gives the total. -->
+	{#if filtering || countAction}
 		<div class="flex items-center justify-between gap-2">
-			{#if total !== undefined}
+			{#if filtering}
 				<p class="text-caption text-text-muted tabular-nums">
-					{t("public.search.shown", { shown: list.results.length, total })}
+					{t("public.search.shown", { shown: list.results.length, total: total ?? 0 })}
 				</p>
 			{/if}
 			{#if countAction}
