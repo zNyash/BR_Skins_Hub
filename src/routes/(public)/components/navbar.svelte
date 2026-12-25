@@ -14,10 +14,11 @@
 	const user = $derived(page.data.user);
 </script>
 
+<!-- Always the width of the page; scrolling only adds the see-through background, blur and shadow. -->
 <nav
-	class="flex h-11 w-full items-center justify-center transition-[max-width,background-color,box-shadow,border-radius] duration-slow ease-out [view-transition-name:navbar] motion-reduce:transition-none {isFloating
-		? 'max-w-5xl rounded-b-md bg-surface/75 shadow-[0_1px_8px_var(--crust)] backdrop-blur-md'
-		: 'max-w-[100vw] bg-surface'}"
+	class="flex h-11 w-full max-w-5xl items-center justify-center rounded-b-md transition-[background-color,box-shadow,backdrop-filter] duration-slow ease-out [view-transition-name:navbar] motion-reduce:transition-none {isFloating
+		? 'bg-surface/75 shadow-[0_1px_8px_var(--crust)] backdrop-blur-md'
+		: 'bg-surface'}"
 >
 	<!-- Three columns keep the links centred whatever the sides hold. -->
 	<div
