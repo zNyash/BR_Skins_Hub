@@ -61,8 +61,8 @@ Top to bottom:
 ### Gallery row
 
 - The images after the main one, in one row across the full page width: up to 4 columns from
-  `lg`, 3 from `sm`, 2 on phones, but never more columns than tiles, so 3 images fill the row in
-  thirds instead of leaving a hole. 16:9 tiles, lazy, with placeholders, as today.
+  `lg`, 3 from `sm`, 2 on phones, always, so a skin with one or two extra images keeps tile-sized
+  images (filling the row made a single image as wide as the page). 16:9 tiles, lazy, with placeholders, as today.
 - When there are more than the columns, the last tile shows the next image dimmed under "+N"
   (the count of images not shown, itself included). Clicking it opens the viewer at that image.
 - Closing the viewer focuses the tile of the image it ended on; for an image with no tile (past
