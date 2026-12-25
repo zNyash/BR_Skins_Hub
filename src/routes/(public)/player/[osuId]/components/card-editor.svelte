@@ -35,7 +35,7 @@
 	import type { MainInputDraft } from "../main-input.svelte";
 	import { sendSetup } from "../save-setup";
 	import { FIELDS, MAX_DRIVES, PC_FIELDS, RT_OPTIONS, type Field } from "../setup-fields";
-	import { keepTyped, pickDevice, typeModel, unlinkDevice } from "../tablet-draft";
+	import { keepTyped, pickDevice, replaceWithTyped, typeModel } from "../tablet-draft";
 	import KeybindInput from "./keybind-input.svelte";
 
 	// The plain in-place form for the cards without an editor of their own yet: every field the old
@@ -64,6 +64,9 @@
 	const draft = $derived(card.draft.card);
 	const fields = $derived<Field[]>(id === "pc" ? PC_FIELDS : FIELDS[id]);
 	let catalog = $state<PickerDevice[] | "loading" | "error">("loading");
+	// Change opens the picker over the linked device; the draft changes only on a pick.
+	let changing = $state(false);
+	let changeQuery = $state("");
 
 	function fetchCatalog(type: LinkableCard) {
 		if (Array.isArray(catalog)) return;
@@ -106,7 +109,28 @@
 	{@const linked = card.draft.linked}
 	<div class="flex min-w-0 flex-col gap-2 @md:col-span-2">
 		<!-- Linked to a device that was since deleted: the typed model shows, as on the card. -->
-		{#if draft.device_id && card.draft.linked}
+		{#if changing}
+			<label for="ce-{id}-model" class="text-label">{t("profile.field.model")}</label>
+			<DevicePicker
+				{type}
+				devices={catalog}
+				inputId="ce-{id}-model"
+				inputClass="bg-layer-2"
+				autoOpen
+				pinned={draft.device_id ?? undefined}
+				bind:query={changeQuery}
+				onFocus={() => fetchCatalog(type)}
+				onPick={(device) => {
+					pickDevice(card.draft, device);
+					changing = false;
+				}}
+				onKeepTyped={() => {
+					replaceWithTyped(card.draft, changeQuery.trim());
+					changing = false;
+				}}
+				onDismiss={() => (changing = false)}
+			/>
+		{:else if draft.device_id && card.draft.linked}
 			<span class="text-label">{t("profile.field.model")}</span>
 			<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
 				<div
@@ -126,7 +150,10 @@
 					variant="ghost"
 					size="sm"
 					class="hover:bg-layer-3"
-					onclick={() => unlinkDevice(card.draft)}
+					onclick={() => {
+						changeQuery = "";
+						changing = true;
+					}}
 				>
 					{t("profile.editor.change")}
 				</Button>

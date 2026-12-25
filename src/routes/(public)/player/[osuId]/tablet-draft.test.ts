@@ -6,6 +6,7 @@ import {
 	applyImport,
 	keepTyped,
 	pickDevice,
+	replaceWithTyped,
 	tabletDraftFrom,
 	tabletPatch,
 	typeModel
@@ -51,6 +52,16 @@ describe("tablet draft", () => {
 		expect(d.card).toMatchObject({ model: "Wacom CTL-472", device_id: "d1", link: null });
 		expect(d.keptModel).toBeNull();
 		expect(d.linked).toBe(ctl);
+	});
+
+	it("keeping a typed name in place of a linked device unlinks it", () => {
+		const d = tabletDraftFrom(undefined, null);
+		pickDevice(d, ctl);
+		replaceWithTyped(d, "My own tablet");
+		expect(d.card).toMatchObject({ device_id: null, model: "My own tablet", link: "manual" });
+		expect(d.linked).toBeNull();
+		typeModel(d, "My own tablet!");
+		expect(d.card.link).toBeNull();
 	});
 
 	it("typing back to a kept name restores the flag", () => {

@@ -39,10 +39,13 @@ export function pickDevice(d: TabletDraft, device: PickerDevice | LinkedDevice) 
 	d.linked = device;
 }
 
-export function unlinkDevice(d: TabletDraft) {
+// "Change" on a linked device only opens the picker and leaves the draft alone: the device stays
+// until another is picked, or until a typed name is kept in its place (this).
+export function replaceWithTyped(d: TabletDraft, name: string) {
 	d.card.device_id = null;
+	d.card.model = name;
 	d.card.link = "manual";
-	d.keptModel = d.card.model ?? "";
+	d.keptModel = name;
 	d.linked = null;
 }
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from "svelte";
 	import { Command as CommandPrimitive } from "bits-ui";
 	import { t } from "$lib/i18n/t.svelte";
 	import { normalizeModel } from "$convex/lib/deviceMatch";
@@ -20,6 +21,8 @@
 		onPick,
 		onKeepTyped,
 		onFocus,
+		autoOpen = false,
+		onDismiss,
 		inputId,
 		inputClass
 	}: {
@@ -31,6 +34,10 @@
 		onPick: (device: PickerDevice) => void;
 		onKeepTyped?: () => void;
 		onFocus?: () => void;
+		/** Focus the field and open the list as soon as it shows. */
+		autoOpen?: boolean;
+		/** Given, Escape or clicking away leaves without a pick and calls this. */
+		onDismiss?: () => void;
 		inputId?: string;
 		inputClass?: string;
 	} = $props();
@@ -69,8 +76,20 @@
 		open = false;
 	}
 
+	onMount(() => {
+		if (!autoOpen) return;
+		const input = root?.querySelector("input");
+		input?.focus();
+		open = true;
+	});
+
 	function handleKeydown(event: KeyboardEvent) {
-		if (event.key === "Escape" && inline && open) {
+		if (event.key === "Escape" && onDismiss) {
+			event.stopPropagation();
+			event.preventDefault();
+			open = false;
+			onDismiss();
+		} else if (event.key === "Escape" && inline && open) {
 			// Close only the list: the dialog around us stays open and the typed text stays.
 			event.stopPropagation();
 			event.preventDefault();
@@ -81,7 +100,9 @@
 	}
 
 	function handleFocusout(event: FocusEvent) {
-		if (!root?.contains(event.relatedTarget as Node | null)) open = false;
+		if (root?.contains(event.relatedTarget as Node | null)) return;
+		open = false;
+		onDismiss?.();
 	}
 
 	// The list is a native popover, so it floats above everything: it never pushes the form down

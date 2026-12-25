@@ -21,11 +21,11 @@
 		applyImport,
 		keepTyped,
 		pickDevice,
+		replaceWithTyped,
 		tabletChanged,
 		tabletDraftFrom,
 		tabletPatch,
 		typeModel,
-		unlinkDevice,
 		type TabletDraft
 	} from "../tablet-draft";
 	import FilterList from "./filter-list.svelte";
@@ -52,6 +52,9 @@
 	const linked = $derived(tablet.draft.linked);
 
 	let catalog = $state<PickerDevice[] | "loading" | "error">("loading");
+	// Change opens the picker over the linked device; the draft changes only on a pick.
+	let changing = $state(false);
+	let changeQuery = $state("");
 	let profiles = $state<OtdProfile[]>([]);
 	let dragging = $state(false);
 	let fileInput = $state<HTMLInputElement | null>(null);
@@ -280,7 +283,30 @@
 			aria-label={t("profile.tablet.model_section")}
 		>
 			<!-- Linked to a device that was since deleted: the typed model shows, as on the card. -->
-			{#if draft.device_id && linked}
+			{#if changing}
+				<div class="flex flex-col gap-2">
+					<label for="te-model" class="text-label">{t("profile.field.model")}</label>
+					<DevicePicker
+						type="tablet"
+						devices={catalog}
+						inputId="te-model"
+						inputClass="bg-layer-2"
+						autoOpen
+						pinned={draft.device_id ?? undefined}
+						bind:query={changeQuery}
+						onFocus={fetchCatalog}
+						onPick={(device) => {
+							pickDevice(tablet.draft, device);
+							changing = false;
+						}}
+						onKeepTyped={() => {
+							replaceWithTyped(tablet.draft, changeQuery.trim());
+							changing = false;
+						}}
+						onDismiss={() => (changing = false)}
+					/>
+				</div>
+			{:else if draft.device_id && linked}
 				<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
 					<div
 						class="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-layer-4 text-text-muted"
@@ -302,7 +328,10 @@
 						variant="ghost"
 						size="sm"
 						class="hover:bg-layer-3"
-						onclick={() => unlinkDevice(tablet.draft)}
+						onclick={() => {
+							changeQuery = "";
+							changing = true;
+						}}
 					>
 						{t("profile.editor.change")}
 					</Button>
