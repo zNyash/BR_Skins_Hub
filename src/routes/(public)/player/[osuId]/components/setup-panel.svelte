@@ -111,13 +111,13 @@
 		on === undefined ? undefined : tr(on ? "public.setup.on" : "public.setup.off");
 </script>
 
-<!-- A value the player didn't set isn't shown at all. Long text (switch names, frame limiter)
-     starts twice as wide so it rarely needs to fade out. -->
+<!-- A value the player didn't set isn't shown at all. Every value is one size, so a row reads evenly;
+     long text (switch names, frame limiter) starts twice as wide so it rarely needs to fade out. -->
 {#snippet tile(
 	label: TKey,
 	value: string | number | undefined,
 	unit = "",
-	opts: { text?: boolean; wide?: boolean; hot?: boolean } = {}
+	opts: { wide?: boolean; hot?: boolean } = {}
 )}
 	{#if value !== undefined && value !== ""}
 		<div
@@ -129,14 +129,13 @@
 			<span class="text-label trim text-text-muted">{tr(label)}</span>
 			<FadeText
 				text={String(value)}
-				class={cn(
-					"trim",
-					opts.text ? "text-card-title" : "text-value-lg",
-					opts.hot && "text-accent-color"
-				)}
+				class={cn("text-section-title trim", opts.hot && "text-accent-color")}
 			>
+				<!-- ° and × sit on the number; other units keep a space. -->
 				{#if unit}
-					<span class="text-caption text-text-muted">&nbsp;{unit}</span>
+					<span class="text-body text-text-muted"
+						>{unit === "°" || unit === "×" ? unit : `\u00a0${unit}`}</span
+					>
 				{/if}
 			</FadeText>
 		</div>
@@ -220,7 +219,7 @@
 								</div>
 							</div>
 						{/if}
-						{@render tile("public.setup.switch", k.switch, "", { text: true, wide: true })}
+						{@render tile("public.setup.switch", k.switch, "", { wide: true })}
 						{@render tile("public.setup.actuation", k.actuation, "mm")}
 						{#if mode === "single"}
 							{@render tile("public.setup.rapid_trigger", rtSingle(k), "mm", { hot: true })}
@@ -233,7 +232,7 @@
 					{@const t = setup.tablet}
 					{#snippet tabletInfo()}
 						<div class={TILES}>
-							{@render tile("public.setup.area", pair(t.area_w, t.area_h), "mm", { text: true })}
+							{@render tile("public.setup.area", pair(t.area_w, t.area_h), "mm")}
 							{@render tile("public.setup.rotation", t.rotation, "°")}
 						</div>
 					{/snippet}
@@ -270,7 +269,7 @@
 					<div class={TILES}>
 						{@render tile("public.setup.refresh_rate", m.refresh_hz, "Hz")}
 						{@render tile("public.setup.size", m.size_in, tr("public.setup.inches"))}
-						{@render tile("public.setup.resolution", pair(m.res_w, m.res_h), "", { text: true })}
+						{@render tile("public.setup.resolution", pair(m.res_w, m.res_h))}
 					</div>
 				{:else if id === "in_game" && setup.in_game}
 					{@const g = setup.in_game}
@@ -278,10 +277,7 @@
 						{@render tile("public.setup.sensitivity", g.sensitivity, "×")}
 						{@render tile("public.setup.raw_input", onOff(g.raw_input))}
 						{@render tile("public.setup.cursor_size", g.cursor_size, "×")}
-						{@render tile("public.setup.frame_limiter", g.frame_limiter, "", {
-							text: true,
-							wide: true
-						})}
+						{@render tile("public.setup.frame_limiter", g.frame_limiter, "", { wide: true })}
 						{@render tile("public.setup.audio_offset", g.audio_offset_ms, "ms")}
 					</div>
 				{:else if id === "pc" && setup.pc}
