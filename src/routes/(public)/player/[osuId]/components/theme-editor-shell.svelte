@@ -13,6 +13,8 @@
 	import ThemeEditor from "./theme-editor.svelte";
 
 	const PANEL_WIDTH = 360;
+	// Extra side margin for the narrowed page, on top of its own padding.
+	const PAGE_GUTTER = 24;
 	const wide = new MediaQuery("min-width: 900px");
 
 	// The page behind is the preview. The editor owns lookPreview while it's open.
@@ -29,7 +31,11 @@
 		if (!themeEditor.open || !wide.current) return;
 		const root = document.documentElement;
 		root.style.setProperty("--theme-editor-inset", `${PANEL_WIDTH}px`);
-		return () => root.style.removeProperty("--theme-editor-inset");
+		root.style.setProperty("--theme-editor-gutter", `${PAGE_GUTTER}px`);
+		return () => {
+			root.style.removeProperty("--theme-editor-inset");
+			root.style.removeProperty("--theme-editor-gutter");
+		};
 	});
 
 	// Leaving the page closes the editor; it's module state, so it would otherwise follow the

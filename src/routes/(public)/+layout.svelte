@@ -14,7 +14,11 @@
 
 <div class="h-11"></div>
 
-<header class="fixed top-0 right-[var(--theme-editor-inset,0px)] left-0 z-50 flex justify-center">
+<!-- Same insets as the body (layout.css), so the navbar lines up with the page beside the theme
+     editor. -->
+<header
+	class="fixed top-0 right-[calc(var(--theme-editor-inset,0px)+var(--theme-editor-gutter,0px))] left-(--theme-editor-gutter,0px) z-50 flex justify-center"
+>
 	<Navbar {isFloating} />
 </header>
 

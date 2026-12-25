@@ -5,10 +5,12 @@
 @source "../../packages/ui/src";
 
 /* A profile's theme editor panel takes the right edge on wide screens (theme-editor-shell sets the
-   width), so the page makes room instead of hiding under it. */
+   width), so the page makes room instead of hiding under it. The narrower page would fill its whole
+   width and lose its side margins, so the shell also sets a gutter on both sides. */
 @layer base {
 	body {
-		padding-right: var(--theme-editor-inset, 0px);
+		padding-left: var(--theme-editor-gutter, 0px);
+		padding-right: calc(var(--theme-editor-inset, 0px) + var(--theme-editor-gutter, 0px));
 	}
 }
 
