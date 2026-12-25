@@ -20,6 +20,7 @@
 		placeholder,
 		total,
 		countAction,
+		countLead,
 		children,
 		onPick,
 		fieldClass
@@ -28,6 +29,8 @@
 		placeholder: string;
 		total?: number;
 		countAction?: Snippet;
+		/** Before the count, on the left of its line (the players list's Sort). */
+		countLead?: Snippet;
 		children?: Snippet;
 		/** Replaces opening `config.href(item)` for Ctrl/Cmd+Enter's first result. */
 		onPick?: (item: T) => void;
@@ -396,8 +399,9 @@
 	</div>
 	<!-- The count only while it says something: with nothing filtered out, the page's title (or tab)
 	     already gives the total. -->
-	{#if filtering || countAction}
+	{#if filtering || countAction || countLead}
 		<div class="flex items-center justify-between gap-2">
+			{@render countLead?.()}
 			{#if filtering}
 				<p class="text-caption text-text-muted tabular-nums">
 					{t("public.search.shown", { shown: list.results.length, total: total ?? 0 })}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { finishToken, hasToken, replaceToken, toggleToken } from "./edit";
+import { finishToken, hasToken, replaceToken, setKeyToken, toggleToken } from "./edit";
 
 describe("replaceToken", () => {
 	it("replaces the token at the caret", () => {
@@ -42,5 +42,18 @@ describe("finishToken", () => {
 
 	it("leaves a quoted value's parentheses alone", () => {
 		expect(finishToken('tag:"a (b"', 0, 10).text).toBe('tag:"a (b" ');
+	});
+});
+
+describe("setKeyToken", () => {
+	it("replaces the key's pairs and keeps the rest of the query", () => {
+		expect(setKeyToken("ny sort:name has:setup", "sort", "sort:views")).toBe(
+			"ny has:setup sort:views"
+		);
+		expect(setKeyToken("", "sort", "sort:skins-asc")).toBe("sort:skins-asc");
+	});
+
+	it("removes them for null", () => {
+		expect(setKeyToken("sort:views ny", "sort", null)).toBe("ny");
 	});
 });

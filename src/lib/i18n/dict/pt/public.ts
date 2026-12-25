@@ -48,6 +48,8 @@ export default {
 	"public.players.show_setup": "Setup",
 	"public.players.show_menu": "Mostrar: {choice}",
 	"public.players.no_device": "Não informado",
+	"public.players.sort": "Ordenar",
+	"public.players.sort_order": "Ordem: {order}",
 
 	// --- Skins list and skin cards ---
 	"public.skins.search_placeholder": "Buscar skins",

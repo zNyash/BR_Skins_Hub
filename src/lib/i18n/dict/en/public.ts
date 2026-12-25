@@ -145,6 +145,14 @@ export default {
 		text: "Show: {choice}",
 		note: "The Show control on phones, a menu button; {choice} is the picked option, e.g. 'Keyboard'."
 	},
+	"public.players.sort": {
+		text: "Sort",
+		note: "Screen-reader label of the sort chips above the players list."
+	},
+	"public.players.sort_order": {
+		text: "Order: {order}",
+		note: "Label of the button that flips the players list's order; {order} is the current one, e.g. 'A–Z' or 'most first'."
+	},
 	"public.players.no_device": {
 		text: "Not listed",
 		note: "Screen-reader text for the dash on a row whose player didn't list the device the Show control picked."

@@ -21,6 +21,8 @@
 	import { useEntrance } from "$lib/entrance.svelte";
 	import { onMount, untrack } from "svelte";
 	import ShowControl from "./show-control.svelte";
+	import SortControl from "./sort-control.svelte";
+	import { setKeyToken } from "$lib/search/edit";
 	import { deviceLine, parseShow, showFromQuery, type Show } from "./show-device";
 
 	let { data } = $props();
@@ -28,6 +30,10 @@
 	const q = useUrlQuery();
 	const players = useListQuery(() => data.players, PUBLIC_PLAYER_LIST, q);
 	const active = $derived(recentlyActive(data.players));
+	// Words or filters; a sort alone only reorders the list, so Recently active stays.
+	const searching = $derived(
+		players.parsed.text.trim() !== "" || players.parsed.filters.length > 0
+	);
 	// The cards come in by rows: Recently active as the first, the list's rows after it.
 	const enter = useEntrance(() => q.value);
 
@@ -46,6 +52,19 @@
 		const next = asked;
 		show = next ?? untrack(() => saved);
 	});
+	// Sort writes the same sort: word typing would, so links and Back keep working.
+	function pickSort(key: string, dir: "asc" | "desc") {
+		const sort = PUBLIC_PLAYER_LIST.sorts.find((s) => s.key === key);
+		if (!sort) return;
+		const token =
+			key === PUBLIC_PLAYER_LIST.defaultSort && dir === sort.dir
+				? null
+				: dir === sort.dir
+					? `sort:${key}`
+					: `sort:${key}-${dir}`;
+		q.value = setKeyToken(q.value, "sort", token);
+	}
+
 	function pickShow(next: Show) {
 		saved = show = next;
 		localStorage.setItem(SHOW_KEY, next);
@@ -63,7 +82,7 @@
 		</h1>
 		<!-- Who edited their page lately. Hidden while searching, so results start at the top. No
 		     data-morph here: only the list rows morph into the profile. -->
-		{#if active.length > 0 && !q.value.trim()}
+		{#if active.length > 0 && !searching}
 			<section aria-labelledby="recently-active" class="flex flex-col gap-2">
 				<h2 id="recently-active" class="text-label text-text-muted">
 					{t("public.players.recently_active")}
@@ -104,6 +123,13 @@
 			placeholder={t("public.players.search_placeholder")}
 			total={data.players.length}
 		>
+			{#snippet countLead()}
+				<SortControl
+					sorts={PUBLIC_PLAYER_LIST.sorts}
+					value={players.parsed.sort}
+					onchange={pickSort}
+				/>
+			{/snippet}
 			{#snippet countAction()}
 				<ShowControl value={show} onchange={pickShow} />
 			{/snippet}
@@ -113,7 +139,7 @@
 		{/if}
 		<div
 			class="common-grid enter-rows"
-			style:--row-offset={active.length > 0 && !q.value.trim() ? 1 : 0}
+			style:--row-offset={active.length > 0 && !searching ? 1 : 0}
 			data-enter={enter.on ? "" : undefined}
 		>
 			{#each players.results as player, i (player._id)}

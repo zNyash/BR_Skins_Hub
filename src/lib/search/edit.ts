@@ -80,3 +80,16 @@ export function toggleToken(
 	const rest = removeSpans(text, spansOf(text, exclusive)).trimEnd();
 	return rest ? `${rest} ${token}` : token;
 }
+
+/**
+ * Puts `token` (e.g. `sort:views`) in place of every `key:` pair the query holds, at the end; null
+ * just removes them. For controls that own one key, like the players list's Sort.
+ */
+export function setKeyToken(text: string, key: string, token: string | null): string {
+	const own = tokenize(text).filter(
+		(t) => t.kind === "pair" && !t.negated && t.key.toLowerCase() === key
+	);
+	const rest = removeSpans(text, own).trim();
+	if (!token) return rest;
+	return rest ? `${rest} ${token}` : token;
+}

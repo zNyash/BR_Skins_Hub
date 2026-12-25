@@ -39,7 +39,7 @@
 </ToggleGroup.Root>
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger
-		class="flex h-8 items-center gap-1 rounded-md bg-layer-1 px-3 text-caption font-medium text-text hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-accent-color sm:hidden"
+		class="flex h-8 shrink-0 items-center gap-1 rounded-md bg-layer-1 px-3 text-caption font-medium whitespace-nowrap text-text hover:bg-layer-2 focus-visible:outline-2 focus-visible:outline-accent-color sm:hidden"
 	>
 		<Icon name={picked.icon} class="size-3.5 text-text-muted" />
 		{t("public.players.show_menu", { choice: picked.label })}
