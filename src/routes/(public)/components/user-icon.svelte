@@ -61,6 +61,7 @@
 						<DropdownMenu.Item>
 							<IOsuStandard class="size-4" />
 							{t("public.user.osu_profile")}
+							<Icon name="external-link" class="ml-auto size-4 text-text-muted" />
 						</DropdownMenu.Item>
 					</a>
 					<DropdownMenu.Separator />

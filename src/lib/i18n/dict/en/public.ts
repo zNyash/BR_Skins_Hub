@@ -23,7 +23,7 @@ export default {
 		note: "Footer of every public page, followed by the site creator's name as a link."
 	},
 	"public.user.skin_page": {
-		text: "Skin Page",
+		text: "My page",
 		note: "Account menu (click your avatar in the navbar): opens your own player page."
 	},
 	"public.user.settings": {
