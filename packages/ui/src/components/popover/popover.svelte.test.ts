@@ -57,4 +57,14 @@ describe("Popover", () => {
 			"Other"
 		]);
 	});
+	it("opens on keyboard focus but not on focus a script returns after a click", async () => {
+		render(Harness);
+		await page.getByRole("button", { name: "Outside" }).click();
+		page.getByRole("button", { name: "Second" }).element().focus();
+		await wait(100);
+		expect(page.getByText("Other").query()).toBeNull();
+		await userEvent.tab();
+		await userEvent.tab({ shift: true });
+		await expect.element(page.getByText("Other")).toBeVisible();
+	});
 });

@@ -193,6 +193,8 @@ async function playerPage(ctx: QueryCtx, player: Doc<"players">) {
 				full_w?: number;
 				full_h?: number;
 				colors?: DeviceColor[];
+				added_at: number;
+				updated_at?: number;
 			}
 		>
 	> = {};
@@ -202,7 +204,16 @@ async function playerPage(ctx: QueryCtx, player: Doc<"players">) {
 		// A deleted device shows as unlinked: the typed model is still in the setup.
 		if (isLive(device)) {
 			const { _id, name, image_url, full_w, full_h, colors } = device;
-			devices[card] = { _id, name, image_url, full_w, full_h, colors };
+			devices[card] = {
+				_id,
+				name,
+				image_url,
+				full_w,
+				full_h,
+				colors,
+				added_at: device._creationTime,
+				updated_at: device.updated_at
+			};
 		}
 	}
 	return {

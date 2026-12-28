@@ -31,6 +31,8 @@ export type LinkedDevice = {
 	full_w?: number;
 	full_h?: number;
 	colors?: DeviceColor[];
+	added_at: number;
+	updated_at?: number;
 };
 export type LinkedDevices = Partial<Record<LinkableCard, LinkedDevice>>;
 
@@ -285,6 +287,18 @@ export function displaySetup(setup: Setup, devices: LinkedDevices): Setup {
 		Object.assign(shown, { [card]: next });
 	}
 	return shown;
+}
+
+/** The dates to show for a device. A save within a minute of adding it isn't an update. */
+export function deviceDates(device: Pick<LinkedDevice, "added_at" | "updated_at">): {
+	added: number;
+	updated?: number;
+} {
+	const { added_at, updated_at } = device;
+	if (updated_at !== undefined && updated_at - added_at > 60_000) {
+		return { added: added_at, updated: updated_at };
+	}
+	return { added: added_at };
 }
 
 export function linkedDevices(setup: Setup | undefined, all: LinkedDevice[]): LinkedDevices {

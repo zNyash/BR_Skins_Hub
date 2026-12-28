@@ -12,7 +12,7 @@
 		image,
 		mainInput = false,
 		badge,
-		menu,
+		onOpen,
 		class: className = "",
 		children
 	}: {
@@ -22,8 +22,8 @@
 		image?: string;
 		mainInput?: boolean;
 		badge?: Snippet;
-		/** The card's "…" (a linked device's report menu), after the badges. */
-		menu?: Snippet;
+		/** Opens the card's linked device. */
+		onOpen?: () => void;
 		class?: string;
 		children: Snippet;
 	} = $props();
@@ -34,7 +34,8 @@
 	{caption}
 	{icon}
 	{image}
-	imageLabel={(name) => t("common.bigger_photo", { title: name })}
+	{onOpen}
+	openLabel={(name) => t("public.setup.device.details", { name })}
 	class={cn("@container min-w-0", className)}
 >
 	{#snippet trailing()}
@@ -44,7 +45,6 @@
 				<Badge variant="accent">{t("public.setup.main_input")}</Badge>
 			{/if}
 			{@render badge?.()}
-			{@render menu?.()}
 		</div>
 	{/snippet}
 	{@render children()}
