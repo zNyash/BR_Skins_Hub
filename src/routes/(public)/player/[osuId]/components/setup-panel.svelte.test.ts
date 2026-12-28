@@ -109,10 +109,20 @@ describe("tablet card tiles", () => {
 		await expect.element(label("Shape")).not.toBeInTheDocument();
 	});
 
-	it("keeps Shape out of the tall slot", async () => {
-		mountSetup({ tablet, monitor, mouse: { dpi: 800 } });
-		await expect.element(label("Speed")).toBeVisible();
+	it("keeps Shape out of the tall slot, and puts speed under the drawing instead of a tile", async () => {
+		const { container } = mountSetup({ tablet, monitor, mouse: { dpi: 800 } });
+		await expect.element(label("Tablet used")).toBeVisible();
 		await expect.element(label("Shape")).not.toBeInTheDocument();
+		await expect.element(label("Pixels per mm")).not.toBeInTheDocument();
+		const line = () => container.querySelector("[data-speed-line]");
+		expect(line()?.textContent?.replace(/\s+/g, " ").trim()).toBe("Speed 27.4 px/mm");
+		expect(line()?.getAttribute("title")).toBe("Pixels per mm");
+	});
+
+	it("has no speed line without a monitor resolution", async () => {
+		const { container } = mountSetup({ tablet, mouse: { dpi: 800 }, monitor: { refresh_hz: 240 } });
+		await expect.element(label("Tablet used")).toBeVisible();
+		expect(container.querySelector("[data-speed-line]")).toBeNull();
 	});
 
 	it("splits the speed when across and down differ", async () => {

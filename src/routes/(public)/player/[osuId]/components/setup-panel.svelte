@@ -281,9 +281,12 @@
 						<div class={TILES}>
 							{@render tile("public.setup.rotation", t.rotation || undefined, "°")}
 							{@render tile("public.setup.tablet_used", used?.value, used?.unit)}
-							{@render tile("public.setup.speed", speed?.value, "px/mm", {
-								caption: speed?.caption
-							})}
+							<!-- The tall slot shows speed under the drawing instead. -->
+							{#if shape !== "tall"}
+								{@render tile("public.setup.speed", speed?.value, "px/mm", {
+									caption: speed?.caption
+								})}
+							{/if}
 							{@render tile("public.setup.shape", proportion?.value, "", {
 								caption: proportion?.caption
 							})}
@@ -294,9 +297,25 @@
 						{@render tabletInfo()}
 						<TabletDiagram
 							tablet={t}
-							class="tall-diagram min-h-48 flex-1 basis-0 max-md:h-50 max-md:flex-none"
+							class="tall-diagram min-h-0 flex-1 basis-0 max-md:h-50 max-md:flex-none"
 						/>
-						<FilterChips filters={t.filters ?? []} />
+						{@const speed = speedTile(t)}
+						<div class="flex items-center gap-3">
+							<div class="min-w-0 flex-1">
+								<FilterChips filters={t.filters ?? []} />
+							</div>
+							{#if speed}
+								<span
+									data-speed-line
+									title={speed.caption}
+									class="shrink-0 text-caption whitespace-nowrap text-text tabular-nums"
+								>
+									<span class="sr-only">{tr("public.setup.speed")}</span>
+									{speed.value}
+									<span class="text-text-muted">px/mm</span>
+								</span>
+							{/if}
+						</div>
 					{:else}
 						<!-- Nothing beside it to pair with: full width, the drawing on a row of its own. -->
 						{@render tabletInfo()}
