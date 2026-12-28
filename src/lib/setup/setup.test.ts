@@ -187,6 +187,9 @@ describe("areaLabelSpot", () => {
 	it("goes just below an area too small for it", () => {
 		expect(areaLabelSpot(area, 0.5)).toEqual({ x: 5, y: 41, place: "below" });
 	});
+	it("treats a half turn like no turn, since the rectangle looks the same", () => {
+		expect(areaLabelSpot({ ...area, rotation: 180 }, 2)).toEqual({ x: 26, y: 46, place: "inside" });
+	});
 	it("stays upright and centred at the top of a rotated area", () => {
 		const spot = areaLabelSpot({ ...area, rotation: 90 }, 2);
 		expect(spot).toMatchObject({ x: 120, place: "top" });

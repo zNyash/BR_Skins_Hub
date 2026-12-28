@@ -280,7 +280,8 @@ export function areaLabelSpot(area: AreaBox, pxPerMm: number) {
 			place: "below" as const
 		};
 	}
-	if (area.rotation) {
+	// A half turn leaves the rectangle looking the same, so its label stays in the corner.
+	if (area.rotation % 180 !== 0) {
 		const turn = (area.rotation * Math.PI) / 180;
 		const rise = Math.max(area.h * Math.abs(Math.cos(turn)), area.w * Math.abs(Math.sin(turn))) / 2;
 		return {
