@@ -12,7 +12,7 @@ Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 const LONG = "Slimy Scylla Position Smoothing Exponential Moving Average";
 
 describe("FilterList", () => {
-	it("fades a long name out on one line, and clicking it opens the filter", async () => {
+	it("fades a long name out on one line, and opening the filter wraps it in full", async () => {
 		const filters = [{ path: LONG, settings: [] }];
 		const { container } = render(FilterList, { props: { filters } });
 		(container as HTMLElement).style.width = "250px";
@@ -24,5 +24,9 @@ describe("FilterList", () => {
 		await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
 		await page.elementLocator(container.querySelector<HTMLElement>(".fade")!).click();
 		await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
+
+		const name = container.querySelector<HTMLElement>("button.text-body-strong")!;
+		expect(name.classList.contains("fade")).toBe(false);
+		expect(getComputedStyle(name).whiteSpace).not.toBe("nowrap");
 	});
 });

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
@@ -104,25 +103,32 @@
 			)}
 		>
 			<div class="filter-head flex items-center gap-1 py-1 pr-1 pl-3" data-open={open || undefined}>
-				<!-- Cut-off text fades and shows in full on hover, which needs its own button. So the
-				     chevron is the toggle for keyboards, and the texts only add a mouse target. -->
+				<!-- Closed, a long name stays on one line and fades out, so the row keeps its height.
+				     Open, it wraps in full. The chevron is the keyboard toggle; the texts add a mouse target. -->
 				<div class="flex min-w-0 flex-1 flex-col py-1">
-					<FadeText
-						text={name}
+					<button
+						type="button"
 						tabindex={-1}
 						onclick={toggle}
-						class="w-full text-start text-body-strong hover:no-underline"
-					/>
+						class={cn(
+							"w-full cursor-pointer overflow-hidden text-start text-body-strong",
+							open ? "break-words" : "fade whitespace-nowrap"
+						)}
+					>
+						{name}
+					</button>
 					<div aria-hidden={open} class="summary-fold">
 						<!-- The padding sits inside the folding box, so the fold closes to 0px. -->
 						<div>
 							<div class="pt-1">
-								<FadeText
-									text={summary(filter)}
+								<button
+									type="button"
 									tabindex={-1}
 									onclick={toggle}
-									class="w-full text-start text-caption text-text-muted hover:no-underline"
-								/>
+									class="w-full cursor-pointer overflow-hidden fade text-start text-caption whitespace-nowrap text-text-muted"
+								>
+									{summary(filter)}
+								</button>
 							</div>
 						</div>
 					</div>
