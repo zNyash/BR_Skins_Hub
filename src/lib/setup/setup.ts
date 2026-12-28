@@ -297,6 +297,28 @@ export function areaLabelSpot(area: AreaBox, pxPerMm: number) {
 	};
 }
 
+/** Keeps mm arithmetic from showing floating point noise in the editor's inputs. */
+const roundMm = (n: number) => Math.round(n * 1000) / 1000;
+
+/**
+ * OpenTabletDriver's "Flip > Handedness": the area turns half around and moves to the mirrored
+ * spot. A missing centre stays centred; without the tablet's size only the rotation changes.
+ */
+export function flipHandedness(tablet: Tablet): Pick<Tablet, "rotation" | "center_x" | "center_y"> {
+	const { full_w, full_h, center_x, center_y } = tablet;
+	const flipped: Pick<Tablet, "rotation" | "center_x" | "center_y"> = {
+		rotation: ((((tablet.rotation ?? 0) + 180) % 360) + 360) % 360
+	};
+	const sizeKnown = Boolean(full_w && full_h);
+	if (center_x !== undefined) {
+		flipped.center_x = sizeKnown ? roundMm(full_w! - center_x) : center_x;
+	}
+	if (center_y !== undefined) {
+		flipped.center_y = sizeKnown ? roundMm(full_h! - center_y) : center_y;
+	}
+	return flipped;
+}
+
 export type Client = "lazer" | "stable";
 export const CLIENT_LABELS: Record<Client, string> = { lazer: "osu! lazer", stable: "osu! stable" };
 

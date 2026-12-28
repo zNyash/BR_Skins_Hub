@@ -127,3 +127,20 @@ describe("tablet card tiles", () => {
 		await expect.element(label("Past the edge")).toBeVisible();
 	});
 });
+
+describe("tablet editor", () => {
+	it("flips the area for the other hand", async () => {
+		const tablet = { full_w: 152, full_h: 95, area_w: 70, area_h: 39, center_x: 100, center_y: 60 };
+		const shown = { ...player, setup: { tablet } } as PlayerWithSkins;
+		const guard = createUnsavedGuard({ tabSwitchKeepsDrafts: false });
+		render(SetupPanel, {
+			props: { player: shown, editing: true },
+			context: new Map([[UNSAVED_GUARD, guard]])
+		});
+		await page.getByRole("button", { name: "Flip for left hand" }).click();
+		await expect.element(page.getByLabelText("Rotation")).toHaveValue(180);
+		await expect.element(page.getByLabelText("Centre X")).toHaveValue(52);
+		await expect.element(page.getByLabelText("Centre Y")).toHaveValue(35);
+		expect(guard.dirty).toBe(true);
+	});
+});

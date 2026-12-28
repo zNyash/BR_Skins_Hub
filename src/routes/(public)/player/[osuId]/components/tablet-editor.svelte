@@ -4,7 +4,7 @@
 	import type { TKey } from "$lib/i18n/dict";
 	import DevicePicker from "$comp/device-picker.svelte";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
-	import type { Setup } from "$lib/setup/setup";
+	import { flipHandedness, type Setup } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import { createDraft } from "$lib/unsaved/draft.svelte";
@@ -75,6 +75,10 @@
 		) as NonNullable<Setup["tablet"]>;
 		return lockedSize ? { ...clean, full_w: lockedSize.w, full_h: lockedSize.h } : clean;
 	});
+	function flipForLeftHand() {
+		Object.assign(draft, flipHandedness(preview));
+	}
+
 	const hasArea = $derived(Boolean(draft.area_w && draft.area_h));
 	const filterCount = $derived(draft.filters?.length ?? 0);
 
@@ -155,14 +159,19 @@
 	{@const rot = num("rotation")}
 	<div class="flex min-w-0 flex-col gap-2">
 		<label for="te-rotation" class="text-label">{t("public.setup.rotation")}</label>
-		<UnitInput
-			id="te-rotation"
-			type="number"
-			step="any"
-			unit="°"
-			inputClass="area-num"
-			bind:value={rot.get, rot.set}
-		/>
+		<div class="flex flex-wrap items-center gap-2">
+			<UnitInput
+				id="te-rotation"
+				type="number"
+				step="any"
+				unit="°"
+				inputClass="area-num"
+				bind:value={rot.get, rot.set}
+			/>
+			<Button variant="ghost" size="sm" class="hover:bg-layer-3" onclick={flipForLeftHand}>
+				{t("profile.tablet.flip_handedness")}
+			</Button>
+		</div>
 	</div>
 {/snippet}
 

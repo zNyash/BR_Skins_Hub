@@ -19,6 +19,7 @@ import {
 	shapeVsScreen,
 	dotStep,
 	dotGridOffset,
+	flipHandedness,
 	areaLabelFits,
 	readoutPlacement,
 	areaLabelSpot,
@@ -195,6 +196,33 @@ describe("areaLabelSpot", () => {
 		expect(spot).toMatchObject({ x: 120, place: "top" });
 		// Turned a quarter, the top edge is half the width above the centre.
 		expect(spot.y).toBeCloseTo((45 - 50) * 2 + 8, 5);
+	});
+});
+
+describe("flipHandedness", () => {
+	const t = { full_w: 152, full_h: 95, center_x: 100, center_y: 60, rotation: 0 };
+	it("turns the area half around and mirrors its centre, like OpenTabletDriver", () => {
+		expect(flipHandedness(t)).toEqual({ rotation: 180, center_x: 52, center_y: 35 });
+	});
+	it("returns the original when flipped twice", () => {
+		const once = { ...t, ...flipHandedness(t) };
+		expect(flipHandedness(once)).toEqual({ rotation: 0, center_x: 100, center_y: 60 });
+	});
+	it("wraps the rotation past a full turn", () => {
+		expect(flipHandedness({ ...t, rotation: 270 }).rotation).toBe(90);
+	});
+	it("leaves a missing centre centred", () => {
+		expect(flipHandedness({ full_w: 152, full_h: 95 })).toEqual({ rotation: 180 });
+	});
+	it("only turns the area when the tablet's size is unknown", () => {
+		expect(flipHandedness({ center_x: 100, center_y: 60 })).toEqual({
+			rotation: 180,
+			center_x: 100,
+			center_y: 60
+		});
+	});
+	it("doesn't leave floating point noise in the centre", () => {
+		expect(flipHandedness({ ...t, full_w: 152.3, center_x: 60.15 }).center_x).toBe(92.15);
 	});
 });
 
