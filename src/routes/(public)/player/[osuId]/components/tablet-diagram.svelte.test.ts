@@ -50,6 +50,21 @@ describe("TabletDiagram", () => {
 		await expect.element(page.getByText("Area goes past the tablet's edge")).toBeVisible();
 	});
 
+	it("marks the area's top-left corner when it is turned, so a half turn shows", async () => {
+		const { container } = mount({ ...full, rotation: 180 });
+		await expect.element(page.getByRole("img")).toBeInTheDocument();
+		const marker = container.querySelector("[data-rotation-marker]")!;
+		expect(marker).not.toBeNull();
+		// Inside the turned group, so it lands bottom-right.
+		expect(marker.closest("g")!.getAttribute("transform")).toMatch(/^rotate\(180 /);
+	});
+
+	it("has no corner marker without rotation", async () => {
+		const { container } = mount({ ...full, rotation: 0 });
+		await expect.element(page.getByRole("img")).toBeInTheDocument();
+		expect(container.querySelector("[data-rotation-marker]")).toBeNull();
+	});
+
 	it("moves the readout with the pointer", async () => {
 		const { container } = mount(full);
 		await expect.element(page.getByRole("img")).toBeInTheDocument();

@@ -184,6 +184,17 @@
 								? "fill-warning/16 stroke-warning"
 								: "fill-accent-color/16 stroke-accent-color"}
 						/>
+						<!-- As OpenTabletDriver does: a corner square that turns with the area. -->
+						{#if area.rotation}
+							<rect
+								data-rotation-marker
+								x={area.x + 1 / scale}
+								y={area.y + 1 / scale}
+								width={4 / scale}
+								height={4 / scale}
+								class={over ? "fill-warning" : "fill-accent-color"}
+							/>
+						{/if}
 					</g>
 					{#if over && graph.kind === "full"}
 						{@const { x, y, w, h } = graph.bounds}
