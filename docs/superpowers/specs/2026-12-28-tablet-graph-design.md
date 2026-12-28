@@ -20,7 +20,7 @@ The tablet card's drawing is a plain box with the area inside. It has no scale a
 
 - Drawn to scale in millimetres, filling the slot it gets (as today: tall beside mouse and monitor, a row of its own when full width; `max-md:h-50` stays).
 - Dots every 1 cm, or every 2 cm when 1 cm is less than 14 px on screen (big tablets). The grid is centred: one dot sits exactly at the tablet's centre and the rest repeat from there, so the margins match on opposite sides.
-- The area keeps its rotation. Its label stays upright, at the top of the rotated area.
+- The area keeps its rotation, drawn the way OpenTabletDriver draws it: rotated about its own centre, position unchanged. Like OTD, a small 4 × 4 px accent square sits 1px inside the area's top-left corner and turns with it (only when rotation isn't 0), so 180° shows up as the square in the bottom-right. The label stays upright, at the top of the rotated area.
 - An area too small to hold its label (under 96 × 30 px) gets the label just below it, outside.
 - Sharp corners throughout (2px tablet, 1px area). They hated the round tablet body.
 
@@ -47,6 +47,10 @@ The **Area** tile goes away: the label on the drawing shows it. The tiles become
 | Shape       | `1.78 : 1`, caption "Same as the screen" or "Screen is 1.60 : 1"                                                          | Monitor resolution set, full-width slot only (the tall slot has no room) |
 
 Speed uses the monitor card's resolution (screen px ÷ area mm). Numbers keep dots in both languages, like the rest of the site.
+
+## Handedness flip (tablet editor)
+
+OTD keeps rotation and handedness apart: its "Flip > Handedness" adds 180° to the rotation and mirrors the area's position (centre X = tablet width − X, Y = tablet height − Y). Settings imported from OTD already carry that. The tablet editor gets the same action: a quiet "Flip for left hand" button beside the Rotation field (pt "Inverter para canhoto"). A missing centre stays centred; without the tablet's full size, only the rotation changes.
 
 ## Edge cases
 
@@ -101,4 +105,4 @@ After building, check the same on the real Setup tab (render time, a hover trace
 
 - The other osuconfigs ideas (mouse eDPI, compare, BR stats, area export, "try this area") stay parked.
 - Mini area on player cards: mockups only, not on the list.
-- The tablet editor dialog doesn't change.
+- The tablet editor only gains the handedness button.

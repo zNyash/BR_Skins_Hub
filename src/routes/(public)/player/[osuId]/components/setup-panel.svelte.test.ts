@@ -78,3 +78,52 @@ describe("SetupPanel in place", () => {
 		expect(bodies).toContainEqual({ main_input: null });
 	});
 });
+
+describe("tablet card tiles", () => {
+	const tablet = { full_w: 152, full_h: 95, area_w: 70, area_h: 39.38 };
+	const monitor = { res_w: 1920, res_h: 1080 };
+
+	function mountSetup(setup: PlayerWithSkins["setup"]) {
+		const shown = { ...player, setup } as PlayerWithSkins;
+		const guard = createUnsavedGuard({ tabSwitchKeepsDrafts: false });
+		return render(SetupPanel, {
+			props: { player: shown, editing: false },
+			context: new Map([[UNSAVED_GUARD, guard]])
+		});
+	}
+	const label = (text: string) => page.getByText(text, { exact: true });
+
+	it("shows Tablet used, Speed and Shape instead of Area", async () => {
+		mountSetup({ tablet, monitor });
+		await expect.element(label("Tablet used")).toBeVisible();
+		await expect.element(page.getByText("19.1")).toBeVisible();
+		await expect.element(label("Pixels per mm")).toBeVisible();
+		await expect.element(label("Same as the screen")).toBeVisible();
+		await expect.element(label("Area")).not.toBeInTheDocument();
+	});
+
+	it("leaves out Speed and Shape without a monitor resolution", async () => {
+		mountSetup({ tablet });
+		await expect.element(label("Tablet used")).toBeVisible();
+		await expect.element(label("Speed")).not.toBeInTheDocument();
+		await expect.element(label("Shape")).not.toBeInTheDocument();
+	});
+
+	it("keeps Shape out of the tall slot", async () => {
+		mountSetup({ tablet, monitor, mouse: { dpi: 800 } });
+		await expect.element(label("Speed")).toBeVisible();
+		await expect.element(label("Shape")).not.toBeInTheDocument();
+	});
+
+	it("splits the speed when across and down differ", async () => {
+		mountSetup({ tablet: { ...tablet, area_w: 58, area_h: 45.24 }, monitor });
+		await expect.element(page.getByText("33.1 · 23.9")).toBeVisible();
+		await expect.element(label("Pixels per mm, across · down")).toBeVisible();
+		await expect.element(label("Screen is 1.78 : 1")).toBeVisible();
+	});
+
+	it("says the area is past the edge instead of a share", async () => {
+		mountSetup({ tablet: { ...tablet, area_w: 170, area_h: 50 } });
+		await expect.element(label("Past the edge")).toBeVisible();
+	});
+});

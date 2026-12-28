@@ -6,12 +6,17 @@
 		deviceImage,
 		displaySetup,
 		STORAGE_LABELS,
+		pixelsPerMm,
 		presentCards,
 		rtMode,
 		rtSingle,
 		setupLayout,
 		setupRows,
+		shapeVsScreen,
+		tabletGraph,
+		tabletUsedPercent,
 		type CardId,
+		type Setup,
 		type Shape
 	} from "$lib/setup/setup";
 	import { cn } from "@brskins/ui/utils";
@@ -119,6 +124,40 @@
 		["public.setup.ram", "ram"],
 		["public.setup.cooler", "cooler"]
 	] as const;
+	const ratio = (n: number) => `${n.toFixed(2)} : 1`;
+
+	function tabletUsedTile(tablet: NonNullable<Setup["tablet"]>) {
+		const percent = tabletUsedPercent(tablet);
+		if (percent === null) return null;
+		const graph = tabletGraph(tablet);
+		if (graph.kind === "full" && graph.over) {
+			return { value: tr("public.setup.past_edge"), unit: "" };
+		}
+		return { value: percent.toFixed(1), unit: "%" };
+	}
+
+	function speedTile(tablet: NonNullable<Setup["tablet"]>) {
+		const speed = pixelsPerMm(tablet, setup.monitor);
+		if (!speed) return null;
+		if (speed.same) {
+			return { value: speed.across.toFixed(1), caption: tr("public.setup.speed_caption") };
+		}
+		return {
+			value: `${speed.across.toFixed(1)} · ${speed.down.toFixed(1)}`,
+			caption: tr("public.setup.speed_caption_split")
+		};
+	}
+
+	function shapeTile(tablet: NonNullable<Setup["tablet"]>) {
+		const shapes = shapeVsScreen(tablet, setup.monitor);
+		if (!shapes) return null;
+		let caption = tr("public.setup.shape_same");
+		if (!shapes.same) {
+			caption = tr("public.setup.shape_screen", { ratio: ratio(shapes.screen) });
+		}
+		return { value: ratio(shapes.area), caption };
+	}
+
 	const onOff = (on?: boolean) =>
 		on === undefined ? undefined : tr(on ? "public.setup.on" : "public.setup.off");
 </script>
@@ -129,12 +168,12 @@
 	label: TKey,
 	value: string | number | undefined,
 	unit = "",
-	opts: { wide?: boolean; hot?: boolean } = {}
+	opts: { wide?: boolean; hot?: boolean; caption?: string } = {}
 )}
 	{#if value !== undefined && value !== ""}
 		<div
 			class={cn(
-				"flex h-18 min-w-0 flex-1 basis-32 flex-col justify-between gap-2 rounded-md bg-layer-2 p-3",
+				"flex min-h-18 min-w-0 flex-1 basis-32 flex-col justify-between gap-2 rounded-md bg-layer-2 p-3",
 				opts.wide && "basis-64"
 			)}
 		>
@@ -150,6 +189,9 @@
 					>
 				{/if}
 			</FadeText>
+			{#if opts.caption}
+				<span class="text-caption text-text-muted">{opts.caption}</span>
+			{/if}
 		</div>
 	{/if}
 {/snippet}
@@ -232,9 +274,19 @@
 				{:else if id === "tablet" && setup.tablet}
 					{@const t = setup.tablet}
 					{#snippet tabletInfo()}
+						{@const used = tabletUsedTile(t)}
+						{@const speed = speedTile(t)}
+						<!-- The tall slot has no room for a third number, so Shape is full width only. -->
+						{@const proportion = shape === "tall" ? null : shapeTile(t)}
 						<div class={TILES}>
-							{@render tile("public.setup.area", pair(t.area_w, t.area_h), "mm")}
-							{@render tile("public.setup.rotation", t.rotation, "°")}
+							{@render tile("public.setup.rotation", t.rotation || undefined, "°")}
+							{@render tile("public.setup.tablet_used", used?.value, used?.unit)}
+							{@render tile("public.setup.speed", speed?.value, "px/mm", {
+								caption: speed?.caption
+							})}
+							{@render tile("public.setup.shape", proportion?.value, "", {
+								caption: proportion?.caption
+							})}
 						</div>
 					{/snippet}
 					{#if shape === "tall"}
