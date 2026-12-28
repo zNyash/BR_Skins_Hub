@@ -18,6 +18,7 @@ import {
 	diagramRatio,
 	deviceImage,
 	findColor,
+	deviceDates,
 	picksColor,
 	shownColor,
 	type CardId,
@@ -162,6 +163,7 @@ describe("displaySetup / linkedDevices", () => {
 	const id = (s: string) => s as LinkedDevice["_id"];
 	const tabletDevice: LinkedDevice = {
 		_id: id("t1"),
+		added_at: 0,
 		name: "Wacom CTL-472",
 		full_w: 152,
 		full_h: 95
@@ -281,6 +283,7 @@ describe("device colors", () => {
 	const id = (s: string) => s as LinkedDevice["_id"];
 	const gpro: LinkedDevice = {
 		_id: id("m1"),
+		added_at: 0,
 		name: "G Pro",
 		image_url: "main.png",
 		colors: [{ name: "Black", image_url: "black.png" }, { name: "White" }]
@@ -318,5 +321,22 @@ describe("device colors", () => {
 		expect(displaySetup(setup, { mouse: gpro }).mouse?.color).toBe("Black");
 		const ignored = { mouse: { ...setup.mouse, color: "Pink" } };
 		expect(displaySetup(ignored, { mouse: gpro }).mouse).not.toHaveProperty("color");
+	});
+});
+
+describe("deviceDates", () => {
+	it("shows only the added date when the device was never updated", () => {
+		expect(deviceDates({ added_at: 1000 })).toEqual({ added: 1000 });
+	});
+
+	it("ignores a save made in the same minute the device was added", () => {
+		expect(deviceDates({ added_at: 1000, updated_at: 1000 + 30_000 })).toEqual({ added: 1000 });
+	});
+
+	it("shows the updated date when it is more than a minute after the added one", () => {
+		expect(deviceDates({ added_at: 1000, updated_at: 1000 + 61_000 })).toEqual({
+			added: 1000,
+			updated: 62_000
+		});
 	});
 });
