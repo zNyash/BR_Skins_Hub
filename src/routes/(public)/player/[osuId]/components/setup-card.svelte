@@ -12,7 +12,7 @@
 		image,
 		mainInput = false,
 		badge,
-		menu,
+		onOpen,
 		class: className = "",
 		children
 	}: {
@@ -22,14 +22,22 @@
 		image?: string;
 		mainInput?: boolean;
 		badge?: Snippet;
-		/** The card's "…" (a linked device's report menu), after the badges. */
-		menu?: Snippet;
+		/** Opens the card's linked device. */
+		onOpen?: () => void;
 		class?: string;
 		children: Snippet;
 	} = $props();
 </script>
 
-<Card {title} {caption} {icon} {image} class={cn("@container min-w-0", className)}>
+<Card
+	{title}
+	{caption}
+	{icon}
+	{image}
+	{onOpen}
+	openLabel={(name) => t("public.setup.device.details", { name })}
+	class={cn("@container min-w-0", className)}
+>
 	{#snippet trailing()}
 		<!-- Wraps on narrow cards, where the badges don't fit next to the title. -->
 		<div class="flex flex-wrap items-center justify-end gap-2">
@@ -37,7 +45,6 @@
 				<Badge variant="accent">{t("public.setup.main_input")}</Badge>
 			{/if}
 			{@render badge?.()}
-			{@render menu?.()}
 		</div>
 	{/snippet}
 	{@render children()}

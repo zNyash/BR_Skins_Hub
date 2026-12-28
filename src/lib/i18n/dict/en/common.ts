@@ -21,10 +21,6 @@ export default {
 		text: "Hue value",
 		note: "Screen-reader name of the number box next to the hue slider."
 	},
-	"common.bigger_photo": {
-		text: "Bigger photo of {title}",
-		note: "Screen-reader name of the small photo button on a card; {title} is the card's title."
-	},
 	"common.just_now": {
 		text: "just now",
 		note: "Shown in place of '3 minutes ago' when something changed less than a minute ago."

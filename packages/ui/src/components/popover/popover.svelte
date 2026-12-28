@@ -121,6 +121,13 @@
 		hideTimer = setTimeout(() => open && popoverEl.hidePopover(), HIDE_DELAY);
 	}
 
+	// A click on a trigger that can't pin does something else, often opening a dialog, and a
+	// popover (top layer) would sit on top of it.
+	function dismiss() {
+		clearTimeout(showTimer);
+		if (open) popoverEl.hidePopover();
+	}
+
 	function onfocusout(event: FocusEvent) {
 		const next = event.relatedTarget as Node | null;
 		if (next && (popoverEl.contains(next) || triggerEl?.contains(next))) return;
@@ -128,7 +135,8 @@
 	}
 
 	function onclick() {
-		if (!pin || performance.now() - dismissedAt < 300) return;
+		if (!pin) return dismiss();
+		if (performance.now() - dismissedAt < 300) return;
 		if (pinned) popoverEl.hidePopover();
 		else show("auto");
 	}

@@ -702,6 +702,30 @@ export default {
 		text: "Main input",
 		note: "Badge on the tablet or mouse card: the one the player aims with."
 	},
+	"public.setup.device.details": {
+		text: "{name} details",
+		note: "Screen-reader name of a device's name button on a card; it opens the device's dialog. {name} is the device."
+	},
+	"public.setup.device.colors": {
+		text: "Colors",
+		note: "Device dialog: label of the buttons that show the photo of each color."
+	},
+	"public.setup.device.added": {
+		text: "Added {date}",
+		note: "Device dialog: when the device was added to the catalog, e.g. 'Added Nov (11) 12, 2026'."
+	},
+	"public.setup.device.updated": {
+		text: "Updated {time}",
+		note: "Device dialog: when the device was last edited; {time} is e.g. '3 days ago'."
+	},
+	"public.setup.device.report": {
+		text: "Report",
+		note: "Device dialog: button that opens the report form for this device."
+	},
+	"public.setup.device.sign_in_to_report": {
+		text: "Sign in to report",
+		note: "Device dialog: shown to signed-out visitors instead of Report; goes to the osu! login."
+	},
 	"public.setup.on": { text: "On", note: "A setting that is turned on, e.g. Raw input: On." },
 	"public.setup.off": { text: "Off", note: "A setting that is turned off, e.g. Raw input: Off." },
 	"public.setup.rt_enabled": {

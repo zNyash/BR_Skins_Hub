@@ -36,20 +36,20 @@ describe("Card", () => {
 		expect(onOpen).toHaveBeenCalledTimes(1);
 	});
 
-	it("opens from the thumbnail, with no bigger photo on hover", async () => {
+	it("opens from the thumbnail, a mouse shortcut with no bigger photo on hover", async () => {
 		const onOpen = vi.fn();
 		renderCard({ onOpen, image: IMAGE });
-		// The thumbnail comes before the title.
-		const thumbnail = page.getByRole("button", { name: `${TITLE} details` }).first();
-		await thumbnail.click();
+		const thumbnail = document.querySelector("img")!.closest("button")!;
+		await page.elementLocator(thumbnail).click();
 		expect(onOpen).toHaveBeenCalledTimes(1);
-		expect(thumbnail.element().querySelector("img")).not.toBeNull();
+		expect(thumbnail.getAttribute("tabindex")).toBe("-1");
+		expect(thumbnail.getAttribute("aria-hidden")).toBe("true");
 		expect(document.querySelectorAll("img")).toHaveLength(1);
 	});
 
-	it("names both buttons with openLabel, and keeps the heading's own name", async () => {
+	it("names the title button with openLabel, and keeps the heading's own name", async () => {
 		renderCard({ onOpen: () => {}, image: IMAGE, openLabel: (title) => `Open ${title}` });
-		await expect.element(page.getByRole("button", { name: `Open ${TITLE}` }).nth(1)).toBeVisible();
+		await expect.element(page.getByRole("button", { name: `Open ${TITLE}` })).toBeVisible();
 		await expect.element(page.getByRole("heading", { name: TITLE, exact: true })).toBeVisible();
 	});
 
@@ -74,6 +74,8 @@ describe("Card", () => {
 		await expect.element(page.getByRole("tooltip")).toHaveTextContent(LONG_TITLE);
 		await title.click();
 		expect(onOpen).toHaveBeenCalledTimes(1);
+		// The dialog it opens must not end up under the popover.
+		await expect.element(page.getByRole("tooltip")).not.toBeInTheDocument();
 		expect(title.element().querySelector("button, [role=button]")).toBeNull();
 	});
 });

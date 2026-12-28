@@ -204,6 +204,12 @@ export default {
 
 	// --- Player page: Setup tab (view) ---
 	"public.setup.main_input": "Input principal",
+	"public.setup.device.details": "Detalhes de {name}",
+	"public.setup.device.colors": "Cores",
+	"public.setup.device.added": "Adicionado em {date}",
+	"public.setup.device.updated": "Atualizado {time}",
+	"public.setup.device.report": "Denunciar",
+	"public.setup.device.sign_in_to_report": "Entre para denunciar",
 	"public.setup.on": "Ligado",
 	"public.setup.off": "Desligado",
 	"public.setup.rt_enabled": "Rapid trigger ligado",

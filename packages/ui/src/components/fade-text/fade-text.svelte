@@ -50,7 +50,15 @@
 			bind:this={ref}
 			{...rest}
 			{...props}
-			{...onclick ? { type: "button", onclick } : {}}
+			{...onclick
+				? {
+						type: "button",
+						onclick: (event: MouseEvent & { currentTarget: HTMLElement }) => {
+							props.onclick?.(event);
+							onclick(event);
+						}
+					}
+				: {}}
 			{...!onclick && overflowing ? { role: "button", tabindex: 0, onkeydown: clickOnKey } : {}}
 			class={cn(
 				"block min-w-0",

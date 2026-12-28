@@ -29,7 +29,7 @@
 		trailing?: Snippet;
 		/** Makes the photo and the title buttons that open what the card is about. */
 		onOpen?: () => void;
-		/** Screen-reader name of those two buttons. */
+		/** Screen-reader name of the title button. */
 		openLabel?: (title: string) => string;
 		children: Snippet;
 	} = $props();
@@ -47,9 +47,11 @@
 	{#if title || trailing}
 		<div class="flex items-center gap-3">
 			{#if image && onOpen}
+				<!-- A mouse shortcut: the title button is the one control keyboards and screen readers get. -->
 				<button
 					type="button"
-					aria-label={openLabel(title ?? "")}
+					tabindex="-1"
+					aria-hidden="true"
 					onclick={onOpen}
 					class="shrink-0 cursor-pointer rounded-md"
 				>
