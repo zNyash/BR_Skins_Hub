@@ -115,28 +115,85 @@ export function setupRows(layout: readonly { id: CardId; shape: Shape }[]): Setu
 	return rows;
 }
 
-const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
+export const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
+
+export type Tablet = NonNullable<Setup["tablet"]>;
+type Monitor = Setup["monitor"];
+export type Size = { w: number; h: number };
+export type Point = { x: number; y: number };
+
+/** A missing, zero or negative number is no size. */
+function positive(n: number | undefined): number | undefined {
+	if (n === undefined || n <= 0) return undefined;
+	return n;
+}
+
+export function sizeOf(w: number | undefined, h: number | undefined): Size | null {
+	const width = positive(w);
+	const height = positive(h);
+	if (!width || !height) return null;
+	return { w: width, h: height };
+}
+
+/** The share of the tablet the area covers, in %. */
+export function tabletUsedPercent(tablet: Tablet | undefined): number | null {
+	const area = sizeOf(tablet?.area_w, tablet?.area_h);
+	const full = sizeOf(tablet?.full_w, tablet?.full_h);
+	if (!area || !full) return null;
+	return ((area.w * area.h) / (full.w * full.h)) * 100;
+}
+
+/** Within 1%. Speed and Shape share it, so they can't disagree on whether the area matches the screen. */
+function nearlyEqual(a: number, b: number): boolean {
+	return Math.abs(a / b - 1) < 0.01;
+}
+
+/** Screen pixels the cursor moves per mm of pen; `same` when across and down match. */
+export function pixelsPerMm(tablet: Tablet | undefined, monitor: Monitor) {
+	const area = sizeOf(tablet?.area_w, tablet?.area_h);
+	const screen = sizeOf(monitor?.res_w, monitor?.res_h);
+	if (!area || !screen) return null;
+	const across = screen.w / area.w;
+	const down = screen.h / area.h;
+	return { across, down, same: nearlyEqual(across, down) };
+}
+
+/** The area's width-to-height ratio next to the screen's. */
+export function shapeVsScreen(tablet: Tablet | undefined, monitor: Monitor) {
+	const area = sizeOf(tablet?.area_w, tablet?.area_h);
+	const screen = sizeOf(monitor?.res_w, monitor?.res_h);
+	if (!area || !screen) return null;
+	const areaRatio = area.w / area.h;
+	const screenRatio = screen.w / screen.h;
+	return { area: areaRatio, screen: screenRatio, same: nearlyEqual(areaRatio, screenRatio) };
+}
+
+/** Keeps arithmetic from showing floating point noise in the editor's inputs. */
+const roundThousandths = (n: number) => Math.round(n * 1000) / 1000;
+
+function wrapDegrees(degrees: number): number {
+	return ((degrees % 360) + 360) % 360;
+}
+
+/** The mirrored spot on one axis, kept on the tablet: a centre past its edge can't be saved. */
+function mirrorCentre(centre: number, full: number): number {
+	return clamp(roundThousandths(full - centre), 0, full);
+}
 
 /**
- * Where the active area sits on the tablet, in % of the full area, for the diagram. Null until both
- * sizes are known. No centre = centred. Kept inside the tablet even when the numbers don't fit.
+ * OpenTabletDriver's "Flip > Handedness": the area turns half around and moves to the mirrored
+ * spot. A missing centre stays centred; without the tablet's size only the rotation changes.
  */
-export function tabletDiagram(
-	tablet: Setup["tablet"]
-): { left: number; top: number; width: number; height: number } | null {
-	const { area_w, area_h, full_w, full_h } = tablet ?? {};
-	if (!area_w || !area_h || !full_w || !full_h) return null;
-
-	const width = Math.min((area_w / full_w) * 100, 100);
-	const height = Math.min((area_h / full_h) * 100, 100);
-	const cx = ((tablet?.center_x ?? full_w / 2) / full_w) * 100;
-	const cy = ((tablet?.center_y ?? full_h / 2) / full_h) * 100;
-	return {
-		left: clamp(cx - width / 2, 0, 100 - width),
-		top: clamp(cy - height / 2, 0, 100 - height),
-		width,
-		height
+export function flipHandedness(tablet: Tablet): Pick<Tablet, "rotation" | "center_x" | "center_y"> {
+	const { center_x, center_y } = tablet;
+	const flipped: Pick<Tablet, "rotation" | "center_x" | "center_y"> = {
+		rotation: roundThousandths(wrapDegrees((tablet.rotation ?? 0) + 180))
 	};
+	const full = sizeOf(tablet.full_w, tablet.full_h);
+	if (!full) return flipped;
+	if (center_x !== undefined) flipped.center_x = mirrorCentre(center_x, full.w);
+	if (center_y !== undefined) flipped.center_y = mirrorCentre(center_y, full.h);
+	return flipped;
 }
 
 export type Client = "lazer" | "stable";
@@ -234,13 +291,6 @@ export function visibleChips(
 		count++;
 	}
 	return count;
-}
-
-export function diagramRatio(tablet: Setup["tablet"]): number {
-	const { full_w, full_h, area_w, area_h } = tablet ?? {};
-	if (full_w && full_h) return full_w / full_h;
-	if (area_w && area_h) return area_w / area_h;
-	return 1;
 }
 
 type ColorDevice = { image_url?: string; colors?: DeviceColor[] } | null | undefined;

@@ -13,9 +13,11 @@ import {
 	rtSingle,
 	setupLayout,
 	setupRows,
-	tabletDiagram,
+	tabletUsedPercent,
+	pixelsPerMm,
+	shapeVsScreen,
+	flipHandedness,
 	visibleChips,
-	diagramRatio,
 	deviceImage,
 	findColor,
 	deviceDates,
@@ -72,23 +74,6 @@ describe("hasSetup", () => {
 	});
 });
 
-describe("tabletDiagram", () => {
-	const area = { area_w: 80, area_h: 50, full_w: 160, full_h: 100 };
-
-	it("needs both the area and the full size", () => {
-		expect(tabletDiagram(undefined)).toBeNull();
-		expect(tabletDiagram({ area_w: 80, area_h: 50 })).toBeNull();
-		expect(tabletDiagram({ full_w: 160, full_h: 100 })).toBeNull();
-	});
-
-	it("keeps an off-edge area inside the tablet", () => {
-		const d = tabletDiagram({ ...area, center_x: 140, center_y: 90 })!;
-		expect(d.left + d.width).toBeLessThanOrEqual(100);
-		expect(d.top + d.height).toBeLessThanOrEqual(100);
-		expect(d.left).toBe(50);
-	});
-});
-
 describe("rtMode", () => {
 	it("shows one value, or press and release when release is set", () => {
 		expect(rtMode({ rapid_trigger: "enabled" })).toBe("single");
@@ -100,6 +85,59 @@ describe("rtMode", () => {
 		const k = { rapid_trigger: "enabled", rt_release: 0.2 } as const;
 		expect(rtMode(k)).toBe("single");
 		expect(rtSingle(k)).toBe(0.2);
+	});
+});
+
+describe("tablet numbers", () => {
+	const t = { area_w: 70, area_h: 39.38, full_w: 152, full_h: 95 };
+	const screen = { res_w: 1920, res_h: 1080 };
+	it("gives the share of the tablet used", () => {
+		expect(tabletUsedPercent(t)).toBeCloseTo(19.09, 2);
+		expect(tabletUsedPercent({ area_w: 70, area_h: 39.38 })).toBeNull();
+	});
+	it("gives pixels per mm, one number when across and down match", () => {
+		expect(pixelsPerMm(t, screen)).toMatchObject({ same: true });
+		expect(pixelsPerMm(t, screen)!.across).toBeCloseTo(27.43, 2);
+		expect(pixelsPerMm({ area_w: 58, area_h: 45.24 }, screen)).toMatchObject({ same: false });
+		expect(pixelsPerMm(t, undefined)).toBeNull();
+		expect(pixelsPerMm(t, { res_w: 1920 })).toBeNull();
+	});
+	it("agrees with the shape on whether the area matches the screen", () => {
+		const nearly = { area_w: 70, area_h: 39.7 };
+		expect(pixelsPerMm(nearly, screen)!.same).toBe(true);
+		expect(shapeVsScreen(nearly, screen)!.same).toBe(true);
+	});
+	it("compares the area's shape with the screen's", () => {
+		expect(shapeVsScreen(t, screen)!.same).toBe(true);
+		expect(shapeVsScreen({ area_w: 58, area_h: 45.24 }, screen)).toMatchObject({ same: false });
+		expect(shapeVsScreen(t, undefined)).toBeNull();
+	});
+});
+
+describe("flipHandedness", () => {
+	const t = { full_w: 152, full_h: 95, center_x: 100, center_y: 60, rotation: 0 };
+	it("turns the area half around and mirrors its centre, like OpenTabletDriver", () => {
+		expect(flipHandedness(t)).toEqual({ rotation: 180, center_x: 52, center_y: 35 });
+	});
+	it("returns the original when flipped twice", () => {
+		const once = { ...t, ...flipHandedness(t) };
+		expect(flipHandedness(once)).toEqual({ rotation: 0, center_x: 100, center_y: 60 });
+	});
+	it("wraps the rotation past a full turn", () => {
+		expect(flipHandedness({ ...t, rotation: 270 }).rotation).toBe(90);
+	});
+	it("leaves a missing centre centred", () => {
+		expect(flipHandedness({ full_w: 152, full_h: 95 })).toEqual({ rotation: 180 });
+	});
+	it("only turns the area when the tablet's size is unknown", () => {
+		expect(flipHandedness({ center_x: 100, center_y: 60 })).toEqual({ rotation: 180 });
+	});
+	it("keeps the mirrored centre on the tablet, so it can be saved", () => {
+		expect(flipHandedness({ ...t, center_x: 160 }).center_x).toBe(0);
+	});
+	it("doesn't leave floating point noise", () => {
+		expect(flipHandedness({ ...t, rotation: 12.3 }).rotation).toBe(192.3);
+		expect(flipHandedness({ ...t, full_w: 152.3, center_x: 60.15 }).center_x).toBe(92.15);
 	});
 });
 
@@ -150,12 +188,6 @@ describe("visibleChips", () => {
 
 	it("reserves room for the +N chip", () => {
 		expect(visibleChips([100, 100, 100], 250, 40, 8)).toBe(1);
-	});
-});
-
-describe("diagramRatio", () => {
-	it("uses the full tablet size", () => {
-		expect(diagramRatio({ full_w: 152, full_h: 95, area_w: 76, area_h: 76 })).toBe(1.6);
 	});
 });
 

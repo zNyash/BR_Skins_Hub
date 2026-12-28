@@ -4,10 +4,11 @@
 	import type { TKey } from "$lib/i18n/dict";
 	import DevicePicker from "$comp/device-picker.svelte";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
-	import type { Setup } from "$lib/setup/setup";
+	import { flipHandedness, type Setup } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import { createDraft } from "$lib/unsaved/draft.svelte";
+	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -77,6 +78,10 @@
 	});
 	const hasArea = $derived(Boolean(draft.area_w && draft.area_h));
 	const filterCount = $derived(draft.filters?.length ?? 0);
+
+	function flipArea() {
+		Object.assign(draft, flipHandedness(preview));
+	}
 
 	function fetchCatalog() {
 		if (Array.isArray(catalog)) return;
@@ -155,14 +160,21 @@
 	{@const rot = num("rotation")}
 	<div class="flex min-w-0 flex-col gap-2">
 		<label for="te-rotation" class="text-label">{t("public.setup.rotation")}</label>
-		<UnitInput
-			id="te-rotation"
-			type="number"
-			step="any"
-			unit="°"
-			inputClass="area-num"
-			bind:value={rot.get, rot.set}
-		/>
+		<div class="flex items-center gap-2">
+			<div class="min-w-0 flex-1">
+				<UnitInput
+					id="te-rotation"
+					type="number"
+					step="any"
+					unit="°"
+					inputClass="area-num"
+					bind:value={rot.get, rot.set}
+				/>
+			</div>
+			<Button variant="secondary" size="sm" class="shrink-0" onclick={flipArea}>
+				{t("profile.tablet.flip_handedness")}
+			</Button>
+		</div>
 	</div>
 {/snippet}
 
@@ -314,7 +326,7 @@
 							{/if}
 						</div>
 						<div class="flex min-w-0 flex-1 flex-col gap-1">
-							<span class="truncate text-body-strong">{linked?.name ?? draft.model}</span>
+							<FadeText text={linked?.name ?? draft.model ?? ""} class="text-body-strong" />
 							<span class="text-caption text-text-muted">
 								{t("profile.editor.from_catalog")}{#if lockedSize}&nbsp;· {lockedSize.w} × {lockedSize.h}
 									mm{/if}

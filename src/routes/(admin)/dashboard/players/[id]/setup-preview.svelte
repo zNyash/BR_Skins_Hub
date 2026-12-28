@@ -7,7 +7,6 @@
 		deviceImage,
 		displaySetup,
 		presentCards,
-		diagramRatio,
 		rtMode,
 		rtSingle,
 		setupLayout,
@@ -16,6 +15,7 @@
 		type Setup,
 		type Shape
 	} from "$lib/setup/setup";
+	import { shapeTile, speedTile, tabletUsedTile } from "$lib/setup/tablet-tiles";
 	import { cn } from "@brskins/ui/utils";
 	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
@@ -24,6 +24,10 @@
 	import SetupCard from "../../../../(public)/player/[osuId]/components/setup-card.svelte";
 	import { CARD_INFO } from "$lib/setup/setup";
 	import TabletDiagram from "../../../../(public)/player/[osuId]/components/tablet-diagram.svelte";
+	import TabletFooter from "../../../../(public)/player/[osuId]/components/tablet-footer.svelte";
+
+	// Tiles wrap and the last one in a row stretches, as on the profile.
+	const TABLET_TILE = "flex-1 basis-32";
 
 	// 35rem: the width at which the profile's panel goes to two columns.
 	const SHAPE_CLASS: Record<Shape, string> = {
@@ -70,11 +74,11 @@
 	label: TKey,
 	value: string | number | undefined,
 	unit = "",
-	opts: { small?: boolean; hot?: boolean; class?: string } = {}
+	opts: { small?: boolean; hot?: boolean; class?: string; caption?: string } = {}
 )}
 	<div
 		class={cn(
-			"flex h-18 min-w-0 flex-col justify-between gap-2 rounded-md bg-layer-2 p-3",
+			"flex min-h-18 min-w-0 flex-col justify-between gap-2 rounded-md bg-layer-2 p-3",
 			opts.class
 		)}
 	>
@@ -91,6 +95,9 @@
 				<span class="text-caption text-text-muted">&nbsp;{unit}</span>
 			{/if}
 		</FadeText>
+		{#if opts.caption}
+			<span class="text-caption text-text-muted">{opts.caption}</span>
+		{/if}
 	</div>
 {/snippet}
 
@@ -178,36 +185,45 @@
 					</div>
 				{:else if id === "tablet" && setup.tablet}
 					{@const tab = setup.tablet}
-					{#snippet tabletInfo()}
-						{@render model(id, tab.model, devices.tablet?.image_url)}
-						<div class="grid grid-cols-[1.4fr_1fr] gap-3">
-							{@render tile("public.setup.area", pair(tab.area_w, tab.area_h), "mm", {
-								small: true
-							})}
-							{@render tile("public.setup.rotation", tab.rotation, "°")}
+					{@const used = tabletUsedTile(tab, t)}
+					{@const speed = speedTile(tab, setup.monitor, t)}
+					{@const speedInTile = shape === "tall" ? null : speed}
+					{@const areaShape = shape === "tall" ? null : shapeTile(tab, setup.monitor, t)}
+					{@render model(id, tab.model, devices.tablet?.image_url)}
+					{#if tab.rotation || used || speedInTile || areaShape}
+						<div class="flex flex-wrap gap-3">
+							{#if tab.rotation}
+								{@render tile("public.setup.rotation", tab.rotation, "°", { class: TABLET_TILE })}
+							{/if}
+							{#if used}
+								{@render tile("public.setup.tablet_used", used.value, used.unit, {
+									class: TABLET_TILE
+								})}
+							{/if}
+							{#if speedInTile}
+								{@render tile("public.setup.speed", speedInTile.value, "px/mm", {
+									small: true,
+									class: TABLET_TILE,
+									caption: speedInTile.caption
+								})}
+							{/if}
+							{#if areaShape}
+								{@render tile("public.setup.shape", areaShape.value, "", {
+									class: TABLET_TILE,
+									caption: areaShape.caption
+								})}
+							{/if}
 						</div>
-					{/snippet}
+					{/if}
 					{#if shape === "tall"}
-						{@render tabletInfo()}
 						<TabletDiagram
 							tablet={tab}
 							class="h-50 flex-none @min-[35rem]/setup:h-auto @min-[35rem]/setup:min-h-0 @min-[35rem]/setup:flex-1 @min-[35rem]/setup:basis-0"
 						/>
-						<FilterChips filters={tab.filters ?? []} />
+						<TabletFooter filters={tab.filters ?? []} {speed} />
 					{:else}
-						<div
-							class="flex flex-col gap-3 @min-[35rem]/setup:grid @min-[35rem]/setup:grid-cols-[1fr_auto]"
-						>
-							<div class="flex min-w-0 flex-col gap-3">
-								{@render tabletInfo()}
-								<FilterChips filters={tab.filters ?? []} />
-							</div>
-							<TabletDiagram
-								tablet={tab}
-								class="h-50 @min-[35rem]/setup:h-49 @min-[35rem]/setup:w-(--w)"
-								--w="calc(172px * {diagramRatio(tab)} + 24px)"
-							/>
-						</div>
+						<TabletDiagram tablet={tab} class="h-50" />
+						<FilterChips filters={tab.filters ?? []} />
 					{/if}
 				{:else if id === "mouse" && setup.mouse}
 					{@const m = setup.mouse}

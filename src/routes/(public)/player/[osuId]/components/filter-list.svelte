@@ -13,6 +13,7 @@
 	import { KNOWN_FILTERS, knownFilter, type KnownFilter } from "$lib/setup/known-filters";
 
 	let { filters = $bindable([]) }: { filters: OtdFilter[] } = $props();
+	const listId = $props.id();
 
 	// Motion reads the site's tokens, so it follows the theme generator's speeds.
 	function token(name: string, fallback: number): number {
@@ -92,6 +93,8 @@
 	{#each filters as filter, i (filter)}
 		{@const known = knownFilter(filter.path)}
 		{@const open = openIndex === i}
+		{@const name = nameOf(filter) || t("profile.filters.untitled")}
+		{@const toggle = () => (openIndex = open ? null : i)}
 		<div
 			in:fold
 			out:fold={{ out: true }}
@@ -100,31 +103,45 @@
 				open && "ring-1 ring-layer-4"
 			)}
 		>
-			<div class="flex items-center gap-1 py-1 pr-1 pl-3">
+			<div class="filter-head flex items-stretch" data-open={open || undefined}>
+				<!-- One button for everything but Remove, so there's no dead spot between the texts.
+				     Closed, a long name stays on one line and fades out, so the row keeps its height.
+				     Open, it wraps in full. -->
 				<button
 					type="button"
-					class="flex min-w-0 flex-1 items-center gap-3 py-1 text-start"
+					aria-label={name}
 					aria-expanded={open}
-					onclick={() => (openIndex = open ? null : i)}
+					aria-describedby={open ? undefined : `${listId}-summary-${i}`}
+					onclick={toggle}
+					class="group/toggle flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md py-2 pr-2 pl-3 text-start focus-visible:outline-2 focus-visible:outline-accent-color"
 				>
 					<span class="flex min-w-0 flex-1 flex-col">
-						<span class="truncate text-body-strong">
-							{nameOf(filter) || t("profile.filters.untitled")}
+						<span
+							data-filter-name
+							class={cn(
+								"overflow-hidden text-body-strong",
+								open ? "break-words" : "fade whitespace-nowrap"
+							)}
+						>
+							{name}
 						</span>
-						<span aria-hidden={open} class="summary-fold">
-							<!-- The padding sits inside the folding box, so the fold closes to 0px. -->
-							<span>
-								<span class="block truncate pt-1 text-caption text-text-muted">
-									{summary(filter)}
-								</span>
+						<span id="{listId}-summary-{i}" class="summary-fold">
+							<span
+								class="block overflow-hidden fade text-caption whitespace-nowrap text-text-muted"
+							>
+								{summary(filter)}
 							</span>
 						</span>
 					</span>
-					<Icon name="chevron-down" class="chevron size-4 shrink-0 text-text-muted" />
+					<Icon
+						name="chevron-down"
+						class="chevron size-4 shrink-0 text-text-muted group-hover/toggle:text-text"
+					/>
 				</button>
 				<Button
 					variant="ghost"
 					size="icon-sm"
+					class="mr-1 self-center"
 					aria-label={nameOf(filter)
 						? t("profile.filters.remove", { name: nameOf(filter) })
 						: t("profile.filters.remove_untitled")}
@@ -239,9 +256,11 @@
 		<DropdownMenu.Content align="start" class="w-80">
 			{#each KNOWN_FILTERS as k (k.path)}
 				<DropdownMenu.Item disabled={used.has(k.path)} onSelect={() => addKnown(k)}>
-					<span class="flex min-w-0 flex-col gap-1">
+					<span class="flex min-w-0 flex-1 flex-col">
 						<span class="text-body-strong">{k.name}</span>
-						<span class="truncate text-caption text-text-muted">{t(k.blurb)}</span>
+						<span class="overflow-hidden fade text-caption whitespace-nowrap text-text-muted">
+							{t(k.blurb)}
+						</span>
 					</span>
 				</DropdownMenu.Item>
 			{/each}
@@ -316,14 +335,14 @@
 		min-height: 0;
 		overflow: hidden;
 	}
-	[aria-expanded="true"] .summary-fold {
+	.filter-head[data-open] .summary-fold {
 		grid-template-rows: 0fr;
 		opacity: 0;
 	}
-	button :global(.chevron) {
+	.filter-head :global(.chevron) {
 		transition: rotate var(--duration-slow) var(--ease-out);
 	}
-	[aria-expanded="true"] :global(.chevron) {
+	.filter-head[data-open] :global(.chevron) {
 		rotate: 180deg;
 	}
 
@@ -331,7 +350,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.filter-fold,
 		.summary-fold,
-		button :global(.chevron) {
+		.filter-head :global(.chevron) {
 			transition: none;
 		}
 		.filter-body > :global(*),

@@ -29,6 +29,8 @@
 	--color-on-warning: var(--on-warning);
 	--color-error: var(--error);
 	--color-on-error: var(--on-error);
+	/* The player-color ring. The full expression stays here so a per-card --player-hue still applies. */
+	--color-player-ring: oklch(70% 0.12 var(--player-hue, var(--hue)));
 
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);

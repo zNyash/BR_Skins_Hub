@@ -3,6 +3,7 @@
 	import { visibleChips, type Setup } from "$lib/setup/setup";
 	import { t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
+	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
 	import { humanize } from "../otd";
@@ -135,19 +136,25 @@
 						class="flex flex-col gap-1 overflow-auto bg-layer-1 p-2 max-[480px]:flex-row"
 					>
 						{#each hidden as filter, i (i)}
-							<button
-								type="button"
-								role="tab"
-								aria-selected={selected === i}
-								class={cn(
-									"shrink-0 rounded-md p-2 text-start text-body break-words text-text-muted",
-									selected === i && "bg-layer-3 text-text"
-								)}
+							<!-- The hover handler is on a wrapper: FadeText's popover takes the button's own. -->
+							<div
+								role="presentation"
+								class="min-w-0 shrink-0 max-[480px]:max-w-44"
 								onpointerenter={() => (selected = i)}
-								onclick={() => (selected = i)}
 							>
-								{humanize(filter.path)}
-							</button>
+								<!-- A cut-off name fades out and shows in full on hover. `class` also lands on
+								     the inner text, so the box styles are for the button only. -->
+								<FadeText
+									text={humanize(filter.path)}
+									role="tab"
+									aria-selected={selected === i}
+									class={cn(
+										"w-full text-start text-body text-text-muted hover:no-underline [button&]:rounded-md [button&]:p-2",
+										selected === i && "text-text [button&]:bg-layer-3"
+									)}
+									onclick={() => (selected = i)}
+								/>
+							</div>
 						{/each}
 					</div>
 					<div role="tabpanel" class="min-w-0 overflow-auto p-3">

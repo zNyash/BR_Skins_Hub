@@ -761,6 +761,42 @@ export default {
 		text: "Area",
 		note: "Tablet card: the active area, width × height in mm."
 	},
+	"public.setup.tablet_used": {
+		text: "Tablet used",
+		note: "Tablet card tile: share of the tablet the area covers."
+	},
+	"public.setup.past_edge": {
+		text: "Past the edge",
+		note: "Tablet card tile, instead of the share, when the area is bigger than the tablet."
+	},
+	"public.setup.speed": {
+		text: "Speed",
+		note: "Tablet card tile: how many screen pixels one mm of pen moves."
+	},
+	"public.setup.speed_caption": {
+		text: "Pixels per mm",
+		note: "Under the Speed tile's number."
+	},
+	"public.setup.speed_caption_split": {
+		text: "Pixels per mm, across · down",
+		note: "Under the Speed tile when the horizontal and vertical numbers differ."
+	},
+	"public.setup.shape": {
+		text: "Shape",
+		note: "Tablet card tile: the area's width-to-height ratio."
+	},
+	"public.setup.shape_same": {
+		text: "Same as the screen",
+		note: "Under the Shape tile when the area has the screen's ratio."
+	},
+	"public.setup.shape_screen": {
+		text: "Screen is {ratio}",
+		note: "Under the Shape tile: the screen's ratio, e.g. 1.60 : 1."
+	},
+	"public.setup.area_past_edge": {
+		text: "Area goes past the tablet's edge",
+		note: "Warning above the tablet drawing, beside the tablet's size."
+	},
 	"public.setup.rotation": {
 		text: "Rotation",
 		note: "Tablet card: the area's rotation in degrees."

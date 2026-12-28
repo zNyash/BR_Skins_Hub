@@ -14,6 +14,7 @@
 		type CardId,
 		type Shape
 	} from "$lib/setup/setup";
+	import { shapeTile, speedTile, tabletUsedTile } from "$lib/setup/tablet-tiles";
 	import { cn } from "@brskins/ui/utils";
 	import { t as tr } from "$lib/i18n/t.svelte";
 	import type { TKey } from "$lib/i18n/dict";
@@ -36,6 +37,7 @@
 	import { can } from "$convex/lib/roles";
 	import TabletDiagram from "./tablet-diagram.svelte";
 	import TabletEditor from "./tablet-editor.svelte";
+	import TabletFooter from "./tablet-footer.svelte";
 
 	const RT_BADGE = {
 		enabled: { text: "public.setup.rt_enabled", variant: "accent" },
@@ -129,12 +131,12 @@
 	label: TKey,
 	value: string | number | undefined,
 	unit = "",
-	opts: { wide?: boolean; hot?: boolean } = {}
+	opts: { wide?: boolean; hot?: boolean; caption?: string } = {}
 )}
 	{#if value !== undefined && value !== ""}
 		<div
 			class={cn(
-				"flex h-18 min-w-0 flex-1 basis-32 flex-col justify-between gap-2 rounded-md bg-layer-2 p-3",
+				"flex min-h-18 min-w-0 flex-1 basis-32 flex-col justify-between gap-2 rounded-md bg-layer-2 p-3",
 				opts.wide && "basis-64"
 			)}
 		>
@@ -150,6 +152,9 @@
 					>
 				{/if}
 			</FadeText>
+			{#if opts.caption}
+				<span class="text-caption text-text-muted">{opts.caption}</span>
+			{/if}
 		</div>
 	{/if}
 {/snippet}
@@ -231,23 +236,33 @@
 					</div>
 				{:else if id === "tablet" && setup.tablet}
 					{@const t = setup.tablet}
-					{#snippet tabletInfo()}
+					{@const used = tabletUsedTile(t, tr)}
+					{@const speed = speedTile(t, setup.monitor, tr)}
+					<!-- The tall slot has room for two tiles: its speed goes under the drawing, and Shape is
+					     full width only. -->
+					{@const speedInTile = shape === "tall" ? null : speed}
+					{@const areaShape = shape === "tall" ? null : shapeTile(t, setup.monitor, tr)}
+					{#if t.rotation || used || speedInTile || areaShape}
 						<div class={TILES}>
-							{@render tile("public.setup.area", pair(t.area_w, t.area_h), "mm")}
-							{@render tile("public.setup.rotation", t.rotation, "°")}
+							{@render tile("public.setup.rotation", t.rotation || undefined, "°")}
+							{@render tile("public.setup.tablet_used", used?.value, used?.unit)}
+							{@render tile("public.setup.speed", speedInTile?.value, "px/mm", {
+								caption: speedInTile?.caption
+							})}
+							{@render tile("public.setup.shape", areaShape?.value, "", {
+								caption: areaShape?.caption
+							})}
 						</div>
-					{/snippet}
+					{/if}
 					{#if shape === "tall"}
 						<!-- Mouse + Monitor set the height; the diagram takes what's left. -->
-						{@render tabletInfo()}
 						<TabletDiagram
 							tablet={t}
 							class="tall-diagram min-h-0 flex-1 basis-0 max-md:h-50 max-md:flex-none"
 						/>
-						<FilterChips filters={t.filters ?? []} />
+						<TabletFooter filters={t.filters ?? []} {speed} />
 					{:else}
 						<!-- Nothing beside it to pair with: full width, the drawing on a row of its own. -->
-						{@render tabletInfo()}
 						<TabletDiagram tablet={t} class="h-50" />
 						<FilterChips filters={t.filters ?? []} />
 					{/if}

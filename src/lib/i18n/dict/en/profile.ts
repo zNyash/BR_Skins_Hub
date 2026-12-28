@@ -363,6 +363,10 @@ export default {
 		text: "Centre",
 		note: "Tablet editor: row with the area centre's X, Y."
 	},
+	"profile.tablet.flip_handedness": {
+		text: "Flip for left hand",
+		note: "Tablet editor: button beside Rotation that turns the area 180° and mirrors its position."
+	},
 	"profile.tablet.full_size": {
 		text: "Tablet size",
 		note: "Tablet editor: folded section for the whole tablet's size."
