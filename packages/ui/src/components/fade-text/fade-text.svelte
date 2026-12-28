@@ -10,8 +10,11 @@
 		class: className = "",
 		children,
 		ref = $bindable(null),
+		onclick,
 		...rest
-	}: WithElementRef<HTMLAttributes<HTMLSpanElement>> & {
+	}: WithElementRef<Omit<HTMLAttributes<HTMLSpanElement>, "onclick">> & {
+		/** Makes the text a button. A cut-off one then shows in full on hover only. */
+		onclick?: (event: MouseEvent) => void;
 		text: string;
 		children?: Snippet;
 	} = $props();
@@ -28,25 +31,33 @@
 		document.fonts.ready.then(measure);
 		return () => observer.disconnect();
 	};
+
+	function clickOnKey(event: KeyboardEvent) {
+		if (event.key !== "Enter" && event.key !== " ") return;
+		event.preventDefault();
+		(event.currentTarget as HTMLElement).click();
+	}
 </script>
 
-<Popover hover={overflowing} pin={overflowing} class="max-w-80 px-2 py-1">
+<Popover hover={overflowing} pin={overflowing && !onclick} class="max-w-80 px-2 py-1">
 	{#snippet trigger(props)}
 		<!-- The outer span is the trigger, so the popover-trigger outline hugs the text: the inner
 		     one carries the padding that gives descenders room, and clips and fades the text. `class` goes on both: layout (flex-1)
 		     matters outside, the text style and `trim` matter on the text itself. -->
-		<span
+		<!-- A real button handles its own keys; a cut-off span has to act like one. -->
+		<svelte:element
+			this={onclick ? "button" : "span"}
 			bind:this={ref}
 			{...rest}
 			{...props}
-			{...overflowing ? { role: "button", tabindex: 0 } : {}}
-			onkeydown={(event) => {
-				if (overflowing && (event.key === "Enter" || event.key === " ")) {
-					event.preventDefault();
-					event.currentTarget.click();
-				}
-			}}
-			class={cn("block min-w-0", overflowing && "cursor-default popover-trigger", className)}
+			{...onclick ? { type: "button", onclick } : {}}
+			{...!onclick && overflowing ? { role: "button", tabindex: 0, onkeydown: clickOnKey } : {}}
+			class={cn(
+				"block min-w-0",
+				overflowing && "cursor-default popover-trigger",
+				onclick && "max-w-full cursor-pointer text-left hover:underline",
+				className
+			)}
 		>
 			<span
 				{@attach watch}
@@ -58,7 +69,7 @@
 			>
 				{text}{@render children?.()}
 			</span>
-		</span>
+		</svelte:element>
 	{/snippet}
 	{text}
 </Popover>
