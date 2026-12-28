@@ -294,7 +294,7 @@
 						{@render tabletInfo()}
 						<TabletDiagram
 							tablet={t}
-							class="tall-diagram min-h-0 flex-1 basis-0 max-md:h-50 max-md:flex-none"
+							class="tall-diagram min-h-48 flex-1 basis-0 max-md:h-50 max-md:flex-none"
 						/>
 						<FilterChips filters={t.filters ?? []} />
 					{:else}
