@@ -12,7 +12,7 @@
 		ref = $bindable(null),
 		onclick,
 		...rest
-	}: WithElementRef<Omit<HTMLAttributes<HTMLSpanElement>, "onclick">> & {
+	}: WithElementRef<Omit<HTMLAttributes<HTMLElement>, "onclick">> & {
 		/** Makes the text a button. A cut-off one then shows in full on hover only. */
 		onclick?: (event: MouseEvent) => void;
 		text: string;
@@ -37,29 +37,39 @@
 		event.preventDefault();
 		(event.currentTarget as HTMLElement).click();
 	}
+
+	/** With `onclick`: a real button, which handles its own keys. The popover's click runs first. */
+	function asButton(popoverClick: HTMLAttributes<HTMLElement>["onclick"]) {
+		if (!onclick) return {};
+		const click = onclick;
+		return {
+			type: "button",
+			onclick: (event: MouseEvent & { currentTarget: EventTarget & HTMLElement }) => {
+				popoverClick?.(event);
+				click(event);
+			}
+		};
+	}
+
+	/** Without `onclick`, a cut-off span acts like a button so the full text can be pinned. */
+	const asCutOffSpan = $derived(
+		!onclick && overflowing ? { role: "button", tabindex: 0, onkeydown: clickOnKey } : {}
+	);
 </script>
 
 <Popover hover={overflowing} pin={overflowing && !onclick} class="max-w-80 px-2 py-1">
 	{#snippet trigger(props)}
-		<!-- The outer span is the trigger, so the popover-trigger outline hugs the text: the inner
-		     one carries the padding that gives descenders room, and clips and fades the text. `class` goes on both: layout (flex-1)
+		<!-- The outer element (a span, or a button with `onclick`) is the trigger, so the
+		     popover-trigger outline hugs the text. The inner span carries the padding that gives
+		     descenders room, and clips and fades the text. `class` goes on both: layout (flex-1)
 		     matters outside, the text style and `trim` matter on the text itself. -->
-		<!-- A real button handles its own keys; a cut-off span has to act like one. -->
 		<svelte:element
 			this={onclick ? "button" : "span"}
 			bind:this={ref}
 			{...rest}
 			{...props}
-			{...onclick
-				? {
-						type: "button",
-						onclick: (event: MouseEvent & { currentTarget: HTMLElement }) => {
-							props.onclick?.(event);
-							onclick(event);
-						}
-					}
-				: {}}
-			{...!onclick && overflowing ? { role: "button", tabindex: 0, onkeydown: clickOnKey } : {}}
+			{...asButton(props.onclick)}
+			{...asCutOffSpan}
 			class={cn(
 				"block min-w-0",
 				overflowing && "cursor-default popover-trigger",

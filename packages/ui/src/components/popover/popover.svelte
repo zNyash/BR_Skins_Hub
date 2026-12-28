@@ -62,7 +62,7 @@
 		},
 		onpointerenter: pointerIn,
 		onpointerleave: hoverOut,
-		onfocus: hoverIn,
+		onfocus: focusIn,
 		onblur: onfocusout,
 		onclick,
 		"aria-expanded": pin ? pinned : undefined,
@@ -105,6 +105,12 @@
 
 	function hoverIn() {
 		if (hover && !pinned) show("manual");
+	}
+
+	// Only keyboard focus opens it. Focus that comes back after a mouse or tap (a dialog closing
+	// returns it to its trigger) has no pointer resting there to close it again.
+	function focusIn() {
+		if (triggerEl?.matches(":focus-visible")) hoverIn();
 	}
 
 	function pointerIn() {

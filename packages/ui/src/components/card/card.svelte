@@ -52,6 +52,7 @@
 					type="button"
 					tabindex="-1"
 					aria-hidden="true"
+					onmousedown={(event) => event.preventDefault()}
 					onclick={onOpen}
 					class="shrink-0 cursor-pointer rounded-md"
 				>
