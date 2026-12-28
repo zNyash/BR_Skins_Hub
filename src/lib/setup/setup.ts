@@ -139,6 +139,145 @@ export function tabletDiagram(
 	};
 }
 
+type Tablet = NonNullable<Setup["tablet"]>;
+type Monitor = Setup["monitor"];
+type Size = { w: number; h: number };
+type Point = { x: number; y: number };
+
+/** The active area in mm, from the tablet's top-left. `x`/`y` are its top-left corner. */
+export type AreaBox = {
+	x: number;
+	y: number;
+	w: number;
+	h: number;
+	cx: number;
+	cy: number;
+	rotation: number;
+};
+
+export type TabletGraph =
+	| {
+			kind: "full";
+			tablet: Size;
+			area: AreaBox;
+			/** The mm the drawing spans: the tablet, plus any area sticking out of it. */
+			bounds: Point & Size;
+			over: boolean;
+			fullArea: boolean;
+	  }
+	| { kind: "area-only"; area: AreaBox; bounds: Point & Size }
+	| { kind: "none" };
+
+/** How close (mm) an area and the tablet must be to count as the same size. */
+const SIZE_TOLERANCE = 0.5;
+
+/** A missing, zero or negative number is no size. */
+function positive(n: number | undefined): number | undefined {
+	if (n === undefined || n <= 0) return undefined;
+	return n;
+}
+
+function sizeOf(w: number | undefined, h: number | undefined): Size | null {
+	const width = positive(w);
+	const height = positive(h);
+	if (!width || !height) return null;
+	return { w: width, h: height };
+}
+
+/** Where one side of the area starts: pulled inside the tablet if it fits, else on its centre. */
+function areaStart(centre: number, area: number, full: number): number {
+	const start = centre - area / 2;
+	if (area > full) return start;
+	return clamp(start, 0, full - area);
+}
+
+export function tabletGraph(tablet: Tablet | undefined): TabletGraph {
+	const size = sizeOf(tablet?.area_w, tablet?.area_h);
+	if (!size) return { kind: "none" };
+
+	const full = sizeOf(tablet?.full_w, tablet?.full_h);
+	if (!full) {
+		const area = { x: 0, y: 0, ...size, cx: size.w / 2, cy: size.h / 2, rotation: 0 };
+		return { kind: "area-only", area, bounds: { x: 0, y: 0, ...size } };
+	}
+
+	const x = areaStart(tablet?.center_x ?? full.w / 2, size.w, full.w);
+	const y = areaStart(tablet?.center_y ?? full.h / 2, size.h, full.h);
+	const area = {
+		x,
+		y,
+		...size,
+		cx: x + size.w / 2,
+		cy: y + size.h / 2,
+		rotation: tablet?.rotation ?? 0
+	};
+	const left = Math.min(0, x);
+	const top = Math.min(0, y);
+	const bounds = {
+		x: left,
+		y: top,
+		w: Math.max(full.w, x + size.w) - left,
+		h: Math.max(full.h, y + size.h) - top
+	};
+	const over = size.w > full.w + SIZE_TOLERANCE || size.h > full.h + SIZE_TOLERANCE;
+	const fullArea =
+		Math.abs(size.w - full.w) <= SIZE_TOLERANCE && Math.abs(size.h - full.h) <= SIZE_TOLERANCE;
+	return { kind: "full", tablet: full, area, bounds, over, fullArea };
+}
+
+/** The share of the tablet the area covers, in %. */
+export function tabletUsedPercent(tablet: Tablet | undefined): number | null {
+	const area = sizeOf(tablet?.area_w, tablet?.area_h);
+	const full = sizeOf(tablet?.full_w, tablet?.full_h);
+	if (!area || !full) return null;
+	return ((area.w * area.h) / (full.w * full.h)) * 100;
+}
+
+/** Screen pixels the cursor moves per mm of pen; `same` when across and down match. */
+export function pixelsPerMm(tablet: Tablet | undefined, monitor: Monitor) {
+	const area = sizeOf(tablet?.area_w, tablet?.area_h);
+	const screen = sizeOf(monitor?.res_w, monitor?.res_h);
+	if (!area || !screen) return null;
+	const across = screen.w / area.w;
+	const down = screen.h / area.h;
+	return { across, down, same: Math.abs(across - down) < 0.05 };
+}
+
+/** The area's width-to-height ratio next to the screen's. */
+export function shapeVsScreen(tablet: Tablet | undefined, monitor: Monitor) {
+	const area = sizeOf(tablet?.area_w, tablet?.area_h);
+	const screen = sizeOf(monitor?.res_w, monitor?.res_h);
+	if (!area || !screen) return null;
+	const areaRatio = area.w / area.h;
+	const screenRatio = screen.w / screen.h;
+	return { area: areaRatio, screen: screenRatio, same: Math.abs(areaRatio - screenRatio) < 0.02 };
+}
+
+/** The drawing's dot spacing in mm: 1 cm, or 2 cm when 1 cm would be under 14 px. */
+export function dotStep(pxPerMm: number): 10 | 20 {
+	if (10 * pxPerMm >= 14) return 10;
+	return 20;
+}
+
+export function areaLabelFits(areaPx: Size): boolean {
+	return areaPx.w >= 96 && areaPx.h >= 30;
+}
+
+/** How far the pointer readout sits from the pointer, in px. */
+const READOUT_GAP = 8;
+
+/**
+ * Where the pointer readout goes, in px from the tablet's top-left: above and right of the pointer,
+ * left of it near the right edge (`alignEnd`: `x` is then its right end), below it near the top.
+ */
+export function readoutPlacement(pointer: Point, label: Size, box: { w: number }) {
+	const alignEnd = pointer.x + READOUT_GAP + label.w > box.w;
+	const x = alignEnd ? pointer.x - READOUT_GAP : pointer.x + READOUT_GAP;
+	let y = pointer.y - READOUT_GAP - label.h;
+	if (y < 0) y = pointer.y + READOUT_GAP;
+	return { x, y, alignEnd };
+}
+
 export type Client = "lazer" | "stable";
 export const CLIENT_LABELS: Record<Client, string> = { lazer: "osu! lazer", stable: "osu! stable" };
 

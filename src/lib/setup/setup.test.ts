@@ -14,6 +14,13 @@ import {
 	setupLayout,
 	setupRows,
 	tabletDiagram,
+	tabletGraph,
+	tabletUsedPercent,
+	pixelsPerMm,
+	shapeVsScreen,
+	dotStep,
+	areaLabelFits,
+	readoutPlacement,
 	visibleChips,
 	diagramRatio,
 	deviceImage,
@@ -100,6 +107,85 @@ describe("rtMode", () => {
 		const k = { rapid_trigger: "enabled", rt_release: 0.2 } as const;
 		expect(rtMode(k)).toBe("single");
 		expect(rtSingle(k)).toBe(0.2);
+	});
+});
+
+describe("tabletGraph", () => {
+	const t = { area_w: 70, area_h: 39.38, full_w: 152, full_h: 95 };
+	it("draws the area alone when the full size is missing, and nothing without an area", () => {
+		expect(tabletGraph({ area_w: 70, area_h: 39.38 }).kind).toBe("area-only");
+		expect(tabletGraph({ full_w: 152, full_h: 95 }).kind).toBe("none");
+		expect(tabletGraph(undefined).kind).toBe("none");
+	});
+	it("treats zero sizes as missing", () => {
+		expect(tabletGraph({ ...t, area_w: 0 }).kind).toBe("none");
+		expect(tabletGraph({ ...t, full_w: 0 }).kind).toBe("area-only");
+	});
+	it("centres an area with no centre", () => {
+		const g = tabletGraph(t);
+		expect(g.kind === "full" && [g.area.cx, g.area.cy]).toEqual([76, 47.5]);
+	});
+	it("keeps an off-edge area inside the tablet", () => {
+		const g = tabletGraph({
+			area_w: 80,
+			area_h: 50,
+			full_w: 160,
+			full_h: 100,
+			center_x: 140,
+			center_y: 90
+		});
+		expect(g.kind === "full" && [g.area.x, g.area.y, g.over]).toEqual([80, 50, false]);
+	});
+	it("flags an area bigger than the tablet and fits both in the bounds", () => {
+		const g = tabletGraph({ ...t, area_w: 170, area_h: 95.63 });
+		expect(g.kind === "full" && g.over).toBe(true);
+		expect(g.kind === "full" && g.bounds.x).toBeCloseTo(-9, 5);
+		expect(g.kind === "full" && g.bounds.w).toBeCloseTo(170, 5);
+		expect(g.kind === "full" && g.bounds.h).toBeCloseTo(95.63, 5);
+	});
+	it("knows a full area within half a millimetre", () => {
+		const g = tabletGraph({ ...t, area_w: 152.3, area_h: 95 });
+		expect(g.kind === "full" && [g.fullArea, g.over]).toEqual([true, false]);
+	});
+});
+
+describe("tablet numbers", () => {
+	const t = { area_w: 70, area_h: 39.38, full_w: 152, full_h: 95 };
+	const screen = { res_w: 1920, res_h: 1080 };
+	it("gives the share of the tablet used", () => {
+		expect(tabletUsedPercent(t)).toBeCloseTo(19.09, 2);
+		expect(tabletUsedPercent({ area_w: 70, area_h: 39.38 })).toBeNull();
+	});
+	it("gives pixels per mm, one number when across and down match", () => {
+		expect(pixelsPerMm(t, screen)).toMatchObject({ same: true });
+		expect(pixelsPerMm(t, screen)!.across).toBeCloseTo(27.43, 2);
+		expect(pixelsPerMm({ area_w: 58, area_h: 45.24 }, screen)).toMatchObject({ same: false });
+		expect(pixelsPerMm(t, undefined)).toBeNull();
+		expect(pixelsPerMm(t, { res_w: 1920 })).toBeNull();
+	});
+	it("compares the area's shape with the screen's", () => {
+		expect(shapeVsScreen(t, screen)!.same).toBe(true);
+		expect(shapeVsScreen({ area_w: 58, area_h: 45.24 }, screen)).toMatchObject({ same: false });
+		expect(shapeVsScreen(t, undefined)).toBeNull();
+	});
+	it("spaces dots 2 cm apart when 1 cm would crowd", () => {
+		expect(dotStep(1.4)).toBe(10);
+		expect(dotStep(1.39)).toBe(20);
+	});
+	it("fits the area label only in an area of at least 96 × 30 px", () => {
+		expect(areaLabelFits({ w: 96, h: 30 })).toBe(true);
+		expect(areaLabelFits({ w: 95, h: 40 })).toBe(false);
+	});
+	it("flips the readout before it leaves the tablet", () => {
+		expect(readoutPlacement({ x: 10, y: 100 }, { w: 80, h: 16 }, { w: 300 })).toMatchObject({
+			alignEnd: false,
+			x: 18
+		});
+		expect(readoutPlacement({ x: 250, y: 100 }, { w: 80, h: 16 }, { w: 300 })).toMatchObject({
+			alignEnd: true,
+			x: 242
+		});
+		expect(readoutPlacement({ x: 10, y: 5 }, { w: 80, h: 16 }, { w: 300 }).y).toBeGreaterThan(5);
 	});
 });
 
