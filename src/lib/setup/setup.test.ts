@@ -24,7 +24,6 @@ import {
 	readoutPlacement,
 	areaLabelSpot,
 	visibleChips,
-	diagramRatio,
 	deviceImage,
 	findColor,
 	deviceDates,
@@ -180,22 +179,68 @@ describe("tablet numbers", () => {
 	});
 });
 
+describe("tabletGraph with a turned area", () => {
+	const tablet = { full_w: 152, full_h: 95, rotation: 90 };
+	const graphOf = (t: Parameters<typeof tabletGraph>[0]) => {
+		const graph = tabletGraph(t);
+		if (graph.kind !== "full") throw new Error("expected a full graph");
+		return graph;
+	};
+	it("spans the turned area, so the drawing never leaves its slot", () => {
+		const graph = graphOf({ ...tablet, area_w: 152, area_h: 85 });
+		expect(graph.bounds.y).toBeCloseTo(47.5 - 76, 5);
+		expect(graph.bounds.h).toBeCloseTo(152, 5);
+		expect(graph.over).toBe(true);
+	});
+	it("keeps a centre the turned area fits at", () => {
+		// 90 mm wide lying down, but standing up it only needs 20 mm on each side.
+		const graph = graphOf({ ...tablet, area_w: 90, area_h: 40, center_x: 25 });
+		expect(graph.area.cx).toBe(25);
+		expect(graph.over).toBe(false);
+	});
+	it("doesn't call a slightly tilted area too big", () => {
+		expect(graphOf({ ...tablet, rotation: 3, area_w: 152, area_h: 95 }).over).toBe(false);
+	});
+});
+
 describe("areaLabelSpot", () => {
 	const area = { x: 10, y: 20, w: 100, h: 50, cx: 60, cy: 45, rotation: 0 };
 	it("sits inside the top-left corner when the area can hold it", () => {
-		expect(areaLabelSpot(area, 2)).toEqual({ x: 26, y: 46, place: "inside" });
+		expect(areaLabelSpot(area, 2)).toEqual({ x: 26, y: 46, place: "inside", centred: false });
 	});
 	it("goes just below an area too small for it", () => {
-		expect(areaLabelSpot(area, 0.5)).toEqual({ x: 5, y: 41, place: "below" });
+		expect(areaLabelSpot(area, 0.5)).toEqual({ x: 5, y: 41, place: "below", centred: false });
 	});
 	it("treats a half turn like no turn, since the rectangle looks the same", () => {
-		expect(areaLabelSpot({ ...area, rotation: 180 }, 2)).toEqual({ x: 26, y: 46, place: "inside" });
+		expect(areaLabelSpot({ ...area, rotation: 180 }, 2)).toEqual({
+			x: 26,
+			y: 46,
+			place: "inside",
+			centred: false
+		});
 	});
 	it("stays upright and centred at the top of a rotated area", () => {
 		const spot = areaLabelSpot({ ...area, rotation: 90 }, 2);
 		expect(spot).toMatchObject({ x: 120, place: "top" });
 		// Turned a quarter, the top edge is half the width above the centre.
 		expect(spot.y).toBeCloseTo((45 - 50) * 2 + 8, 5);
+	});
+	it("goes above a small area when there's no room below it", () => {
+		expect(areaLabelSpot(area, 0.5, { top: -20, bottom: 45 })).toEqual({
+			x: 5,
+			y: -6,
+			place: "above",
+			centred: false
+		});
+		expect(areaLabelSpot(area, 0.5, { top: -20, bottom: 60 }).place).toBe("below");
+		// Neither side has room.
+		expect(areaLabelSpot(area, 0.5, { top: 0, bottom: 45 }).place).toBe("middle");
+	});
+	it("judges a quarter-turned area by the width it shows", () => {
+		// 160 × 80 px lying down, but only 80 px wide once it stands up.
+		const spot = areaLabelSpot({ ...area, rotation: 90 }, 1.6);
+		expect(spot).toMatchObject({ x: 96, place: "below", centred: true });
+		expect(spot.y).toBeCloseTo((45 + 50) * 1.6 + 6, 5);
 	});
 });
 
@@ -273,12 +318,6 @@ describe("visibleChips", () => {
 
 	it("reserves room for the +N chip", () => {
 		expect(visibleChips([100, 100, 100], 250, 40, 8)).toBe(1);
-	});
-});
-
-describe("diagramRatio", () => {
-	it("uses the full tablet size", () => {
-		expect(diagramRatio({ full_w: 152, full_h: 95, area_w: 76, area_h: 76 })).toBe(1.6);
 	});
 });
 

@@ -265,8 +265,11 @@
 					{/if}
 				</div>
 
-				{@const spot = areaLabelSpot(area, scale)}
-				{@const spotX = originX + spot.x - (spot.place === "top" ? areaLabelWidth / 2 : 0)}
+				{@const spot = areaLabelSpot(area, scale, {
+					top: LABEL_SPACE - originY,
+					bottom: slotHeight - originY
+				})}
+				{@const spotX = originX + spot.x - (spot.centred ? areaLabelWidth / 2 : 0)}
 				<div
 					class={cn(
 						"absolute text-caption trim whitespace-nowrap tabular-nums",

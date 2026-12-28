@@ -6,19 +6,15 @@
 		deviceImage,
 		displaySetup,
 		STORAGE_LABELS,
-		pixelsPerMm,
 		presentCards,
 		rtMode,
 		rtSingle,
 		setupLayout,
 		setupRows,
-		shapeVsScreen,
-		tabletGraph,
-		tabletUsedPercent,
 		type CardId,
-		type Setup,
 		type Shape
 	} from "$lib/setup/setup";
+	import { shapeTile, speedTile, tabletUsedTile } from "$lib/setup/tablet-tiles";
 	import { cn } from "@brskins/ui/utils";
 	import { t as tr } from "$lib/i18n/t.svelte";
 	import type { TKey } from "$lib/i18n/dict";
@@ -41,6 +37,7 @@
 	import { can } from "$convex/lib/roles";
 	import TabletDiagram from "./tablet-diagram.svelte";
 	import TabletEditor from "./tablet-editor.svelte";
+	import TabletFooter from "./tablet-footer.svelte";
 
 	const RT_BADGE = {
 		enabled: { text: "public.setup.rt_enabled", variant: "accent" },
@@ -124,40 +121,6 @@
 		["public.setup.ram", "ram"],
 		["public.setup.cooler", "cooler"]
 	] as const;
-	const ratio = (n: number) => `${n.toFixed(2)} : 1`;
-
-	function tabletUsedTile(tablet: NonNullable<Setup["tablet"]>) {
-		const percent = tabletUsedPercent(tablet);
-		if (percent === null) return null;
-		const graph = tabletGraph(tablet);
-		if (graph.kind === "full" && graph.over) {
-			return { value: tr("public.setup.past_edge"), unit: "" };
-		}
-		return { value: percent.toFixed(1), unit: "%" };
-	}
-
-	function speedTile(tablet: NonNullable<Setup["tablet"]>) {
-		const speed = pixelsPerMm(tablet, setup.monitor);
-		if (!speed) return null;
-		if (speed.same) {
-			return { value: speed.across.toFixed(1), caption: tr("public.setup.speed_caption") };
-		}
-		return {
-			value: `${speed.across.toFixed(1)} · ${speed.down.toFixed(1)}`,
-			caption: tr("public.setup.speed_caption_split")
-		};
-	}
-
-	function shapeTile(tablet: NonNullable<Setup["tablet"]>) {
-		const shapes = shapeVsScreen(tablet, setup.monitor);
-		if (!shapes) return null;
-		let caption = tr("public.setup.shape_same");
-		if (!shapes.same) {
-			caption = tr("public.setup.shape_screen", { ratio: ratio(shapes.screen) });
-		}
-		return { value: ratio(shapes.area), caption };
-	}
-
 	const onOff = (on?: boolean) =>
 		on === undefined ? undefined : tr(on ? "public.setup.on" : "public.setup.off");
 </script>
@@ -274,10 +237,10 @@
 				{:else if id === "tablet" && setup.tablet}
 					{@const t = setup.tablet}
 					{#snippet tabletInfo()}
-						{@const used = tabletUsedTile(t)}
-						{@const speed = speedTile(t)}
+						{@const used = tabletUsedTile(t, tr)}
+						{@const speed = speedTile(t, setup.monitor, tr)}
 						<!-- The tall slot has no room for a third number, so Shape is full width only. -->
-						{@const proportion = shape === "tall" ? null : shapeTile(t)}
+						{@const proportion = shape === "tall" ? null : shapeTile(t, setup.monitor, tr)}
 						<div class={TILES}>
 							{@render tile("public.setup.rotation", t.rotation || undefined, "°")}
 							{@render tile("public.setup.tablet_used", used?.value, used?.unit)}
@@ -299,23 +262,7 @@
 							tablet={t}
 							class="tall-diagram min-h-0 flex-1 basis-0 max-md:h-50 max-md:flex-none"
 						/>
-						{@const speed = speedTile(t)}
-						<div class="flex items-center gap-3">
-							<div class="min-w-0 flex-1">
-								<FilterChips filters={t.filters ?? []} />
-							</div>
-							{#if speed}
-								<span
-									data-speed-line
-									title={speed.caption}
-									class="shrink-0 text-caption whitespace-nowrap text-text tabular-nums"
-								>
-									<span class="sr-only">{tr("public.setup.speed")}</span>
-									{speed.value}
-									<span class="text-text-muted">px/mm</span>
-								</span>
-							{/if}
-						</div>
+						<TabletFooter filters={t.filters ?? []} speed={speedTile(t, setup.monitor, tr)} />
 					{:else}
 						<!-- Nothing beside it to pair with: full width, the drawing on a row of its own. -->
 						{@render tabletInfo()}

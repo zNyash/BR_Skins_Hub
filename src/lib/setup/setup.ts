@@ -162,11 +162,25 @@ function sizeOf(w: number | undefined, h: number | undefined): Size | null {
 	return { w: width, h: height };
 }
 
-/** Where one side of the area starts: pulled inside the tablet if it fits, else on its centre. */
-function areaStart(centre: number, area: number, full: number): number {
-	const start = centre - area / 2;
-	if (area > full) return start;
-	return clamp(start, 0, full - area);
+/** The area's centre on one axis: pulled in so the area sits inside the tablet, if it fits. */
+function areaCentre(centre: number, area: number, full: number): number {
+	if (area > full) return centre;
+	return clamp(centre, area / 2, full - area / 2);
+}
+
+/** The upright box a rotated area takes up, in mm. */
+function turnedSize(area: Size & { rotation: number }): Size {
+	const turn = (area.rotation * Math.PI) / 180;
+	const cos = Math.abs(Math.cos(turn));
+	const sin = Math.abs(Math.sin(turn));
+	return { w: area.w * cos + area.h * sin, h: area.h * cos + area.w * sin };
+}
+
+/** The area's size as it looks upright: past an eighth of a turn, its width and height swap. */
+function uprightSize(area: Size & { rotation: number }): Size {
+	const turn = (area.rotation * Math.PI) / 180;
+	if (Math.abs(Math.sin(turn)) > Math.abs(Math.cos(turn))) return { w: area.h, h: area.w };
+	return { w: area.w, h: area.h };
 }
 
 export function tabletGraph(tablet: Tablet | undefined): TabletGraph {
@@ -179,27 +193,25 @@ export function tabletGraph(tablet: Tablet | undefined): TabletGraph {
 		return { kind: "area-only", area, bounds: { x: 0, y: 0, ...size } };
 	}
 
-	const x = areaStart(tablet?.center_x ?? full.w / 2, size.w, full.w);
-	const y = areaStart(tablet?.center_y ?? full.h / 2, size.h, full.h);
-	const area = {
-		x,
-		y,
-		...size,
-		cx: x + size.w / 2,
-		cy: y + size.h / 2,
-		rotation: tablet?.rotation ?? 0
-	};
-	const left = Math.min(0, x);
-	const top = Math.min(0, y);
+	const rotation = tablet?.rotation ?? 0;
+	const upright = uprightSize({ ...size, rotation });
+	const cx = areaCentre(tablet?.center_x ?? full.w / 2, upright.w, full.w);
+	const cy = areaCentre(tablet?.center_y ?? full.h / 2, upright.h, full.h);
+	const area = { x: cx - size.w / 2, y: cy - size.h / 2, ...size, cx, cy, rotation };
+
+	const turned = turnedSize(area);
+	const left = Math.min(0, cx - turned.w / 2);
+	const top = Math.min(0, cy - turned.h / 2);
 	const bounds = {
 		x: left,
 		y: top,
-		w: Math.max(full.w, x + size.w) - left,
-		h: Math.max(full.h, y + size.h) - top
+		w: Math.max(full.w, cx + turned.w / 2) - left,
+		h: Math.max(full.h, cy + turned.h / 2) - top
 	};
-	const over = size.w > full.w + SIZE_TOLERANCE || size.h > full.h + SIZE_TOLERANCE;
+	const over = upright.w > full.w + SIZE_TOLERANCE || upright.h > full.h + SIZE_TOLERANCE;
 	const fullArea =
-		Math.abs(size.w - full.w) <= SIZE_TOLERANCE && Math.abs(size.h - full.h) <= SIZE_TOLERANCE;
+		Math.abs(upright.w - full.w) <= SIZE_TOLERANCE &&
+		Math.abs(upright.h - full.h) <= SIZE_TOLERANCE;
 	return { kind: "full", tablet: full, area, bounds, over, fullArea };
 }
 
@@ -266,34 +278,48 @@ export function readoutPlacement(pointer: Point, label: Size, box: { w: number }
 
 /** The area label's distance from the area's edges, in px. */
 const AREA_LABEL_INSET = 6;
+const AREA_LABEL_HEIGHT = 10;
 
 /**
  * Where the area's size label goes, in px from the drawing's mm origin: inside the area's top-left
- * corner, just below an area too small for it, or upright at the top of a rotated area (`x` is then
- * the label's middle).
+ * corner, just below an area too small for it (above or over it where the limits leave no room), or upright at the top of a rotated area. For a
+ * rotated area `x` is the label's middle (`centred`).
  */
-export function areaLabelSpot(area: AreaBox, pxPerMm: number) {
-	if (!areaLabelFits({ w: area.w * pxPerMm, h: area.h * pxPerMm })) {
-		return {
-			x: area.x * pxPerMm,
-			y: (area.y + area.h) * pxPerMm + AREA_LABEL_INSET,
-			place: "below" as const
-		};
-	}
+export function areaLabelSpot(
+	area: AreaBox,
+	pxPerMm: number,
+	{ top: topLimit, bottom: bottomLimit } = { top: -Infinity, bottom: Infinity }
+) {
 	// A half turn leaves the rectangle looking the same, so its label stays in the corner.
-	if (area.rotation % 180 !== 0) {
+	const centred = area.rotation % 180 !== 0;
+	const upright = uprightSize(area);
+	if (!areaLabelFits({ w: upright.w * pxPerMm, h: upright.h * pxPerMm })) {
+		const x = (centred ? area.cx : area.x) * pxPerMm;
+		const halfHeight = turnedSize(area).h / 2;
+		const below = (area.cy + halfHeight) * pxPerMm + AREA_LABEL_INSET;
+		if (below + AREA_LABEL_HEIGHT > bottomLimit) {
+			const above = (area.cy - halfHeight) * pxPerMm - AREA_LABEL_INSET - AREA_LABEL_HEIGHT;
+			if (above >= topLimit) return { x, y: above, place: "above" as const, centred };
+			// No room on either side: over the middle, clear of the centre mark.
+			return { x, y: area.cy * pxPerMm + AREA_LABEL_INSET * 2, place: "middle" as const, centred };
+		}
+		return { x, y: below, place: "below" as const, centred };
+	}
+	if (centred) {
 		const turn = (area.rotation * Math.PI) / 180;
 		const rise = Math.max(area.h * Math.abs(Math.cos(turn)), area.w * Math.abs(Math.sin(turn))) / 2;
 		return {
 			x: area.cx * pxPerMm,
 			y: (area.cy - rise) * pxPerMm + 8,
-			place: "top" as const
+			place: "top" as const,
+			centred
 		};
 	}
 	return {
 		x: area.x * pxPerMm + AREA_LABEL_INSET,
 		y: area.y * pxPerMm + AREA_LABEL_INSET,
-		place: "inside" as const
+		place: "inside" as const,
+		centred
 	};
 }
 
@@ -414,13 +440,6 @@ export function visibleChips(
 		count++;
 	}
 	return count;
-}
-
-export function diagramRatio(tablet: Setup["tablet"]): number {
-	const { full_w, full_h, area_w, area_h } = tablet ?? {};
-	if (full_w && full_h) return full_w / full_h;
-	if (area_w && area_h) return area_w / area_h;
-	return 1;
 }
 
 type ColorDevice = { image_url?: string; colors?: DeviceColor[] } | null | undefined;
