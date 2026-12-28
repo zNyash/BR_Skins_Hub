@@ -17,6 +17,7 @@
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import { createDraft } from "$lib/unsaved/draft.svelte";
+	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
@@ -171,7 +172,7 @@
 					{/if}
 				</div>
 				<div class="flex min-w-0 flex-1 flex-col gap-1">
-					<span class="truncate text-body-strong">{linked?.name ?? draft.model}</span>
+					<FadeText text={linked?.name ?? draft.model ?? ""} class="text-body-strong" />
 					<span class="text-caption text-text-muted">{t("profile.editor.from_catalog")}</span>
 				</div>
 				<Button
