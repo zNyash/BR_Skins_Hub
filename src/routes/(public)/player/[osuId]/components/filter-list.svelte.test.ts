@@ -20,13 +20,33 @@ describe("FilterList", () => {
 		await expect.poll(() => container.querySelector(".fade")?.textContent).toContain("Slimy");
 		expect(container.querySelector(".truncate")).toBeNull();
 
-		const toggle = page.getByRole("button", { name: LONG, exact: true }).last();
+		const toggle = page.getByRole("button", { name: LONG, exact: true });
 		await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
 		await page.elementLocator(container.querySelector<HTMLElement>(".fade")!).click();
 		await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
 
-		const name = container.querySelector<HTMLElement>("button.text-body-strong")!;
+		const name = container.querySelector<HTMLElement>("[data-filter-name]")!;
 		expect(name.classList.contains("fade")).toBe(false);
 		expect(getComputedStyle(name).whiteSpace).not.toBe("nowrap");
+	});
+
+	it("toggles from anywhere on the header except the remove button", async () => {
+		const filters = [{ path: LONG, settings: [{ property: "Latency", value: "2" }] }];
+		const { container } = render(FilterList, { props: { filters } });
+		await expect.poll(() => container.querySelector(".filter-head")).not.toBeNull();
+		await Promise.all(document.getAnimations().map((animation) => animation.finished));
+
+		const head = container.querySelector(".filter-head")!.getBoundingClientRect();
+		const remove = page
+			.getByRole("button", { name: /remove slimy/i })
+			.element()
+			.getBoundingClientRect();
+		// Down the header in 2px steps, so the padding and the gap between the two lines count too.
+		for (let y = head.top + 1; y < head.bottom; y += 2) {
+			for (const x of [head.left + 2, head.left + 60, remove.left - 6]) {
+				const hit = document.elementFromPoint(x, y)?.closest("button");
+				expect(hit?.getAttribute("aria-expanded"), `at ${x}, ${y}`).toBe("false");
+			}
+		}
 	});
 });

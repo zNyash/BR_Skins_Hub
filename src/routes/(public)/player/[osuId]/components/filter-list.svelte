@@ -102,49 +102,44 @@
 				open && "ring-1 ring-layer-4"
 			)}
 		>
-			<div class="filter-head flex items-center gap-1 py-1 pr-1 pl-3" data-open={open || undefined}>
-				<!-- Closed, a long name stays on one line and fades out, so the row keeps its height.
-				     Open, it wraps in full. The chevron is the keyboard toggle; the texts add a mouse target. -->
-				<div class="flex min-w-0 flex-1 flex-col py-1">
-					<button
-						type="button"
-						tabindex={-1}
-						onclick={toggle}
-						class={cn(
-							"w-full cursor-pointer overflow-hidden text-start text-body-strong",
-							open ? "break-words" : "fade whitespace-nowrap"
-						)}
-					>
-						{name}
-					</button>
-					<div aria-hidden={open} class="summary-fold">
-						<!-- The padding sits inside the folding box, so the fold closes to 0px. -->
-						<div>
-							<div class="pt-1">
-								<button
-									type="button"
-									tabindex={-1}
-									onclick={toggle}
-									class="w-full cursor-pointer overflow-hidden fade text-start text-caption whitespace-nowrap text-text-muted"
-								>
-									{summary(filter)}
-								</button>
-							</div>
-						</div>
-					</div>
-				</div>
-				<Button
-					variant="ghost"
-					size="icon-sm"
+			<div class="filter-head flex items-stretch" data-open={open || undefined}>
+				<!-- One button for everything but Remove, so there's no dead spot between the texts.
+				     Closed, a long name stays on one line and fades out, so the row keeps its height.
+				     Open, it wraps in full. -->
+				<button
+					type="button"
 					aria-label={name}
 					aria-expanded={open}
 					onclick={toggle}
+					class="group/toggle flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md py-2 pr-2 pl-3 text-start focus-visible:outline-2 focus-visible:outline-accent-color"
 				>
-					<Icon name="chevron-down" class="chevron size-4 shrink-0 text-text-muted" />
-				</Button>
+					<span class="flex min-w-0 flex-1 flex-col">
+						<span
+							data-filter-name
+							class={cn(
+								"overflow-hidden text-body-strong",
+								open ? "break-words" : "fade whitespace-nowrap"
+							)}
+						>
+							{name}
+						</span>
+						<span class="summary-fold">
+							<span
+								class="block overflow-hidden fade text-caption whitespace-nowrap text-text-muted"
+							>
+								{summary(filter)}
+							</span>
+						</span>
+					</span>
+					<Icon
+						name="chevron-down"
+						class="chevron size-4 shrink-0 text-text-muted group-hover/toggle:text-text"
+					/>
+				</button>
 				<Button
 					variant="ghost"
 					size="icon-sm"
+					class="mr-1 self-center"
 					aria-label={nameOf(filter)
 						? t("profile.filters.remove", { name: nameOf(filter) })
 						: t("profile.filters.remove_untitled")}
@@ -259,9 +254,11 @@
 		<DropdownMenu.Content align="start" class="w-80">
 			{#each KNOWN_FILTERS as k (k.path)}
 				<DropdownMenu.Item disabled={used.has(k.path)} onSelect={() => addKnown(k)}>
-					<span class="flex min-w-0 flex-col gap-1">
+					<span class="flex min-w-0 flex-1 flex-col">
 						<span class="text-body-strong">{k.name}</span>
-						<span class="truncate text-caption text-text-muted">{t(k.blurb)}</span>
+						<span class="overflow-hidden fade text-caption whitespace-nowrap text-text-muted">
+							{t(k.blurb)}
+						</span>
 					</span>
 				</DropdownMenu.Item>
 			{/each}
@@ -332,7 +329,7 @@
 			grid-template-rows var(--duration-slow) var(--ease-out),
 			opacity var(--duration-fast) var(--ease-out);
 	}
-	.summary-fold > div {
+	.summary-fold > span {
 		min-height: 0;
 		overflow: hidden;
 	}
