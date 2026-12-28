@@ -117,28 +117,6 @@ export function setupRows(layout: readonly { id: CardId; shape: Shape }[]): Setu
 
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
-/**
- * Where the active area sits on the tablet, in % of the full area, for the diagram. Null until both
- * sizes are known. No centre = centred. Kept inside the tablet even when the numbers don't fit.
- */
-export function tabletDiagram(
-	tablet: Setup["tablet"]
-): { left: number; top: number; width: number; height: number } | null {
-	const { area_w, area_h, full_w, full_h } = tablet ?? {};
-	if (!area_w || !area_h || !full_w || !full_h) return null;
-
-	const width = Math.min((area_w / full_w) * 100, 100);
-	const height = Math.min((area_h / full_h) * 100, 100);
-	const cx = ((tablet?.center_x ?? full_w / 2) / full_w) * 100;
-	const cy = ((tablet?.center_y ?? full_h / 2) / full_h) * 100;
-	return {
-		left: clamp(cx - width / 2, 0, 100 - width),
-		top: clamp(cy - height / 2, 0, 100 - height),
-		width,
-		height
-	};
-}
-
 type Tablet = NonNullable<Setup["tablet"]>;
 type Monitor = Setup["monitor"];
 type Size = { w: number; h: number };
@@ -259,6 +237,14 @@ export function dotStep(pxPerMm: number): 10 | 20 {
 	return 20;
 }
 
+/**
+ * Where the dot pattern's first tile starts, in mm: one dot lands on the tablet's centre and the
+ * rest repeat from there.
+ */
+export function dotGridOffset(tablet: Size, step: number): Point {
+	return { x: tablet.w / 2 - step / 2, y: tablet.h / 2 - step / 2 };
+}
+
 export function areaLabelFits(areaPx: Size): boolean {
 	return areaPx.w >= 96 && areaPx.h >= 30;
 }
@@ -276,6 +262,38 @@ export function readoutPlacement(pointer: Point, label: Size, box: { w: number }
 	let y = pointer.y - READOUT_GAP - label.h;
 	if (y < 0) y = pointer.y + READOUT_GAP;
 	return { x, y, alignEnd };
+}
+
+/** The area label's distance from the area's edges, in px. */
+const AREA_LABEL_INSET = 6;
+
+/**
+ * Where the area's size label goes, in px from the drawing's mm origin: inside the area's top-left
+ * corner, just below an area too small for it, or upright at the top of a rotated area (`x` is then
+ * the label's middle).
+ */
+export function areaLabelSpot(area: AreaBox, pxPerMm: number) {
+	if (!areaLabelFits({ w: area.w * pxPerMm, h: area.h * pxPerMm })) {
+		return {
+			x: area.x * pxPerMm,
+			y: (area.y + area.h) * pxPerMm + AREA_LABEL_INSET,
+			place: "below" as const
+		};
+	}
+	if (area.rotation) {
+		const turn = (area.rotation * Math.PI) / 180;
+		const rise = Math.max(area.h * Math.abs(Math.cos(turn)), area.w * Math.abs(Math.sin(turn))) / 2;
+		return {
+			x: area.cx * pxPerMm,
+			y: (area.cy - rise) * pxPerMm + 8,
+			place: "top" as const
+		};
+	}
+	return {
+		x: area.x * pxPerMm + AREA_LABEL_INSET,
+		y: area.y * pxPerMm + AREA_LABEL_INSET,
+		place: "inside" as const
+	};
 }
 
 export type Client = "lazer" | "stable";

@@ -1,65 +1,295 @@
 <script lang="ts">
-	import { centreCaption, diagramRatio, tabletDiagram, type Setup } from "$lib/setup/setup";
+	import {
+		areaLabelSpot,
+		centreCaption,
+		dotGridOffset,
+		dotStep,
+		readoutPlacement,
+		tabletGraph,
+		type Setup
+	} from "$lib/setup/setup";
 	import { t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
-	import { Popover } from "@brskins/ui/popover";
+	import { flushSync, onDestroy } from "svelte";
 
-	/**
-	 * Fills whatever slot it's given and never decides the card's height: the drawing keeps the
-	 * tablet's ratio and fits the slot in both directions (container query units).
-	 */
+	/** Fills whatever slot it's given and never decides the card's height. */
 	let { tablet, class: className = "" }: { tablet: NonNullable<Setup["tablet"]>; class?: string } =
 		$props();
 
-	const box = $derived(tabletDiagram(tablet));
-	const ratio = $derived(diagramRatio(tablet));
-	const hasArea = $derived(Boolean(tablet.area_w && tablet.area_h));
-	const caption = $derived(centreCaption(tablet, t));
-	const areaLabel = $derived(
+	/** Room kept above the drawing for the tablet's full size, in px. */
+	const LABEL_SPACE = 22;
+	const id = $props.id();
+
+	let slotWidth = $state(0);
+	let slotHeight = $state(0);
+	let sizeLineWidth = $state(0);
+	let areaLabelWidth = $state(0);
+
+	const graph = $derived(tabletGraph(tablet));
+	const areaName = $derived(
 		t("public.setup.area_label", { w: tablet.area_w ?? "", h: tablet.area_h ?? "" })
 	);
-	const fitStyle = $derived(`aspect-ratio: ${ratio}; width: min(100cqw, calc(100cqh * ${ratio}))`);
+
+	/** Pixels per mm, and where the drawing sits in the slot; null until the slot is measured. */
+	const layout = $derived.by(() => {
+		if (graph.kind === "none") return null;
+		const { bounds } = graph;
+		const scale = Math.min(slotWidth / bounds.w, (slotHeight - LABEL_SPACE) / bounds.h);
+		if (scale <= 0) return null;
+		const width = bounds.w * scale;
+		const height = bounds.h * scale;
+		const left = (slotWidth - width) / 2;
+		const top = LABEL_SPACE + (slotHeight - LABEL_SPACE - height) / 2;
+		// Where the tablet's (or the lone area's) 0,0 is, in slot px.
+		const originX = left - bounds.x * scale;
+		const originY = top - bounds.y * scale;
+		return { scale, left, top, width, height, originX, originY };
+	});
+
+	/** Keeps a label of this width inside the slot. */
+	function insideSlot(x: number, width: number) {
+		return Math.max(0, Math.min(x, slotWidth - width));
+	}
+
+	let readout = $state<HTMLElement>();
+	let readoutText = $state("");
+	let acrossLine = $state<HTMLElement>();
+	let downLine = $state<HTMLElement>();
+	let pointer: { x: number; y: number } | null = null;
+	let frame = 0;
+
+	// The crosshair is moved with transforms straight on the elements, once per frame, so hovering
+	// never repaints the drawing.
+	function moveCrosshair() {
+		frame = 0;
+		if (!pointer || !layout || graph.kind !== "full") return;
+		if (!readout || !acrossLine || !downLine) return;
+		const { scale } = layout;
+		const size = { w: graph.tablet.w * scale, h: graph.tablet.h * scale };
+		const x = Math.min(Math.max(pointer.x - layout.originX, 0), size.w);
+		const y = Math.min(Math.max(pointer.y - layout.originY, 0), size.h);
+		acrossLine.style.transform = `translateY(${y}px)`;
+		downLine.style.transform = `translateX(${x}px)`;
+		// Flushed now, so the new text's width is measured before the readout is placed.
+		flushSync(() => {
+			readoutText = `${(x / scale).toFixed(1)}, ${(y / scale).toFixed(1)}\u00a0mm`;
+		});
+		const label = { w: readout.offsetWidth, h: readout.offsetHeight };
+		const spot = readoutPlacement({ x, y }, label, size);
+		const shift = spot.alignEnd ? " translateX(-100%)" : "";
+		readout.style.transform = `translate(${spot.x}px, ${spot.y}px)${shift}`;
+	}
+
+	function trackPointer(event: PointerEvent & { currentTarget: HTMLElement }) {
+		const slot = event.currentTarget.getBoundingClientRect();
+		pointer = { x: event.clientX - slot.left, y: event.clientY - slot.top };
+		frame ||= requestAnimationFrame(moveCrosshair);
+	}
+
+	onDestroy(() => {
+		if (frame) cancelAnimationFrame(frame);
+	});
 </script>
 
-<div class={cn("flex min-h-0 flex-col gap-3 rounded-md bg-layer-2 p-3", className)}>
-	{#if box}
-		<div class="[container-type:size] flex min-h-0 flex-1 items-center justify-center">
-			<Popover class="px-2 py-1" align="center">
-				{#snippet trigger(props)}
+<div class={cn("flex min-h-0 flex-col rounded-md bg-layer-2 p-3", className)}>
+	{#if graph.kind === "none"}
+		<span class="m-auto text-value-lg text-text-muted">–</span>
+	{:else}
+		<!-- Everything inside is absolute, so the drawing never sets the slot's size. -->
+		<!-- svelte-ignore a11y_no_static_element_interactions (the readout is a pointer-only extra) -->
+		<div
+			class="group relative min-h-0 flex-1"
+			bind:clientWidth={slotWidth}
+			bind:clientHeight={slotHeight}
+			onpointermove={trackPointer}
+		>
+			{#if layout}
+				{@const { scale, originX, originY } = layout}
+				{@const area = graph.area}
+				{@const over = graph.kind === "full" && graph.over}
+				{@const lit = graph.kind === "full" && !graph.fullArea}
+				{@const turn = area.rotation ? `rotate(${area.rotation} ${area.cx} ${area.cy})` : undefined}
+				<svg
+					class="absolute overflow-visible"
+					style:left="{layout.left}px"
+					style:top="{layout.top}px"
+					width={layout.width}
+					height={layout.height}
+					viewBox="{graph.bounds.x} {graph.bounds.y} {graph.bounds.w} {graph.bounds.h}"
+					role="img"
+					aria-label={graph.kind === "full" ? `${areaName}. ${centreCaption(tablet, t)}` : areaName}
+				>
+					{#if graph.kind === "full"}
+						{@const full = graph.tablet}
+						{@const step = dotStep(scale)}
+						{@const dots = dotGridOffset(full, step)}
+						{@const inset = 6 / scale}
+						{@const arm = 10 / scale}
+						{@const right = full.w - inset}
+						{@const bottom = full.h - inset}
+						<defs>
+							<pattern
+								id="{id}-dots"
+								x={dots.x}
+								y={dots.y}
+								width={step}
+								height={step}
+								patternUnits="userSpaceOnUse"
+							>
+								<circle
+									cx={step / 2}
+									cy={step / 2}
+									r={Math.max(0.3, 1 / scale)}
+									class="fill-layer-5"
+								/>
+							</pattern>
+						</defs>
+						<g data-full-area={graph.fullArea || undefined}>
+							<rect
+								width={full.w}
+								height={full.h}
+								rx={2 / scale}
+								stroke-width="2"
+								vector-effect="non-scaling-stroke"
+								class={cn(
+									"fill-layer-1 stroke-layer-4 transition-[stroke] duration-base ease-[ease]",
+									lit && "group-hover:stroke-player-ring"
+								)}
+							/>
+							<rect width={full.w} height={full.h} fill="url(#{id}-dots)" />
+							<path
+								d="M{inset + arm} {inset}H{inset}V{inset + arm}M{right -
+									arm} {inset}H{right}V{inset + arm}M{inset} {bottom - arm}V{bottom}H{inset +
+									arm}M{right} {bottom - arm}V{bottom}H{right - arm}"
+								fill="none"
+								stroke-width="1.5"
+								vector-effect="non-scaling-stroke"
+								class={cn(
+									"stroke-text-muted transition-[stroke] duration-base ease-[ease]",
+									lit && "group-hover:stroke-player-ring"
+								)}
+							/>
+						</g>
+					{/if}
+					<g transform={turn}>
+						<rect
+							x={area.x}
+							y={area.y}
+							width={area.w}
+							height={area.h}
+							rx={1 / scale}
+							stroke-width="2"
+							vector-effect="non-scaling-stroke"
+							class={over
+								? "fill-warning/16 stroke-warning"
+								: "fill-accent-color/16 stroke-accent-color"}
+						/>
+					</g>
+					{#if over && graph.kind === "full"}
+						{@const { x, y, w, h } = graph.bounds}
+						<defs>
+							<pattern
+								id="{id}-stripes"
+								width={8 / scale}
+								height={8 / scale}
+								patternUnits="userSpaceOnUse"
+								patternTransform="rotate(45)"
+							>
+								<rect width={2 / scale} height={8 / scale} class="fill-warning/35" />
+							</pattern>
+							<!-- Everything but the tablet, so only the part past its edge is striped. -->
+							<clipPath id="{id}-outside">
+								<path
+									clip-rule="evenodd"
+									d="M{x - w} {y - h}h{3 * w}v{3 * h}h{-3 * w}zM0 0h{graph.tablet.w}v{graph.tablet
+										.h}h{-graph.tablet.w}z"
+								/>
+							</clipPath>
+						</defs>
+						<g clip-path="url(#{id}-outside)">
+							<rect
+								x={area.x}
+								y={area.y}
+								width={area.w}
+								height={area.h}
+								transform={turn}
+								fill="url(#{id}-stripes)"
+							/>
+						</g>
+					{/if}
+					{#if graph.kind === "full"}
+						{@const mark = Math.min(area.w, area.h) * 0.08}
+						<path
+							d="M{area.cx - mark} {area.cy}H{area.cx + mark}M{area.cx} {area.cy - mark}V{area.cy +
+								mark}"
+							transform={turn}
+							vector-effect="non-scaling-stroke"
+							class={cn("opacity-70", over ? "stroke-warning" : "stroke-accent-color")}
+						/>
+					{/if}
+				</svg>
+
+				<div
+					class="absolute flex gap-2.5 text-caption trim whitespace-nowrap tabular-nums"
+					style:left="{insideSlot(originX, sizeLineWidth)}px"
+					style:top="{layout.top - 17}px"
+					bind:clientWidth={sizeLineWidth}
+				>
+					{#if graph.kind === "full"}
+						<span class="text-text">
+							<span>{tablet.full_w} × {tablet.full_h}</span><span class="text-text-muted"
+								>&nbsp;mm</span
+							>
+						</span>
+						{#if over}
+							<span class="text-warning">{t("public.setup.area_past_edge")}</span>
+						{/if}
+					{:else}
+						<span class="text-text-muted">{t("public.setup.no_full_size")}</span>
+					{/if}
+				</div>
+
+				{@const spot = areaLabelSpot(area, scale)}
+				{@const spotX = originX + spot.x - (spot.place === "top" ? areaLabelWidth / 2 : 0)}
+				<div
+					class={cn(
+						"absolute text-caption trim whitespace-nowrap tabular-nums",
+						over ? "text-warning" : "text-accent-color"
+					)}
+					style:left="{insideSlot(spotX, areaLabelWidth)}px"
+					style:top="{originY + spot.y}px"
+					bind:clientWidth={areaLabelWidth}
+				>
+					<span>{tablet.area_w} × {tablet.area_h}</span><span>&nbsp;mm</span>
+				</div>
+
+				{#if graph.kind === "full"}
 					<div
-						{...props}
-						role="img"
-						aria-label="{areaLabel}. {caption}"
-						class="relative rounded-md border border-layer-3 bg-layer-1"
-						style={fitStyle}
+						data-crosshair
+						aria-hidden="true"
+						class="pointer-events-none absolute opacity-0 group-hover:opacity-100"
+						style:left="{originX}px"
+						style:top="{originY}px"
+						style:width="{graph.tablet.w * scale}px"
+						style:height="{graph.tablet.h * scale}px"
 					>
 						<div
-							class="absolute rounded-sm border-2 border-accent-color bg-accent-color/15"
-							style:left="{box.left}%"
-							style:top="{box.top}%"
-							style:width="{box.width}%"
-							style:height="{box.height}%"
-							style:rotate={tablet.rotation ? `${tablet.rotation}deg` : undefined}
+							bind:this={acrossLine}
+							class="absolute top-0 left-0 h-px w-full bg-text-muted/50"
 						></div>
+						<div
+							bind:this={downLine}
+							class="absolute top-0 left-0 h-full w-px bg-text-muted/50"
+						></div>
+						<span
+							bind:this={readout}
+							data-readout
+							class="absolute top-0 left-0 text-caption whitespace-nowrap text-text tabular-nums [text-shadow:0_0_4px_var(--layer-1),0_0_2px_var(--layer-1)]"
+							>{readoutText}</span
+						>
 					</div>
-				{/snippet}
-				{caption}
-			</Popover>
+				{/if}
+			{/if}
 		</div>
-	{:else if hasArea}
-		<!-- No full size: the area alone, unrotated so it can't spill out of the slot. -->
-		<div class="[container-type:size] flex min-h-0 flex-1 items-center justify-center">
-			<div
-				role="img"
-				aria-label={areaLabel}
-				class="rounded-sm border-2 border-accent-color bg-accent-color/15"
-				style={fitStyle}
-			></div>
-		</div>
-		<span class="text-center text-caption trim text-text-muted">
-			{t("public.setup.no_full_size")}
-		</span>
-	{:else}
-		<span class="m-auto text-value-lg text-text-muted">–</span>
 	{/if}
 </div>

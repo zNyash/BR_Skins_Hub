@@ -19,7 +19,7 @@ The tablet card's drawing is a plain box with the area inside. It has no scale a
 ```
 
 - Drawn to scale in millimetres, filling the slot it gets (as today: tall beside mouse and monitor, a row of its own when full width; `max-md:h-50` stays).
-- Dots every 1 cm, or every 2 cm when 1 cm is less than 14 px on screen (big tablets).
+- Dots every 1 cm, or every 2 cm when 1 cm is less than 14 px on screen (big tablets). The grid is centred: one dot sits exactly at the tablet's centre and the rest repeat from there, so the margins match on opposite sides.
 - The area keeps its rotation. Its label stays upright, at the top of the rotated area.
 - An area too small to hold its label (under 96 × 30 px) gets the label just below it, outside.
 - Sharp corners throughout (2px tablet, 1px area). They hated the round tablet body.

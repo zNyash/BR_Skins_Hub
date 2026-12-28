@@ -13,14 +13,15 @@ import {
 	rtSingle,
 	setupLayout,
 	setupRows,
-	tabletDiagram,
 	tabletGraph,
 	tabletUsedPercent,
 	pixelsPerMm,
 	shapeVsScreen,
 	dotStep,
+	dotGridOffset,
 	areaLabelFits,
 	readoutPlacement,
+	areaLabelSpot,
 	visibleChips,
 	diagramRatio,
 	deviceImage,
@@ -76,23 +77,6 @@ describe("hasSetup", () => {
 		expect(hasSetup({})).toBe(false);
 		expect(hasSetup({ main_input: "tablet" })).toBe(false);
 		expect(hasSetup({ mouse: { dpi: 1 } })).toBe(true);
-	});
-});
-
-describe("tabletDiagram", () => {
-	const area = { area_w: 80, area_h: 50, full_w: 160, full_h: 100 };
-
-	it("needs both the area and the full size", () => {
-		expect(tabletDiagram(undefined)).toBeNull();
-		expect(tabletDiagram({ area_w: 80, area_h: 50 })).toBeNull();
-		expect(tabletDiagram({ full_w: 160, full_h: 100 })).toBeNull();
-	});
-
-	it("keeps an off-edge area inside the tablet", () => {
-		const d = tabletDiagram({ ...area, center_x: 140, center_y: 90 })!;
-		expect(d.left + d.width).toBeLessThanOrEqual(100);
-		expect(d.top + d.height).toBeLessThanOrEqual(100);
-		expect(d.left).toBe(50);
 	});
 });
 
@@ -172,6 +156,12 @@ describe("tablet numbers", () => {
 		expect(dotStep(1.4)).toBe(10);
 		expect(dotStep(1.39)).toBe(20);
 	});
+	it("puts a dot at the tablet's centre, so the margins match on both sides", () => {
+		const offset = dotGridOffset({ w: 152, h: 95 }, 10);
+		// The dot sits in the middle of its tile.
+		expect([offset.x + 5, offset.y + 5]).toEqual([76, 47.5]);
+		expect([(offset.x + 5) % 10, (offset.y + 5) % 10]).toEqual([6, 7.5]);
+	});
 	it("fits the area label only in an area of at least 96 × 30 px", () => {
 		expect(areaLabelFits({ w: 96, h: 30 })).toBe(true);
 		expect(areaLabelFits({ w: 95, h: 40 })).toBe(false);
@@ -186,6 +176,22 @@ describe("tablet numbers", () => {
 			x: 242
 		});
 		expect(readoutPlacement({ x: 10, y: 5 }, { w: 80, h: 16 }, { w: 300 }).y).toBeGreaterThan(5);
+	});
+});
+
+describe("areaLabelSpot", () => {
+	const area = { x: 10, y: 20, w: 100, h: 50, cx: 60, cy: 45, rotation: 0 };
+	it("sits inside the top-left corner when the area can hold it", () => {
+		expect(areaLabelSpot(area, 2)).toEqual({ x: 26, y: 46, place: "inside" });
+	});
+	it("goes just below an area too small for it", () => {
+		expect(areaLabelSpot(area, 0.5)).toEqual({ x: 5, y: 41, place: "below" });
+	});
+	it("stays upright and centred at the top of a rotated area", () => {
+		const spot = areaLabelSpot({ ...area, rotation: 90 }, 2);
+		expect(spot).toMatchObject({ x: 120, place: "top" });
+		// Turned a quarter, the top edge is half the width above the centre.
+		expect(spot.y).toBeCloseTo((45 - 50) * 2 + 8, 5);
 	});
 });
 
