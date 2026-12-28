@@ -236,36 +236,33 @@
 					</div>
 				{:else if id === "tablet" && setup.tablet}
 					{@const t = setup.tablet}
-					{#snippet tabletInfo()}
-						{@const used = tabletUsedTile(t, tr)}
-						{@const speed = speedTile(t, setup.monitor, tr)}
-						<!-- The tall slot has no room for a third number, so Shape is full width only. -->
-						{@const proportion = shape === "tall" ? null : shapeTile(t, setup.monitor, tr)}
+					{@const used = tabletUsedTile(t, tr)}
+					{@const speed = speedTile(t, setup.monitor, tr)}
+					<!-- The tall slot has room for two tiles: its speed goes under the drawing, and Shape is
+					     full width only. -->
+					{@const speedInTile = shape === "tall" ? null : speed}
+					{@const areaShape = shape === "tall" ? null : shapeTile(t, setup.monitor, tr)}
+					{#if t.rotation || used || speedInTile || areaShape}
 						<div class={TILES}>
 							{@render tile("public.setup.rotation", t.rotation || undefined, "°")}
 							{@render tile("public.setup.tablet_used", used?.value, used?.unit)}
-							<!-- The tall slot shows speed under the drawing instead. -->
-							{#if shape !== "tall"}
-								{@render tile("public.setup.speed", speed?.value, "px/mm", {
-									caption: speed?.caption
-								})}
-							{/if}
-							{@render tile("public.setup.shape", proportion?.value, "", {
-								caption: proportion?.caption
+							{@render tile("public.setup.speed", speedInTile?.value, "px/mm", {
+								caption: speedInTile?.caption
+							})}
+							{@render tile("public.setup.shape", areaShape?.value, "", {
+								caption: areaShape?.caption
 							})}
 						</div>
-					{/snippet}
+					{/if}
 					{#if shape === "tall"}
 						<!-- Mouse + Monitor set the height; the diagram takes what's left. -->
-						{@render tabletInfo()}
 						<TabletDiagram
 							tablet={t}
 							class="tall-diagram min-h-0 flex-1 basis-0 max-md:h-50 max-md:flex-none"
 						/>
-						<TabletFooter filters={t.filters ?? []} speed={speedTile(t, setup.monitor, tr)} />
+						<TabletFooter filters={t.filters ?? []} {speed} />
 					{:else}
 						<!-- Nothing beside it to pair with: full width, the drawing on a row of its own. -->
-						{@render tabletInfo()}
 						<TabletDiagram tablet={t} class="h-50" />
 						<FilterChips filters={t.filters ?? []} />
 					{/if}

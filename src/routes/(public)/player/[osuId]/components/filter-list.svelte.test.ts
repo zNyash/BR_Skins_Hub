@@ -22,6 +22,7 @@ describe("FilterList", () => {
 
 		const toggle = page.getByRole("button", { name: LONG, exact: true });
 		await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+		await expect.element(toggle).toHaveAccessibleDescription("No settings");
 		await page.elementLocator(container.querySelector<HTMLElement>(".fade")!).click();
 		await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
 

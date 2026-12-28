@@ -221,7 +221,7 @@ export default {
 	"public.setup.rt_press": "RT ao apertar",
 	"public.setup.rt_release": "RT ao soltar",
 	"public.setup.area": "Área",
-	"public.setup.tablet_used": "Tablet usado",
+	"public.setup.tablet_used": "Uso do tablet",
 	"public.setup.past_edge": "Passa da borda",
 	"public.setup.speed": "Velocidade",
 	"public.setup.speed_caption": "Pixels por mm",

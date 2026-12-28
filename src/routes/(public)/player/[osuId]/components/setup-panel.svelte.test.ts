@@ -119,6 +119,14 @@ describe("tablet card tiles", () => {
 		expect(line()?.getAttribute("title")).toBe("Pixels per mm");
 	});
 
+	it("leaves out the tile row when there's nothing to put in it", async () => {
+		const areaOnly = { area_w: 70, area_h: 39.38 };
+		const { container } = mountSetup({ tablet: areaOnly, monitor, mouse: { dpi: 800 } });
+		await expect.element(label("DPI")).toBeVisible();
+		const card = container.querySelector('[data-card="tablet"]')!;
+		expect(card.querySelector(".flex-wrap.gap-3")).toBeNull();
+	});
+
 	it("has no speed line without a monitor resolution", async () => {
 		const { container } = mountSetup({ tablet, mouse: { dpi: 800 }, monitor: { refresh_hz: 240 } });
 		await expect.element(label("Tablet used")).toBeVisible();

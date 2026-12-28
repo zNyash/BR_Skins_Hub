@@ -21,7 +21,7 @@ The tablet card's drawing is a plain box with the area inside. It has no scale a
 - Drawn to scale in millimetres, filling the slot it gets (as today: tall beside mouse and monitor, a row of its own when full width; `max-md:h-50` stays).
 - Dots every 1 cm, or every 2 cm when 1 cm is less than 14 px on screen (big tablets). The grid is centred: one dot sits exactly at the tablet's centre and the rest repeat from there, so the margins match on opposite sides.
 - The area keeps its rotation, drawn the way OpenTabletDriver draws it: rotated about its own centre, position unchanged. Like OTD, a small 4 × 4 px accent square sits 1px inside the area's top-left corner and turns with it (only when rotation isn't 0), so 180° shows up as the square in the bottom-right. The label stays upright, at the top of the rotated area.
-- An area too small to hold its label (under 96 × 30 px) gets the label just below it, outside.
+- An area too small to hold its label (under 96 × 30 px) gets the label just below it, or just above it when there's no room below, or over its middle when neither side has room. A turned area is judged by the size it shows: past 45°, width and height swap.
 - Sharp corners throughout (2px tablet, 1px area). They hated the round tablet body.
 
 ## Hover (pointer devices only)
@@ -32,7 +32,7 @@ The tablet card's drawing is a plain box with the area inside. It has no scale a
 - No rulers, not even on hover.
 - No ring when the area is the whole tablet (within 0.5 mm): the crosshair still shows.
 - No crosshair and no ring when the tablet's full size isn't set (there's nothing to measure from).
-- All of it sits behind `@media (hover: hover)`: phones get the drawing and labels, no crosshair.
+- Touch never triggers it (the code checks `pointerType`): phones get the drawing and labels, no crosshair.
 - This replaces today's popover with the centre sentence.
 
 ## Tiles above the drawing
@@ -46,15 +46,19 @@ The **Area** tile goes away: the label on the drawing shows it. The tiles become
 | Speed       | `27.4 px/mm`, caption "Pixels per mm"; when across and down differ: `33.1 · 23.9`, caption "Pixels per mm, across · down" | Monitor resolution set                                                   |
 | Shape       | `1.78 : 1`, caption "Same as the screen" or "Screen is 1.60 : 1"                                                          | Monitor resolution set, full-width slot only (the tall slot has no room) |
 
+In the tall slot, Speed is a line under the drawing beside the filters, not a tile, and its caption is the line's `title`. With nothing to show, there's no tile row.
+
+Speed and Shape call the area a match for the screen within the same 1%.
+
 Speed uses the monitor card's resolution (screen px ÷ area mm). Numbers keep dots in both languages, like the rest of the site.
 
 ## Handedness flip (tablet editor)
 
-OTD keeps rotation and handedness apart: its "Flip > Handedness" adds 180° to the rotation and mirrors the area's position (centre X = tablet width − X, Y = tablet height − Y). Settings imported from OTD already carry that. The tablet editor gets the same action: a quiet "Flip for left hand" button beside the Rotation field (pt "Inverter para canhoto"). A missing centre stays centred; without the tablet's full size, only the rotation changes.
+OTD keeps rotation and handedness apart: its "Flip > Handedness" adds 180° to the rotation and mirrors the area's position (centre X = tablet width − X, Y = tablet height − Y). Settings imported from OTD already carry that. The tablet editor gets the same action: a quiet "Flip for left hand" button beside the Rotation field (pt "Inverter pra canhoto"). The mirrored centre is kept on the tablet, so it can always be saved. A missing centre stays centred; without the tablet's full size, only the rotation changes.
 
 ## Edge cases
 
-- **Area bigger than the tablet:** the area turns `warning`, the part past the tablet edge gets diagonal stripes, and "Area goes past the tablet's edge" shows in `warning` beside the full size. The drawing scales so both fit. An area that fits but is placed past an edge is still pulled inside, as today (`tabletDiagram`).
+- **Area bigger than the tablet:** the area turns `warning`, the part past the tablet edge gets diagonal stripes, and "Area goes past the tablet's edge" shows in `warning` beside the full size. The drawing scales so both fit. An area that fits but is placed past an edge is still pulled inside, as today (`tabletGraph`). "Bigger" goes by the size the area shows once turned, with width and height swapped past 45°. A slightly tilted area whose corners poke out isn't flagged; the drawing shrinks so the corners stay in view.
 - **No full size:** the area alone fills the slot, unrotated, with "Full tablet size not set" (existing string) where the full size would go.
 - **No area:** the "–" placeholder, as today.
 - At page hues near 90 the warning yellow equals the accent; the stripes and the text still mark it, so color isn't the only signal.
@@ -69,7 +73,7 @@ The player-color ring gets one shared token in `packages/ui/src/theme.css`: `--p
 
 | Key (new unless noted)                 | English                          | Portuguese                           |
 | -------------------------------------- | -------------------------------- | ------------------------------------ |
-| Tablet used                            | Tablet used                      | Tablet usado                         |
+| Tablet used                            | Tablet used                      | Uso do tablet                        |
 | Past the edge                          | Past the edge                    | Passa da borda                       |
 | Speed                                  | Speed                            | Velocidade                           |
 | Speed caption                          | Pixels per mm                    | Pixels por mm                        |
@@ -85,9 +89,9 @@ The drawing's accessible name joins `public.setup.area_label` with the centre se
 ## How it's built
 
 - `tablet-diagram.svelte` keeps its props and its "fills the slot, never decides the height" rule.
-- The drawing (tablet, dots, brackets, area) is one static SVG in millimetre units. The labels are HTML positioned over it, so they use the site's text styles (`text-caption`), follow the reader's font size and can be selected. All labels `nowrap`, tabular numbers, a non-breaking space before "mm".
+- The drawing (tablet, dots, brackets, area) is one static SVG in millimetre units. The labels are HTML positioned over it, so they use the site's text styles (`text-caption`), follow the reader's font size. The area label can't be selected with a mouse, because the hover layer covers the tablet. All labels `nowrap`, tabular numbers, a non-breaking space before "mm".
 - The crosshair lines and the readout are HTML too, moved only with `transform`, so hovering never repaints the SVG (see Performance).
-- The math lives in `src/lib/setup/setup.ts` with tests: the drawing's geometry (area box, overflow, label inside or below), "tablet used", speed, shape vs screen, and the readout flip. `tabletDiagram` and `diagramRatio` are extended or replaced there.
+- The math has tests. `src/lib/setup/tablet-graph.ts` has the drawing's geometry (area box, overflow, label, dots, readout). `setup.ts` has "tablet used", speed, shape vs screen and the handedness flip. `tablet-tiles.ts` turns those into tile text, shared by the profile and the dashboard's preview.
 - No new dependencies.
 
 ## Performance
@@ -105,4 +109,4 @@ After building, check the same on the real Setup tab (render time, a hover trace
 
 - The other osuconfigs ideas (mouse eDPI, compare, BR stats, area export, "try this area") stay parked.
 - Mini area on player cards: mockups only, not on the list.
-- The tablet editor only gains the handedness button.
+- In the tablet editor only the handedness button, the filter rows' header and the linked device's name change.

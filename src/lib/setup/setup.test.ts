@@ -13,16 +13,10 @@ import {
 	rtSingle,
 	setupLayout,
 	setupRows,
-	tabletGraph,
 	tabletUsedPercent,
 	pixelsPerMm,
 	shapeVsScreen,
-	dotStep,
-	dotGridOffset,
 	flipHandedness,
-	areaLabelFits,
-	readoutPlacement,
-	areaLabelSpot,
 	visibleChips,
 	deviceImage,
 	findColor,
@@ -94,45 +88,6 @@ describe("rtMode", () => {
 	});
 });
 
-describe("tabletGraph", () => {
-	const t = { area_w: 70, area_h: 39.38, full_w: 152, full_h: 95 };
-	it("draws the area alone when the full size is missing, and nothing without an area", () => {
-		expect(tabletGraph({ area_w: 70, area_h: 39.38 }).kind).toBe("area-only");
-		expect(tabletGraph({ full_w: 152, full_h: 95 }).kind).toBe("none");
-		expect(tabletGraph(undefined).kind).toBe("none");
-	});
-	it("treats zero sizes as missing", () => {
-		expect(tabletGraph({ ...t, area_w: 0 }).kind).toBe("none");
-		expect(tabletGraph({ ...t, full_w: 0 }).kind).toBe("area-only");
-	});
-	it("centres an area with no centre", () => {
-		const g = tabletGraph(t);
-		expect(g.kind === "full" && [g.area.cx, g.area.cy]).toEqual([76, 47.5]);
-	});
-	it("keeps an off-edge area inside the tablet", () => {
-		const g = tabletGraph({
-			area_w: 80,
-			area_h: 50,
-			full_w: 160,
-			full_h: 100,
-			center_x: 140,
-			center_y: 90
-		});
-		expect(g.kind === "full" && [g.area.x, g.area.y, g.over]).toEqual([80, 50, false]);
-	});
-	it("flags an area bigger than the tablet and fits both in the bounds", () => {
-		const g = tabletGraph({ ...t, area_w: 170, area_h: 95.63 });
-		expect(g.kind === "full" && g.over).toBe(true);
-		expect(g.kind === "full" && g.bounds.x).toBeCloseTo(-9, 5);
-		expect(g.kind === "full" && g.bounds.w).toBeCloseTo(170, 5);
-		expect(g.kind === "full" && g.bounds.h).toBeCloseTo(95.63, 5);
-	});
-	it("knows a full area within half a millimetre", () => {
-		const g = tabletGraph({ ...t, area_w: 152.3, area_h: 95 });
-		expect(g.kind === "full" && [g.fullArea, g.over]).toEqual([true, false]);
-	});
-});
-
 describe("tablet numbers", () => {
 	const t = { area_w: 70, area_h: 39.38, full_w: 152, full_h: 95 };
 	const screen = { res_w: 1920, res_h: 1080 };
@@ -147,100 +102,15 @@ describe("tablet numbers", () => {
 		expect(pixelsPerMm(t, undefined)).toBeNull();
 		expect(pixelsPerMm(t, { res_w: 1920 })).toBeNull();
 	});
+	it("agrees with the shape on whether the area matches the screen", () => {
+		const nearly = { area_w: 70, area_h: 39.7 };
+		expect(pixelsPerMm(nearly, screen)!.same).toBe(true);
+		expect(shapeVsScreen(nearly, screen)!.same).toBe(true);
+	});
 	it("compares the area's shape with the screen's", () => {
 		expect(shapeVsScreen(t, screen)!.same).toBe(true);
 		expect(shapeVsScreen({ area_w: 58, area_h: 45.24 }, screen)).toMatchObject({ same: false });
 		expect(shapeVsScreen(t, undefined)).toBeNull();
-	});
-	it("spaces dots 2 cm apart when 1 cm would crowd", () => {
-		expect(dotStep(1.4)).toBe(10);
-		expect(dotStep(1.39)).toBe(20);
-	});
-	it("puts a dot at the tablet's centre, so the margins match on both sides", () => {
-		const offset = dotGridOffset({ w: 152, h: 95 }, 10);
-		// The dot sits in the middle of its tile.
-		expect([offset.x + 5, offset.y + 5]).toEqual([76, 47.5]);
-		expect([(offset.x + 5) % 10, (offset.y + 5) % 10]).toEqual([6, 7.5]);
-	});
-	it("fits the area label only in an area of at least 96 × 30 px", () => {
-		expect(areaLabelFits({ w: 96, h: 30 })).toBe(true);
-		expect(areaLabelFits({ w: 95, h: 40 })).toBe(false);
-	});
-	it("flips the readout before it leaves the tablet", () => {
-		expect(readoutPlacement({ x: 10, y: 100 }, { w: 80, h: 16 }, { w: 300 })).toMatchObject({
-			alignEnd: false,
-			x: 18
-		});
-		expect(readoutPlacement({ x: 250, y: 100 }, { w: 80, h: 16 }, { w: 300 })).toMatchObject({
-			alignEnd: true,
-			x: 242
-		});
-		expect(readoutPlacement({ x: 10, y: 5 }, { w: 80, h: 16 }, { w: 300 }).y).toBeGreaterThan(5);
-	});
-});
-
-describe("tabletGraph with a turned area", () => {
-	const tablet = { full_w: 152, full_h: 95, rotation: 90 };
-	const graphOf = (t: Parameters<typeof tabletGraph>[0]) => {
-		const graph = tabletGraph(t);
-		if (graph.kind !== "full") throw new Error("expected a full graph");
-		return graph;
-	};
-	it("spans the turned area, so the drawing never leaves its slot", () => {
-		const graph = graphOf({ ...tablet, area_w: 152, area_h: 85 });
-		expect(graph.bounds.y).toBeCloseTo(47.5 - 76, 5);
-		expect(graph.bounds.h).toBeCloseTo(152, 5);
-		expect(graph.over).toBe(true);
-	});
-	it("keeps a centre the turned area fits at", () => {
-		// 90 mm wide lying down, but standing up it only needs 20 mm on each side.
-		const graph = graphOf({ ...tablet, area_w: 90, area_h: 40, center_x: 25 });
-		expect(graph.area.cx).toBe(25);
-		expect(graph.over).toBe(false);
-	});
-	it("doesn't call a slightly tilted area too big", () => {
-		expect(graphOf({ ...tablet, rotation: 3, area_w: 152, area_h: 95 }).over).toBe(false);
-	});
-});
-
-describe("areaLabelSpot", () => {
-	const area = { x: 10, y: 20, w: 100, h: 50, cx: 60, cy: 45, rotation: 0 };
-	it("sits inside the top-left corner when the area can hold it", () => {
-		expect(areaLabelSpot(area, 2)).toEqual({ x: 26, y: 46, place: "inside", centred: false });
-	});
-	it("goes just below an area too small for it", () => {
-		expect(areaLabelSpot(area, 0.5)).toEqual({ x: 5, y: 41, place: "below", centred: false });
-	});
-	it("treats a half turn like no turn, since the rectangle looks the same", () => {
-		expect(areaLabelSpot({ ...area, rotation: 180 }, 2)).toEqual({
-			x: 26,
-			y: 46,
-			place: "inside",
-			centred: false
-		});
-	});
-	it("stays upright and centred at the top of a rotated area", () => {
-		const spot = areaLabelSpot({ ...area, rotation: 90 }, 2);
-		expect(spot).toMatchObject({ x: 120, place: "top" });
-		// Turned a quarter, the top edge is half the width above the centre.
-		expect(spot.y).toBeCloseTo((45 - 50) * 2 + 8, 5);
-	});
-	it("goes above a small area when there's no room below it", () => {
-		expect(areaLabelSpot(area, 0.5, { top: -20, bottom: 45 })).toEqual({
-			x: 5,
-			y: -6,
-			place: "above",
-			centred: false
-		});
-		expect(areaLabelSpot(area, 0.5, { top: -20, bottom: 60 }).place).toBe("below");
-		// Neither side has room.
-		expect(areaLabelSpot(area, 0.5, { top: 0, bottom: 45 }).place).toBe("middle");
-	});
-	it("judges a quarter-turned area by the width it shows", () => {
-		// 160 × 80 px lying down, but only 80 px wide once it stands up.
-		const spot = areaLabelSpot({ ...area, rotation: 90 }, 1.6);
-		expect(spot).toMatchObject({ x: 96, place: "below", centred: true });
-		expect(spot.y).toBeCloseTo((45 + 50) * 1.6 + 6, 5);
 	});
 });
 
@@ -260,13 +130,13 @@ describe("flipHandedness", () => {
 		expect(flipHandedness({ full_w: 152, full_h: 95 })).toEqual({ rotation: 180 });
 	});
 	it("only turns the area when the tablet's size is unknown", () => {
-		expect(flipHandedness({ center_x: 100, center_y: 60 })).toEqual({
-			rotation: 180,
-			center_x: 100,
-			center_y: 60
-		});
+		expect(flipHandedness({ center_x: 100, center_y: 60 })).toEqual({ rotation: 180 });
 	});
-	it("doesn't leave floating point noise in the centre", () => {
+	it("keeps the mirrored centre on the tablet, so it can be saved", () => {
+		expect(flipHandedness({ ...t, center_x: 160 }).center_x).toBe(0);
+	});
+	it("doesn't leave floating point noise", () => {
+		expect(flipHandedness({ ...t, rotation: 12.3 }).rotation).toBe(192.3);
 		expect(flipHandedness({ ...t, full_w: 152.3, center_x: 60.15 }).center_x).toBe(92.15);
 	});
 });

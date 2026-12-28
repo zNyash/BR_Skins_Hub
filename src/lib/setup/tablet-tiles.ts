@@ -1,9 +1,9 @@
-import type { Translate } from "$lib/i18n/english";
-import { pixelsPerMm, shapeVsScreen, tabletGraph, tabletUsedPercent, type Setup } from "./setup";
-
 /** What the numbers beside the tablet drawing say, for the profile and the dashboard's preview. */
 
-type Tablet = NonNullable<Setup["tablet"]>;
+import type { Translate } from "$lib/i18n/english";
+import { pixelsPerMm, shapeVsScreen, tabletUsedPercent, type Setup, type Tablet } from "./setup";
+import { tabletGraph } from "./tablet-graph";
+
 type Monitor = Setup["monitor"];
 
 const ratio = (n: number) => `${n.toFixed(2)} : 1`;
@@ -12,7 +12,7 @@ export function tabletUsedTile(tablet: Tablet, t: Translate) {
 	const percent = tabletUsedPercent(tablet);
 	if (percent === null) return null;
 	const graph = tabletGraph(tablet);
-	if (graph.kind === "full" && graph.over) {
+	if (graph.kind === "full" && graph.pastEdge) {
 		return { value: t("public.setup.past_edge"), unit: "" };
 	}
 	return { value: percent.toFixed(1), unit: "%" };

@@ -185,12 +185,13 @@
 					</div>
 				{:else if id === "tablet" && setup.tablet}
 					{@const tab = setup.tablet}
-					{#snippet tabletInfo()}
-						{@render model(id, tab.model, devices.tablet?.image_url)}
-						{@const used = tabletUsedTile(tab, t)}
-						{@const speed = shape === "tall" ? null : speedTile(tab, setup.monitor, t)}
-						{@const proportion = shape === "tall" ? null : shapeTile(tab, setup.monitor, t)}
-						<div class="flex flex-wrap gap-3 empty:hidden">
+					{@const used = tabletUsedTile(tab, t)}
+					{@const speed = speedTile(tab, setup.monitor, t)}
+					{@const speedInTile = shape === "tall" ? null : speed}
+					{@const areaShape = shape === "tall" ? null : shapeTile(tab, setup.monitor, t)}
+					{@render model(id, tab.model, devices.tablet?.image_url)}
+					{#if tab.rotation || used || speedInTile || areaShape}
+						<div class="flex flex-wrap gap-3">
 							{#if tab.rotation}
 								{@render tile("public.setup.rotation", tab.rotation, "°", { class: TABLET_TILE })}
 							{/if}
@@ -199,30 +200,28 @@
 									class: TABLET_TILE
 								})}
 							{/if}
-							{#if speed}
-								{@render tile("public.setup.speed", speed.value, "px/mm", {
+							{#if speedInTile}
+								{@render tile("public.setup.speed", speedInTile.value, "px/mm", {
 									small: true,
 									class: TABLET_TILE,
-									caption: speed.caption
+									caption: speedInTile.caption
 								})}
 							{/if}
-							{#if proportion}
-								{@render tile("public.setup.shape", proportion.value, "", {
+							{#if areaShape}
+								{@render tile("public.setup.shape", areaShape.value, "", {
 									class: TABLET_TILE,
-									caption: proportion.caption
+									caption: areaShape.caption
 								})}
 							{/if}
 						</div>
-					{/snippet}
+					{/if}
 					{#if shape === "tall"}
-						{@render tabletInfo()}
 						<TabletDiagram
 							tablet={tab}
 							class="h-50 flex-none @min-[35rem]/setup:h-auto @min-[35rem]/setup:min-h-0 @min-[35rem]/setup:flex-1 @min-[35rem]/setup:basis-0"
 						/>
-						<TabletFooter filters={tab.filters ?? []} speed={speedTile(tab, setup.monitor, t)} />
+						<TabletFooter filters={tab.filters ?? []} {speed} />
 					{:else}
-						{@render tabletInfo()}
 						<TabletDiagram tablet={tab} class="h-50" />
 						<FilterChips filters={tab.filters ?? []} />
 					{/if}

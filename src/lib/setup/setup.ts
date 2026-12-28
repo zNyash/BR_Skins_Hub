@@ -115,39 +115,12 @@ export function setupRows(layout: readonly { id: CardId; shape: Shape }[]): Setu
 	return rows;
 }
 
-const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
+export const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
-type Tablet = NonNullable<Setup["tablet"]>;
+export type Tablet = NonNullable<Setup["tablet"]>;
 type Monitor = Setup["monitor"];
-type Size = { w: number; h: number };
-type Point = { x: number; y: number };
-
-/** The active area in mm, from the tablet's top-left. `x`/`y` are its top-left corner. */
-export type AreaBox = {
-	x: number;
-	y: number;
-	w: number;
-	h: number;
-	cx: number;
-	cy: number;
-	rotation: number;
-};
-
-export type TabletGraph =
-	| {
-			kind: "full";
-			tablet: Size;
-			area: AreaBox;
-			/** The mm the drawing spans: the tablet, plus any area sticking out of it. */
-			bounds: Point & Size;
-			over: boolean;
-			fullArea: boolean;
-	  }
-	| { kind: "area-only"; area: AreaBox; bounds: Point & Size }
-	| { kind: "none" };
-
-/** How close (mm) an area and the tablet must be to count as the same size. */
-const SIZE_TOLERANCE = 0.5;
+export type Size = { w: number; h: number };
+export type Point = { x: number; y: number };
 
 /** A missing, zero or negative number is no size. */
 function positive(n: number | undefined): number | undefined {
@@ -155,64 +128,11 @@ function positive(n: number | undefined): number | undefined {
 	return n;
 }
 
-function sizeOf(w: number | undefined, h: number | undefined): Size | null {
+export function sizeOf(w: number | undefined, h: number | undefined): Size | null {
 	const width = positive(w);
 	const height = positive(h);
 	if (!width || !height) return null;
 	return { w: width, h: height };
-}
-
-/** The area's centre on one axis: pulled in so the area sits inside the tablet, if it fits. */
-function areaCentre(centre: number, area: number, full: number): number {
-	if (area > full) return centre;
-	return clamp(centre, area / 2, full - area / 2);
-}
-
-/** The upright box a rotated area takes up, in mm. */
-function turnedSize(area: Size & { rotation: number }): Size {
-	const turn = (area.rotation * Math.PI) / 180;
-	const cos = Math.abs(Math.cos(turn));
-	const sin = Math.abs(Math.sin(turn));
-	return { w: area.w * cos + area.h * sin, h: area.h * cos + area.w * sin };
-}
-
-/** The area's size as it looks upright: past an eighth of a turn, its width and height swap. */
-function uprightSize(area: Size & { rotation: number }): Size {
-	const turn = (area.rotation * Math.PI) / 180;
-	if (Math.abs(Math.sin(turn)) > Math.abs(Math.cos(turn))) return { w: area.h, h: area.w };
-	return { w: area.w, h: area.h };
-}
-
-export function tabletGraph(tablet: Tablet | undefined): TabletGraph {
-	const size = sizeOf(tablet?.area_w, tablet?.area_h);
-	if (!size) return { kind: "none" };
-
-	const full = sizeOf(tablet?.full_w, tablet?.full_h);
-	if (!full) {
-		const area = { x: 0, y: 0, ...size, cx: size.w / 2, cy: size.h / 2, rotation: 0 };
-		return { kind: "area-only", area, bounds: { x: 0, y: 0, ...size } };
-	}
-
-	const rotation = tablet?.rotation ?? 0;
-	const upright = uprightSize({ ...size, rotation });
-	const cx = areaCentre(tablet?.center_x ?? full.w / 2, upright.w, full.w);
-	const cy = areaCentre(tablet?.center_y ?? full.h / 2, upright.h, full.h);
-	const area = { x: cx - size.w / 2, y: cy - size.h / 2, ...size, cx, cy, rotation };
-
-	const turned = turnedSize(area);
-	const left = Math.min(0, cx - turned.w / 2);
-	const top = Math.min(0, cy - turned.h / 2);
-	const bounds = {
-		x: left,
-		y: top,
-		w: Math.max(full.w, cx + turned.w / 2) - left,
-		h: Math.max(full.h, cy + turned.h / 2) - top
-	};
-	const over = upright.w > full.w + SIZE_TOLERANCE || upright.h > full.h + SIZE_TOLERANCE;
-	const fullArea =
-		Math.abs(upright.w - full.w) <= SIZE_TOLERANCE &&
-		Math.abs(upright.h - full.h) <= SIZE_TOLERANCE;
-	return { kind: "full", tablet: full, area, bounds, over, fullArea };
 }
 
 /** The share of the tablet the area covers, in %. */
@@ -223,6 +143,11 @@ export function tabletUsedPercent(tablet: Tablet | undefined): number | null {
 	return ((area.w * area.h) / (full.w * full.h)) * 100;
 }
 
+/** Within 1%. Speed and Shape share it, so they can't disagree on whether the area matches the screen. */
+function nearlyEqual(a: number, b: number): boolean {
+	return Math.abs(a / b - 1) < 0.01;
+}
+
 /** Screen pixels the cursor moves per mm of pen; `same` when across and down match. */
 export function pixelsPerMm(tablet: Tablet | undefined, monitor: Monitor) {
 	const area = sizeOf(tablet?.area_w, tablet?.area_h);
@@ -230,7 +155,7 @@ export function pixelsPerMm(tablet: Tablet | undefined, monitor: Monitor) {
 	if (!area || !screen) return null;
 	const across = screen.w / area.w;
 	const down = screen.h / area.h;
-	return { across, down, same: Math.abs(across - down) < 0.05 };
+	return { across, down, same: nearlyEqual(across, down) };
 }
 
 /** The area's width-to-height ratio next to the screen's. */
@@ -240,108 +165,34 @@ export function shapeVsScreen(tablet: Tablet | undefined, monitor: Monitor) {
 	if (!area || !screen) return null;
 	const areaRatio = area.w / area.h;
 	const screenRatio = screen.w / screen.h;
-	return { area: areaRatio, screen: screenRatio, same: Math.abs(areaRatio - screenRatio) < 0.02 };
+	return { area: areaRatio, screen: screenRatio, same: nearlyEqual(areaRatio, screenRatio) };
 }
 
-/** The drawing's dot spacing in mm: 1 cm, or 2 cm when 1 cm would be under 14 px. */
-export function dotStep(pxPerMm: number): 10 | 20 {
-	if (10 * pxPerMm >= 14) return 10;
-	return 20;
+/** Keeps arithmetic from showing floating point noise in the editor's inputs. */
+const roundThousandths = (n: number) => Math.round(n * 1000) / 1000;
+
+function wrapDegrees(degrees: number): number {
+	return ((degrees % 360) + 360) % 360;
 }
 
-/**
- * Where the dot pattern's first tile starts, in mm: one dot lands on the tablet's centre and the
- * rest repeat from there.
- */
-export function dotGridOffset(tablet: Size, step: number): Point {
-	return { x: tablet.w / 2 - step / 2, y: tablet.h / 2 - step / 2 };
+/** The mirrored spot on one axis, kept on the tablet: a centre past its edge can't be saved. */
+function mirrorCentre(centre: number, full: number): number {
+	return clamp(roundThousandths(full - centre), 0, full);
 }
-
-export function areaLabelFits(areaPx: Size): boolean {
-	return areaPx.w >= 96 && areaPx.h >= 30;
-}
-
-/** How far the pointer readout sits from the pointer, in px. */
-const READOUT_GAP = 8;
-
-/**
- * Where the pointer readout goes, in px from the tablet's top-left: above and right of the pointer,
- * left of it near the right edge (`alignEnd`: `x` is then its right end), below it near the top.
- */
-export function readoutPlacement(pointer: Point, label: Size, box: { w: number }) {
-	const alignEnd = pointer.x + READOUT_GAP + label.w > box.w;
-	const x = alignEnd ? pointer.x - READOUT_GAP : pointer.x + READOUT_GAP;
-	let y = pointer.y - READOUT_GAP - label.h;
-	if (y < 0) y = pointer.y + READOUT_GAP;
-	return { x, y, alignEnd };
-}
-
-/** The area label's distance from the area's edges, in px. */
-const AREA_LABEL_INSET = 6;
-const AREA_LABEL_HEIGHT = 10;
-
-/**
- * Where the area's size label goes, in px from the drawing's mm origin: inside the area's top-left
- * corner, just below an area too small for it (above or over it where the limits leave no room), or upright at the top of a rotated area. For a
- * rotated area `x` is the label's middle (`centred`).
- */
-export function areaLabelSpot(
-	area: AreaBox,
-	pxPerMm: number,
-	{ top: topLimit, bottom: bottomLimit } = { top: -Infinity, bottom: Infinity }
-) {
-	// A half turn leaves the rectangle looking the same, so its label stays in the corner.
-	const centred = area.rotation % 180 !== 0;
-	const upright = uprightSize(area);
-	if (!areaLabelFits({ w: upright.w * pxPerMm, h: upright.h * pxPerMm })) {
-		const x = (centred ? area.cx : area.x) * pxPerMm;
-		const halfHeight = turnedSize(area).h / 2;
-		const below = (area.cy + halfHeight) * pxPerMm + AREA_LABEL_INSET;
-		if (below + AREA_LABEL_HEIGHT > bottomLimit) {
-			const above = (area.cy - halfHeight) * pxPerMm - AREA_LABEL_INSET - AREA_LABEL_HEIGHT;
-			if (above >= topLimit) return { x, y: above, place: "above" as const, centred };
-			// No room on either side: over the middle, clear of the centre mark.
-			return { x, y: area.cy * pxPerMm + AREA_LABEL_INSET * 2, place: "middle" as const, centred };
-		}
-		return { x, y: below, place: "below" as const, centred };
-	}
-	if (centred) {
-		const turn = (area.rotation * Math.PI) / 180;
-		const rise = Math.max(area.h * Math.abs(Math.cos(turn)), area.w * Math.abs(Math.sin(turn))) / 2;
-		return {
-			x: area.cx * pxPerMm,
-			y: (area.cy - rise) * pxPerMm + 8,
-			place: "top" as const,
-			centred
-		};
-	}
-	return {
-		x: area.x * pxPerMm + AREA_LABEL_INSET,
-		y: area.y * pxPerMm + AREA_LABEL_INSET,
-		place: "inside" as const,
-		centred
-	};
-}
-
-/** Keeps mm arithmetic from showing floating point noise in the editor's inputs. */
-const roundMm = (n: number) => Math.round(n * 1000) / 1000;
 
 /**
  * OpenTabletDriver's "Flip > Handedness": the area turns half around and moves to the mirrored
  * spot. A missing centre stays centred; without the tablet's size only the rotation changes.
  */
 export function flipHandedness(tablet: Tablet): Pick<Tablet, "rotation" | "center_x" | "center_y"> {
-	const { full_w, full_h, center_x, center_y } = tablet;
+	const { center_x, center_y } = tablet;
 	const flipped: Pick<Tablet, "rotation" | "center_x" | "center_y"> = {
-		rotation: ((((tablet.rotation ?? 0) + 180) % 360) + 360) % 360
+		rotation: roundThousandths(wrapDegrees((tablet.rotation ?? 0) + 180))
 	};
-	const sizeKnown = Boolean(full_w && full_h);
-	if (center_x !== undefined) {
-		flipped.center_x = sizeKnown ? roundMm(full_w! - center_x) : center_x;
-	}
-	if (center_y !== undefined) {
-		flipped.center_y = sizeKnown ? roundMm(full_h! - center_y) : center_y;
-	}
+	const full = sizeOf(tablet.full_w, tablet.full_h);
+	if (!full) return flipped;
+	if (center_x !== undefined) flipped.center_x = mirrorCentre(center_x, full.w);
+	if (center_y !== undefined) flipped.center_y = mirrorCentre(center_y, full.h);
 	return flipped;
 }
 

@@ -13,6 +13,7 @@
 	import { KNOWN_FILTERS, knownFilter, type KnownFilter } from "$lib/setup/known-filters";
 
 	let { filters = $bindable([]) }: { filters: OtdFilter[] } = $props();
+	const listId = $props.id();
 
 	// Motion reads the site's tokens, so it follows the theme generator's speeds.
 	function token(name: string, fallback: number): number {
@@ -110,6 +111,7 @@
 					type="button"
 					aria-label={name}
 					aria-expanded={open}
+					aria-describedby={open ? undefined : `${listId}-summary-${i}`}
 					onclick={toggle}
 					class="group/toggle flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md py-2 pr-2 pl-3 text-start focus-visible:outline-2 focus-visible:outline-accent-color"
 				>
@@ -123,7 +125,7 @@
 						>
 							{name}
 						</span>
-						<span class="summary-fold">
+						<span id="{listId}-summary-{i}" class="summary-fold">
 							<span
 								class="block overflow-hidden fade text-caption whitespace-nowrap text-text-muted"
 							>
@@ -337,10 +339,10 @@
 		grid-template-rows: 0fr;
 		opacity: 0;
 	}
-	:global(button .chevron) {
+	.filter-head :global(.chevron) {
 		transition: rotate var(--duration-slow) var(--ease-out);
 	}
-	:global([aria-expanded="true"] .chevron) {
+	.filter-head[data-open] :global(.chevron) {
 		rotate: 180deg;
 	}
 
@@ -348,7 +350,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.filter-fold,
 		.summary-fold,
-		:global(button .chevron) {
+		.filter-head :global(.chevron) {
 			transition: none;
 		}
 		.filter-body > :global(*),

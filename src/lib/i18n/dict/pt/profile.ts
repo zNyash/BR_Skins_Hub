@@ -107,7 +107,7 @@ export default {
 	"profile.tablet.no_area": "Coloque sua área pra ver ela no tablet",
 	"profile.tablet.size": "Tamanho",
 	"profile.tablet.centre": "Centro",
-	"profile.tablet.flip_handedness": "Inverter para canhoto",
+	"profile.tablet.flip_handedness": "Inverter pra canhoto",
 	"profile.tablet.full_size": "Tamanho do tablet",
 	"profile.tablet.full_size_hint": "Pro desenho",
 	"profile.tablet.full_width": "Largura total",

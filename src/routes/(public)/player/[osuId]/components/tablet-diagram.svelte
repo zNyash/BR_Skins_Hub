@@ -1,13 +1,12 @@
 <script lang="ts">
+	import { centreCaption, type Setup } from "$lib/setup/setup";
 	import {
 		areaLabelSpot,
-		centreCaption,
 		dotGridOffset,
 		dotStep,
 		readoutPlacement,
-		tabletGraph,
-		type Setup
-	} from "$lib/setup/setup";
+		tabletGraph
+	} from "$lib/setup/tablet-graph";
 	import { t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
 	import { onDestroy } from "svelte";
@@ -111,9 +110,11 @@
 			{#if layout}
 				{@const { scale, originX, originY } = layout}
 				{@const area = graph.area}
-				{@const over = graph.kind === "full" && graph.over}
-				{@const lit = graph.kind === "full" && !graph.fullArea}
-				{@const turn = area.rotation ? `rotate(${area.rotation} ${area.cx} ${area.cy})` : undefined}
+				{@const pastEdge = graph.kind === "full" && graph.pastEdge}
+				{@const edgeLightsOnHover = graph.kind === "full" && !graph.coversTablet}
+				{@const areaTransform = area.rotation
+					? `rotate(${area.rotation} ${area.cx} ${area.cy})`
+					: undefined}
 				<svg
 					class="absolute overflow-visible"
 					style:left="{layout.left}px"
@@ -149,7 +150,7 @@
 								/>
 							</pattern>
 						</defs>
-						<g data-full-area={graph.fullArea || undefined}>
+						<g data-full-area={graph.coversTablet || undefined}>
 							<rect
 								width={full.w}
 								height={full.h}
@@ -158,7 +159,7 @@
 								vector-effect="non-scaling-stroke"
 								class={cn(
 									"fill-layer-1 stroke-layer-4 transition-[stroke] duration-base ease-[ease]",
-									lit && hovering && "stroke-player-ring"
+									edgeLightsOnHover && hovering && "stroke-player-ring"
 								)}
 							/>
 							<rect width={full.w} height={full.h} fill="url(#{id}-dots)" />
@@ -171,12 +172,12 @@
 								vector-effect="non-scaling-stroke"
 								class={cn(
 									"stroke-text-muted transition-[stroke] duration-base ease-[ease]",
-									lit && hovering && "stroke-player-ring"
+									edgeLightsOnHover && hovering && "stroke-player-ring"
 								)}
 							/>
 						</g>
 					{/if}
-					<g transform={turn}>
+					<g transform={areaTransform}>
 						<rect
 							x={area.x}
 							y={area.y}
@@ -185,7 +186,7 @@
 							rx={1 / scale}
 							stroke-width="2"
 							vector-effect="non-scaling-stroke"
-							class={over
+							class={pastEdge
 								? "fill-warning/16 stroke-warning"
 								: "fill-accent-color/16 stroke-accent-color"}
 						/>
@@ -197,11 +198,11 @@
 								y={area.y + 1 / scale}
 								width={4 / scale}
 								height={4 / scale}
-								class={over ? "fill-warning" : "fill-accent-color"}
+								class={pastEdge ? "fill-warning" : "fill-accent-color"}
 							/>
 						{/if}
 					</g>
-					{#if over && graph.kind === "full"}
+					{#if pastEdge && graph.kind === "full"}
 						{@const { x, y, w, h } = graph.bounds}
 						<defs>
 							<pattern
@@ -228,7 +229,7 @@
 								y={area.y}
 								width={area.w}
 								height={area.h}
-								transform={turn}
+								transform={areaTransform}
 								fill="url(#{id}-stripes)"
 							/>
 						</g>
@@ -238,9 +239,9 @@
 						<path
 							d="M{area.cx - mark} {area.cy}H{area.cx + mark}M{area.cx} {area.cy - mark}V{area.cy +
 								mark}"
-							transform={turn}
+							transform={areaTransform}
 							vector-effect="non-scaling-stroke"
-							class={cn("opacity-70", over ? "stroke-warning" : "stroke-accent-color")}
+							class={cn("opacity-70", pastEdge ? "stroke-warning" : "stroke-accent-color")}
 						/>
 					{/if}
 				</svg>
@@ -257,7 +258,7 @@
 								>&nbsp;mm</span
 							>
 						</span>
-						{#if over}
+						{#if pastEdge}
 							<span class="text-warning">{t("public.setup.area_past_edge")}</span>
 						{/if}
 					{:else}
@@ -273,7 +274,7 @@
 				<div
 					class={cn(
 						"absolute text-caption trim whitespace-nowrap tabular-nums",
-						over ? "text-warning" : "text-accent-color"
+						pastEdge ? "text-warning" : "text-accent-color"
 					)}
 					style:left="{insideSlot(spotX, areaLabelWidth)}px"
 					style:top="{originY + spot.y}px"

@@ -76,12 +76,12 @@
 		) as NonNullable<Setup["tablet"]>;
 		return lockedSize ? { ...clean, full_w: lockedSize.w, full_h: lockedSize.h } : clean;
 	});
-	function flipForLeftHand() {
-		Object.assign(draft, flipHandedness(preview));
-	}
-
 	const hasArea = $derived(Boolean(draft.area_w && draft.area_h));
 	const filterCount = $derived(draft.filters?.length ?? 0);
+
+	function flipArea() {
+		Object.assign(draft, flipHandedness(preview));
+	}
 
 	function fetchCatalog() {
 		if (Array.isArray(catalog)) return;
@@ -171,7 +171,7 @@
 					bind:value={rot.get, rot.set}
 				/>
 			</div>
-			<Button variant="secondary" size="sm" class="shrink-0" onclick={flipForLeftHand}>
+			<Button variant="secondary" size="sm" class="shrink-0" onclick={flipArea}>
 				{t("profile.tablet.flip_handedness")}
 			</Button>
 		</div>
