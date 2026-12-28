@@ -159,16 +159,18 @@
 	{@const rot = num("rotation")}
 	<div class="flex min-w-0 flex-col gap-2">
 		<label for="te-rotation" class="text-label">{t("public.setup.rotation")}</label>
-		<div class="flex flex-wrap items-center gap-2">
-			<UnitInput
-				id="te-rotation"
-				type="number"
-				step="any"
-				unit="°"
-				inputClass="area-num"
-				bind:value={rot.get, rot.set}
-			/>
-			<Button variant="ghost" size="sm" class="hover:bg-layer-3" onclick={flipForLeftHand}>
+		<div class="flex items-center gap-2">
+			<div class="min-w-0 flex-1">
+				<UnitInput
+					id="te-rotation"
+					type="number"
+					step="any"
+					unit="°"
+					inputClass="area-num"
+					bind:value={rot.get, rot.set}
+				/>
+			</div>
+			<Button variant="secondary" size="sm" class="shrink-0" onclick={flipForLeftHand}>
 				{t("profile.tablet.flip_handedness")}
 			</Button>
 		</div>
