@@ -12,8 +12,17 @@ Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
 const full = { full_w: 152, full_h: 95, area_w: 70, area_h: 39.38 };
 
-function mount(tablet: ComponentProps<typeof TabletDiagram>["tablet"]) {
-	return render(TabletDiagram, { props: { tablet, class: "h-[300px] w-[400px]" } });
+function mount(
+	tablet: ComponentProps<typeof TabletDiagram>["tablet"],
+	size = "h-[300px] w-[400px]"
+) {
+	return render(TabletDiagram, { props: { tablet, class: size } });
+}
+
+/** The box laid over the tablet: it takes the pointer and holds the crosshair. */
+async function tabletBox(container: Element) {
+	await expect.poll(() => container.querySelector("[data-crosshair]")).not.toBeNull();
+	return container.querySelector<HTMLElement>("[data-crosshair]")!;
 }
 
 describe("TabletDiagram", () => {
@@ -40,7 +49,7 @@ describe("TabletDiagram", () => {
 
 	it("doesn't light the edge when the area is the whole tablet", async () => {
 		const { container } = mount({ ...full, area_w: 152, area_h: 95 });
-		await expect.element(page.getByRole("img")).toBeInTheDocument();
+		await page.elementLocator(await tabletBox(container)).hover();
 		expect(container.querySelector("[data-full-area]")).not.toBeNull();
 		expect(container.querySelector("svg")!.innerHTML).not.toContain("stroke-player-ring");
 	});
@@ -67,9 +76,29 @@ describe("TabletDiagram", () => {
 
 	it("moves the readout with the pointer", async () => {
 		const { container } = mount(full);
-		await expect.element(page.getByRole("img")).toBeInTheDocument();
-		await page.getByRole("img").hover();
+		await page.elementLocator(await tabletBox(container)).hover();
 		const readout = container.querySelector("[data-readout]")!;
 		await expect.poll(() => readout.textContent).toMatch(/^\d+\.\d, \d+\.\d\smm$/);
+	});
+
+	it("lights up on the tablet only, not on the empty space beside it", async () => {
+		// Much wider than the tablet's shape, so there is empty slot on both sides.
+		const { container } = mount(full, "h-[200px] w-[600px]");
+		const box = await tabletBox(container);
+		const slot = box.parentElement!;
+		const svg = container.querySelector("svg")!;
+
+		await page.elementLocator(slot).hover({ position: { x: 4, y: slot.clientHeight / 2 } });
+		// The pointer may still be there from the last test, so the fade is waited out.
+		await expect.poll(() => getComputedStyle(box).opacity).toBe("0");
+		expect(svg.innerHTML).not.toContain("stroke-player-ring");
+
+		await page.elementLocator(box).hover();
+		await expect.poll(() => getComputedStyle(box).opacity).toBe("1");
+		expect(svg.innerHTML).toContain("stroke-player-ring");
+
+		await page.elementLocator(slot).hover({ position: { x: 4, y: slot.clientHeight / 2 } });
+		await expect.poll(() => getComputedStyle(box).opacity).toBe("0");
+		expect(svg.innerHTML).not.toContain("stroke-player-ring");
 	});
 });

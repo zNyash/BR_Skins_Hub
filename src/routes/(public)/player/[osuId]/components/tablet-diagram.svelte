@@ -10,7 +10,7 @@
 	} from "$lib/setup/setup";
 	import { t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
-	import { flushSync, onDestroy } from "svelte";
+	import { onDestroy } from "svelte";
 
 	/** Fills whatever slot it's given and never decides the card's height. */
 	let { tablet, class: className = "" }: { tablet: NonNullable<Setup["tablet"]>; class?: string } =
@@ -52,9 +52,10 @@
 	}
 
 	let readout = $state<HTMLElement>();
-	let readoutText = $state("");
 	let acrossLine = $state<HTMLElement>();
 	let downLine = $state<HTMLElement>();
+	/** A mouse or pen is over the tablet itself; touch never sets it, so phones don't latch it. */
+	let hovering = $state(false);
 	let pointer: { x: number; y: number } | null = null;
 	let frame = 0;
 
@@ -66,14 +67,13 @@
 		if (!readout || !acrossLine || !downLine) return;
 		const { scale } = layout;
 		const size = { w: graph.tablet.w * scale, h: graph.tablet.h * scale };
-		const x = Math.min(Math.max(pointer.x - layout.originX, 0), size.w);
-		const y = Math.min(Math.max(pointer.y - layout.originY, 0), size.h);
+		const x = Math.min(Math.max(pointer.x, 0), size.w);
+		const y = Math.min(Math.max(pointer.y, 0), size.h);
 		acrossLine.style.transform = `translateY(${y}px)`;
 		downLine.style.transform = `translateX(${x}px)`;
-		// Flushed now, so the new text's width is measured before the readout is placed.
-		flushSync(() => {
-			readoutText = `${(x / scale).toFixed(1)}, ${(y / scale).toFixed(1)}\u00a0mm`;
-		});
+		// Written straight to the element, so moving the pointer causes no Svelte update.
+		// eslint-disable-next-line svelte/no-dom-manipulating -- the span has no other content
+		readout.textContent = `${(x / scale).toFixed(1)}, ${(y / scale).toFixed(1)}\u00a0mm`;
 		const label = { w: readout.offsetWidth, h: readout.offsetHeight };
 		const spot = readoutPlacement({ x, y }, label, size);
 		const shift = spot.alignEnd ? " translateX(-100%)" : "";
@@ -81,9 +81,16 @@
 	}
 
 	function trackPointer(event: PointerEvent & { currentTarget: HTMLElement }) {
-		const slot = event.currentTarget.getBoundingClientRect();
-		pointer = { x: event.clientX - slot.left, y: event.clientY - slot.top };
+		if (event.pointerType === "touch") return;
+		hovering = true;
+		// The box sits exactly on the tablet, so this is measured from the tablet's corner.
+		const box = event.currentTarget.getBoundingClientRect();
+		pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
 		frame ||= requestAnimationFrame(moveCrosshair);
+	}
+
+	function stopTracking() {
+		hovering = false;
 	}
 
 	onDestroy(() => {
@@ -96,12 +103,10 @@
 		<span class="m-auto text-value-lg text-text-muted">–</span>
 	{:else}
 		<!-- Everything inside is absolute, so the drawing never sets the slot's size. -->
-		<!-- svelte-ignore a11y_no_static_element_interactions (the readout is a pointer-only extra) -->
 		<div
-			class="group relative min-h-0 flex-1"
+			class="relative min-h-0 flex-1"
 			bind:clientWidth={slotWidth}
 			bind:clientHeight={slotHeight}
-			onpointermove={trackPointer}
 		>
 			{#if layout}
 				{@const { scale, originX, originY } = layout}
@@ -153,7 +158,7 @@
 								vector-effect="non-scaling-stroke"
 								class={cn(
 									"fill-layer-1 stroke-layer-4 transition-[stroke] duration-base ease-[ease]",
-									lit && "group-hover:stroke-player-ring"
+									lit && hovering && "stroke-player-ring"
 								)}
 							/>
 							<rect width={full.w} height={full.h} fill="url(#{id}-dots)" />
@@ -166,7 +171,7 @@
 								vector-effect="non-scaling-stroke"
 								class={cn(
 									"stroke-text-muted transition-[stroke] duration-base ease-[ease]",
-									lit && "group-hover:stroke-player-ring"
+									lit && hovering && "stroke-player-ring"
 								)}
 							/>
 						</g>
@@ -278,26 +283,31 @@
 					<div
 						data-crosshair
 						aria-hidden="true"
-						class="pointer-events-none absolute opacity-0 group-hover:opacity-100"
+						class={cn(
+							"absolute transition-opacity duration-base ease-[ease]",
+							hovering ? "opacity-100" : "opacity-0"
+						)}
 						style:left="{originX}px"
 						style:top="{originY}px"
 						style:width="{graph.tablet.w * scale}px"
 						style:height="{graph.tablet.h * scale}px"
+						onpointerenter={trackPointer}
+						onpointermove={trackPointer}
+						onpointerleave={stopTracking}
 					>
 						<div
 							bind:this={acrossLine}
-							class="absolute top-0 left-0 h-px w-full bg-text-muted/50"
+							class="pointer-events-none absolute top-0 left-0 h-px w-full bg-text-muted/50"
 						></div>
 						<div
 							bind:this={downLine}
-							class="absolute top-0 left-0 h-full w-px bg-text-muted/50"
+							class="pointer-events-none absolute top-0 left-0 h-full w-px bg-text-muted/50"
 						></div>
 						<span
 							bind:this={readout}
 							data-readout
-							class="absolute top-0 left-0 text-caption whitespace-nowrap text-text tabular-nums [text-shadow:0_0_4px_var(--layer-1),0_0_2px_var(--layer-1)]"
-							>{readoutText}</span
-						>
+							class="pointer-events-none absolute top-0 left-0 text-caption whitespace-nowrap text-text tabular-nums [text-shadow:0_0_4px_var(--layer-1),0_0_2px_var(--layer-1)]"
+						></span>
 					</div>
 				{/if}
 			{/if}
