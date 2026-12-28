@@ -96,7 +96,7 @@
 						<li class="min-w-0">
 							<a
 								href={playerPath(player.osu_id)}
-								class="flex h-full flex-col items-center gap-2 rounded-lg bg-layer-1 p-3 text-center transition-colors duration-fast hover:bg-layer-2 hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))] focus-visible:outline-2 focus-visible:outline-accent-color"
+								class="flex h-full flex-col items-center gap-2 rounded-lg bg-layer-1 p-3 text-center transition-colors duration-fast hover:bg-layer-2 hover:ring-2 hover:ring-player-ring focus-visible:outline-2 focus-visible:outline-accent-color"
 								style="--player-hue: {fallbackHue(player.hue)}"
 							>
 								<Avatar
@@ -149,7 +149,7 @@
 				     with no cover, or one that failed to load, takes a dark tone of that hue. -->
 				<ListRow
 					href={playerPath(player.osu_id)}
-					class="hover:ring-2 hover:ring-[oklch(70%_0.12_var(--player-hue))] data-no-cover:bg-[oklch(25%_0.05_var(--player-hue))] data-no-cover:hover:bg-[oklch(28%_0.06_var(--player-hue))]"
+					class="hover:ring-2 hover:ring-player-ring data-no-cover:bg-[oklch(25%_0.05_var(--player-hue))] data-no-cover:hover:bg-[oklch(28%_0.06_var(--player-hue))]"
 					style="--player-hue: {fallbackHue(player.hue)}; --i: {i}"
 					backgroundImage={player.cover_url}
 					backgroundProps={{ "data-morph": "cover" }}
