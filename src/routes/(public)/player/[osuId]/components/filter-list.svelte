@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
@@ -92,6 +93,8 @@
 	{#each filters as filter, i (filter)}
 		{@const known = knownFilter(filter.path)}
 		{@const open = openIndex === i}
+		{@const name = nameOf(filter) || t("profile.filters.untitled")}
+		{@const toggle = () => (openIndex = open ? null : i)}
 		<div
 			in:fold
 			out:fold={{ out: true }}
@@ -100,28 +103,39 @@
 				open && "ring-1 ring-layer-4"
 			)}
 		>
-			<div class="flex items-center gap-1 py-1 pr-1 pl-3">
-				<button
-					type="button"
-					class="flex min-w-0 flex-1 items-center gap-3 py-1 text-start"
+			<div class="filter-head flex items-center gap-1 py-1 pr-1 pl-3" data-open={open || undefined}>
+				<!-- Cut-off text fades and shows in full on hover, which needs its own button. So the
+				     chevron is the toggle for keyboards, and the texts only add a mouse target. -->
+				<div class="flex min-w-0 flex-1 flex-col py-1">
+					<FadeText
+						text={name}
+						tabindex={-1}
+						onclick={toggle}
+						class="w-full text-start text-body-strong hover:no-underline"
+					/>
+					<div aria-hidden={open} class="summary-fold">
+						<!-- The padding sits inside the folding box, so the fold closes to 0px. -->
+						<div>
+							<div class="pt-1">
+								<FadeText
+									text={summary(filter)}
+									tabindex={-1}
+									onclick={toggle}
+									class="w-full text-start text-caption text-text-muted hover:no-underline"
+								/>
+							</div>
+						</div>
+					</div>
+				</div>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label={name}
 					aria-expanded={open}
-					onclick={() => (openIndex = open ? null : i)}
+					onclick={toggle}
 				>
-					<span class="flex min-w-0 flex-1 flex-col">
-						<span class="truncate text-body-strong">
-							{nameOf(filter) || t("profile.filters.untitled")}
-						</span>
-						<span aria-hidden={open} class="summary-fold">
-							<!-- The padding sits inside the folding box, so the fold closes to 0px. -->
-							<span>
-								<span class="block truncate pt-1 text-caption text-text-muted">
-									{summary(filter)}
-								</span>
-							</span>
-						</span>
-					</span>
 					<Icon name="chevron-down" class="chevron size-4 shrink-0 text-text-muted" />
-				</button>
+				</Button>
 				<Button
 					variant="ghost"
 					size="icon-sm"
@@ -312,18 +326,18 @@
 			grid-template-rows var(--duration-slow) var(--ease-out),
 			opacity var(--duration-fast) var(--ease-out);
 	}
-	.summary-fold > span {
+	.summary-fold > div {
 		min-height: 0;
 		overflow: hidden;
 	}
-	[aria-expanded="true"] .summary-fold {
+	.filter-head[data-open] .summary-fold {
 		grid-template-rows: 0fr;
 		opacity: 0;
 	}
-	button :global(.chevron) {
+	:global(button .chevron) {
 		transition: rotate var(--duration-slow) var(--ease-out);
 	}
-	[aria-expanded="true"] :global(.chevron) {
+	:global([aria-expanded="true"] .chevron) {
 		rotate: 180deg;
 	}
 
@@ -331,7 +345,7 @@
 	@media (prefers-reduced-motion: reduce) {
 		.filter-fold,
 		.summary-fold,
-		button :global(.chevron) {
+		:global(button .chevron) {
 			transition: none;
 		}
 		.filter-body > :global(*),
