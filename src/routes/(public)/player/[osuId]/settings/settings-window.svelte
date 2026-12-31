@@ -176,9 +176,9 @@
 		}}
 		class={cn(
 			"inset-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 gap-0 overflow-hidden rounded-none p-0 sm:max-w-none",
-			// Wide screens: a fixed width, and as tall as the open section up to 700px (taller ones
-			// scroll inside). The floor keeps the short sections from making the window jump.
-			"min-[900px]:inset-auto min-[900px]:top-1/2 min-[900px]:left-1/2 min-[900px]:h-auto min-[900px]:max-h-[min(700px,92vh)] min-[900px]:min-h-[min(480px,92vh)] min-[900px]:w-[min(880px,94vw)] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2 min-[900px]:rounded-xl min-[900px]:shadow-float",
+			// Wide screens: one size for every section, set by the screen, so switching never resizes
+			// the window. Longer sections scroll inside.
+			"min-[900px]:inset-auto min-[900px]:top-1/2 min-[900px]:left-1/2 min-[900px]:h-[min(700px,92vh)] min-[900px]:w-[min(880px,94vw)] min-[900px]:-translate-x-1/2 min-[900px]:-translate-y-1/2 min-[900px]:rounded-xl min-[900px]:shadow-float",
 			// A big window needs longer than the dialog's 100ms to read as opening; it leaves a bit
 			// faster than it came. Phones: a full screen rises a little instead of scaling.
 			"duration-slow data-closed:duration-base",
@@ -322,7 +322,10 @@
 				<Icon name="x" class="size-4" />
 			</Button>
 
-			<div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 min-[900px]:p-10">
+			<!-- The scrollbar's room is always kept, so sections that scroll aren't narrower. -->
+			<div
+				class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 min-[900px]:p-10 min-[900px]:[scrollbar-gutter:stable]"
+			>
 				<h2 class="text-section-title max-[899px]:sr-only">
 					{current && t(current.label)}
 				</h2>
