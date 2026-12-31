@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { prefersReducedMotion } from "@brskins/ui/motion";
 	import { t } from "$lib/i18n/t.svelte";
 	import { STAGE_LABELS } from "./stage-labels";
 	import { invalidate, pushState, replaceState } from "$app/navigation";
@@ -100,7 +101,7 @@
 
 	function showPage(index: number) {
 		const target = boardEl?.children[Math.max(0, Math.min(PAGES.length - 1, index))];
-		const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const smooth = !prefersReducedMotion();
 		target?.scrollIntoView({
 			behavior: smooth ? "smooth" : "auto",
 			inline: "start",

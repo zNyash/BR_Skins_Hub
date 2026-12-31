@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { prefersReducedMotion } from "@brskins/ui/motion";
 	import {
 		CARD_IDS,
 		CARD_INFO,
@@ -71,9 +72,7 @@
 		const dy = from.top - to.top;
 		if (!dx && !dy) return { duration: 0 };
 		const value = getComputedStyle(document.documentElement).getPropertyValue("--duration-slow");
-		const duration = matchMedia("(prefers-reduced-motion: reduce)").matches
-			? 0
-			: parseFloat(value) || 200;
+		const duration = prefersReducedMotion() ? 0 : parseFloat(value) || 200;
 		return { duration, easing: expoOut, css: (_t, u) => `translate: ${u * dx}px ${u * dy}px;` };
 	}
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { MediaQuery } from "svelte/reactivity";
+	import { prefersReducedMotion } from "@brskins/ui/motion";
 	import { autocompletion, completionKeymap } from "@codemirror/autocomplete";
 	import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 	import { indentUnit } from "@codemirror/language";
@@ -319,7 +319,6 @@
 	}
 
 	const glides = new WeakMap<HTMLElement, { from: number; to: number; start: number }>();
-	const reduceMotion = new MediaQuery("prefers-reduced-motion: reduce");
 
 	function setScroll(el: HTMLElement, top: number) {
 		expected.set(el, top);
@@ -333,7 +332,7 @@
 			running.to = top;
 			return;
 		}
-		if (reduceMotion.current) {
+		if (prefersReducedMotion()) {
 			if (Math.abs(el.scrollTop - top) >= 2) setScroll(el, top);
 			return;
 		}

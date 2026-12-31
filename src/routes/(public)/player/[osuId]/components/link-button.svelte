@@ -106,11 +106,9 @@
 	}
 
 	/* Reduced motion: the icons just fade. */
-	@media (prefers-reduced-motion: reduce) {
-		.grid > :global(.copy-icon) {
-			scale: 1;
-			filter: none;
-			transition: opacity 150ms ease;
-		}
+	:global(:where(html[data-reduced-motion])) .grid > :global(.copy-icon) {
+		scale: 1;
+		filter: none;
+		transition: opacity 150ms ease;
 	}
 </style>

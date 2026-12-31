@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from "svelte";
 	import { afterNavigate, onNavigate } from "$app/navigation";
 	import { page, updated } from "$app/state";
 	import favicon from "$lib/assets/favicon.svg";
@@ -7,6 +8,7 @@
 	import { carriedLook, carriedOn, lookStyle, pickLook, type Look } from "$lib/look";
 	import { themeColor } from "$lib/theme-color";
 	import { transitionKind } from "$lib/transition";
+	import { followMotionChoice } from "$lib/motion-choice.svelte";
 	import { startMorph } from "$lib/morph";
 	import { entrancePlays } from "$lib/entrance";
 	import { entrance } from "$lib/entrance.svelte";
@@ -33,6 +35,8 @@
 	// lookStyle only emits re-formatted numbers and picklist var refs, so writing it into the style
 	// tag below is safe. `html:root` is more specific than layout.css's defaults, so this one always wins.
 	const style = $derived(lookStyle(look));
+
+	onMount(followMotionChoice);
 
 	// SSR sets <html lang>; after a switch without a reload this keeps it in step.
 	$effect(() => {

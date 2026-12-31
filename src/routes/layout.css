@@ -50,7 +50,7 @@
 			min(round(down, var(--i, 0) / var(--cols)) + var(--row-offset, 0), 8) * 50ms
 		);
 	}
-	@media (prefers-reduced-motion: reduce) {
+	@variant motion-reduce {
 		&[data-enter] > * {
 			animation-name: fade-in-only;
 		}
@@ -93,10 +93,8 @@
 	animation: download-drop 0.5s var(--ease-out);
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.download-drop {
-		animation: none;
-	}
+:where(html[data-reduced-motion]) .download-drop {
+	animation: none;
 }
 
 /* Page and tab changes (see onNavigate in +layout.svelte): the old page fades out fast, the new
@@ -133,10 +131,8 @@
 :root[data-transition="same-page"]::view-transition-old(root) {
 	animation-direction: reverse;
 }
-@media (prefers-reduced-motion: reduce) {
-	::view-transition-new(root) {
-		animation: vt-fade-in 150ms var(--ease-out) both;
-	}
+:root[data-reduced-motion]::view-transition-new(root) {
+	animation: vt-fade-in 150ms var(--ease-out) both;
 }
 
 ::view-transition-group(profile-header) {
@@ -201,25 +197,23 @@
 }
 /* The names exist only on the morphing player's scope, and never for reduced motion, which keeps
    the plain crossfade. The new page only has a marked scope when its side morphs too. */
-@media (prefers-reduced-motion: no-preference) {
-	[data-morphing] [data-morph="avatar"] {
-		view-transition-name: player-avatar;
-	}
-	[data-morphing] [data-morph="name"] {
-		view-transition-name: player-name;
-	}
-	[data-morphing] [data-morph="cover"] {
-		view-transition-name: player-cover;
-	}
-	[data-morphing] [data-morph="skin-image"] {
-		view-transition-name: skin-image;
-	}
-	[data-morphing] [data-morph="skin-name"] {
-		view-transition-name: skin-name;
-	}
-	:root:has([data-morphing])::view-transition-new(root) {
-		animation-delay: 80ms;
-	}
+:where(html:not([data-reduced-motion])) [data-morphing] [data-morph="avatar"] {
+	view-transition-name: player-avatar;
+}
+:where(html:not([data-reduced-motion])) [data-morphing] [data-morph="name"] {
+	view-transition-name: player-name;
+}
+:where(html:not([data-reduced-motion])) [data-morphing] [data-morph="cover"] {
+	view-transition-name: player-cover;
+}
+:where(html:not([data-reduced-motion])) [data-morphing] [data-morph="skin-image"] {
+	view-transition-name: skin-image;
+}
+:where(html:not([data-reduced-motion])) [data-morphing] [data-morph="skin-name"] {
+	view-transition-name: skin-name;
+}
+:root:not([data-reduced-motion]):has([data-morphing])::view-transition-new(root) {
+	animation-delay: 80ms;
 }
 
 /* The navbar shows its live new state with no morph: after a page change it un-floats with its own

@@ -6,6 +6,7 @@
 	"exports": {
 		"./theme.css": "./src/theme.css",
 		"./utils": "./src/lib/utils.ts",
+		"./motion": "./src/lib/motion.ts",
 		"./hue": "./src/lib/hue.ts",
 		"./dates": "./src/lib/dates.ts",
 		"./scrub": "./src/lib/scrub.ts",

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { prefersReducedMotion } from "@brskins/ui/motion";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
@@ -22,7 +23,6 @@
 		if (Number.isNaN(n)) return fallback;
 		return value.endsWith("ms") ? n : n * 1000;
 	}
-	const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 	// A row opens up its own height (and the list gap before it), so everything below glides
 	// instead of jumping. `expoOut` is the site curve, cubic-bezier(0.16, 1, 0.3, 1).
@@ -30,7 +30,7 @@
 		const height = node.offsetHeight;
 		const gap = parseFloat(getComputedStyle(node.parentElement!).rowGap) || 0;
 		const duration = token(out ? "--duration-base" : "--duration-slow", 200);
-		if (reduced()) return { duration, css: (t) => `opacity: ${t}` };
+		if (prefersReducedMotion()) return { duration, css: (t) => `opacity: ${t}` };
 		return {
 			duration,
 			easing: expoOut,
@@ -347,17 +347,15 @@
 	}
 
 	/* Reduced motion: no growing or sliding; the panel opens at once and its fields just fade. */
-	@media (prefers-reduced-motion: reduce) {
-		.filter-fold,
-		.summary-fold,
-		.filter-head :global(.chevron) {
-			transition: none;
-		}
-		.filter-body > :global(*),
-		.filter-body > .grid > :global(*) {
-			translate: none;
-			transition-property: opacity;
-			transition-delay: 0s;
-		}
+	:global(:where(html[data-reduced-motion])) .filter-fold,
+	:global(:where(html[data-reduced-motion])) .summary-fold,
+	:global(:where(html[data-reduced-motion])) .filter-head :global(.chevron) {
+		transition: none;
+	}
+	:global(:where(html[data-reduced-motion])) .filter-body > :global(*),
+	:global(:where(html[data-reduced-motion])) .filter-body > .grid > :global(*) {
+		translate: none;
+		transition-property: opacity;
+		transition-delay: 0s;
 	}
 </style>
