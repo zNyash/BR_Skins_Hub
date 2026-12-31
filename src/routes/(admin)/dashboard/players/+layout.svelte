@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
-	import { goto } from "$app/navigation";
+	import { goto, invalidate } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
@@ -18,6 +18,7 @@
 	import ListPane from "../components/list-pane.svelte";
 	import { useGuard } from "$lib/unsaved/context.svelte";
 	import PlayerRow from "./player-row.svelte";
+	import { syncAllPlayers, syncRun } from "./sync-run.svelte";
 
 	let { data, children } = $props();
 
@@ -54,6 +55,13 @@
 	function openCreator() {
 		if (guard.allow()) creatorOpen = true;
 	}
+
+	// A reload mid-edit would compare the edits with data they weren't made from. Saving them
+	// reloads the list anyway.
+	const reloadPlayers = async () => {
+		if (!guard.dirty) await invalidate("app:players");
+	};
+
 	const playerHref = (id: string) => q.hrefWith(resolve(`/dashboard/players/${id}`));
 
 	setPlayersList({
@@ -108,12 +116,33 @@
 
 {#snippet header()}
 	<div class="flex shrink-0 flex-col gap-3">
-		<div class="flex items-center justify-between gap-3">
+		<div class="flex flex-wrap items-center justify-between gap-3">
 			<h1 class="text-page-title">{t("dashboard.section.players")}</h1>
-			<Button onclick={openCreator}>
-				<Icon name="plus" />
-				{t("dashboard.new")}
-			</Button>
+			<div class="flex items-center gap-2">
+				<Button
+					variant="secondary"
+					class="tabular-nums"
+					onclick={() => syncAllPlayers(data.players, reloadPlayers)}
+					disabled={syncRun.running || data.players.length === 0}
+					aria-label={syncRun.running
+						? t("dashboard.players.sync_all.running", { done: syncRun.done, total: syncRun.total })
+						: undefined}
+				>
+					<Icon name="refresh-cw" class={syncRun.running ? "animate-spin" : ""} />
+					<!-- The progress sits over the hidden label, so the button keeps its width and the header
+					     never rearranges mid-sync. -->
+					<span class="grid *:col-start-1 *:row-start-1">
+						<span class={{ invisible: syncRun.running }}>{t("dashboard.players.sync_all")}</span>
+						{#if syncRun.running}
+							<span>{syncRun.done}/{syncRun.total}</span>
+						{/if}
+					</span>
+				</Button>
+				<Button onclick={openCreator}>
+					<Icon name="plus" />
+					{t("dashboard.new")}
+				</Button>
+			</div>
 		</div>
 		<SearchToolbar
 			list={listQuery}

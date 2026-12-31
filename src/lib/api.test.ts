@@ -34,4 +34,9 @@ describe("request", () => {
 			"download_url must be a valid URL"
 		);
 	});
+
+	it("rejects with the response's status", async () => {
+		stubFetch(response(JSON.stringify({ message: "Player not found" }), 404));
+		await expect(request("/api/x")).rejects.toMatchObject({ status: 404 });
+	});
 });

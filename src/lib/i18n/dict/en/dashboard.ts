@@ -835,6 +835,38 @@ export default {
 		text: "Synced from osu!",
 		note: "Toast after 'Sync with osu!'."
 	},
+	"dashboard.players.sync_all": {
+		text: "Sync all",
+		note: "Button over the player list: refreshes every player's name, cover and old names from osu!."
+	},
+	"dashboard.players.sync_all.running": {
+		text: "Syncing {done}/{total}",
+		note: "Screen-reader name of the 'Sync all' button while it runs; on screen it shows only the numbers."
+	},
+	"dashboard.players.sync_all.done.one": {
+		text: "{count} player synced from osu!",
+		note: "Toast when 'Sync all' ends, singular."
+	},
+	"dashboard.players.sync_all.done.other": {
+		text: "{count} players synced from osu!",
+		note: "Toast when 'Sync all' ends, plural."
+	},
+	"dashboard.players.sync_all.stopped": {
+		text: "Sync stopped: {reason}",
+		note: "Toast when 'Sync all' gives up after several failures; {reason} is the last error, a full sentence."
+	},
+	"dashboard.players.sync_all.missing": {
+		text: "Not found on osu! ({total}): {names}",
+		note: "Under the 'Sync all' toast: players whose osu! account is gone or restricted."
+	},
+	"dashboard.players.sync_all.failed.one": {
+		text: "{count} failed, try again later",
+		note: "Under the 'Sync all' toast: a player whose request failed, singular."
+	},
+	"dashboard.players.sync_all.failed.other": {
+		text: "{count} failed, try again later",
+		note: "Under the 'Sync all' toast: players whose request failed, plural."
+	},
 	"dashboard.players.deleted": { text: "Player deleted", note: "Toast after deleting a player." },
 	"dashboard.players.saved": {
 		text: "Player saved",
