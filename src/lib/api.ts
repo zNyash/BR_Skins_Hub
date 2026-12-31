@@ -1,5 +1,16 @@
 import { t } from "$lib/i18n/t.svelte";
 
+/** A failed request: the backend's message, plus the status for callers that treat some apart. */
+export class RequestError extends Error {
+	constructor(
+		message: string,
+		readonly status: number
+	) {
+		super(message);
+		this.name = "RequestError";
+	}
+}
+
 export async function readErrorMessage(response: Response): Promise<string> {
 	const fallback = t("errors.request_failed", { status: String(response.status) });
 	const text = (await response.text()).trim();
@@ -27,7 +38,7 @@ export async function request<T = undefined>(
 		})
 	});
 
-	if (!response.ok) throw new Error(await readErrorMessage(response));
+	if (!response.ok) throw new RequestError(await readErrorMessage(response), response.status);
 	if (response.status === 204) return undefined as T;
 	return (await response.json()) as T;
 }

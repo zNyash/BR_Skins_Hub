@@ -13,21 +13,40 @@ export type OsuProfile = {
 
 type OsuUser = Awaited<ReturnType<typeof v2.users.details>>;
 
+type V2Login = Extract<Parameters<typeof auth.login>[0], { type: "v2" }>;
+
+// Logging in is an osu! request too, so one token serves every call until shortly before it expires.
+const RENEW_BEFORE_MS = 60_000;
+let savedToken: { value: string; renewAt: number } | null = null;
+
+async function osuToken(): Promise<string> {
+	if (savedToken && Date.now() < savedToken.renewAt) return savedToken.value;
+	const session = await auth.login<V2Login>({
+		type: "v2",
+		client_id: Number(OSU_CLIENT_ID),
+		client_secret: OSU_CLIENT_SECRET,
+		scopes: ["public"]
+	});
+	savedToken = {
+		value: session.access_token,
+		renewAt: Date.now() + session.expires_in * 1000 - RENEW_BEFORE_MS
+	};
+	return savedToken.value;
+}
+
 async function fetchUser(osuId: number): Promise<OsuUser> {
 	let profile: OsuUser;
 	try {
-		await auth.login({
-			type: "v2",
-			client_id: Number(OSU_CLIENT_ID),
-			client_secret: OSU_CLIENT_SECRET,
-			scopes: ["public"]
-		});
-		profile = await v2.users.details({ user: osuId, key: "id" });
+		// Passed in, not left to the library: people signing in replace the one it keeps.
+		const authKey = await osuToken();
+		profile = await v2.users.details({ user: osuId, key: "id" }, { authKey });
 	} catch (e) {
 		// osu! answers an unknown user with { "error": null }, which osu-api-extended throws as "empty error".
 		if (e instanceof Error && e.message.includes("osu returned empty error")) {
 			error(404, tRequest()("errors.osu.no_user", { id: String(osuId) }));
 		}
+		// osu! may have revoked the token: the next call logs in again.
+		savedToken = null;
 		console.error("[osu] request failed", e);
 		error(502, tRequest()("errors.osu.unreachable"));
 	}
