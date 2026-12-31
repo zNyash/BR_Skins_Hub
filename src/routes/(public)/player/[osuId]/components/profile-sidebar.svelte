@@ -34,10 +34,7 @@
 
 <aside
 	aria-label={t("public.profile.sidebar")}
-	class={cn(
-		"flex max-w-80 shrink-0 grow basis-64 flex-col gap-4 pt-4 max-md:max-w-none",
-		className
-	)}
+	class={cn("flex shrink-0 grow basis-64 flex-col gap-4 pt-4", className)}
 >
 	{#if line || editable}
 		<!-- No heading: the short bio speaks for itself, like GitHub's or Bandcamp's. -->

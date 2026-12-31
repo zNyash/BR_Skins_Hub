@@ -1,3 +1,14 @@
+<script lang="ts" module>
+	import { columnGlide } from "$lib/hooks/column-glide";
+	import { trackNearScreen } from "$lib/hooks/near-screen.svelte";
+
+	// Rows further than this from the screen are only a name, so resizing the window stays smooth.
+	const NEAR_PX = 400;
+	// Always drawn in full: they fill the first screen before the browser can say what's near.
+	const FIRST_ROWS = 36;
+	const nearRows = trackNearScreen(NEAR_PX);
+</script>
+
 <script lang="ts">
 	import { intlLocale } from "$lib/i18n/core";
 	import { fmtNumber, locale, t } from "$lib/i18n/t.svelte";
@@ -74,7 +85,8 @@
 <PageMeta
 	meta={staticMeta("public.nav.players", PLAYERS_DESCRIPTION, page.url, t, "summary_large_image")}
 />
-<main class="main">
+<!-- overflow-x-clip: cards gliding in from the right edge would flash a sideways scrollbar. -->
+<main class="main overflow-x-clip">
 	<section class="section">
 		<h1 class="pb-2 text-page-title text-text">
 			{t("public.nav.players")}
@@ -123,6 +135,7 @@
 			list={players}
 			placeholder={t("public.players.search_placeholder")}
 			total={data.players.length}
+			fieldClass="pointer-fine:h-9"
 		>
 			{#snippet countLead()}
 				<SortControl
@@ -139,6 +152,7 @@
 			<SearchEmpty noun="players" query={q.value} onclear={() => (q.value = "")} />
 		{/if}
 		<div
+			{@attach columnGlide}
 			class="common-grid enter-rows"
 			style:--row-offset={active.length > 0 && !searching ? 1 : 0}
 			data-enter={enter.on ? "" : undefined}
@@ -148,6 +162,8 @@
 				<!-- Experiment: a ring in the player's own hue on hover, with no fade (cards above too). A card
 				     with no cover, or one that failed to load, takes a dark tone of that hue. -->
 				<ListRow
+					{@attach nearRows.watch(player._id)}
+					standIn={i < FIRST_ROWS || nearRows.has(player._id) ? undefined : player.name}
 					href={playerPath(player.osu_id)}
 					class="hover:ring-2 hover:ring-player-ring data-no-cover:bg-[oklch(25%_0.05_var(--player-hue))] data-no-cover:hover:bg-[oklch(28%_0.06_var(--player-hue))]"
 					style="--player-hue: {fallbackHue(player.hue)}; --i: {i}"

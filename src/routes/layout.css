@@ -4,6 +4,12 @@
 /* Tailwind only generates classes it finds: scan the UI library too. */
 @source "../../packages/ui/src";
 
+/* Every width in a media query, used or not, makes the browser restyle the whole page when the
+   window crosses it. Class names in the docs and the word "container" in our code added a few that
+   nothing uses. */
+@source not "../../docs";
+@source not inline("container");
+
 /* A profile's theme editor panel takes the right edge on wide screens (theme-editor-shell sets the
    width), so the page makes room instead of hiding under it. The narrower page would fill its whole
    width and lose its side margins, so the shell also sets a gutter on both sides. */

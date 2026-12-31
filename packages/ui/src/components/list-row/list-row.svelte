@@ -8,6 +8,7 @@
 		current = false,
 		backgroundImage,
 		backgroundProps,
+		standIn,
 		leading,
 		children,
 		trailing,
@@ -19,6 +20,8 @@
 		current?: boolean;
 		backgroundImage?: string;
 		backgroundProps?: HTMLImgAttributes;
+		/** Draws only this text instead of the row's content: for rows far off screen in a long list. */
+		standIn?: string;
 		leading: Snippet;
 		children: Snippet;
 		trailing?: Snippet;
@@ -29,7 +32,9 @@
 	// The image is assumed there, so one from the cache paints with the page. Only one found still
 	// loading on mount is hidden, then fades in when it arrives.
 	let pending = $state<string | null>(null);
-	const showImage = $derived(Boolean(backgroundImage) && backgroundImage !== failed);
+	const showImage = $derived(
+		standIn === undefined && Boolean(backgroundImage) && backgroundImage !== failed
+	);
 	// No image on screen: none, a failed one, or one still loading. Callers can style the row for it
 	// with data-no-cover.
 	const covered = $derived(showImage && pending !== backgroundImage);
@@ -69,13 +74,17 @@
 			)}
 		/>
 	{/if}
-	<div class="relative z-10 flex min-w-0 flex-1 items-center gap-2">
-		{@render leading()}
-		<div class="min-w-0 flex-1">{@render children()}</div>
-	</div>
-	{#if trailing}
-		<div class="relative z-10 shrink-0 text-right text-caption text-text-muted tabular-nums">
-			{@render trailing()}
+	{#if standIn !== undefined}
+		{standIn}
+	{:else}
+		<div class="relative z-10 flex min-w-0 flex-1 items-center gap-2">
+			{@render leading()}
+			<div class="min-w-0 flex-1">{@render children()}</div>
 		</div>
+		{#if trailing}
+			<div class="relative z-10 shrink-0 text-right text-caption text-text-muted tabular-nums">
+				{@render trailing()}
+			</div>
+		{/if}
 	{/if}
 </a>

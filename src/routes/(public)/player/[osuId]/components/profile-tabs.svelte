@@ -3,6 +3,8 @@
 	import { page } from "$app/state";
 	import { t } from "$lib/i18n/t.svelte";
 	import type { TKey } from "$lib/i18n/dict";
+	import { columnGlide } from "$lib/hooks/column-glide";
+	import { wrapGlide } from "$lib/hooks/wrap-glide";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PLAYER_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { openTab, useTabs, useUrlQuery } from "$lib/page-url.svelte";
@@ -164,6 +166,7 @@
 </script>
 
 <section
+	{@attach wrapGlide}
 	aria-label={t("public.profile.content")}
 	class="flex min-w-0 flex-[999_1_560px] flex-col gap-4 pt-4"
 >
@@ -265,6 +268,7 @@
 				<SearchEmpty noun="skins" query={q.value} onclear={() => (q.value = "")} />
 			{/if}
 			<div
+				{@attach columnGlide}
 				class="common-grid enter-rows"
 				data-enter={enter.on ? "" : undefined}
 				use:sortable={{ onMove: moveSkin, disabled: !dragEnabled }}
