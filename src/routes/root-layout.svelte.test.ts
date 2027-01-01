@@ -3,15 +3,20 @@ import { createRawSnippet, flushSync } from "svelte";
 import { toast } from "svelte-sonner";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-svelte";
+import { fakePage as page } from "$lib/settings/__tests__/fake-page.svelte";
 import Layout from "./+layout.svelte";
 
 const dict = mergeDictionary("en", []);
-const { page, updated, afterNavigate } = vi.hoisted(() => ({
+const { updated, afterNavigate } = vi.hoisted(() => ({
 	afterNavigate: vi.fn(),
-	page: { data: {}, url: new URL("http://x/"), state: {}, params: {}, route: { id: "/" } },
 	updated: { current: true }
 }));
-vi.mock("$app/state", () => ({ page, updated, navigating: {} }));
+// Reactive, so new page data reruns what reads it, like a real reload.
+vi.mock("$app/state", async () => ({
+	page: (await import("$lib/settings/__tests__/fake-page.svelte")).fakePage,
+	updated,
+	navigating: {}
+}));
 vi.mock("$app/navigation", async (original) => ({
 	...(await original()),
 	afterNavigate,
@@ -40,9 +45,11 @@ describe("root layout notes", () => {
 			children
 		} as never);
 		flushSync();
-		await view.rerender({ data: data({ kind: "session_ended", owner_osu_id: 1 }) } as never);
-		await view.rerender({ data: data({ kind: "session_ended", owner_osu_id: 1 }) } as never);
-		flushSync();
+		for (let reload = 0; reload < 2; reload++) {
+			page.data = { ...data(null), dict: { ...dict } };
+			await view.rerender({ data: data({ kind: "session_ended", owner_osu_id: 1 }) } as never);
+			flushSync();
+		}
 
 		const shown = vi.mocked(toast).mock.calls.map(([message]) => message);
 		expect(shown).toEqual([
