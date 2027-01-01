@@ -146,6 +146,27 @@ describe("handle", () => {
 		});
 	});
 
+	it("skips the sign-in lookup only when a page asks for its own public list", async () => {
+		const token = await createSessionToken({ osu_id: 7 });
+		async function looksUp(method: string, routeId: string, isSubRequest: boolean) {
+			mocks.viewer.mockClear();
+			const event = {
+				cookies: { get: (name: string) => (name === "__Host-session" ? token : undefined) },
+				request: { method, headers: new Headers() },
+				url: new URL(routeId, "http://localhost:5173"),
+				route: { id: routeId },
+				isSubRequest,
+				locals: {}
+			} as unknown as RequestEvent;
+			await handle({ event, resolve: async () => new Response() });
+			return mocks.viewer.mock.calls.length > 0;
+		}
+		expect(await looksUp("GET", "/api/players", true)).toBe(false);
+		expect(await looksUp("GET", "/api/players", false)).toBe(true);
+		expect(await looksUp("POST", "/api/players", true)).toBe(true);
+		expect(await looksUp("GET", "/api/activity", true)).toBe(true);
+	});
+
 	it("treats a cookie under the old name as logged out", async () => {
 		const token = await createSessionToken({ osu_id: 7 });
 		expect(await userFor({ session: token })).toBeNull();

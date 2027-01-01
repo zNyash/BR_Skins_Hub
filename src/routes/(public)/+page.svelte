@@ -1,11 +1,13 @@
 <script lang="ts" module>
 	import { columnGlide } from "$lib/hooks/column-glide";
 	import { trackNearScreen } from "$lib/hooks/near-screen.svelte";
+	import { useShowMore } from "$lib/hooks/show-more.svelte";
 
 	// Rows further than this from the screen are only a name, so resizing the window stays smooth.
 	const NEAR_PX = 400;
-	// Always drawn in full: they fill the first screen before the browser can say what's near.
-	const FIRST_ROWS = 36;
+	// Drawn at first, and added per Load more. Fills the first screen of a big window, in whole rows
+	// of 2 or 3. The first ones are always full, before the browser can say what's near.
+	const ROWS_STEP = 36;
 	const nearRows = trackNearScreen(NEAR_PX);
 </script>
 
@@ -17,6 +19,7 @@
 	import { playerPath } from "$lib/paths";
 	import { PUBLIC_PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
+	import { publicPlayers } from "$lib/kept-list.svelte";
 	import { CARD_IDS, CARD_INFO, presentCards } from "$lib/setup/setup";
 	import { Icon } from "@brskins/ui/icon";
 	import PageMeta from "$comp/page-meta.svelte";
@@ -24,6 +27,7 @@
 	import { PLAYERS_DESCRIPTION, staticMeta } from "$lib/meta";
 	import Avatar from "$comp/avatar.svelte";
 	import { ListRow } from "@brskins/ui/list-row";
+	import { Button } from "@brskins/ui/primitives/button";
 	import { fallbackHue } from "$lib/avatar-fallback";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
@@ -38,9 +42,15 @@
 
 	let { data } = $props();
 
+	const all = $derived(publicPlayers.latest(data.players));
 	const q = useUrlQuery();
-	const players = useListQuery(() => data.players, PUBLIC_PLAYER_LIST, q);
-	const active = $derived(recentlyActive(data.players));
+	const players = useListQuery(() => all, PUBLIC_PLAYER_LIST, q);
+	const shown = useShowMore(
+		() => players.results,
+		() => [q.value],
+		ROWS_STEP
+	);
+	const active = $derived(recentlyActive(all));
 	// Words or filters; a sort alone only reorders the list, so Recently active stays.
 	const searching = $derived(
 		players.parsed.text.trim() !== "" || players.parsed.filters.length > 0
@@ -90,7 +100,7 @@
 	<section class="section">
 		<h1 class="pb-2 text-page-title text-text">
 			{t("public.nav.players")}
-			<span class="font-normal text-text-muted tabular-nums">{fmtNumber(data.players.length)}</span>
+			<span class="font-normal text-text-muted tabular-nums">{fmtNumber(all.length)}</span>
 		</h1>
 		<!-- Who edited their page lately. Hidden while searching, so results start at the top. No
 		     data-morph here: only the list rows morph into the profile. The cards stretch to fill the
@@ -134,7 +144,7 @@
 		<SearchToolbar
 			list={players}
 			placeholder={t("public.players.search_placeholder")}
-			total={data.players.length}
+			total={all.length}
 			fieldClass="pointer-fine:h-9"
 		>
 			{#snippet countLead()}
@@ -157,13 +167,13 @@
 			style:--row-offset={active.length > 0 && !searching ? 1 : 0}
 			data-enter={enter.on ? "" : undefined}
 		>
-			{#each players.results as player, i (player._id)}
+			{#each shown.shown as player, i (player._id)}
 				<!-- data-morph: these turn into the profile header on click (see $lib/morph). -->
 				<!-- Experiment: a ring in the player's own hue on hover, with no fade (cards above too). A card
 				     with no cover, or one that failed to load, takes a dark tone of that hue. -->
 				<ListRow
 					{@attach nearRows.watch(player._id)}
-					standIn={i < FIRST_ROWS || nearRows.has(player._id) ? undefined : player.name}
+					standIn={i < ROWS_STEP || nearRows.has(player._id) ? undefined : player.name}
 					href={playerPath(player.osu_id)}
 					class="hover:ring-2 hover:ring-player-ring data-no-cover:bg-[oklch(25%_0.05_var(--player-hue))] data-no-cover:hover:bg-[oklch(28%_0.06_var(--player-hue))]"
 					style="--player-hue: {fallbackHue(player.hue)}; --i: {i}"
@@ -246,5 +256,13 @@
 				</ListRow>
 			{/each}
 		</div>
+		{#if shown.remaining > 0}
+			<Button variant="secondary" class="self-center" onclick={shown.more}>
+				{t("public.load_more")}
+				<span class="text-text-muted tabular-nums">
+					{t("public.load_more_left", { count: shown.remaining })}
+				</span>
+			</Button>
+		{/if}
 	</section>
 </main>

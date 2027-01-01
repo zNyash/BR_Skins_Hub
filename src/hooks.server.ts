@@ -1,4 +1,4 @@
-import type { Handle, HandleServerError } from "@sveltejs/kit";
+import type { Handle, HandleServerError, RequestEvent } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
 import { SESSION_COOKIE, devUser, hasPermission, verifySessionToken } from "$lib/server/auth";
 import { queryAsServer } from "$lib/server/convex";
@@ -28,11 +28,21 @@ async function loadPreview(osuId: number): Promise<Override[]> {
 	}
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
+async function findSession(event: RequestEvent) {
 	const token = event.cookies.get(SESSION_COOKIE);
-	event.locals.user = null;
+	return (token ? await verifySessionToken(token) : null) ?? devUser(event.url);
+}
 
-	const session = (token ? await verifySessionToken(token) : null) ?? devUser(event.url);
+// Lists that are the same for everyone, which their pages also ask for while the server draws them.
+const PUBLIC_LISTS = ["/api/players", "/api/skins"];
+
+/** The page's own request already looked up who's asking, so this one skips a second lookup. */
+const isPagesOwnList = (event: RequestEvent) =>
+	event.isSubRequest && event.request.method === "GET" && PUBLIC_LISTS.includes(event.route.id!);
+
+export const handle: Handle = async ({ event, resolve }) => {
+	event.locals.user = null;
+	const session = isPagesOwnList(event) ? null : await findSession(event);
 	// Looked up once per request (role, Translator badge, saved language); every Convex write
 	// checks the role again on its own.
 	const viewer = session ? await queryAsServer(api.roles.viewer, { osu_id: session.osu_id }) : null;

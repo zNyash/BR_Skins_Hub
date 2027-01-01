@@ -4,6 +4,7 @@
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PUBLIC_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
+	import { publicSkins } from "$lib/kept-list.svelte";
 	import PageMeta from "$comp/page-meta.svelte";
 	import { page } from "$app/state";
 	import { SKINS_DESCRIPTION, staticMeta } from "$lib/meta";
@@ -15,8 +16,9 @@
 
 	let { data } = $props();
 
+	const all = $derived(publicSkins.latest(data.skins));
 	const q = useUrlQuery();
-	const skins = useListQuery(() => data.skins, PUBLIC_SKIN_LIST, q);
+	const skins = useListQuery(() => all, PUBLIC_SKIN_LIST, q);
 	// Draws 24 cards at a time: drawing every card at once is what made this page slow to appear.
 	const shown = useShowMore(
 		() => skins.results,
@@ -33,12 +35,12 @@
 	<section class="section">
 		<h1 class="pb-2 text-page-title text-text">
 			{t("public.nav.skins")}
-			<span class="font-normal text-text-muted tabular-nums">{fmtNumber(data.skins.length)}</span>
+			<span class="font-normal text-text-muted tabular-nums">{fmtNumber(all.length)}</span>
 		</h1>
 		<SearchToolbar
 			list={skins}
 			placeholder={t("public.skins.search_placeholder")}
-			total={data.skins.length}
+			total={all.length}
 			fieldClass="pointer-fine:h-9"
 		/>
 		{#if skins.results.length === 0 && q.value.trim()}
