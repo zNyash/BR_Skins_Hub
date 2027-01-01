@@ -34,7 +34,7 @@ function boundingSize({ w, h, rotation }: TurnedArea): Size {
 }
 
 /** The area's size with its rotation rounded to a quarter turn: standing up swaps width and height. */
-function sizeToNearestQuarterTurn({ w, h, rotation }: TurnedArea): Size {
+export function sizeToNearestQuarterTurn({ w, h, rotation }: TurnedArea): Size {
 	const cos = Math.abs(Math.cos(toRadians(rotation)));
 	const sin = Math.abs(Math.sin(toRadians(rotation)));
 	if (sin > cos) return { w: h, h: w };
@@ -113,6 +113,8 @@ export function readoutPlacement(pointer: Point, label: Size, box: { w: number }
 const AREA_LABEL_INSET = 6;
 const TURNED_AREA_LABEL_INSET = 8;
 const AREA_LABEL_HEIGHT = 10;
+/** Room for the area's size alone, its insets included. */
+const AREA_SIZE_LABEL_ROOM = 96;
 
 /** `centred`: `x` is the label's middle, not its left. */
 type LabelSpot = Point & { centred: boolean };
@@ -120,8 +122,8 @@ type LabelSpot = Point & { centred: boolean };
 /** How far up and down a label may go, in px from the drawing's mm origin. */
 type LabelLimits = { top: number; bottom: number };
 
-export function areaLabelFits(areaPx: Size): boolean {
-	return areaPx.w >= 96 && areaPx.h >= 30;
+export function areaLabelFits(areaPx: Size, labelRoom = AREA_SIZE_LABEL_ROOM): boolean {
+	return areaPx.w >= labelRoom && areaPx.h >= 30;
 }
 
 /** A half turn leaves the rectangle looking the same, so it doesn't count. */
@@ -164,11 +166,17 @@ function spotInsideCorner(area: AreaBox, pxPerMm: number): LabelSpot {
 
 /**
  * Where the area's size label goes, in px from the drawing's mm origin: inside the area's top-left
- * corner, upright at the top of a turned area, or outside an area too small for it.
+ * corner, upright at the top of a turned area, or outside an area too small for it. `labelRoom` is
+ * the width it needs, for a label longer than the size alone.
  */
-export function areaLabelSpot(area: AreaBox, pxPerMm: number, limits: LabelLimits): LabelSpot {
+export function areaLabelSpot(
+	area: AreaBox,
+	pxPerMm: number,
+	limits: LabelLimits,
+	labelRoom?: number
+): LabelSpot {
 	const shown = sizeToNearestQuarterTurn(area);
-	if (!areaLabelFits({ w: shown.w * pxPerMm, h: shown.h * pxPerMm })) {
+	if (!areaLabelFits({ w: shown.w * pxPerMm, h: shown.h * pxPerMm }, labelRoom)) {
 		return spotOutsideSmallArea(area, pxPerMm, limits);
 	}
 	if (looksTurned(area)) return spotAtTurnedTop(area, pxPerMm);
