@@ -150,6 +150,13 @@ async function playerPage(ctx: QueryCtx, player: Doc<"players">) {
 		.query("playerSkins")
 		.withIndex("by_player", (q) => q.eq("player_id", player._id))
 		.collect();
+	// Skins share users, so each player is read once. The promise is kept: the skins load at once.
+	const reads = new Map<Id<"players">, Promise<Doc<"players"> | null>>();
+	const readPlayer = (id: Id<"players">) => {
+		const read = reads.get(id) ?? ctx.db.get(id);
+		reads.set(id, read);
+		return read;
+	};
 	const entries = await Promise.all(
 		relations.map(async (r) => {
 			const users = await ctx.db
@@ -157,7 +164,7 @@ async function playerPage(ctx: QueryCtx, player: Doc<"players">) {
 				.withIndex("by_skin", (q) => q.eq("skin_id", r.skin_id))
 				.collect();
 			const people = await Promise.all(
-				users.filter((u) => u.player_id !== player._id).map((u) => ctx.db.get(u.player_id))
+				users.filter((u) => u.player_id !== player._id).map((u) => readPlayer(u.player_id))
 			);
 			const byId = new Map(people.flatMap((p) => (isPublic(p) ? [[p._id as string, p]] : [])));
 			return {
