@@ -91,6 +91,32 @@ describe("SearchToolbar", () => {
 		expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ name: "Charlie" }));
 	});
 
+	it("shows the Ctrl+Enter hint only while it would open something", async () => {
+		// A narrow field hides the words.
+		await page.viewport(1024, 600);
+		render(Harness, { total: 3 });
+		const input = page.getByPlaceholder("Search items");
+		const hint = page.getByText("top result");
+		await input.click();
+		await expect.element(hint).not.toBeInTheDocument();
+		await userEvent.keyboard("Charlie");
+		await expect.element(hint).toBeVisible();
+		(input.element() as HTMLInputElement).blur();
+		await expect.element(hint).not.toBeInTheDocument();
+		await input.click();
+		await expect.element(hint).toBeVisible();
+		await userEvent.keyboard("zzzz");
+		await expect.element(hint).not.toBeInTheDocument();
+	});
+
+	it("shows no Ctrl+Enter hint when the list has nothing to open", async () => {
+		render(Harness, { total: 3, noHref: true });
+		await page.getByPlaceholder("Search items").click();
+		await userEvent.keyboard("Charlie");
+		await expect.element(page.getByText("1 of 3 shown")).toBeVisible();
+		await expect.element(page.getByText("top result")).not.toBeInTheDocument();
+	});
+
 	it("Escape closes the suggestions, a second Escape clears", async () => {
 		render(Harness, { total: 3 });
 		const input = page.getByPlaceholder("Search items");
