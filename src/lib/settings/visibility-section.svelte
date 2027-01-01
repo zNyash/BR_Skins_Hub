@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
-	import { goto, invalidateAll } from "$app/navigation";
+	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { request } from "$lib/api";
 	import { t } from "$lib/i18n/t.svelte";
-	import type { PlayerWithSkins } from "$lib/types";
+	import type { OwnPageSettings } from "$lib/types";
 	import { useGuard } from "$lib/unsaved/context.svelte";
 	import { SELF_DELETE_NOTICE_DAYS } from "$convex/lib/autoProfile";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
@@ -15,7 +15,15 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import { SettingsGroup, SettingsRow } from "@brskins/ui/settings";
 
-	let { player }: { player: PlayerWithSkins } = $props();
+	let {
+		ownPage,
+		pageLetsGo,
+		reload
+	}: {
+		ownPage: OwnPageSettings;
+		pageLetsGo: () => boolean;
+		reload: () => Promise<unknown>;
+	} = $props();
 
 	const guard = useGuard();
 
@@ -23,9 +31,9 @@
 	let typing = $state(false);
 	let typed = $state("");
 
-	const hidden = $derived(player.disabled_at !== undefined);
+	const hidden = $derived(ownPage.disabled_at !== undefined);
 	// The name the delete has to be confirmed with: the osu! username the session logged in as.
-	const username = $derived(page.data.user?.username ?? player.name);
+	const username = $derived(page.data.user?.username ?? ownPage.name);
 	const matches = $derived(typed.trim().toLowerCase() === username.toLowerCase());
 
 	// Both act right away after their confirm; they never wait for the save bar.
@@ -33,7 +41,7 @@
 		busy = true;
 		try {
 			await request("/api/me/page", { method: "POST", body: { disabled } });
-			await invalidateAll();
+			await reload();
 			toast.success(t(disabled ? "profile.page.hidden_toast" : "profile.page.shown_toast"));
 		} catch (e) {
 			toast.error((e as Error).message);
@@ -43,6 +51,8 @@
 	}
 
 	async function startDelete() {
+		// Deleting leaves the page, so edits underneath are shown first.
+		if (!pageLetsGo()) return;
 		const ok = await askConfirm({
 			title: t("profile.page.delete_confirm_title"),
 			description: t("profile.page.delete_confirm_body", { days: SELF_DELETE_NOTICE_DAYS }),

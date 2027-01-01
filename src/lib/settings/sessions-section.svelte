@@ -6,13 +6,12 @@
 	import { logout } from "$lib/logout";
 	import { isHandheld, lastUsedLabel, sessionName, sessionPlace, shortDate } from "$lib/sessions";
 	import type { SessionItem } from "$lib/types";
-	import { useGuard } from "$lib/unsaved/context.svelte";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { SettingsGroup, SettingsRow } from "@brskins/ui/settings";
 
-	const guard = useGuard();
+	let { mayLeave }: { mayLeave: () => boolean } = $props();
 
 	let sessions = $state<SessionItem[] | null>(null);
 	let failed = $state(false);
@@ -78,14 +77,14 @@
 
 	// Both of these leave the page, so pending changes hold them back.
 	async function endThis() {
-		if (!guard.allow()) return;
+		if (!mayLeave()) return;
 		busy = true;
 		await logout();
 		busy = false;
 	}
 
 	async function endAll() {
-		if (!guard.allow()) return;
+		if (!mayLeave()) return;
 		const ok = await askConfirm({
 			title: t("profile.settings.sessions.confirm_title"),
 			description: t("profile.settings.sessions.confirm_body"),
@@ -150,7 +149,7 @@
 				{t("profile.settings.sessions.load_failed")}
 			</p>
 			<Button variant="secondary" class={rowButton} onclick={load}>
-				{t("profile.settings.sessions.retry")}
+				{t("profile.settings.retry")}
 			</Button>
 		</div>
 	{:else if sessions === null}

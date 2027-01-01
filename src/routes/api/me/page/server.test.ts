@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { DELETE, POST } from "./+server";
+import { DELETE, GET, POST } from "./+server";
 
-const { mutateAsServer } = vi.hoisted(() => ({ mutateAsServer: vi.fn(async () => null) }));
-vi.mock("$lib/server/convex", () => ({ mutateAsServer }));
+const { mutateAsServer, queryAsServer } = vi.hoisted(() => ({
+	mutateAsServer: vi.fn(async () => null),
+	queryAsServer: vi.fn()
+}));
+vi.mock("$lib/server/convex", () => ({ mutateAsServer, queryAsServer }));
 
 const removeCookie = vi.fn();
 const event = (method: string, body: unknown, user?: { osu_id: number }) =>
@@ -23,6 +26,21 @@ describe("/api/me/page", () => {
 		await expect(DELETE(event("DELETE", { username: "x" }))).rejects.toMatchObject({
 			status: 401
 		});
+	});
+
+	const read = (user?: { osu_id: number }) =>
+		GET({ locals: { user, dict: {} } } as never) as Promise<Response>;
+
+	it("reads the session's own page settings", async () => {
+		await expect(async () => await read()).rejects.toMatchObject({ status: 401 });
+
+		const settings = { name: "me", links: [] };
+		queryAsServer.mockResolvedValueOnce(settings);
+		expect(await (await read({ osu_id: 7 })).json()).toEqual(settings);
+		expect(queryAsServer).toHaveBeenLastCalledWith(expect.anything(), { actor_osu_id: 7 });
+
+		queryAsServer.mockResolvedValueOnce(null);
+		await expect(read({ osu_id: 7 })).rejects.toMatchObject({ status: 404 });
 	});
 
 	it("hides or shows the session's own page, whatever the body says", async () => {

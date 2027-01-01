@@ -11,6 +11,8 @@ import { publicDictionary } from "$lib/i18n/core";
 
 export async function load({ locals, depends, cookies }) {
 	depends("app:locale");
+	// Settings reloads this after a save, without reloading the page it sits over.
+	depends("app:user");
 	const { locale } = locals;
 	const dict = publicDictionary(locals.dict);
 

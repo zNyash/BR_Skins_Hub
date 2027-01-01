@@ -32,6 +32,13 @@ export type PlayerWithSkins = Omit<RawPlayerWithSkins, "skins"> & {
 
 export type PlayerSkin = PlayerWithSkins["skins"][number];
 
+/** What Settings edits of your own player page. */
+export type OwnPageSettings = {
+	name: string;
+	links: NonNullable<PlayerWithSkins["links"]>;
+	disabled_at?: number;
+};
+
 export type SkinWithPlayers = FunctionReturnType<typeof api.skins.listWithPlayers>[number] &
 	WithDownloads;
 

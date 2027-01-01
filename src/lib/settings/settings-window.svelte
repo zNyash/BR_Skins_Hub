@@ -1,109 +1,94 @@
-<script lang="ts" module>
-	import { pushState } from "$app/navigation";
-	import { currentUrl } from "$lib/page-url.svelte";
-	import { themeEditor } from "../theme-editor.svelte";
-	import { SETTINGS_GROUPS, settingsUrl, type SettingsSection } from "./settings-url";
-
-	const LAST_SECTION_KEY = "brskins:settings-section";
-	const SECTIONS = SETTINGS_GROUPS.flatMap((g) => g.sections);
-
-	// Phones open on the section list when the window comes from the Settings button; a link with
-	// ?settings= (or coming back to it) shows that section.
-	let startOnList = false;
-
-	function lastSection(): SettingsSection {
-		try {
-			const saved = localStorage.getItem(LAST_SECTION_KEY);
-			return SECTIONS.find((s) => s.id === saved)?.id ?? SECTIONS[0].id;
-		} catch {
-			return SECTIONS[0].id;
-		}
-	}
-
-	// Only this page's query string changes; there's no route to resolve().
-	/* eslint-disable svelte/no-navigation-without-resolve */
-
-	/**
-	 * The Settings button: opens the window on the last section used in this browser. While the
-	 * theme sheet is open the window waits under it, so the button brings the sheet back instead.
-	 */
-	export function openSettings() {
-		if (themeEditor.open) {
-			themeEditor.minimized = false;
-			return;
-		}
-		const section = lastSection();
-		startOnList = true;
-		pushState(settingsUrl(currentUrl(), section), { settings: section, settingsOpened: true });
-	}
-
-	/** Opens the window on one section, like a ?settings= link (the links card's Edit links). */
-	export function openSettingsAt(section: SettingsSection) {
-		pushState(settingsUrl(currentUrl(), section), { settings: section, settingsOpened: true });
-	}
-	/* eslint-enable svelte/no-navigation-without-resolve */
-</script>
-
 <script lang="ts">
 	import { onMount, untrack } from "svelte";
-	import { invalidateAll, replaceState } from "$app/navigation";
+	import { invalidate, pushState, replaceState } from "$app/navigation";
 	import { page } from "$app/state";
 	import { t } from "$lib/i18n/t.svelte";
-	import type { PlayerWithSkins } from "$lib/types";
+	import { currentUrl } from "$lib/page-url.svelte";
+	import { editPageTheme, themeEditor } from "$lib/theme/theme-editor.svelte";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
-	import { provideGuard } from "$lib/unsaved/context.svelte";
+	import { pageGuard, provideGuard } from "$lib/unsaved/context.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { cn } from "@brskins/ui/utils";
-	import AppearanceSection from "./appearance-section.svelte";
+	import ColorsAway from "./colors-away.svelte";
+	import ColorsSection from "./colors-section.svelte";
+	import { currentSection } from "./current-section.svelte";
 	import { createSettingsDrafts } from "./drafts.svelte";
+	import { createLeaveCheck } from "./leave-check";
 	import LinksSection from "./links-section.svelte";
 	import MotionSection from "./motion-section.svelte";
+	import { closeSettings, rememberSection, takeStartOnList } from "./open-settings";
 	import OthersSection from "./others-section.svelte";
+	import OwnPageState from "./own-page-state.svelte";
+	import { createOwnPage, onOwnProfile } from "./own-page.svelte";
 	import SessionsSection from "./sessions-section.svelte";
-	import { openSection } from "./settings-url";
+	import { settingsGroups, settingsUrl, type SettingsSection } from "./settings-url";
 	import VisibilitySection from "./visibility-section.svelte";
 
-	let {
-		player,
-		onEditTheme
-	}: {
-		player: PlayerWithSkins;
-		/** "Build a theme" / "Edit full theme". `fresh`: the sheet starts on the site default. */
-		onEditTheme: (opts: { fresh: boolean }) => void;
-	} = $props();
+	const section = $derived(currentSection());
+
+	const ownPage = createOwnPage();
+	// Read once: the host makes a new window for each page.
+	const onProfile = onOwnProfile(page.data);
+
+	/** Only what Settings can change, so the page underneath isn't reloaded whole. */
+	async function reloadSettings() {
+		const [, , ownPageReloaded] = await Promise.all([
+			invalidate("app:user"),
+			invalidate(`app:player:${page.data.user?.osu_id}`),
+			ownPage.reload()
+		]);
+		// Rejecting keeps the drafts: resetting them would bring back the old values.
+		if (!ownPageReloaded) throw new Error(t("profile.settings.load_failed"));
+	}
 
 	const guard = provideGuard({
 		tabSwitchKeepsDrafts: true,
-		reload: () => invalidateAll(),
+		reload: reloadSettings,
 		savedMessage: t("profile.settings.saved"),
 		failedMessage: t("profile.save_failed")
 	});
 
 	// Made here, not in the sections: the content unmounts while the theme sheet is open, and the
 	// pending changes wait for it.
-	const drafts = createSettingsDrafts(() => player, guard);
+	const drafts = createSettingsDrafts(ownPage, guard, onProfile);
 
-	const section = $derived(openSection(page.state, currentUrl()));
+	const hasPage = $derived(Boolean(page.data.user?.player_id));
+	const groups = $derived(settingsGroups(hasPage));
+	const sections = $derived(groups.flatMap((g) => g.sections));
+
 	// The section open before the last change, so Back with pending changes can bring it back.
 	let last = $state<SettingsSection | null>(null);
 	// Back with pending changes turns `section` null until the effect below pushes it back; the
 	// window keeps showing the last one meanwhile, so it never starts closing (or loses the shake).
 	const shown = $derived(section ?? (guard.dirty || guard.saving ? last : null));
-	// Closed until the page has mounted: a page that loads with ?settings (the account menu's
-	// Settings) then opens it like the button does, scaling up with the fade, instead of showing it
-	// at once. Hidden, not unmounted, while the theme sheet is open, so the pending changes wait.
+	// Closed until the window has mounted: a page that loads with ?settings then opens it like the
+	// button does, scaling up with the fade, instead of showing it at once. Hidden, not unmounted,
+	// while the theme sheet is open, so the pending changes wait.
 	let mounted = $state(false);
 	onMount(() => (mounted = true));
 	const open = $derived(mounted && shown !== null && !themeEditor.open);
-	const current = $derived(SECTIONS.find((s) => s.id === shown));
+	const current = $derived(sections.find((s) => s.id === shown));
 
 	// Phones only: the section list in place of a section.
 	let showList = $state(false);
 	// Phones: a section slides in from the right when picked from the list, and the list comes back
 	// from the left on Back, like a native settings app. Not when the window first opens.
 	let nav = $state<"push" | "pop" | null>(null);
+
+	// Links and Visibility need your page's data: loaded once each time the window opens.
+	let loadedThisOpening = false;
+	$effect(() => {
+		const closed = shown === null;
+		const needsOwnPage = shown === "links" || shown === "visibility";
+		untrack(() => {
+			if (closed) loadedThisOpening = false;
+			if (!needsOwnPage || loadedThisOpening) return;
+			loadedThisOpening = true;
+			void ownPage.load();
+		});
+	});
 
 	/* eslint-disable svelte/no-navigation-without-resolve */
 	function show(id: SettingsSection) {
@@ -115,8 +100,31 @@
 
 	function close() {
 		if (!guard.allow()) return;
-		if (page.state.settingsOpened) history.back();
-		else replaceState(settingsUrl(currentUrl(), null), { settings: null });
+		closeSettings();
+	}
+
+	// The page's save bar only shows once the window is gone, so its shake waits for that.
+	let shakePageOnClosed = false;
+	function showPage() {
+		if (!guard.allow()) return;
+		shakePageOnClosed = true;
+		closeSettings();
+	}
+
+	function onOpenChangeComplete(isOpen: boolean) {
+		if (isOpen || !shakePageOnClosed) return;
+		shakePageOnClosed = false;
+		pageGuard()?.shake();
+	}
+
+	const { mayLeave, pageLetsGo } = createLeaveCheck({
+		settings: guard,
+		page: pageGuard,
+		showPage
+	});
+
+	function editTheme({ fresh }: { fresh: boolean }) {
+		editPageTheme(page.data.player, page.data.page_look!, { staff: false, fresh });
 	}
 
 	$effect(() => {
@@ -125,22 +133,21 @@
 			if (now !== null) {
 				if (last === null) {
 					nav = null;
-					showList = startOnList;
-					startOnList = false;
+					showList = takeStartOnList();
 				}
 				last = now;
-				try {
-					localStorage.setItem(LAST_SECTION_KEY, now);
-				} catch {
-					// Private mode or blocked storage: the window opens on Links next time.
-				}
+				rememberSection(now);
 				return;
 			}
 			// Back (or the phone's back gesture) is a shallow popstate, which never reaches
 			// beforeNavigate, so the guard can't cancel it. Undo it instead: the same section comes
 			// back and the bar shakes.
 			if (last !== null && (guard.dirty || guard.saving) && !themeEditor.open) {
-				pushState(settingsUrl(currentUrl(), last), { settings: last, settingsOpened: true });
+				pushState(settingsUrl(currentUrl(), last), {
+					...page.state,
+					settings: last,
+					settingsOpened: true
+				});
 				guard.shake();
 				return;
 			}
@@ -149,7 +156,7 @@
 	});
 
 	// Back while the theme sheet is open closes the window under it, and the pending changes have
-	// nowhere to show. When the sheet closes (Save or Cancel), the window comes back on Appearance.
+	// nowhere to show. When the sheet closes (Save or Cancel), the window comes back on Colors.
 	let sheetWasOpen = false;
 	$effect(() => {
 		const sheetOpen = themeEditor.open;
@@ -157,8 +164,9 @@
 			const closed = sheetWasOpen && !sheetOpen;
 			sheetWasOpen = sheetOpen;
 			if (closed && section === null && (guard.dirty || guard.saving)) {
-				pushState(settingsUrl(currentUrl(), "appearance"), {
-					settings: "appearance",
+				pushState(settingsUrl(currentUrl(), "colors"), {
+					...page.state,
+					settings: "colors",
 					settingsOpened: true
 				});
 			}
@@ -167,7 +175,7 @@
 	/* eslint-enable svelte/no-navigation-without-resolve */
 </script>
 
-<Dialog.Root {open}>
+<Dialog.Root {open} {onOpenChangeComplete}>
 	<Dialog.Content
 		showCloseButton={false}
 		interactOutsideBehavior="ignore"
@@ -193,7 +201,7 @@
 			aria-label={t("profile.settings.title")}
 			class="hidden min-h-0 w-58 shrink-0 flex-col gap-1 overflow-y-auto p-4 shadow-[inset_-1px_0_0_0_var(--layer-2)] min-[900px]:flex"
 		>
-			{#each SETTINGS_GROUPS as group, i (i)}
+			{#each groups as group, i (i)}
 				{#if group.label}
 					<h2
 						class="px-2 pt-3 pb-1 text-caption font-semibold tracking-wide text-text-muted uppercase first:pt-1"
@@ -249,7 +257,7 @@
 					aria-label={t("profile.settings.title")}
 					class="flex flex-1 flex-col gap-6 overflow-y-auto p-4"
 				>
-					{#each SETTINGS_GROUPS as group, i (i)}
+					{#each groups as group, i (i)}
 						<div class="flex flex-col gap-2">
 							{#if group.label}
 								<h2 class="px-1 text-caption font-semibold tracking-wide text-text-muted uppercase">
@@ -330,16 +338,27 @@
 				<h2 class="text-section-title max-[899px]:sr-only">
 					{current && t(current.label)}
 				</h2>
-				{#if shown === "links"}
-					<LinksSection links={drafts.links} />
-				{:else if shown === "visibility"}
-					<VisibilitySection {player} />
+				{#if shown === "links" || shown === "visibility"}
+					{#if !ownPage.value}
+						<OwnPageState failed={ownPage.failed} onretry={ownPage.load} />
+					{:else if shown === "links"}
+						<LinksSection links={drafts.links} />
+					{:else}
+						<VisibilitySection ownPage={ownPage.value} {pageLetsGo} reload={reloadSettings} />
+					{/if}
+				{:else if shown === "colors"}
+					{#if drafts.colors}
+						<ColorsSection colors={drafts.colors} onEditTheme={editTheme} />
+					{:else}
+						<ColorsAway {mayLeave} />
+					{/if}
 				{:else if shown === "appearance"}
-					<AppearanceSection appearance={drafts.appearance} {onEditTheme} />
-					<OthersSection prefs={drafts.prefs} />
+					{#if hasPage}
+						<OthersSection prefs={drafts.prefs} />
+					{/if}
 					<MotionSection />
 				{:else if shown === "sessions"}
-					<SessionsSection />
+					<SessionsSection {mayLeave} />
 				{/if}
 				<!-- Wide screens: inside the scroll so its spacer adds room at the end; placed against
 				     the section column, so it floats over the content without scrolling. On phones

@@ -1,42 +1,13 @@
+import type { Look } from "$lib/look";
 import { lookPreview } from "$lib/look-preview.svelte";
 import { siteDefaultPlayerTheme } from "$lib/theme/default-theme";
 import { createHistory, type History } from "$lib/theme/history";
 import type { ThemeFile } from "$lib/theme/player-theme";
+import { themeEditor, type ThemeEditorTarget } from "./theme-editor-state.svelte";
 
-// `staff` is an admin editing someone else's page; it saves through the staff route.
-export type ThemeEditorTarget = {
-	player_id: string;
-	osu_id: number;
-	hue: number | null;
-	staff: boolean;
-};
+export { themeEditor, type ThemeEditorTarget };
 
 type Step = { draft: ThemeFile; chroma: number };
-
-// Lives at module level so the editor stays open while the profile's tabs switch.
-export const themeEditor = $state<{
-	open: boolean;
-	minimized: boolean;
-	target: ThemeEditorTarget | null;
-	draft: ThemeFile | null;
-	saved: ThemeFile | null;
-	// Intensity (0-2) of the page being edited; saved with the theme on the own page.
-	chroma: number;
-	// Bumped after every successful save, so a window that handed off to the sheet can react.
-	saves: number;
-	canUndo: boolean;
-	canRedo: boolean;
-}>({
-	open: false,
-	minimized: false,
-	target: null,
-	draft: null,
-	saved: null,
-	chroma: 1,
-	saves: 0,
-	canUndo: false,
-	canRedo: false
-});
 
 // The editing session's undo history; Save, Cancel and leaving the page drop it.
 let history: History<Step> | null = null;
@@ -65,6 +36,25 @@ export function openThemeEditor(
 	history = createHistory<Step>({ draft, chroma });
 	Object.assign(themeEditor, { open: true, minimized: false, target, saved });
 	show(history.current);
+}
+
+/** Opens the editor on a profile, or brings it back if it's already open. */
+export function editPageTheme(
+	player: { _id: string; osu_id: number },
+	look: Look,
+	opts: { staff: boolean; fresh?: boolean }
+) {
+	// Already open (e.g. shrunk to the pill): bring it back without dropping the draft.
+	if (themeEditor.open) {
+		themeEditor.minimized = false;
+		return;
+	}
+	const startsFromSaved = !opts.fresh && look.theme;
+	openThemeEditor(
+		{ player_id: player._id, osu_id: player.osu_id, hue: look.hue, staff: opts.staff },
+		startsFromSaved ? { theme: look.theme!, hue: look.hue } : null,
+		look.chroma
+	);
 }
 
 /** Records a change; changes with the same group, until `settleThemeEditor`, are one undo step. */

@@ -3,6 +3,7 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { logout } from "$lib/logout";
 	import { playerPath } from "$lib/paths";
+	import { openSettings, preloadSettings } from "$lib/settings/launcher";
 	import { Icon } from "@brskins/ui/icon";
 	import IOsuStandard from "$comp/icons/i-osu-standard.svelte";
 	import Avatar from "$comp/avatar.svelte";
@@ -22,7 +23,7 @@
 
 <div>
 	{#if user}
-		<DropdownMenu.Root>
+		<DropdownMenu.Root onOpenChange={(open) => open && preloadSettings()}>
 			<DropdownMenu.Trigger
 				class="group/avatar flex items-center justify-center rounded-md p-1 hover:bg-layer-2"
 			>
@@ -45,14 +46,10 @@
 							{t("public.user.skin_page")}
 						</DropdownMenu.Item>
 					</a>
-					{#if user.player_id}
-						<a href="{playerPath(user.osu_id)}?settings=links" class="contents">
-							<DropdownMenu.Item>
-								<Icon name="settings" class="size-4" />
-								{t("public.user.settings")}
-							</DropdownMenu.Item>
-						</a>
-					{/if}
+					<DropdownMenu.Item onSelect={openSettings}>
+						<Icon name="settings" class="size-4" />
+						{t("public.user.settings")}
+					</DropdownMenu.Item>
 					<a href="https://osu.ppy.sh/users/{user.osu_id}" target="_blank" class="contents">
 						<DropdownMenu.Item>
 							<IOsuStandard class="size-4" />

@@ -46,9 +46,13 @@ export default {
 		text: "Visibility",
 		note: "Settings window sidebar: the section for whether your page is shown."
 	},
+	"profile.settings.section.colors": {
+		text: "Colors",
+		note: "Settings window sidebar: the section for your page's color, intensity and theme."
+	},
 	"profile.settings.section.appearance": {
 		text: "Appearance",
-		note: "Settings window sidebar: the section for your colors and intensity."
+		note: "Settings window sidebar: the section for how the site looks to you, animations included."
 	},
 	"profile.settings.section.sessions": {
 		text: "Sessions",
@@ -126,9 +130,21 @@ export default {
 		text: "Couldn't load your sessions",
 		note: "Sessions section: shown when the list couldn't load."
 	},
-	"profile.settings.sessions.retry": {
+	"profile.settings.retry": {
 		text: "Try again",
-		note: "Sessions section: button that loads the list again after it failed."
+		note: "Settings window: button that loads a section's data again after it failed."
+	},
+	"profile.settings.load_failed": {
+		text: "Couldn't load your settings",
+		note: "Settings window: shown when a section's data, or the window itself, couldn't load."
+	},
+	"profile.settings.colors.away": {
+		text: "Colors are edited on your page, so you can see them change.",
+		note: "Settings window, Colors section, opened anywhere other than your own profile."
+	},
+	"profile.settings.colors.go": {
+		text: "Edit on my page",
+		note: "Button under that line: opens your profile with Settings on Colors."
 	},
 	"profile.settings.title": {
 		text: "Settings",
@@ -172,63 +188,63 @@ export default {
 	},
 	"profile.settings.color.title": {
 		text: "Page color",
-		note: "Settings window, Appearance section: title of the group with hue and intensity."
+		note: "Settings window, Colors section: title of the group with hue and intensity."
 	},
 	"profile.settings.color.text": {
 		text: "How visitors see your page.",
-		note: "Settings window, Appearance section: under 'Page color'."
+		note: "Settings window, Colors section: under 'Page color'."
 	},
 	"profile.settings.intensity_text": {
 		text: "How much color the backgrounds and text get. 0% takes the color out of them.",
-		note: "Settings window, Appearance section: under the Intensity slider's label."
+		note: "Settings window, Colors section: under the Intensity slider's label."
 	},
 	"profile.settings.intensity_manual": {
 		text: "Exact colors in your theme stay as picked.",
-		note: "Settings window, Appearance section: under the Intensity slider, when the player's theme has some exact (not following the page) background or text colors."
+		note: "Settings window, Colors section: under the Intensity slider, when the player's theme has some exact (not following the page) background or text colors."
 	},
 	"profile.settings.intensity_none": {
 		text: "Your theme picks every color by hand, so intensity doesn't change it.",
-		note: "Settings window, Appearance section: under the Intensity slider, when every background and text color in the player's theme is exact."
+		note: "Settings window, Colors section: under the Intensity slider, when every background and text color in the player's theme is exact."
 	},
 	"profile.settings.theme.title": {
 		text: "Your theme",
-		note: "Settings window, Appearance section: title of the group about the player's custom theme."
+		note: "Settings window, Colors section: title of the group about the player's custom theme."
 	},
 	"profile.settings.theme.text": {
 		text: "Full control over every color, in the theme editor over your page.",
-		note: "Settings window, Appearance section: under 'Your theme'."
+		note: "Settings window, Colors section: under 'Your theme'."
 	},
 	"profile.settings.theme.edit": {
 		text: "Edit full theme",
-		note: "Button in Settings → Appearance that opens the theme editor on your page."
+		note: "Button in Settings → Colors that opens the theme editor on your page."
 	},
 	"profile.settings.theme.custom": {
 		text: "Custom theme",
-		note: "Settings window, Appearance section: label of the row with the button that opens the theme editor."
+		note: "Settings window, Colors section: label of the row with the button that opens the theme editor."
 	},
 	"profile.settings.theme.none": {
 		text: "You don't have one yet.",
-		note: "Settings window, Appearance section: under 'Custom theme' when the player has no theme."
+		note: "Settings window, Colors section: under 'Custom theme' when the player has no theme."
 	},
 	"profile.settings.theme.remove_text": {
 		text: "Goes back to hue and intensity only.",
-		note: "Settings window, Appearance section: under 'Remove theme'. The removal waits for the save bar."
+		note: "Settings window, Colors section: under 'Remove theme'. The removal waits for the save bar."
 	},
 	"profile.settings.theme.site": {
 		text: "Use the site's colors",
-		note: "Settings window, Appearance section: label and button of the row that clears hue, intensity and the custom theme, so the page follows the site's default look."
+		note: "Settings window, Colors section: label and button of the row that clears hue, intensity and the custom theme, so the page follows the site's default look."
 	},
 	"profile.settings.theme.site_text": {
 		text: "Clears your hue, intensity and theme. Your page then follows the site's look, even when it changes.",
-		note: "Settings window, Appearance section: under 'Use the site's colors'. Waits for the save bar."
+		note: "Settings window, Colors section: under 'Use the site's colors'. Waits for the save bar."
 	},
 	"profile.settings.theme.site_on": {
 		text: "Your page already follows the site's look.",
-		note: "Settings window, Appearance section: under 'Use the site's colors' when nothing is set."
+		note: "Settings window, Colors section: under 'Use the site's colors' when nothing is set."
 	},
 	"profile.settings.theme.copy_text": {
 		text: 'Shows a "Use this theme" button on your page.',
-		note: "Settings window, Appearance section: under the switch that lets others copy the theme."
+		note: "Settings window, Colors section: under the switch that lets others copy the theme."
 	},
 	"profile.settings.motion.title": {
 		text: "This browser",

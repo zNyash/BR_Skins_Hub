@@ -1,32 +1,60 @@
 import { describe, expect, it } from "vitest";
-import { legacySettingsRedirect, openSection, settingsUrl } from "./settings-url";
+import {
+	availableSection,
+	legacySettingsRedirect,
+	openSection,
+	settingsGroups,
+	settingsUrl
+} from "./settings-url";
 
 const url = (search = "") => new URL(`http://x/player/1${search}`);
 
 describe("openSection", () => {
 	it("follows the shallow-routing state over the address bar", () => {
-		expect(openSection({ settings: "links" }, url())).toBe("links");
-		expect(openSection({ settings: "appearance" }, url("?settings=links"))).toBe("appearance");
+		expect(openSection({ settings: "links" }, url(), true)).toBe("links");
+		expect(openSection({ settings: "appearance" }, url("?settings=links"), true)).toBe(
+			"appearance"
+		);
 	});
 
 	it("treats a null state as closed even when the address bar still has ?settings=", () => {
-		expect(openSection({ settings: null }, url("?settings=links"))).toBeNull();
+		expect(openSection({ settings: null }, url("?settings=links"), true)).toBeNull();
 	});
 
 	it("reads ?settings= when the state is empty (a reload)", () => {
-		expect(openSection({}, url("?settings=appearance"))).toBe("appearance");
+		expect(openSection({}, url("?settings=appearance"), true)).toBe("appearance");
 	});
 
 	it("opens Sessions from the address bar", () => {
-		expect(openSection({}, url("?settings=sessions"))).toBe("sessions");
+		expect(openSection({}, url("?settings=sessions"), true)).toBe("sessions");
 	});
 
 	it("falls back to the first section for an unknown value", () => {
-		expect(openSection({}, url("?settings=nope"))).toBe("links");
+		expect(openSection({}, url("?settings=nope"), true)).toBe("links");
 	});
 
 	it("is closed without a state or a param", () => {
-		expect(openSection({}, url())).toBeNull();
+		expect(openSection({}, url(), true)).toBeNull();
+	});
+});
+
+describe("sections per person", () => {
+	const ids = (hasPage: boolean) =>
+		settingsGroups(hasPage).flatMap((g) => g.sections.map((s) => s.id));
+
+	it("gives a player every section", () => {
+		expect(ids(true)).toEqual(["links", "visibility", "colors", "appearance", "sessions"]);
+	});
+
+	it("gives someone without a page only what doesn't need one", () => {
+		expect(ids(false)).toEqual(["appearance", "sessions"]);
+	});
+
+	it("opens the first available section for one that needs a page", () => {
+		expect(openSection({}, url("?settings=links"), false)).toBe("appearance");
+		expect(openSection({ settings: "colors" }, url(), false)).toBe("appearance");
+		expect(availableSection("nope", true)).toBe("links");
+		expect(availableSection(null, false)).toBe("appearance");
 	});
 });
 

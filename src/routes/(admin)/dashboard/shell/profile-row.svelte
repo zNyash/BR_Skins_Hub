@@ -3,6 +3,7 @@
 	import { page } from "$app/state";
 	import { t } from "$lib/i18n/t.svelte";
 	import { logout } from "$lib/logout";
+	import { preloadSettings } from "$lib/settings/launcher";
 	import type { AuthUser } from "$lib/types";
 	import Avatar from "$comp/avatar.svelte";
 	import InboxBell from "$comp/inbox-bell.svelte";
@@ -39,6 +40,17 @@
 	} = $props();
 
 	const items = $derived(profileMenuItems(user));
+
+	// Settings is one click away once either menu is open, so its code is fetched ahead.
+	$effect(() => {
+		if (menuOpen) preloadSettings();
+	});
+
+	// The drawer closes first: Settings opens over the page, not over the drawer.
+	function selectInDrawer(select: () => void) {
+		onnavigate?.();
+		select();
+	}
 	const unread = $derived(page.data.inbox?.unread ?? 0);
 	const fade = $derived(
 		cn(
@@ -87,9 +99,13 @@
 
 <!-- Marks a link that leaves the site. -->
 {#snippet externalMark(item: MenuItem)}
-	{#if item.external}
+	{#if "external" in item && item.external}
 		<Icon name="external-link" class="ml-auto size-4 shrink-0 text-text-muted" />
 	{/if}
+{/snippet}
+
+{#snippet itemContent(item: MenuItem)}
+	{@render itemIcon(item)}{t(item.label)}{@render externalMark(item)}
 {/snippet}
 
 {#snippet bell()}
@@ -145,13 +161,18 @@
 		{#if menuOpen}
 			<div class="flex flex-col gap-0.5 py-1">
 				{#each items as item (item.id)}
-					<!-- The hrefs come resolved from profileMenuItems (or are the osu! site). -->
-					<a
-						{...{ href: item.href, target: item.external ? "_blank" : undefined }}
-						class={itemRow}
-						onclick={onnavigate}
-						>{@render itemIcon(item)}{t(item.label)}{@render externalMark(item)}</a
-					>
+					{#if "onSelect" in item}
+						<button type="button" class={itemRow} onclick={() => selectInDrawer(item.onSelect)}>
+							{@render itemContent(item)}
+						</button>
+					{:else}
+						<!-- The hrefs come resolved from profileMenuItems (or are the osu! site). -->
+						<a
+							{...{ href: item.href, target: item.external ? "_blank" : undefined }}
+							class={itemRow}
+							onclick={onnavigate}>{@render itemContent(item)}</a
+						>
+					{/if}
 				{/each}
 				<LanguageSwitch item class={itemRow} />
 				<a href={resolve("/")} class={itemRow}
@@ -176,14 +197,20 @@
 			<DropdownMenu.Content side="top" align="start" class="w-56">
 				<DropdownMenu.Group>
 					{#each items as item (item.id)}
-						<DropdownMenu.Item>
-							{#snippet child({ props })}
-								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-								<a {...props} href={item.href} target={item.external ? "_blank" : undefined}
-									>{@render itemIcon(item)}{t(item.label)}{@render externalMark(item)}</a
-								>
-							{/snippet}
-						</DropdownMenu.Item>
+						{#if "onSelect" in item}
+							<DropdownMenu.Item onSelect={item.onSelect}>
+								{@render itemContent(item)}
+							</DropdownMenu.Item>
+						{:else}
+							<DropdownMenu.Item>
+								{#snippet child({ props })}
+									<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+									<a {...props} href={item.href} target={item.external ? "_blank" : undefined}
+										>{@render itemContent(item)}</a
+									>
+								{/snippet}
+							</DropdownMenu.Item>
+						{/if}
 					{/each}
 					<DropdownMenu.Item closeOnSelect={false}>
 						{#snippet child({ props })}

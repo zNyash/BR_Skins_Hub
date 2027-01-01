@@ -14,6 +14,7 @@
 	import { entrance } from "$lib/entrance.svelte";
 	import { lookPreview } from "$lib/look-preview.svelte";
 	import { lookCarried } from "$lib/carried-look.svelte";
+	import SettingsHost from "$lib/settings/settings-host.svelte";
 	import { ConfirmDialog } from "@brskins/ui/confirm-dialog";
 	import { Toaster } from "@brskins/ui/primitives/sonner";
 	import { toast } from "svelte-sonner";
@@ -73,7 +74,7 @@
 	onNavigate((navigation) => {
 		const from = navigation.from?.url;
 		const to = navigation.to?.url;
-		// A link that opens the Settings window (the account menu's Settings) skips the fade: the
+		// A link that opens the Settings window (e.g. its Edit on my page) skips the fade: the
 		// profile header's named layer would sit above the window for the length of it.
 		if (!document.startViewTransition || to?.searchParams.has("settings")) {
 			entrance.play = entrancePlays(navigation.type, from, to, false);
@@ -159,3 +160,4 @@
 <Toaster toastOptions={{ class: "shadow-float!" }} />
 <ConfirmDialog confirmLabel={t("common.confirm")} cancelLabel={t("common.cancel")} />
 {@render children()}
+<SettingsHost />

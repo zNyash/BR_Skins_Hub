@@ -15,8 +15,7 @@ declare global {
 			/** The roadmap drawer was opened from the board, so Back closes it. */
 			cardOpened?: boolean;
 			/** The settings window's open section (null: closed), set by shallow routing. */
-			settings?:
-				import("./routes/(public)/player/[osuId]/settings/settings-url").SettingsSection | null;
+			settings?: import("./lib/settings/settings-url").SettingsSection | null;
 			/** The settings window was opened from the page, so Back closes it. */
 			settingsOpened?: boolean;
 			/** How many items Load more had drawn, and for which search. */
