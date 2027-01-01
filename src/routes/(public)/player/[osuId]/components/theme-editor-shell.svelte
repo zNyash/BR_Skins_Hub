@@ -9,7 +9,7 @@
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
 	import { cn } from "@brskins/ui/utils";
-	import { closeThemeEditor, isDirty, themeEditor } from "../theme-editor.svelte";
+	import { closeThemeEditor, isDirty, themeEditor } from "$lib/theme/theme-editor.svelte";
 	import ThemeEditor from "./theme-editor.svelte";
 
 	const PANEL_WIDTH = 360;

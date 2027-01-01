@@ -26,9 +26,9 @@
 	import { provideGuard } from "$lib/unsaved/context.svelte";
 	import { rememberEditMode } from "./edit-mode";
 	import ThemeEditorShell from "./components/theme-editor-shell.svelte";
-	import { openThemeEditor, themeEditor } from "./theme-editor.svelte";
-	import SettingsWindow, { openSettings } from "./settings/settings-window.svelte";
-	import { legacySettingsRedirect, openSection } from "./settings/settings-url";
+	import { openThemeEditor, themeEditor } from "$lib/theme/theme-editor.svelte";
+	import SettingsWindow, { openSettings } from "$lib/settings/settings-window.svelte";
+	import { legacySettingsRedirect, openSection } from "$lib/settings/settings-url";
 	import { cn } from "@brskins/ui/utils";
 
 	let { data } = $props();
@@ -132,7 +132,7 @@
 
 	// The window has its own save bar; the page's would show dimmed under it.
 	const settingsShown = $derived(
-		isOwner && !themeEditor.open && openSection(page.state, page.url) !== null
+		isOwner && !themeEditor.open && openSection(page.state, page.url, true) !== null
 	);
 
 	function editTheme({ fresh = false }: { fresh?: boolean } = {}) {

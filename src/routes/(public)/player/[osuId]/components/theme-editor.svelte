@@ -23,7 +23,7 @@
 		settleThemeEditor,
 		themeEditor,
 		undoTheme
-	} from "../theme-editor.svelte";
+	} from "$lib/theme/theme-editor.svelte";
 
 	// The shell only mounts this while the editor is open, so the draft is there.
 	const draft = $derived(themeEditor.draft!);

@@ -13,6 +13,7 @@ export default {
 	"profile.settings.group.page": "Sua página",
 	"profile.settings.section.links": "Links",
 	"profile.settings.section.visibility": "Visibilidade",
+	"profile.settings.section.colors": "Cores",
 	"profile.settings.section.appearance": "Aparência",
 	"profile.settings.section.sessions": "Sessões",
 	"profile.settings.sessions.this": "Este dispositivo",

@@ -1,11 +1,10 @@
 <script lang="ts" module>
 	import { pushState } from "$app/navigation";
 	import { currentUrl } from "$lib/page-url.svelte";
-	import { themeEditor } from "../theme-editor.svelte";
-	import { SETTINGS_GROUPS, settingsUrl, type SettingsSection } from "./settings-url";
+	import { themeEditor } from "$lib/theme/theme-editor.svelte";
+	import { availableSection, settingsUrl, type SettingsSection } from "./settings-url";
 
 	const LAST_SECTION_KEY = "brskins:settings-section";
-	const SECTIONS = SETTINGS_GROUPS.flatMap((g) => g.sections);
 
 	// Phones open on the section list when the window comes from the Settings button; a link with
 	// ?settings= (or coming back to it) shows that section.
@@ -13,10 +12,9 @@
 
 	function lastSection(): SettingsSection {
 		try {
-			const saved = localStorage.getItem(LAST_SECTION_KEY);
-			return SECTIONS.find((s) => s.id === saved)?.id ?? SECTIONS[0].id;
+			return availableSection(localStorage.getItem(LAST_SECTION_KEY), true);
 		} catch {
-			return SECTIONS[0].id;
+			return availableSection(null, true);
 		}
 	}
 
@@ -62,7 +60,7 @@
 	import MotionSection from "./motion-section.svelte";
 	import OthersSection from "./others-section.svelte";
 	import SessionsSection from "./sessions-section.svelte";
-	import { openSection } from "./settings-url";
+	import { openSection, settingsGroups } from "./settings-url";
 	import VisibilitySection from "./visibility-section.svelte";
 
 	let {
@@ -85,7 +83,10 @@
 	// pending changes wait for it.
 	const drafts = createSettingsDrafts(() => player, guard);
 
-	const section = $derived(openSection(page.state, currentUrl()));
+	const section = $derived(openSection(page.state, currentUrl(), true));
+	// Only the owner's profile mounts the window, so there is always a player page here.
+	const groups = settingsGroups(true);
+	const sections = groups.flatMap((g) => g.sections);
 	// The section open before the last change, so Back with pending changes can bring it back.
 	let last = $state<SettingsSection | null>(null);
 	// Back with pending changes turns `section` null until the effect below pushes it back; the
@@ -97,7 +98,7 @@
 	let mounted = $state(false);
 	onMount(() => (mounted = true));
 	const open = $derived(mounted && shown !== null && !themeEditor.open);
-	const current = $derived(SECTIONS.find((s) => s.id === shown));
+	const current = $derived(sections.find((s) => s.id === shown));
 
 	// Phones only: the section list in place of a section.
 	let showList = $state(false);
@@ -149,7 +150,7 @@
 	});
 
 	// Back while the theme sheet is open closes the window under it, and the pending changes have
-	// nowhere to show. When the sheet closes (Save or Cancel), the window comes back on Appearance.
+	// nowhere to show. When the sheet closes (Save or Cancel), the window comes back on Colors.
 	let sheetWasOpen = false;
 	$effect(() => {
 		const sheetOpen = themeEditor.open;
@@ -157,8 +158,8 @@
 			const closed = sheetWasOpen && !sheetOpen;
 			sheetWasOpen = sheetOpen;
 			if (closed && section === null && (guard.dirty || guard.saving)) {
-				pushState(settingsUrl(currentUrl(), "appearance"), {
-					settings: "appearance",
+				pushState(settingsUrl(currentUrl(), "colors"), {
+					settings: "colors",
 					settingsOpened: true
 				});
 			}
@@ -193,7 +194,7 @@
 			aria-label={t("profile.settings.title")}
 			class="hidden min-h-0 w-58 shrink-0 flex-col gap-1 overflow-y-auto p-4 shadow-[inset_-1px_0_0_0_var(--layer-2)] min-[900px]:flex"
 		>
-			{#each SETTINGS_GROUPS as group, i (i)}
+			{#each groups as group, i (i)}
 				{#if group.label}
 					<h2
 						class="px-2 pt-3 pb-1 text-caption font-semibold tracking-wide text-text-muted uppercase first:pt-1"
@@ -249,7 +250,7 @@
 					aria-label={t("profile.settings.title")}
 					class="flex flex-1 flex-col gap-6 overflow-y-auto p-4"
 				>
-					{#each SETTINGS_GROUPS as group, i (i)}
+					{#each groups as group, i (i)}
 						<div class="flex flex-col gap-2">
 							{#if group.label}
 								<h2 class="px-1 text-caption font-semibold tracking-wide text-text-muted uppercase">
@@ -334,8 +335,9 @@
 					<LinksSection links={drafts.links} />
 				{:else if shown === "visibility"}
 					<VisibilitySection {player} />
-				{:else if shown === "appearance"}
+				{:else if shown === "colors"}
 					<AppearanceSection appearance={drafts.appearance} {onEditTheme} />
+				{:else if shown === "appearance"}
 					<OthersSection prefs={drafts.prefs} />
 					<MotionSection />
 				{:else if shown === "sessions"}

@@ -7,8 +7,7 @@ import { lookPreview } from "$lib/look-preview.svelte";
 import type { PlayerWithSkins } from "$lib/types";
 import { createDraft } from "$lib/unsaved/draft.svelte";
 import type { UnsavedGuard } from "$lib/unsaved/guard.svelte";
-import { sendProfile } from "../save-profile";
-import { themeEditor } from "../theme-editor.svelte";
+import { themeEditor } from "$lib/theme/theme-editor.svelte";
 import {
 	afterThemeSaved,
 	appearanceChanged,
@@ -35,7 +34,11 @@ export function createSettingsDrafts(player: () => PlayerWithSkins, guard: Unsav
 		problem: (draft) => (hasBlankLink(draft) ? t("profile.links.blank") : null),
 		// links_base is what this page loaded: the save fails if someone (an admin) changed the links
 		// since, instead of quietly overwriting their edit.
-		send: (draft) => sendProfile({ links: draft, links_base: player().links ?? [] })
+		send: (draft) =>
+			request("/api/me/profile", {
+				method: "PATCH",
+				body: { links: draft, links_base: player().links ?? [] }
+			})
 	});
 
 	const look = $derived(page.data.page_look);

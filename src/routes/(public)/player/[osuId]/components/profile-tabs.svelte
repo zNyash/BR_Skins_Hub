@@ -30,7 +30,7 @@
 	import ProfileSkinCard from "./profile-skin-card.svelte";
 	import { canDragSkins } from "../skin-drag";
 	import { sendProfile } from "../save-profile";
-	import { openSettings } from "../settings/settings-window.svelte";
+	import { openSettings } from "$lib/settings/settings-window.svelte";
 	import SetupPanel from "./setup-panel.svelte";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import { useEntrance } from "$lib/entrance.svelte";
