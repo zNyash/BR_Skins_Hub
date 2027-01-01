@@ -17,7 +17,7 @@ export async function load({ params, depends, locals, setHeaders }) {
 	if (!found) error(404, tFor(locals)("public.error.skin_not_found"));
 	const [downloads, authorLinks, allSkins, allDownloads] = await Promise.all([
 		cachedQuery(api.skins.downloadsFor, { id: found._id }),
-		cachedQuery(api.skins.authorLinks, {}, FIVE_MINUTES),
+		cachedQuery(api.skins.authorLinks, {}),
 		cachedQuery(api.skins.listWithPlayers, {}),
 		downloadCounts()
 	]);
