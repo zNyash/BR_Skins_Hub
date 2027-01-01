@@ -59,8 +59,8 @@ export function moreFromPlayers<S extends RankedSkin>(
 }
 
 /**
- * One gallery row at a width: as many columns as tiles, up to `columns`, and how many images the
- * last tile stands for as "+N" when they don't fit (itself included).
+ * One gallery row at a width: always `columns` wide, and how many images the last tile stands for
+ * as "+N" when they don't fit (itself included).
  */
 export function galleryFold(tiles: number, columns: number): { columns: number; more: number } {
 	return { columns, more: tiles > columns ? tiles - columns + 1 : 0 };
