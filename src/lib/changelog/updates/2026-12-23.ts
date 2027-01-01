@@ -2,6 +2,15 @@ import type { ChangelogUpdate } from "../types";
 
 export default {
 	title: { en: "Write your page like on osu!", pt: "Escreva sua página igual no osu!" },
+	image: {
+		src: "/changelog-images/2026-12-23.webp",
+		width: 1344,
+		height: 840,
+		alt: {
+			en: "The description editor, with BBCode on the left and the live preview on the right.",
+			pt: "O editor da descrição, com o BBCode na esquerda e a prévia ao vivo na direita."
+		}
+	},
 	lines: [
 		{
 			text: {

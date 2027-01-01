@@ -2,6 +2,15 @@ import type { ChangelogUpdate } from "../types";
 
 export default {
 	title: { en: "Make your page yours", pt: "Deixe sua página com a sua cara" },
+	image: {
+		src: "/changelog-images/2026-12-20.webp",
+		width: 1344,
+		height: 840,
+		alt: {
+			en: "The theme editor open beside a player's page, with colors, intensity and layers.",
+			pt: "O editor de tema aberto ao lado da página de um player, com cores, intensidade e camadas."
+		}
+	},
 	lines: [
 		{
 			text: {

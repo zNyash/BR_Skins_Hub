@@ -2,6 +2,15 @@ import type { ChangelogUpdate } from "../types";
 
 export default {
 	title: { en: "New skin page and players list", pt: "Página de skin e lista de players novas" },
+	image: {
+		src: "/changelog-images/2026-12-25.webp",
+		width: 1344,
+		height: 840,
+		alt: {
+			en: "A skin's page, with a large screenshot beside the download button and the players who use it.",
+			pt: "A página de uma skin, com uma imagem grande ao lado do botão de download e dos players que usam ela."
+		}
+	},
 	lines: [
 		{
 			text: {
