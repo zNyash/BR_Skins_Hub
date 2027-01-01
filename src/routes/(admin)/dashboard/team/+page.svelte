@@ -31,7 +31,7 @@
 
 	async function add(event: SubmitEvent) {
 		event.preventDefault();
-		const osu_id = findOsuId(who, data.players);
+		const osu_id = findOsuId(who, data.lists.players);
 		if (osu_id === null) return void toast.error(t("dashboard.team.no_player"));
 		busy = true;
 		try {

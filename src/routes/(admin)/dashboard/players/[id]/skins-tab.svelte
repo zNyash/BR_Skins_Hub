@@ -4,13 +4,13 @@
 	import type { Id } from "$convex/_generated/dataModel";
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "@brskins/ui/sortable";
 	import { cn } from "@brskins/ui/utils";
-	import type { SkinWithPlayers } from "$lib/types";
+	import type { DashboardSkin } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
 	import { Badge } from "@brskins/ui/primitives/badge";
 	import AssignSkinsDialog from "../../dialogs/assign-skins-dialog.svelte";
 	import type { PlayerDraft } from "./player-fields";
 
-	let { draft = $bindable(), allSkins }: { draft: PlayerDraft; allSkins: SkinWithPlayers[] } =
+	let { draft = $bindable(), allSkins }: { draft: PlayerDraft; allSkins: DashboardSkin[] } =
 		$props();
 
 	const iconButton =

@@ -42,6 +42,23 @@ export type OwnPageSettings = {
 export type SkinWithPlayers = FunctionReturnType<typeof api.skins.listWithPlayers>[number] &
 	WithDownloads;
 
+type RawDashboardLists = FunctionReturnType<typeof api.dashboard.lists>;
+
+/** A player in the dashboard's lists: everything but the About text, which only the editor loads. */
+export type DashboardPlayer = RawDashboardLists["players"][number] & { views: number };
+
+/** A skin in the dashboard's lists and its editor: its players by name only. */
+export type DashboardSkin = RawDashboardLists["skins"][number] & WithDownloads;
+
+export type DashboardLists = {
+	players: DashboardPlayer[];
+	skins: DashboardSkin[];
+	ignored_models: FunctionReturnType<typeof api.setupLinks.ignoredModels>;
+};
+
+/** What the player editor loads: the whole player and their skins, in the page's order. */
+export type EditedPlayer = NonNullable<FunctionReturnType<typeof api.dashboard.player>>;
+
 export type Device = Doc<"devices">;
 
 /** One login, as the Sessions list shows it. */

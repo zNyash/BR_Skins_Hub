@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
-	import { goto, invalidate } from "$app/navigation";
+	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
@@ -12,6 +12,7 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import { setPlayersList } from "../context";
 	import { DASHBOARD_PLAYER_LIST, skinCountByPlayer } from "../lists";
+	import { reloadDashboard, reloadLists } from "../kept-lists.svelte";
 	import { PLAYER_CHIPS, countMatches } from "../chips";
 	import PlayerCreatorDialog from "../dialogs/player-creator-dialog.svelte";
 	import EmptyState from "../components/empty-state.svelte";
@@ -27,7 +28,7 @@
 	// The tab resets so a new player opens on Profile.
 	const q = useUrlQuery();
 	const listQuery = useListQuery(
-		() => data.players,
+		() => data.lists.players,
 		{
 			...DASHBOARD_PLAYER_LIST,
 			href: (p) => playerHref(p._id)
@@ -36,7 +37,7 @@
 		() => ({ skinCounts })
 	);
 
-	const skinCounts = $derived(skinCountByPlayer(data.skins));
+	const skinCounts = $derived(skinCountByPlayer(data.lists.skins));
 
 	// The chips count over the whole list, whatever the search says.
 	const chips = $derived.by(() => {
@@ -44,7 +45,7 @@
 		const chips = PLAYER_CHIPS.map((c) => ({
 			...c,
 			label: t(c.label),
-			count: countMatches(data.players, c.token, DASHBOARD_PLAYER_LIST, ctx)
+			count: countMatches(data.lists.players, c.token, DASHBOARD_PLAYER_LIST, ctx)
 		}));
 		return [{ chips }];
 	});
@@ -56,11 +57,8 @@
 		if (guard.allow()) creatorOpen = true;
 	}
 
-	// A reload mid-edit would compare the edits with data they weren't made from. Saving them
-	// reloads the list anyway.
-	const reloadPlayers = async () => {
-		if (!guard.dirty) await invalidate("app:players");
-	};
+	// Reloading the open player mid-edit would compare the edits with data they weren't made from.
+	const reloadPlayers = () => (guard.dirty ? reloadLists() : reloadDashboard());
 
 	const playerHref = (id: string) => q.hrefWith(resolve(`/dashboard/players/${id}`));
 
@@ -74,12 +72,12 @@
 
 <ListPane
 	hasItem={page.params.id !== undefined}
-	empty={data.players.length === 0}
+	empty={data.lists.players.length === 0}
 	onClose={() => goto(q.hrefWith(resolve("/dashboard/players")))}
 >
 	{#snippet list()}
 		{@render header()}
-		{#if data.players.length === 0}
+		{#if data.lists.players.length === 0}
 			<div class="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-layer-1">
 				<EmptyState icon="users" title={t("dashboard.players.empty")} />
 			</div>
@@ -116,8 +114,8 @@
 				<Button
 					variant="secondary"
 					class="tabular-nums"
-					onclick={() => syncAllPlayers(data.players, reloadPlayers)}
-					disabled={syncRun.running || data.players.length === 0}
+					onclick={() => syncAllPlayers(data.lists.players, reloadPlayers)}
+					disabled={syncRun.running || data.lists.players.length === 0}
 					aria-label={syncRun.running
 						? t("dashboard.players.sync_all.running", { done: syncRun.done, total: syncRun.total })
 						: undefined}
@@ -141,7 +139,7 @@
 		<SearchToolbar
 			list={listQuery}
 			placeholder={t("dashboard.players.search")}
-			total={data.players.length}
+			total={data.lists.players.length}
 		>
 			<QueryChips
 				label={t("dashboard.players.filter")}

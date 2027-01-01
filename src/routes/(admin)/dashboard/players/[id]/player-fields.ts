@@ -1,12 +1,13 @@
-import { sortPlayerSkins } from "$convex/lib/order";
-import type { Doc, Id } from "$convex/_generated/dataModel";
-import type { SkinWithPlayers } from "$lib/types";
+import type { Doc } from "$convex/_generated/dataModel";
+import type { EditedPlayer } from "$lib/types";
 import { skinsChanged, type DraftSkin } from "../../player-skins";
 
 export type PlayerSnapshot = ReturnType<typeof snapshotFromPlayer>;
 
 /** Each list item carries its skin doc, so the list renders without looking skins up by id. */
-export type SkinItem = DraftSkin & { skin: SkinWithPlayers };
+export type SkinItem = DraftSkin & {
+	skin: Pick<Doc<"skins">, "_id" | "name" | "author" | "preview_images">;
+};
 
 export type PlayerDraft = { player: PlayerSnapshot; skins: SkinItem[] };
 
@@ -24,13 +25,9 @@ export function snapshotFromPlayer(p: Doc<"players">) {
 	} satisfies Partial<Doc<"players">>;
 }
 
-export function playerSkinItems(skins: SkinWithPlayers[], playerId: Id<"players">): SkinItem[] {
-	return sortPlayerSkins(
-		skins.flatMap((skin) => {
-			const relation = skin.players.find((p) => p._id === playerId);
-			return relation ? [{ skin, position: relation.position, hidden: relation.hidden }] : [];
-		})
-	).map((e) => ({ id: e.skin._id, hidden: e.hidden, skin: e.skin }));
+/** The skins as the draft lists them; they come in the page's order already. */
+export function playerSkinItems(entries: EditedPlayer["skins"]): SkinItem[] {
+	return entries.map(({ skin, hidden }) => ({ id: skin._id, hidden, skin }));
 }
 
 const fieldKeys = (draft: PlayerDraft) => Object.keys(draft.player) as (keyof PlayerSnapshot)[];

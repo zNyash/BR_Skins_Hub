@@ -1,14 +1,14 @@
 import type { Doc } from "$convex/_generated/dataModel";
-import type { SkinWithPlayers } from "$lib/types";
+import type { DashboardPlayer, DashboardSkin } from "$lib/types";
 import { intlLocale, type Locale } from "$lib/i18n/core";
 import { english, type Translate } from "$lib/i18n/english";
 import { timeAgo as relativeTime } from "@brskins/ui/dates";
 
-type Recent = { kind: "player"; doc: Doc<"players"> } | { kind: "skin"; doc: SkinWithPlayers };
+type Recent = { kind: "player"; doc: DashboardPlayer } | { kind: "skin"; doc: DashboardSkin };
 
 export function recentlyEdited(
-	players: Doc<"players">[],
-	skins: SkinWithPlayers[],
+	players: DashboardPlayer[],
+	skins: DashboardSkin[],
 	n: number
 ): Recent[] {
 	const all: Recent[] = [

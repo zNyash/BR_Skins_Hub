@@ -1411,6 +1411,10 @@ export default {
 		text: "Device saved",
 		note: "Toast after saving the device editor."
 	},
+	"dashboard.devices.saved_not_reloaded": {
+		text: "Saved, but the list couldn't refresh. Save again in a moment.",
+		note: "Error toast when a device was saved but its fresh data didn't load. The form keeps the edits."
+	},
 	"dashboard.devices.width": {
 		text: "Width (mm)",
 		note: "Device editor: a tablet's full width in millimeters."

@@ -1,8 +1,8 @@
-import { invalidate } from "$app/navigation";
 import { request } from "$lib/api";
 import { t } from "$lib/i18n/t.svelte";
 import type { Device } from "$lib/types";
 import { createDraft, type Report } from "$lib/unsaved/draft.svelte";
+import { reloadDevices } from "../../kept-lists.svelte";
 import { revokePreviews, uploadPending } from "../../skin-images";
 import { createImageUploader } from "$lib/uploadthing";
 import {
@@ -46,7 +46,10 @@ export function createDeviceDraft(device: () => Device, isImageBusy: () => boole
 				body: deviceBody($state.snapshot(draft) as DeviceDraft, urls)
 			});
 		},
-		reload: () => invalidate("app:devices"),
+		reload: async () => {
+			// The next save sends the whole device, so the old values can't come back into the form.
+			if (!(await reloadDevices())) throw new Error(t("dashboard.devices.saved_not_reloaded"));
+		},
 		get savedMessage() {
 			return t("dashboard.devices.saved");
 		},

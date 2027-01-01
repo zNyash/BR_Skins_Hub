@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { locale, t } from "$lib/i18n/t.svelte";
-	import type { Doc } from "$convex/_generated/dataModel";
+	import type { DashboardPlayer } from "$lib/types";
 	import Avatar from "$comp/avatar.svelte";
 	import { ListRow } from "@brskins/ui/list-row";
 	import { setupFilled } from "../lists";
@@ -13,7 +13,7 @@
 		current,
 		caption
 	}: {
-		player: Doc<"players">;
+		player: DashboardPlayer;
 		href: string;
 		skinCount: number;
 		current: boolean;

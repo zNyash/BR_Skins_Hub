@@ -2,7 +2,6 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
-	import { invalidate } from "$app/navigation";
 	import type { Id } from "$convex/_generated/dataModel";
 	import type { DeviceType } from "$convex/validators";
 	import { request } from "$lib/api";
@@ -12,6 +11,7 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import TypeSelect from "../devices/type-select.svelte";
 	import DialogCancel from "$comp/dialog-cancel.svelte";
+	import { reloadDevices } from "../kept-lists.svelte";
 
 	type Props = {
 		open: boolean;
@@ -39,7 +39,7 @@
 			});
 			toast.success(t("dashboard.new_device.created"));
 			// Reload the list first, so the editor can find the new device.
-			await invalidate("app:devices");
+			await reloadDevices();
 			open = false;
 			onCreated(id);
 		} catch (e) {

@@ -2,7 +2,6 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
-	import { invalidate } from "$app/navigation";
 	import type { Doc, Id } from "$convex/_generated/dataModel";
 	import { request } from "$lib/api";
 	import { parseOsuId } from "$lib/osu";
@@ -11,6 +10,7 @@
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";
 	import DialogCancel from "$comp/dialog-cancel.svelte";
+	import { reloadDashboard } from "../kept-lists.svelte";
 
 	type Props = {
 		open: boolean;
@@ -37,7 +37,7 @@
 			);
 
 			// Reload the player list first, so the editor can find the new player.
-			await invalidate("app:players");
+			await reloadDashboard();
 			if (created) toast.success(t("dashboard.new_player.created", { name: player.name }));
 			else toast.info(t("dashboard.new_player.exists", { name: player.name }));
 

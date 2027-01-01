@@ -404,6 +404,8 @@ export default {
 		"A sincronização está demorando mais que o normal. Volte daqui a alguns minutos.",
 	"dashboard.devices.deleted": "Dispositivo excluído",
 	"dashboard.devices.saved": "Dispositivo salvo",
+	"dashboard.devices.saved_not_reloaded":
+		"Salvo, mas a lista não atualizou. Salve de novo daqui a pouco.",
 	"dashboard.devices.width": "Largura (mm)",
 	"dashboard.devices.height": "Altura (mm)",
 	"dashboard.devices.imported":

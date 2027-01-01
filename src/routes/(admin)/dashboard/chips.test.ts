@@ -1,13 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Doc } from "$convex/_generated/dataModel";
+import type { DashboardPlayer } from "$lib/types";
 import { DASHBOARD_PLAYER_LIST } from "./lists";
 import { PLAYER_CHIPS, countMatches } from "./chips";
 
 const NOW = Date.UTC(2026, 10, 8);
 const DAY = 24 * 60 * 60 * 1000;
 
-const player = (over: Omit<Partial<Doc<"players">>, "_id"> & { _id: string }) =>
-	({ _creationTime: 0, name: over._id, osu_id: 1, ...over }) as Doc<"players">;
+const player = (over: Omit<Partial<DashboardPlayer>, "_id"> & { _id: string }) =>
+	({ _creationTime: 0, name: over._id, osu_id: 1, ...over }) as DashboardPlayer;
 
 describe("chips", () => {
 	const withSkin = player({ _id: "a", synced_at: NOW });

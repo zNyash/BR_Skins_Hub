@@ -1,4 +1,4 @@
-// No Convex server imports, so the dashboard can sort the same way as the server.
+/** The order a profile shows its skins in. */
 export function sortPlayerSkins<T extends { position?: number; skin: { _creationTime: number } }>(
 	entries: readonly T[]
 ): T[] {

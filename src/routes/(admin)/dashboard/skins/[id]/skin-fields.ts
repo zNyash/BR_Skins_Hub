@@ -1,6 +1,6 @@
 import { english, type Translate } from "$lib/i18n/english";
 import type { Id } from "$convex/_generated/dataModel";
-import type { SkinWithPlayers } from "$lib/types";
+import type { DashboardSkin } from "$lib/types";
 import type { ImageItem } from "../../skin-images";
 import { MAX_SOURCES, sourcesOf } from "$convex/lib/sources";
 
@@ -13,7 +13,7 @@ export type SkinDraft = {
 	osk: File | null;
 };
 
-export function snapshotFromSkin(s: SkinWithPlayers): SkinDraft {
+export function snapshotFromSkin(s: DashboardSkin): SkinDraft {
 	return {
 		skin: {
 			name: s.name,

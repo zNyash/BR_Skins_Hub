@@ -11,7 +11,7 @@
 	const ctx = getDevicesList();
 
 	// Looked up in the layout's data, so a deleted device or a mistyped id lands on "not found".
-	const device = $derived(data.devices.find((d) => d._id === page.params.id));
+	const device = $derived(data.lists.devices.find((d) => d._id === page.params.id));
 </script>
 
 {#if device}

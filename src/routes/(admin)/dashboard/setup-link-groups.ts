@@ -1,8 +1,8 @@
 import Fuse from "fuse.js";
 import { confidentMatch, normalizeModel } from "$convex/lib/deviceMatch";
 import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
-import type { Doc, Id } from "$convex/_generated/dataModel";
-import type { Device } from "$lib/types";
+import type { Id } from "$convex/_generated/dataModel";
+import type { DashboardPlayer, Device } from "$lib/types";
 
 export type LinkGroup = {
 	type: LinkableCard;
@@ -41,7 +41,7 @@ function closestDevice(ofType: Device[], typed: string): Device | null {
  * flagged `ignored` form their own group, so a card its player re-saved shows up again on its own.
  */
 export function linkGroups(
-	players: Doc<"players">[],
+	players: DashboardPlayer[],
 	devices: Device[],
 	ignoredModels: IgnoredModel[] = []
 ): LinkGroup[] {
