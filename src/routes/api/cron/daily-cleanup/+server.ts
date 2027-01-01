@@ -7,9 +7,9 @@ import { deleteUploadThingImages } from "$lib/server/uploadthing";
 import type { RequestHandler } from "./$types";
 
 /**
- * Vercel Cron, daily (vercel.json): deletes for good the pages their players deleted 60+ days ago.
- * Here rather than a Convex cron because the request screenshots live on UploadThing, which only
- * this side can trash. Vercel sends `Authorization: Bearer $CRON_SECRET`; nothing else gets in.
+ * Vercel Cron, daily (vercel.json): deletes for good the pages their players deleted 60+ days ago,
+ * and the request screenshots that were uploaded but never sent. Here rather than a Convex cron
+ * because the screenshots live on UploadThing, which only this side can trash. Vercel sends `Authorization: Bearer $CRON_SECRET`; nothing else gets in.
  */
 function fromVercel(request: Request): boolean {
 	if (!env.CRON_SECRET) return false;
@@ -20,7 +20,9 @@ function fromVercel(request: Request): boolean {
 
 export const GET: RequestHandler = async ({ request }) => {
 	if (!fromVercel(request)) return new Response(null, { status: 401 });
-	const { images, count } = await mutateAsServer(api.deleted.purgeExpiredSelfDeleted, {});
-	await deleteUploadThingImages(images);
-	return json({ count });
+	const pages = await mutateAsServer(api.deleted.purgeExpiredSelfDeleted, {});
+	await deleteUploadThingImages(pages.images);
+	const uploads = await mutateAsServer(api.skinRequests.purgeUnsentUploads, {});
+	await deleteUploadThingImages(uploads);
+	return json({ pages: pages.count, uploads: uploads.length });
 };

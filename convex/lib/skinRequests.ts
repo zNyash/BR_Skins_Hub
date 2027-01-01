@@ -11,6 +11,8 @@ export type Slot = (typeof SLOTS)[number];
 
 export const REQUIRED_SLOTS: Slot[] = ["gameplay_1", "song_select"];
 export const MAX_PENDING = 3;
+/** Screenshots a player may have uploaded without sending: four full requests. */
+export const MAX_UNSENT_UPLOADS = 4 * SLOTS.length;
 export const MAX_REASON = 300;
 /** Caps on what a player types: name and author, and the download link. */
 export const MAX_TEXT = 100;

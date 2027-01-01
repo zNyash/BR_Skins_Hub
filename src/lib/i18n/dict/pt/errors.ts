@@ -21,6 +21,8 @@ export default {
 	"errors.access.own_skins_order": "Você só pode reordenar as suas próprias skins",
 	"errors.access.own_requests": "Você precisa de um perfil pra pedir skins",
 	"errors.request.limit": "Você já tem 3 pedidos esperando.",
+	"errors.request.too_many_uploads":
+		"Muitas capturas enviadas sem mandar um pedido. Tente de novo daqui a uma hora.",
 	"errors.request.reason_too_long": "O motivo pode ter no máximo 300 caracteres.",
 	"errors.request.bad_image": "Uma das capturas não foi enviada por você.",
 	"errors.request.too_long": "Isso está longo demais.",

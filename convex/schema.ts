@@ -275,12 +275,15 @@ export default defineSchema({
 	}).index("by_player", ["player_id"]),
 
 	// Screenshots a player uploaded and has not attached to a request yet: only these may be
-	// stored on a request or deleted when a send fails.
+	// stored on a request or deleted when a send fails. A row without a `url` holds the spot of an
+	// upload still on its way.
 	requestUploads: defineTable({
-		url: v.string(),
+		url: v.optional(v.string()),
 		osu_id: v.number(),
 		created_at: v.number()
-	}).index("by_url", ["url"]),
+	})
+		.index("by_url", ["url"])
+		.index("by_osu_id", ["osu_id"]),
 
 	inbox: defineTable({
 		osu_id: v.number(), // the recipient
