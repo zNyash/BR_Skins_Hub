@@ -46,7 +46,10 @@ export function createDeviceDraft(device: () => Device, isImageBusy: () => boole
 				body: deviceBody($state.snapshot(draft) as DeviceDraft, urls)
 			});
 		},
-		reload: reloadDevices,
+		reload: async () => {
+			// The next save sends the whole device, so the old values can't come back into the form.
+			if (!(await reloadDevices())) throw new Error(t("dashboard.devices.saved_not_reloaded"));
+		},
 		get savedMessage() {
 			return t("dashboard.devices.saved");
 		},

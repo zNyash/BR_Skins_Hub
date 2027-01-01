@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { clearKeptCopies, keepCopy, type KeptCopy } from "./kept-copy.svelte";
+import { clearKeptCopies, expireCopy, keepCopy, type KeptCopy } from "./kept-copy.svelte";
 
 const URL = "/api/list";
 const ME = 1;
@@ -194,7 +194,7 @@ test("works when storing fails", async () => {
 test("a failed reload keeps the data, and the next open tries again", async () => {
 	const tab = await tabWith(["a"]);
 	await tab.open(ME, answers({ message: "down" }, 500));
-	await tab.reload();
+	expect(await tab.reload()).toBe(false);
 	expect(tab.value).toEqual(["a"]);
 	expect(await storedEntries()).toHaveLength(0);
 
@@ -220,4 +220,34 @@ test("clearing while a refresh runs leaves nothing stored", async () => {
 	await pause();
 	expect(tab.value).toBeUndefined();
 	expect(await storedEntries()).toHaveLength(0);
+});
+
+test("a reload says when fresh data landed", async () => {
+	const tab = await tabWith(["a"]);
+	expect(await tab.reload()).toBe(true);
+});
+
+test("an expired copy is still shown, and refreshed even if it's new", async () => {
+	const tab = await tabWith(["old"]);
+	await expireCopy(URL);
+	expect(await storedEntries()).toHaveLength(0);
+	expect(tab.value).toEqual(["old"]);
+
+	await tab.open(ME, answers(["new"]));
+	await expect.poll(() => tab.value).toEqual(["new"]);
+});
+
+test("an answer asked for before the copy expired doesn't count as fresh", async () => {
+	const tab = await tabWith(["first"]);
+	secondsLater(61);
+	const { fetch, answer } = answeredByHand();
+	await tab.open(ME, fetch);
+	await expireCopy(URL);
+	answer(0, ["from before the write"]);
+	await expect.poll(() => tab.value).toEqual(["from before the write"]);
+	await pause();
+	expect(await storedEntries()).toHaveLength(0);
+
+	await tab.open(ME, answers(["new"]));
+	await expect.poll(() => tab.value).toEqual(["new"]);
 });

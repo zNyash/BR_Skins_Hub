@@ -2,6 +2,7 @@ import { invalidate } from "$app/navigation";
 import { isHttpError } from "@sveltejs/kit";
 import type { Doc } from "$convex/_generated/dataModel";
 import { keepCopy } from "$lib/kept-copy.svelte";
+import { DASHBOARD_LISTS_URL } from "$lib/paths";
 import type { DashboardLists, Device } from "$lib/types";
 
 // The dashboard's lists, shown from the browser's copy first and refreshed behind it. They're
@@ -10,7 +11,7 @@ import type { DashboardLists, Device } from "$lib/types";
 type Catalog = { devices: Device[]; device_sync: Doc<"deviceSync"> | null };
 type Lists = DashboardLists & Catalog;
 
-const lists = keepCopy<DashboardLists>("/api/dashboard/lists");
+const lists = keepCopy<DashboardLists>(DASHBOARD_LISTS_URL);
 // On its own, so saving a device doesn't read every player and skin again.
 const catalog = keepCopy<Catalog>("/api/devices/catalog");
 
@@ -60,7 +61,7 @@ export async function openDashboardLists(viewer: number, fetch: typeof globalThi
 /** After a write to players, skins or ignored models that can't change the open editor's item. */
 export const reloadLists = () => lists.reload();
 
-/** After a write to devices. */
+/** After a write to devices. Says whether the fresh list landed. */
 export const reloadDevices = () => catalog.reload();
 
 /** After a write the open editor has to show too: the lists and its player or skin. */
