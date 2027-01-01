@@ -7,7 +7,7 @@
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 	import { cn } from "@brskins/ui/utils";
 
-	type Source = { url: string; size?: number; name: string; inPlace: boolean };
+	type Source = { url: string; size?: number; name: string; in_place: boolean };
 
 	// The first source is the main one. With several, the arrow opens all of them.
 	let {
@@ -24,7 +24,7 @@
 	} = $props();
 
 	const main = $derived(sources[0]);
-	const target = (s: Source) => (s.inPlace ? undefined : "_blank");
+	const target = (s: Source) => (s.in_place ? undefined : "_blank");
 </script>
 
 {#snippet mainButton(classes: string)}

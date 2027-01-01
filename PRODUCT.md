@@ -31,7 +31,7 @@ often the first thing someone sees of the site.
 
 - Dark mode only. Colours come from a single hue; each player can set their own hue for their page.
 - Players sign in with osu! OAuth; admins manage players, skins and devices from the dashboard.
-- Domain: brskins.com.
+- Domain: brskinshub.nysh.dev.
 
 ## Brand Commitments
 

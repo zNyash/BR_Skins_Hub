@@ -184,7 +184,7 @@
 					<Button
 						variant="secondary"
 						href={extras.url}
-						target={extras.inPlace ? undefined : "_blank"}
+						target={extras.in_place ? undefined : "_blank"}
 					>
 						<Icon name="package" class="size-4" />
 						{t("public.skin.extras")}
@@ -211,11 +211,11 @@
 			onopen={openViewer}
 		/>
 
-		{#if data.moreFrom.length > 0}
+		{#if data.more_from.length > 0}
 			<section aria-labelledby="more-from" class="mt-4 flex flex-col gap-4">
 				<h2 id="more-from" class="text-section-title">{t("public.skin.more_from")}</h2>
 				<div class="common-grid enter-rows" data-enter={enter.on ? "" : undefined}>
-					{#each data.moreFrom as skin, i (skin._id)}
+					{#each data.more_from as skin, i (skin._id)}
 						<SkinCard {skin} players={skin.players} style="--i: {i}" />
 					{/each}
 				</div>

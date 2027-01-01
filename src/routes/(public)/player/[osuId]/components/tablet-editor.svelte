@@ -19,7 +19,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import type { MainInputDraft } from "../main-input.svelte";
 	import { otdSettingsHint, parseOtdSettings, type OtdProfile } from "../otd";
-	import { sendSetup } from "../save-setup";
+	import { saveSetup } from "../save-setup";
 	import type { Draft } from "../setup-fields";
 	import {
 		applyImport,
@@ -46,7 +46,7 @@
 	const tablet = createDraft<TabletDraft>({
 		loaded: () => tabletDraftFrom(player.setup?.tablet, player.devices.tablet ?? null),
 		isChanged: tabletChanged,
-		send: (d) => sendSetup(player._id, tabletPatch(d))
+		send: (d) => saveSetup(player._id, tabletPatch(d))
 	});
 	const history = createDraftHistory<TabletDraft>({
 		draft: () => tablet.draft,
@@ -74,11 +74,11 @@
 	let changing = $state(false);
 	let changeQuery = $state("");
 	let profiles = $state<OtdProfile[]>([]);
-	let dragging = $state(false);
+	let fileOver = $state(false);
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let importPopover = $state<HTMLDivElement | null>(null);
 
-	const hint = $derived(
+	const otdHint = $derived(
 		otdSettingsHint(typeof navigator === "undefined" ? "" : navigator.userAgent)
 	);
 	const lockedSize = $derived(
@@ -87,7 +87,7 @@
 			: null
 	);
 	// The diagram reads a saved-shaped tablet: nulls dropped, the linked device's size filled in.
-	const preview = $derived.by(() => {
+	const diagramTablet = $derived.by(() => {
 		const clean = Object.fromEntries(
 			Object.entries(draft).filter(([, v]) => v !== null && v !== undefined)
 		) as NonNullable<Setup["tablet"]>;
@@ -95,11 +95,11 @@
 	});
 	const hasArea = $derived(Boolean(draft.area_w && draft.area_h));
 	/** Without the tablet's size there is nothing to measure a drag against. */
-	const canDrag = $derived(hasArea && Boolean(preview.full_w && preview.full_h));
+	const canDrag = $derived(hasArea && Boolean(diagramTablet.full_w && diagramTablet.full_h));
 	const areaName = $derived(
 		[
 			t("public.setup.area_label", { w: draft.area_w ?? "", h: draft.area_h ?? "" }),
-			centreCaption(preview, t),
+			centreCaption(diagramTablet, t),
 			t("profile.tablet.area_keys")
 		].join(". ")
 	);
@@ -166,7 +166,7 @@
 		clearTimeout(nudgeTimer);
 		nudgeTimer = setTimeout(() => {
 			history.settle();
-			nudgedTo = centreCaption(preview, t);
+			nudgedTo = centreCaption(diagramTablet, t);
 		}, NUDGE_PAUSE_MS);
 	}
 	onDestroy(() => clearTimeout(nudgeTimer));
@@ -192,7 +192,7 @@
 	}
 
 	function flipArea() {
-		Object.assign(draft, flipHandedness(preview));
+		Object.assign(draft, flipHandedness(diagramTablet));
 	}
 
 	function fetchCatalog() {
@@ -235,7 +235,7 @@
 
 	async function copyPath() {
 		try {
-			await navigator.clipboard.writeText(hint.path);
+			await navigator.clipboard.writeText(otdHint.path);
 		} catch {
 			toast.error(t("public.link.copy_failed_detail"));
 			return;
@@ -320,14 +320,14 @@
 	ondragover={(e) => {
 		if (!e.dataTransfer?.types.includes("Files")) return;
 		e.preventDefault();
-		dragging = true;
+		fileOver = true;
 	}}
 	ondragleave={(e) => {
-		if (e.currentTarget === e.target) dragging = false;
+		if (e.currentTarget === e.target) fileOver = false;
 	}}
 	ondrop={(e) => {
 		e.preventDefault();
-		dragging = false;
+		fileOver = false;
 		importFile(e.dataTransfer?.files[0]);
 	}}
 >
@@ -360,7 +360,7 @@
 					<div class="flex flex-col gap-2">
 						<span class="text-label text-text-muted">{t("profile.import.where")}</span>
 						<div class="flex items-center gap-2 rounded-md bg-layer-2 py-1 pr-1 pl-3">
-							<code class="min-w-0 flex-1 text-caption break-all">{hint.path}</code>
+							<code class="min-w-0 flex-1 text-caption break-all">{otdHint.path}</code>
 							<Button
 								variant="ghost"
 								size="icon-sm"
@@ -370,7 +370,7 @@
 								<Icon name="copy" class="size-4" />
 							</Button>
 						</div>
-						<p class="text-caption text-text-muted">{t(hint.howTo)}</p>
+						<p class="text-caption text-text-muted">{t(otdHint.howTo)}</p>
 					</div>
 				</div>
 			</Popover>
@@ -528,7 +528,7 @@
 					<div class="flex min-h-40 flex-col gap-2">
 						<!-- On its own row it's as big as the width allows: small drawings are hard to drag on. -->
 						<TabletDiagram
-							tablet={preview}
+							tablet={diagramTablet}
 							showRatio
 							class="aspect-[4/3] max-h-72 w-full @xl:aspect-auto @xl:max-h-none @xl:flex-1"
 						>
@@ -642,7 +642,7 @@
 		</section>
 	</form>
 
-	{#if dragging}
+	{#if fileOver}
 		<div
 			class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-[inherit] border-2 border-dashed border-accent-color bg-surface/90 text-body-strong"
 		>

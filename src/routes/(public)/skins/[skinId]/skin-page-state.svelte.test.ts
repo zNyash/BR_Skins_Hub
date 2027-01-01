@@ -13,7 +13,7 @@ const gif = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 /** A fresh object each time, as a reload gives. */
 const data = (id: string, download_count = 5) => ({
 	user: null,
-	moreFrom: [],
+	more_from: [],
 	skin: {
 		_id: id,
 		_creationTime: 0,
@@ -22,7 +22,7 @@ const data = (id: string, download_count = 5) => ({
 		preview_images: [gif],
 		author_parts: [],
 		players: [],
-		sources: [{ url: "#download", name: "Google Drive", inPlace: true }]
+		sources: [{ url: "#download", name: "Google Drive", in_place: true }]
 	}
 });
 const render_ = () => render(SkinPage, { data: data("a") } as never);

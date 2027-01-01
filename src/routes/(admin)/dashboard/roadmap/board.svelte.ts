@@ -136,13 +136,13 @@ export class RoadmapBoard {
 	}
 
 	/** Saves still on their way; a reload that lands meanwhile would undo them on screen. */
-	private pending = 0;
-	private staleWhilePending = false;
+	private savesInFlight = 0;
+	private reloadWhenSettled = false;
 
 	/** Takes the stored board, unless a save is in flight: then it reloads once they settle. */
 	reset(cards: Card[]) {
-		if (this.pending) {
-			this.staleWhilePending = true;
+		if (this.savesInFlight) {
+			this.reloadWhenSettled = true;
 			return;
 		}
 		this.cards = cards;
@@ -310,7 +310,7 @@ export class RoadmapBoard {
 
 	private async commit(op: Op) {
 		this.apply(op);
-		this.pending++;
+		this.savesInFlight++;
 		// Created cards need their real ids, and a failure needs the stored board back.
 		let reload = op.kind === "create" || op.kind === "group";
 		try {
@@ -321,15 +321,15 @@ export class RoadmapBoard {
 			toast.error((e as Error).message);
 			reload = true;
 		} finally {
-			this.pending--;
+			this.savesInFlight--;
 		}
-		if (this.pending) {
+		if (this.savesInFlight) {
 			// The last save to settle reloads for everyone.
-			this.staleWhilePending ||= reload;
+			this.reloadWhenSettled ||= reload;
 			return;
 		}
-		if (reload || this.staleWhilePending) {
-			this.staleWhilePending = false;
+		if (reload || this.reloadWhenSettled) {
+			this.reloadWhenSettled = false;
 			await invalidate("app:roadmap");
 		}
 	}

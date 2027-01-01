@@ -210,7 +210,7 @@ export default defineSchema({
 	/* ------- */
 	/* Reports */
 	/* ------- */
-	/** Staff flag a player or skin; Admins and the Owner resolve or dismiss it. */
+	/** A player reports a player, skin or device; Moderators and up resolve or dismiss it. */
 	reports: defineTable({
 		target_type: reportTarget,
 		target_id: v.string(),

@@ -9,7 +9,7 @@
 	import { createDraft } from "$lib/unsaved/draft.svelte";
 	import { Card } from "@brskins/ui/card";
 	import { hasDescription } from "../profile-tabs";
-	import { sendProfile } from "../save-profile";
+	import { saveProfile } from "../save-profile";
 
 	let {
 		player,
@@ -32,7 +32,7 @@
 		// Saved tidy, unless tidying would push it over the limit.
 		send: (draft) => {
 			const tidy = formatBio(draft);
-			return sendProfile({ description: tidy.length <= DESCRIPTION_MAX ? tidy : draft });
+			return saveProfile({ description: tidy.length <= DESCRIPTION_MAX ? tidy : draft });
 		}
 	});
 

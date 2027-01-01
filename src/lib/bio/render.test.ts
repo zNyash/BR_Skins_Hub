@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FLAG_CODES, OSU_ICONS } from "./osu-icons";
 import { bioIconNames, renderBio } from "./render";
@@ -356,8 +357,10 @@ describe("renderBio: our tags and icons", () => {
 	});
 
 	it("knows every flag shipped in static/flags", () => {
-		expect(FLAG_CODES).toContain("br");
-		expect(FLAG_CODES).toContain("gb-eng");
+		const shipped = readdirSync("static/flags")
+			.filter((file) => file.endsWith(".svg"))
+			.map((file) => file.slice(0, -".svg".length));
+		expect([...FLAG_CODES].sort()).toEqual(shipped.sort());
 	});
 
 	it("renders 2000 nested notices in 60k of text in under 200 ms", () => {

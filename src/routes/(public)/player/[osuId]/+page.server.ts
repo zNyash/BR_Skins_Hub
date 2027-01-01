@@ -12,9 +12,9 @@ import { bioIconNames, renderBio } from "$lib/bio/render";
 import { bioPlainText } from "$lib/bio/plain";
 import { clip } from "$lib/meta";
 import { BIO_MAX } from "$lib/limits";
+import { lucideIconData } from "@brskins/ui/lucide-icon";
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-import { lucideIconData } from "@brskins/ui/lucide-icon";
 
 export async function load({ params, depends, cookies, locals, setHeaders }) {
 	depends("app:player:" + params.osuId, "app:requests");

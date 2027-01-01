@@ -8,9 +8,9 @@ import DownloadButton from "./download-button.svelte";
 // Rendered without the root layout, so the page carries no dictionary.
 Object.assign(appPage.data, { locale: "en", dict: mergeDictionary("en", []) });
 
-const drive = { url: "https://drive.test/a", size: 2048, name: "Google Drive", inPlace: true };
-const mediafire = { url: "https://mf.test/b", name: "MediaFire", inPlace: false };
-const other = { url: "https://example.org/c", name: "example.org", inPlace: false };
+const drive = { url: "https://drive.test/a", size: 2048, name: "Google Drive", in_place: true };
+const mediafire = { url: "https://mf.test/b", name: "MediaFire", in_place: false };
+const other = { url: "https://example.org/c", name: "example.org", in_place: false };
 
 describe("DownloadButton", () => {
 	it("is a plain Download link when there is one source", async () => {

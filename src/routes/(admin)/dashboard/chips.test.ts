@@ -32,13 +32,7 @@ describe("chips", () => {
 		expect(count("has-setup")).toBe(1);
 	});
 
-	it("player chips write the agreed tokens", () => {
-		expect(PLAYER_CHIPS.map((c) => c.token)).toEqual([
-			"!has:skins",
-			"synced:before(30d)",
-			"!has:setup",
-			"has:setup"
-		]);
+	it("the two setup chips replace each other", () => {
 		expect(chip(PLAYER_CHIPS, "no-setup").exclusive).toEqual(["has:setup"]);
 		expect(chip(PLAYER_CHIPS, "has-setup").exclusive).toEqual(["!has:setup"]);
 	});

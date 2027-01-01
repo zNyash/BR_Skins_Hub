@@ -2,10 +2,10 @@ import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import type { PlayerWithSkins } from "$lib/types";
 
-vi.mock("./save-setup", () => ({ sendSetup: vi.fn(async () => {}) }));
+vi.mock("./save-setup", () => ({ saveSetup: vi.fn(async () => {}) }));
 
 import { createMainInput } from "./main-input.svelte";
-import { sendSetup } from "./save-setup";
+import { saveSetup } from "./save-setup";
 
 const player = { _id: "p1", setup: { main_input: "mouse" } } as unknown as PlayerWithSkins;
 
@@ -38,7 +38,7 @@ describe("main input", () => {
 		const { main, stop } = mainInput();
 		main.set("tablet", true);
 		await main.save();
-		expect(sendSetup).toHaveBeenCalledWith("p1", { main_input: "tablet" });
+		expect(saveSetup).toHaveBeenCalledWith("p1", { main_input: "tablet" });
 		stop();
 	});
 });

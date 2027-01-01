@@ -6,7 +6,7 @@
 	import { Icon } from "@brskins/ui/icon";
 	import ImageCarousel from "$comp/skin/image-carousel.svelte";
 	import { Badge } from "@brskins/ui/primitives/badge";
-	import { othersTitle, skinMeta } from "../skin-card-meta";
+	import { othersTitle, skinCardLine } from "../skin-card-meta";
 	import SkinOptions from "./skin-options.svelte";
 
 	/** A skin on a player's own page: their mod tags, Main badge, and the "⋯" options in Edit mode. */
@@ -82,7 +82,7 @@
 			{/if}
 		</div>
 		<div class="flex items-center gap-3 text-caption text-text-muted">
-			<span class="min-w-0 flex-1 truncate">{skinMeta(skin, locale())}</span>
+			<span class="min-w-0 flex-1 truncate">{skinCardLine(skin, locale())}</span>
 			{#if skin.others.length > 0}
 				<span
 					class="relative z-10 flex shrink-0 items-center gap-1 tabular-nums"

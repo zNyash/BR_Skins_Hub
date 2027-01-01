@@ -240,7 +240,7 @@ export function centreCaption(
 }
 
 /**
- * The keyboard card as the dialog saves it. Press and release are kept whatever the RT state, so
+ * The keyboard card as its editor saves it. Press and release are kept whatever the RT state, so
  * turning rapid trigger off and on again doesn't lose them; the release is only cleared when the
  * "Different release value" box is unchecked.
  */

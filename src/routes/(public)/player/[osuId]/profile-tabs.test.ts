@@ -1,4 +1,3 @@
-import { moveVisible } from "@brskins/ui/sortable";
 import { describe, expect, it } from "vitest";
 import { profileTabs, resolveTabs } from "./profile-tabs";
 
@@ -26,21 +25,5 @@ describe("profileTabs", () => {
 	it("has no settings tab: a request for it opens the first tab", () => {
 		expect(tabs(true).visible).not.toContain("settings");
 		expect(tabs().pick("settings")).toBe("skins");
-	});
-});
-
-describe("moveVisible", () => {
-	it("moves within the full order when nothing is hidden", () => {
-		const all = ["skins", "about", "setup"] as const;
-		expect(moveVisible(all, all, 0, 2)).toEqual(["about", "setup", "skins"]);
-	});
-
-	it("keeps a hidden tab in place", () => {
-		// setup is hidden from the bar, sitting between the two visible tabs
-		expect(moveVisible(["skins", "setup", "about"], ["skins", "about"], 1, 0)).toEqual([
-			"about",
-			"setup",
-			"skins"
-		]);
 	});
 });

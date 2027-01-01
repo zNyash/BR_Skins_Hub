@@ -255,10 +255,10 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 	function onPointerDown(event: PointerEvent) {
 		if (options.disabled || pressed || event.button !== 0) return;
 
-		const target = event.target as Element;
-		const ignored = target.closest(IGNORE);
+		const pressedOn = event.target as Element;
+		const ignored = pressedOn.closest(IGNORE);
 		if (ignored && !ignored.matches(HANDLE)) return;
-		const item = target.closest<HTMLElement>(`[${ITEM_ATTR}]`);
+		const item = pressedOn.closest<HTMLElement>(`[${ITEM_ATTR}]`);
 		if (!item || item.parentElement !== node) return;
 
 		pressed = item;
@@ -465,8 +465,8 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 			return;
 		}
 
-		const lists = geometry();
-		let next = findTarget(lists, x + scrollX, y + scrollY, draggedId, options.canNest);
+		const boxes = geometry();
+		let next = findTarget(boxes, x + scrollX, y + scrollY, draggedId, options.canNest);
 		// Moving past items is the main thing a drag does: only a pause on one nests into it.
 		if (next?.kind === "onto") {
 			if (next.item !== restingOn) {
@@ -477,7 +477,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 				restTimer = setTimeout(() => dragging && followPointer(lastX, lastY), NEST_DELAY_MS + 16);
 			}
 			if (performance.now() - restingSince < NEST_DELAY_MS) {
-				next = findTarget(lists, x + scrollX, y + scrollY, draggedId);
+				next = findTarget(boxes, x + scrollX, y + scrollY, draggedId);
 			}
 		} else {
 			restingOn = "";
