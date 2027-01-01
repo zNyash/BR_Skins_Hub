@@ -29,7 +29,10 @@ export async function mutateAsServer<F extends FunctionReference<"mutation">>(
 	args: WithoutSecret<F>
 ): Promise<FunctionReturnType<F>> {
 	try {
-		return await convex.mutation(fn, { ...args, secret: CONVEX_SERVER_SECRET } as FunctionArgs<F>);
+		// Without skipQueue the shared client sends one mutation at a time, for every visitor.
+		return await convex.mutation(fn, { ...args, secret: CONVEX_SERVER_SECRET } as FunctionArgs<F>, {
+			skipQueue: true
+		});
 	} catch (e) {
 		rethrowAsHttpError(e);
 	}

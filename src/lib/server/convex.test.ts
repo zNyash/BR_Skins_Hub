@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { isHttpError } from "@sveltejs/kit";
 import { ConvexError } from "convex/values";
-import { rethrowAsHttpError } from "./convex";
+import { api } from "$convex/_generated/api";
+import { mutateAsServer, rethrowAsHttpError } from "./convex";
 
 function thrownBy(fn: () => void) {
 	try {
@@ -27,5 +28,29 @@ describe("rethrowAsHttpError", () => {
 	it("rethrows other errors unchanged", () => {
 		const original = new Error("boom");
 		expect(thrownBy(() => rethrowAsHttpError(original))).toBe(original);
+	});
+});
+
+describe("mutateAsServer", () => {
+	afterEach(() => vi.unstubAllGlobals());
+
+	it("doesn't wait for another mutation to finish before sending its own", async () => {
+		const answers: (() => void)[] = [];
+		vi.stubGlobal(
+			"fetch",
+			() =>
+				new Promise<Response>((resolve) => {
+					answers.push(() =>
+						resolve(Response.json({ status: "success", value: null, logLines: [] }))
+					);
+				})
+		);
+
+		const first = mutateAsServer(api.sessions.end, { session_id: "a" });
+		const second = mutateAsServer(api.sessions.end, { session_id: "b" });
+		await vi.waitFor(() => expect(answers).toHaveLength(2));
+
+		for (const answer of answers) answer();
+		await Promise.all([first, second]);
 	});
 });
