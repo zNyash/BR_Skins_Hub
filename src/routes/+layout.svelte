@@ -48,7 +48,8 @@
 	// Only when the page changes: a link to the page you're on (the Settings tab you're already on)
 	// would otherwise drop a color being tried out, with no warning since the guard lets it through.
 	afterNavigate((n) => {
-		if (n.from?.url.pathname !== n.to?.url.pathname) lookPreview.value = null;
+		// `from.url` is null on the first load of a page with ssr off, though its type says otherwise.
+		if (n.from?.url?.pathname !== n.to?.url.pathname) lookPreview.value = null;
 		// The carried look has stopped showing by now (carriedOn); forget it, so Back to that skin
 		// later doesn't bring it back.
 		if (lookCarried.value && lookCarried.value.path !== n.to?.url.pathname) {

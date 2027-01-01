@@ -6,14 +6,15 @@ import { render } from "vitest-browser-svelte";
 import Layout from "./+layout.svelte";
 
 const dict = mergeDictionary("en", []);
-const { page, updated } = vi.hoisted(() => ({
+const { page, updated, afterNavigate } = vi.hoisted(() => ({
+	afterNavigate: vi.fn(),
 	page: { data: {}, url: new URL("http://x/"), state: {}, params: {}, route: { id: "/" } },
 	updated: { current: true }
 }));
 vi.mock("$app/state", () => ({ page, updated, navigating: {} }));
 vi.mock("$app/navigation", async (original) => ({
 	...(await original()),
-	afterNavigate: () => {},
+	afterNavigate,
 	onNavigate: () => {},
 	beforeNavigate: () => {}
 }));
@@ -48,5 +49,17 @@ describe("root layout notes", () => {
 			dict["public.login_notice.session_ended"],
 			dict["public.update.available"]
 		]);
+	});
+});
+
+describe("root layout navigation", () => {
+	it("handles the first load of a page with ssr off, which comes from no url", () => {
+		page.data = data(null);
+		const children = createRawSnippet(() => ({ render: () => "<p>page</p>" }));
+		render(Layout, { data: data(null), children } as never);
+
+		const onArrival = afterNavigate.mock.lastCall![0];
+		const to = { url: new URL("http://x/dashboard/theme") };
+		expect(() => onArrival({ from: { url: null }, to })).not.toThrow();
 	});
 });
