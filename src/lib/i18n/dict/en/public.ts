@@ -358,9 +358,9 @@ export default {
 		text: "Tab complete · Enter search · !key:value excludes · Esc close",
 		note: "Keyboard help at the bottom of the search suggestions panel. Keep the keys and '!key:value' as written."
 	},
-	"public.search.keys_with_open": {
-		text: "Tab complete · Enter search · {open} open first · !key:value excludes · Esc close",
-		note: "Same keyboard help when Ctrl/Cmd+Enter opens the first result; {open} is 'Ctrl+Enter' or '⌘+Enter'."
+	"public.search.top_result": {
+		text: "top result",
+		note: "Inside the search box while typing, right after the keys 'Ctrl Enter': what they open. Keep it short."
 	},
 	"public.search.sort_description": {
 		text: "Order the list",
