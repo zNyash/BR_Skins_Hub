@@ -144,13 +144,12 @@
 		};
 	};
 
-	const drawerTransform = $derived(
-		dragY !== null
-			? `translateY(${dragY}px)`
-			: themeEditor.minimized
-				? "translateY(100%)"
-				: "translateY(0)"
-	);
+	function drawerOffset(): string {
+		if (dragY !== null) return `translateY(${dragY}px)`;
+		if (themeEditor.minimized) return "translateY(100%)";
+		return "translateY(0)";
+	}
+	const drawerTransform = $derived(drawerOffset());
 </script>
 
 {#if themeEditor.open && themeEditor.draft}

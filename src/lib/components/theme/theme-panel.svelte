@@ -100,13 +100,12 @@
 	// bottom), capped to the screen's height. autoUpdate follows the row while the panel scrolls and
 	// when the pane changes size.
 	const EDGE = 8;
-	const paneLabel = $derived(
-		pane?.kind === "color"
-			? nameOf(pane.path)
-			: pane?.kind === "curve"
-				? t("theme.panel.curve_title")
-				: t("theme.panel.contrast_title")
-	);
+	function paneTitle(): string {
+		if (pane?.kind === "color") return nameOf(pane.path);
+		if (pane?.kind === "curve") return t("theme.panel.curve_title");
+		return t("theme.panel.contrast_title");
+	}
+	const paneLabel = $derived(paneTitle());
 	let floating = $state<HTMLElement | null>(null);
 	$effect(() => {
 		const row = anchor;

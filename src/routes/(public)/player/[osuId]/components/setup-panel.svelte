@@ -84,12 +84,11 @@
 			: undefined;
 	const colorOf = (id: CardId) =>
 		id === "keyboard" || id === "mouse" ? setup[id]?.color || undefined : undefined;
-	const imageOf = (id: CardId) =>
-		id === "keyboard" || id === "mouse"
-			? deviceImage(player.devices[id], colorOf(id))
-			: id === "tablet" || id === "monitor"
-				? player.devices[id]?.image_url
-				: undefined;
+	function imageOf(id: CardId) {
+		if (id === "keyboard" || id === "mouse") return deviceImage(player.devices[id], colorOf(id));
+		if (id === "tablet" || id === "monitor") return player.devices[id]?.image_url;
+		return undefined;
+	}
 	const linkedDevice = (id: CardId) =>
 		!editing && (id === "keyboard" || id === "tablet" || id === "mouse" || id === "monitor")
 			? player.devices[id]

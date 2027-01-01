@@ -33,6 +33,12 @@
 		draft.chroma = 1;
 		if (page.data.page_look.theme !== null) draft.removed = true;
 	}
+
+	function customThemeNote() {
+		if (!showTheme) return t("profile.settings.theme.none");
+		if (!themeInfo?.copied_from_name) return undefined;
+		return t("profile.theme.based_on", { name: themeInfo.copied_from_name });
+	}
 </script>
 
 <SettingsGroup
@@ -95,14 +101,7 @@
 	title={t("profile.settings.theme.title")}
 	description={t("profile.settings.theme.text")}
 >
-	<SettingsRow
-		label={t("profile.settings.theme.custom")}
-		description={showTheme
-			? themeInfo?.copied_from_name
-				? t("profile.theme.based_on", { name: themeInfo.copied_from_name })
-				: undefined
-			: t("profile.settings.theme.none")}
-	>
+	<SettingsRow label={t("profile.settings.theme.custom")} description={customThemeNote()}>
 		<Button onclick={() => onEditTheme({ fresh: draft.removed })}>
 			{showTheme ? t("profile.settings.theme.edit") : t("profile.theme.create")}
 		</Button>

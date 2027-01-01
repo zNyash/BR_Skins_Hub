@@ -3,6 +3,7 @@ import { fmtH, formatOklch, type Oklch } from "./color";
 import {
 	CHROMA_RANGE,
 	LAYER_NAMES,
+	type LayerName,
 	LIGHTNESS_RANGE,
 	STATUS_NAMES,
 	type Color,
@@ -55,17 +56,18 @@ export function resolvePalette(theme: PlayerTheme): Record<PaletteName, Color> {
 			? sampleSeries(layers.chroma.series, LAYER_NAMES, CHROMA_RANGE)
 			: null;
 
+	function layerChroma(name: LayerName, l: number): number {
+		if (cs) return cs[name];
+		const { chroma } = layers;
+		if (chroma.kind === "fixed") return chroma.c;
+		if (chroma.kind === "follow") return Number((l * chroma.factor).toFixed(3));
+		return 0;
+	}
+
 	const out = {} as Record<PaletteName, Color>;
 	for (const name of LAYER_NAMES) {
 		const l = ls[name];
-		const chroma = layers.chroma;
-		const c = cs
-			? cs[name]
-			: chroma.kind === "fixed"
-				? chroma.c
-				: chroma.kind === "follow"
-					? Number((l * chroma.factor).toFixed(3))
-					: 0;
+		const c = layerChroma(name, l);
 		out[name] = layers.overrides[name] ?? { l, c, h: layers.hue.h, follow: layers.hue.follow };
 	}
 

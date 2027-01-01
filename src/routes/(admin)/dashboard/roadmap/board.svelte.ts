@@ -47,6 +47,8 @@ export type Op =
 	| { kind: "ungroup"; id: string }
 	| { kind: "remove"; id: string };
 
+type OpOf<Kind extends Op["kind"]> = Extract<Op, { kind: Kind }>;
+
 /** Where a card sits: what undo puts back. */
 export type Position = { parent_id: string | null; stage: Stage; rank: number };
 
@@ -160,88 +162,101 @@ export class RoadmapBoard {
 
 	apply(op: Op) {
 		switch (op.kind) {
-			case "create": {
-				const rank = this.edgeRank(op.parent_id ?? null, op.stage, !!op.first);
-				const card: Card = {
-					_id: op.tempId,
-					title: op.title,
-					stage: op.stage,
-					rank,
-					parent_id: op.parent_id,
-					created_at: Date.now()
-				};
-				this.cards = [...this.cards, card];
-				return;
-			}
-			case "update": {
-				const fields = Object.fromEntries(
-					Object.entries(op.patch).map(([k, v]) => [k, v ?? undefined])
-				) as Partial<Card>;
-				if (op.patch.done !== undefined) fields.done_at = op.patch.done ? Date.now() : undefined;
-				this.patch(op.id, fields);
-				return;
-			}
-			case "move": {
-				const card = this.cards.find((c) => c._id === op.id);
-				if (!card) return;
-				if (op.parent_id) {
-					this.patch(op.id, { parent_id: op.parent_id, rank: op.rank, shipped_at: undefined });
-					return;
-				}
-				const stage = op.stage ?? card.stage;
-				const shipped =
-					stage === card.stage && !card.parent_id ? {} : stageChange(stage, Date.now());
-				this.patch(op.id, { parent_id: undefined, rank: op.rank, stage, ...shipped });
-				return;
-			}
-			case "group": {
-				const plan = groupPlan(this.cards, op.dragged, op.target);
-				if (!plan) return;
-				if (plan.kind === "append") {
-					const rank = this.edgeRank(plan.parent, "ideas", false);
-					this.patch(op.dragged, { parent_id: plan.parent, rank, shipped_at: undefined });
-					return;
-				}
-				const target = this.cards.find((c) => c._id === op.target)!;
-				const feature: Card = {
-					_id: op.tempId,
-					title: op.title?.trim() || target.title,
-					stage: plan.stage,
-					rank: plan.rank,
-					created_at: Date.now(),
-					...(plan.stage === "shipped" ? { shipped_at: Date.now() } : {})
-				};
-				this.cards = [...this.cards, feature];
-				plan.children.forEach((child, i) =>
-					this.patch(child, { parent_id: op.tempId, rank: i, shipped_at: undefined })
-				);
-				return;
-			}
-			case "ungroup": {
-				const plan = ungroupPlan(this.cards, op.id);
-				for (const m of plan.moves) {
-					this.patch(m.id, {
-						parent_id: m.parent_id ?? undefined,
-						rank: m.rank,
-						stage: m.stage,
-						...(m.parent_id ? {} : stageChange(m.stage, Date.now()))
-					});
-				}
-				const stripped = Object.fromEntries(plan.stripNeeds.map((s) => [s.id, s.needs]));
-				this.cards = this.cards
-					.filter((c) => c._id !== plan.remove)
-					.map((c) => (c._id in stripped ? { ...c, needs: stripped[c._id] } : c));
-				return;
-			}
-			case "remove": {
-				const plan = deletionPlan(this.cards, op.id);
-				const stripped = Object.fromEntries(plan.stripNeeds.map((s) => [s.id, s.needs]));
-				this.cards = this.cards
-					.filter((c) => !plan.remove.includes(c._id))
-					.map((c) => (c._id in stripped ? { ...c, needs: stripped[c._id] } : c));
-				return;
-			}
+			case "create":
+				return this.applyCreate(op);
+			case "update":
+				return this.applyUpdate(op);
+			case "move":
+				return this.applyMove(op);
+			case "group":
+				return this.applyGroup(op);
+			case "ungroup":
+				return this.applyUngroup(op);
+			case "remove":
+				return this.applyRemove(op);
 		}
+	}
+
+	private applyCreate(op: OpOf<"create">) {
+		const rank = this.edgeRank(op.parent_id ?? null, op.stage, !!op.first);
+		const card: Card = {
+			_id: op.tempId,
+			title: op.title,
+			stage: op.stage,
+			rank,
+			parent_id: op.parent_id,
+			created_at: Date.now()
+		};
+		this.cards = [...this.cards, card];
+	}
+
+	private applyUpdate(op: OpOf<"update">) {
+		const fields = Object.fromEntries(
+			Object.entries(op.patch).map(([k, v]) => [k, v ?? undefined])
+		) as Partial<Card>;
+		if (op.patch.done !== undefined) fields.done_at = op.patch.done ? Date.now() : undefined;
+		this.patch(op.id, fields);
+	}
+
+	private applyMove(op: OpOf<"move">) {
+		const card = this.cards.find((c) => c._id === op.id);
+		if (!card) return;
+		if (op.parent_id) {
+			this.patch(op.id, { parent_id: op.parent_id, rank: op.rank, shipped_at: undefined });
+			return;
+		}
+		const stage = op.stage ?? card.stage;
+		const shipped = stage === card.stage && !card.parent_id ? {} : stageChange(stage, Date.now());
+		this.patch(op.id, { parent_id: undefined, rank: op.rank, stage, ...shipped });
+	}
+
+	private applyGroup(op: OpOf<"group">) {
+		const plan = groupPlan(this.cards, op.dragged, op.target);
+		if (!plan) return;
+		if (plan.kind === "append") {
+			const rank = this.edgeRank(plan.parent, "ideas", false);
+			this.patch(op.dragged, { parent_id: plan.parent, rank, shipped_at: undefined });
+			return;
+		}
+		const target = this.cards.find((c) => c._id === op.target)!;
+		const feature: Card = {
+			_id: op.tempId,
+			title: op.title?.trim() || target.title,
+			stage: plan.stage,
+			rank: plan.rank,
+			created_at: Date.now(),
+			...(plan.stage === "shipped" ? { shipped_at: Date.now() } : {})
+		};
+		this.cards = [...this.cards, feature];
+		plan.children.forEach((child, i) =>
+			this.patch(child, { parent_id: op.tempId, rank: i, shipped_at: undefined })
+		);
+	}
+
+	private applyUngroup(op: OpOf<"ungroup">) {
+		const plan = ungroupPlan(this.cards, op.id);
+		for (const m of plan.moves) {
+			this.patch(m.id, {
+				parent_id: m.parent_id ?? undefined,
+				rank: m.rank,
+				stage: m.stage,
+				...(m.parent_id ? {} : stageChange(m.stage, Date.now()))
+			});
+		}
+		this.removeCards([plan.remove], plan.stripNeeds);
+	}
+
+	private applyRemove(op: OpOf<"remove">) {
+		const plan = deletionPlan(this.cards, op.id);
+		this.removeCards(plan.remove, plan.stripNeeds);
+	}
+
+	/** Takes cards off the board, and out of the Needs of the ones that stay. */
+	private removeCards(ids: string[], stripNeeds: { id: string; needs?: string[] }[]) {
+		const stripped = Object.fromEntries(stripNeeds.map((s) => [s.id, s.needs]));
+		this.cards = this.cards
+			.filter((c) => !ids.includes(c._id))
+			.map((c) => (c._id in stripped ? { ...c, needs: stripped[c._id] } : c));
 	}
 
 	/**

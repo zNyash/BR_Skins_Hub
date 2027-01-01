@@ -73,17 +73,18 @@
 		const next = asked;
 		show = next ?? untrack(() => saved);
 	});
+	/** The sort: word for a pick; null for the default, which needs none. */
+	function sortToken(key: string, dir: "asc" | "desc", defaultDir: "asc" | "desc") {
+		if (dir !== defaultDir) return `sort:${key}-${dir}`;
+		if (key === PUBLIC_PLAYER_LIST.defaultSort) return null;
+		return `sort:${key}`;
+	}
+
 	// Sort writes the same sort: word typing would, so links and Back keep working.
 	function pickSort(key: string, dir: "asc" | "desc") {
 		const sort = PUBLIC_PLAYER_LIST.sorts.find((s) => s.key === key);
 		if (!sort) return;
-		const token =
-			key === PUBLIC_PLAYER_LIST.defaultSort && dir === sort.dir
-				? null
-				: dir === sort.dir
-					? `sort:${key}`
-					: `sort:${key}-${dir}`;
-		q.value = setKeyToken(q.value, "sort", token);
+		q.value = setKeyToken(q.value, "sort", sortToken(key, dir, sort.dir));
 	}
 
 	function pickShow(next: Show) {

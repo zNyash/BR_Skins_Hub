@@ -67,12 +67,12 @@ const scaleSeries = (series: Series, scale: number): Series => ({
 	pins: Object.fromEntries(Object.entries(series.pins).map(([k, n]) => [k, round(n! * scale)]))
 });
 
-const scaleLayerChroma = (chroma: LayerChroma, scale: number): LayerChroma =>
-	chroma.kind === "series"
-		? { kind: "series", series: scaleSeries(chroma.series, scale) }
-		: chroma.kind === "fixed"
-			? { kind: "fixed", c: round(chroma.c * scale) }
-			: { kind: "follow", factor: round(chroma.factor * scale) };
+function scaleLayerChroma(chroma: LayerChroma, scale: number): LayerChroma {
+	if (chroma.kind === "series")
+		return { kind: "series", series: scaleSeries(chroma.series, scale) };
+	if (chroma.kind === "fixed") return { kind: "fixed", c: round(chroma.c * scale) };
+	return { kind: "follow", factor: round(chroma.factor * scale) };
+}
 
 const scaleColor = (color: Color, scale: number): Color =>
 	color.follow ? { ...color, c: round(color.c * scale) } : color;

@@ -95,18 +95,17 @@ function aboutLine(player: MetaPlayer): string {
 	return description ? clip(description, 160) : skinLine(player);
 }
 
+function tabDescription(player: MetaPlayer, tab: Tab | null): string {
+	if (tab === "skins") return skinLine(player);
+	if (tab === "setup") return setupLine(player);
+	if (tab === "about") return aboutLine(player);
+	return [player.bio?.trim(), skinLine(player)].filter(Boolean).join("\n");
+}
+
 export function playerMeta(player: MetaPlayer, url: URL): PageMeta {
 	const param = url.searchParams.get("tab");
 	const tab = param && Object.hasOwn(TABS, param) ? (param as Tab) : null;
-	const bio = player.bio?.trim();
-	const description =
-		tab === "skins"
-			? skinLine(player)
-			: tab === "setup"
-				? setupLine(player)
-				: tab === "about"
-					? aboutLine(player)
-					: [bio, skinLine(player)].filter(Boolean).join("\n");
+	const description = tabDescription(player, tab);
 	return {
 		title: pageTitle(player.name),
 		ogTitle: tab ? `${player.name} · ${TABS[tab]}` : player.name,

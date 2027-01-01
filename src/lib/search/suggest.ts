@@ -1,6 +1,6 @@
 import { english } from "$lib/i18n/english";
 import { tokenAt } from "./parse";
-import type { Dir, ListConfig, Sort, Text, Translate } from "./types";
+import type { Dir, Field, ListConfig, Sort, Text, Translate } from "./types";
 
 /** A config's `Text` in the visitor's language. */
 export function say(t: Translate, text: Text): string {
@@ -56,100 +56,96 @@ function wordCard(prefix: string, word: string, description: string, example: st
 	};
 }
 
-export function suggest<T, C>(
-	text: string,
-	caret: number,
+/** Filter names that start with what's typed. */
+function keySuggestions<T, C>(
+	raw: string,
+	neg: string,
 	config: ListConfig<T, C>,
-	items: readonly T[],
-	t: Translate = english
+	t: Translate
 ): Suggestion[] {
-	const at = tokenAt(text, caret);
-	const neg = /^[-!]/.test(at.raw) ? at.raw[0] : "";
-	const raw = neg ? at.raw.slice(1) : at.raw;
-
-	if (at.part === "key") {
-		if (raw.includes(":") || raw.includes('"')) return [];
-		const prefix = raw.toLowerCase();
-		const out: Suggestion[] = [];
-		if (!neg && "sort".startsWith(prefix)) {
-			const other = config.sorts.find((s) => s.key !== config.defaultSort) ?? config.sorts[0];
-			out.push({
-				kind: "card",
-				label: "sort:",
-				description: t("public.search.sort_description"),
-				example: `sort:${other.key}`,
-				insert: "sort:"
-			});
-		}
-		for (const f of config.fields) {
-			if (!f.key.toLowerCase().startsWith(prefix)) continue;
-			out.push({
-				kind: "card",
-				label: `${f.key}:`,
-				description: say(t, f.description),
-				example: f.example,
-				insert: `${neg}${f.key}:`
-			});
-		}
-		return out;
+	if (raw.includes(":") || raw.includes('"')) return [];
+	const prefix = raw.toLowerCase();
+	const out: Suggestion[] = [];
+	if (!neg && "sort".startsWith(prefix)) {
+		const other = config.sorts.find((s) => s.key !== config.defaultSort) ?? config.sorts[0];
+		out.push({
+			kind: "card",
+			label: "sort:",
+			description: t("public.search.sort_description"),
+			example: `sort:${other.key}`,
+			insert: "sort:"
+		});
 	}
-
-	const key = at.key!;
-	const field = config.fields.find((f) => f.key.toLowerCase() === key);
-
-	// A text value is literal, so a `(` in it is part of the value, not the start of an argument.
-	if (at.part === "arg" && field?.kind !== "text") {
-		if (field?.kind === "date") {
-			return [
-				{
-					kind: "hint",
-					label: t("public.search.date_hint"),
-					examples: ["2026", "2026-10", "2026-10-05"]
-				}
-			];
-		}
-		if (field?.kind === "number") return [numberHint(t)];
-		if (field?.kind === "has") {
-			const thing = raw
-				.slice(raw.indexOf(":") + 1)
-				.split(/[:(]/)[0]
-				.toLowerCase();
-			return field.things.find((h) => h.value === thing)?.count ? [numberHint(t)] : [];
-		}
-		return [];
+	for (const f of config.fields) {
+		if (!f.key.toLowerCase().startsWith(prefix)) continue;
+		out.push({
+			kind: "card",
+			label: `${f.key}:`,
+			description: say(t, f.description),
+			example: f.example,
+			insert: `${neg}${f.key}:`
+		});
 	}
+	return out;
+}
 
-	const value = raw
-		.slice(raw.indexOf(":") + 1)
-		.replaceAll('"', "")
-		.toLowerCase();
-	const prefix = `${neg}${raw.slice(0, raw.indexOf(":") + 1)}`;
-
-	if (key === "sort") {
-		if (neg) return [];
-		const out: Suggestion[] = [];
-		for (const s of config.sorts) {
-			if (!s.key.toLowerCase().includes(value)) continue;
-			const opposite = s.dir === "asc" ? "desc" : "asc";
-			out.push({
-				kind: "card",
-				label: s.key,
-				description: sortCaption(t, s, s.dir, s.key === config.defaultSort),
-				insert: `sort:${s.key}`,
-				final: true
-			});
-			out.push({
-				kind: "card",
-				label: `${s.key}-${opposite}`,
-				description: sortCaption(t, s, opposite, false),
-				insert: `sort:${s.key}-${opposite}`,
-				final: true
-			});
-		}
-		return out;
+/** What goes between the parentheses of a word like `before(…)`. */
+function argHints<T, C>(raw: string, field: Field<T, C> | undefined, t: Translate): Suggestion[] {
+	if (field?.kind === "date") {
+		return [
+			{
+				kind: "hint",
+				label: t("public.search.date_hint"),
+				examples: ["2026", "2026-10", "2026-10-05"]
+			}
+		];
 	}
+	if (field?.kind === "number") return [numberHint(t)];
+	if (field?.kind === "has") {
+		const thing = raw
+			.slice(raw.indexOf(":") + 1)
+			.split(/[:(]/)[0]
+			.toLowerCase();
+		return field.things.find((h) => h.value === thing)?.count ? [numberHint(t)] : [];
+	}
+	return [];
+}
 
-	if (!field) return [];
+function sortSuggestions<T, C>(
+	value: string,
+	config: ListConfig<T, C>,
+	t: Translate
+): Suggestion[] {
+	const out: Suggestion[] = [];
+	for (const s of config.sorts) {
+		if (!s.key.toLowerCase().includes(value)) continue;
+		const opposite = s.dir === "asc" ? "desc" : "asc";
+		out.push({
+			kind: "card",
+			label: s.key,
+			description: sortCaption(t, s, s.dir, s.key === config.defaultSort),
+			insert: `sort:${s.key}`,
+			final: true
+		});
+		out.push({
+			kind: "card",
+			label: `${s.key}-${opposite}`,
+			description: sortCaption(t, s, opposite, false),
+			insert: `sort:${s.key}-${opposite}`,
+			final: true
+		});
+	}
+	return out;
+}
+
+/** The values a filter takes, narrowed by what's typed after the colon. */
+function valueSuggestions<T, C>(
+	field: Field<T, C>,
+	value: string,
+	prefix: string,
+	items: readonly T[],
+	t: Translate
+): Suggestion[] {
 	if (field.kind === "date") {
 		// Only words that start with what's typed: Tab on a finished `updated:2026-10` must not
 		// swap it for a word card.
@@ -225,4 +221,34 @@ export function suggest<T, C>(
 		.sort((a, b) => rank(a) - rank(b))
 		.slice(0, MAX_VALUES)
 		.map((v) => ({ kind: "card", label: v, insert: `${prefix}${quote(v)}`, final: true }));
+}
+
+export function suggest<T, C>(
+	text: string,
+	caret: number,
+	config: ListConfig<T, C>,
+	items: readonly T[],
+	t: Translate = english
+): Suggestion[] {
+	const at = tokenAt(text, caret);
+	const neg = /^[-!]/.test(at.raw) ? at.raw[0] : "";
+	const raw = neg ? at.raw.slice(1) : at.raw;
+
+	if (at.part === "key") return keySuggestions(raw, neg, config, t);
+
+	const key = at.key!;
+	const field = config.fields.find((f) => f.key.toLowerCase() === key);
+
+	// A text value is literal, so a `(` in it is part of the value, not the start of an argument.
+	if (at.part === "arg" && field?.kind !== "text") return argHints(raw, field, t);
+
+	const value = raw
+		.slice(raw.indexOf(":") + 1)
+		.replaceAll('"', "")
+		.toLowerCase();
+
+	if (key === "sort") return neg ? [] : sortSuggestions(value, config, t);
+	if (!field) return [];
+	const prefix = `${neg}${raw.slice(0, raw.indexOf(":") + 1)}`;
+	return valueSuggestions(field, value, prefix, items, t);
 }
