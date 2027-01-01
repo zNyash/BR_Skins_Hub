@@ -59,6 +59,9 @@ const VOID_TAGS = new Set(["*", "br", "icon"]);
 /** Content is raw text up to the closing tag, never parsed. */
 export const RAW_TAGS: ReadonlySet<string> = new Set(["code", "c", "imagemap"]);
 
+/** osu! turns each opening tag into a box on its own, so one that never closes ends with its parent. */
+const CLOSES_WITH_PARENT = new Set(["box", "spoilerbox"]);
+
 const NAME = /[a-z0-9*]+/iy;
 // Unquoted values stop at `[`, so text full of brackets can't send each one rescanning the line.
 const NAMED = /[ \t]+([a-z][a-z0-9-]*)=(?:"([^"\n]*)"|([^\s\]"[]+))/iy;
@@ -71,8 +74,8 @@ const MAX_VALUE = 2048;
 
 type Open = { name: string; value: string | null; attrs: Record<string, string>; end: number };
 
-/** For each `[`, where its balancing `]` sits on the same line (-1 if none). One pass, so reading a
- *  value never scans ahead. */
+/** For each `[`, where its balancing `]` sits (-1 if none). One pass, so reading a value never scans
+ *  ahead. */
 function matchBrackets(s: string): Int32Array {
 	const closer = new Int32Array(s.length).fill(-1);
 	const open: number[] = [];
@@ -82,7 +85,7 @@ function matchBrackets(s: string): Int32Array {
 		else if (c === "]") {
 			const at = open.pop();
 			if (at !== undefined) closer[at] = k;
-		} else if (c === "\n") open.length = 0;
+		}
 	}
 	return closer;
 }
@@ -103,7 +106,10 @@ function readOpen(s: string, i: number, closer: Int32Array): Open | null {
 		// The value runs to the bracket that balances the tag's own, so `[box=[b]t[/b]]` keeps its BBCode.
 		const k = closer[i];
 		if (k < 0 || k - (j + 1) > MAX_VALUE) return null;
-		return { name, value: s.slice(j + 1, k), attrs: {}, end: k + 1 };
+		const value = s.slice(j + 1, k);
+		// Only a box title can span lines, as on osu!.
+		if (name !== "box" && value.includes("\n")) return null;
+		return { name, value, attrs: {}, end: k + 1 };
 	}
 
 	if (s[j] === " " || s[j] === "\t") {
@@ -203,13 +209,15 @@ export function parseTree(s: string): BioNode[] {
 				);
 			} else {
 				// Tags crossed by this closing tag end here, as osu! renders them (`[notice][centre]…[/notice]
-				// …[/centre]`), when their own closing tag comes later; otherwise they were never valid.
+				// …[/centre]`), when their own closing tag comes later or they don't need one; otherwise
+				// they were never valid.
 				while (stack.length - 1 > match) {
 					const inner = pop();
-					if ((lastClose.get(inner.name) ?? -1) > i) {
+					const closesLater = (lastClose.get(inner.name) ?? -1) > i;
+					if (closesLater) endedEarly.set(inner.name, (endedEarly.get(inner.name) ?? 0) + 1);
+					if (closesLater || CLOSES_WITH_PARENT.has(inner.name)) {
 						inner.raw.close = "";
 						push(children(), inner);
-						endedEarly.set(inner.name, (endedEarly.get(inner.name) ?? 0) + 1);
 					} else flatten(children(), inner);
 				}
 				const tag = pop();

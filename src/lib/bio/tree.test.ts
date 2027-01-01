@@ -35,6 +35,19 @@ describe("parseTree: reading tags", () => {
 		expect(text(tag(box).children[0])).toBe("x");
 	});
 
+	it("reads a box title that spans lines, like osu!", () => {
+		const input = "[box=collabs][box=Pokémon\n    Osu! Br Collab]x[/box][/box]";
+		const inner = tag(tag(parseTree(input)[0]).children[0]);
+		expect(inner).toMatchObject({ name: "box", value: "Pokémon\n    Osu! Br Collab" });
+		expect(text(inner.children[0])).toBe("x");
+		expect(treeText(parseTree(input))).toBe(input);
+	});
+
+	it("keeps every other tag's value on one line", () => {
+		const input = "[url=https://a.b\n]x[/url]";
+		expect(parseTree(input)).toEqual([{ kind: "text", text: input }]);
+	});
+
 	it("keeps a url with brackets in it", () => {
 		const [url] = parseTree("[url=https://a.b/?x=[1]]t[/url]");
 		expect(tag(url).value).toBe("https://a.b/?x=[1]");
@@ -106,6 +119,21 @@ describe("parseTree: broken input shows as typed", () => {
 	it("shows a crossed tag that never closes as typed", () => {
 		const [b] = parseBio("[b][i]x[/b]");
 		expect(tag(b).children).toEqual([{ kind: "text", text: "[i]x" }]);
+	});
+
+	it("ends a box that never closes where its parent ends, like osu!", () => {
+		const input = "[notice][box=collabs][box=one]a[/box][spoilerbox]b[/notice]after";
+		const [notice, after] = parseBio(input);
+		const collabs = tag(tag(notice).children[0]);
+		expect(collabs).toMatchObject({ name: "box", value: "collabs" });
+		expect(collabs.children.map((n) => tag(n).name)).toEqual(["box", "spoilerbox"]);
+		expect(after).toEqual({ kind: "text", text: "after" });
+		expect(treeText(parseTree(input))).toBe(input);
+	});
+
+	it("still shows a later stray [/box] after a box that closed late", () => {
+		const nodes = parseBio("[b][box=a]x[/b]y[/box]z[/box]");
+		expect(nodes.at(-1)).toEqual({ kind: "text", text: "yz[/box]" });
 	});
 
 	it("takes an empty value, as osu! does for [box=]", () => {

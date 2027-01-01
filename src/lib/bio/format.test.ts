@@ -7,6 +7,8 @@ const render = (s: string) => renderBio(s, { icon: () => undefined });
 
 const SAMPLES = [
 	...BIO_REFERENCE.flatMap((g) => g.tags.map((t) => t.example)),
+	"[box=a][box=Two\n    lines][b]x[/b]\ny[/box][/box]",
+	"[notice][box=never closed][box=b]x[/box]\n[/notice]\nafter",
 	"[notice][centre][heading]ABOUT ME[/heading]\n\nI'm 22.\nIt's [b]NOT[/b] me.\n\n\n[url=https://a.b]x [size=70](y)[/size][/url]\n[/centre]\n[/notice]\n\n[notice]\n[heading]PLAYSTYLE[/heading]\n\nTablet\n[box=Old]\nMouse.\nPalm.\n[/box]\n[/notice]",
 	"  indented\n\t\ttext [centre]  mid  [/centre]  after\n\n",
 	"[list]Title[*]one\n[*] two [b]bold[/b]\n[*]three[/list]",

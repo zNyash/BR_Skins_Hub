@@ -145,6 +145,12 @@ describe("renderBio: blocks", () => {
 		expect(render("[box=]x[/box]")).toContain("<summary></summary>");
 	});
 
+	it("breaks the line in a box title that spans lines", () => {
+		expect(render("[box=Pokémon\n    Osu! Br Collab]x[/box]")).toContain(
+			"<summary>Pokémon<br>Osu! Br Collab</summary>"
+		);
+	});
+
 	it("renders BBCode in a box title", () => {
 		expect(render("[box=[b]Setup[/b]]x[/box]")).toContain(
 			"<summary><strong>Setup</strong></summary>"
