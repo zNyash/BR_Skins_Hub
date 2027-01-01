@@ -1,13 +1,17 @@
 <script lang="ts">
+	import { onMount } from "svelte";
 	import { ScrollState } from "runed";
 	import { t } from "$lib/i18n/t.svelte";
+	import { followChangelogSeen } from "$lib/changelog/seen.svelte";
 	import { playerPath } from "$lib/paths";
+	import ChangelogLink from "./components/changelog-link.svelte";
 	import MotionMenu from "./components/motion-menu.svelte";
 	import Navbar from "./components/navbar.svelte";
 	import { CREATOR } from "./constants";
 
 	let { children } = $props();
 
+	onMount(followChangelogSeen);
 	const scroll = new ScrollState({ element: () => window });
 
 	const isFloating = $derived(scroll.y > 60);
@@ -36,5 +40,6 @@
 			{CREATOR.name}
 		</a>
 	</p>
+	<ChangelogLink />
 	<MotionMenu />
 </footer>
