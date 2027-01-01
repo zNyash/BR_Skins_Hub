@@ -540,5 +540,10 @@ export default {
 		"O jogador recebe uma mensagem com o seu motivo, e as capturas são apagadas.",
 	"dashboard.requests.reason": "Motivo",
 	"dashboard.requests.declining": "Recusando…",
-	"dashboard.requests.declined": "{name} recusada"
+	"dashboard.requests.declined": "{name} recusada",
+	"dashboard.sessions.end": "Sair de todos os lugares",
+	"dashboard.sessions.confirm_title": "Encerrar todas as sessões de {name}?",
+	"dashboard.sessions.confirm_body":
+		"Todas as sessões acabam agora. Dá para entrar de novo depois.",
+	"dashboard.sessions.done": "Todas as sessões de {name} foram encerradas"
 } satisfies Partial<Record<keyof typeof enDashboard, string>>;

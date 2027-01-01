@@ -8,6 +8,7 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import * as Select from "@brskins/ui/primitives/select";
 	import EmptyState from "../components/empty-state.svelte";
+	import { askToEndSessions } from "../end-sessions";
 	import { findOsuId } from "./team";
 	import PageFrame from "../components/page-frame.svelte";
 
@@ -94,9 +95,10 @@
 		{:else}
 			<ul class="flex flex-col gap-2">
 				{#each data.team as member (member.osu_id)}
+					{@const name = member.name ?? t("dashboard.team.osu_id", { id: String(member.osu_id) })}
 					<li class="flex flex-wrap items-center gap-3 rounded-md bg-layer-2 p-3">
 						<span class="min-w-0 flex-1 truncate text-body-strong">
-							{member.name ?? t("dashboard.team.osu_id", { id: String(member.osu_id) })}
+							{name}
 						</span>
 						<Select.Root
 							type="single"
@@ -117,6 +119,14 @@
 								<Select.Item value="admin">{t(ROLE_LABELS.admin)}</Select.Item>
 							</Select.Content>
 						</Select.Root>
+						<Button
+							variant="ghost"
+							size="sm"
+							class="hover:bg-layer-3"
+							onclick={() => askToEndSessions(member.osu_id, name)}
+						>
+							{t("dashboard.sessions.end")}
+						</Button>
 						<Button
 							variant="ghost"
 							size="sm"
