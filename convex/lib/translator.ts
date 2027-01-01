@@ -1,6 +1,6 @@
 import type { QueryCtx } from "../_generated/server";
 import { isLive } from "./live";
-import { ownPlayer } from "./ownPlayer";
+import { ownPlayer } from "./players";
 
 type BadgedPlayer = { badges?: { id: string }[]; deleted_at?: number } | null;
 

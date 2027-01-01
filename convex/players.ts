@@ -12,7 +12,7 @@ import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch, hasSetupData, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
-import { ownPlayer } from "./lib/ownPlayer";
+import { ownPlayer } from "./lib/players";
 import { endSessionsOf } from "./lib/sessions";
 import { descriptionOf, setDescription } from "./lib/descriptions";
 import type { DeviceColor } from "./lib/devices";

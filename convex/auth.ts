@@ -9,7 +9,7 @@ import {
 	type LoginOutcome
 } from "./lib/autoProfile";
 import { fail, serverMutation, serverQuery } from "./lib/functions";
-import { ownPlayer } from "./lib/ownPlayer";
+import { ownPlayer } from "./lib/players";
 import { can, ownerOsuId, roleOf } from "./lib/roles";
 import { findSession, sessionClient, type SessionClient } from "./lib/sessions";
 import { findByOsuId, insertFromOsu, syncExisting } from "./players";

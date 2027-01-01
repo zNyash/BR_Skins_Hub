@@ -5,7 +5,7 @@ import type { Id } from "./_generated/dataModel";
 import { changedFields, logPlayerEdit } from "./lib/activity";
 import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { isLive, isPublic } from "./lib/live";
-import { ownPlayer } from "./lib/ownPlayer";
+import { ownPlayer } from "./lib/players";
 import { findByOsuId } from "./players";
 
 /** The API route has validated the content; Convex only guards the size. */

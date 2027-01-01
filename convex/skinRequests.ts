@@ -4,7 +4,7 @@ import { fail, serverMutation, serverQuery, staffMutation, staffQuery } from "./
 import { logActivity } from "./lib/activity";
 import { insertSkin } from "./lib/insertSkin";
 import { isLive } from "./lib/live";
-import { ownPlayer } from "./lib/ownPlayer";
+import { ownPlayer } from "./lib/players";
 import { appendPlayerSkin } from "./lib/relations";
 import { imageUrls, MAX_PENDING, MAX_REASON, MAX_TEXT, MAX_URL } from "./lib/skinRequests";
 import { skinFields, requestImages } from "./validators";
