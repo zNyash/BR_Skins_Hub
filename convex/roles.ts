@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { fail, serverQuery, staffMutation, staffQuery } from "./lib/functions";
+import { findSession } from "./lib/sessions";
 import { isTranslator } from "./lib/translator";
 import { ownerOsuId, roleOf, type Role } from "./lib/roles";
 
@@ -10,10 +11,23 @@ export const roleFor = serverQuery({
 	handler: (ctx, { osu_id }) => roleOf(ctx, osu_id)
 });
 
-/** Role, Translator badge and saved language of the signed-in person, in one call per request. */
+/**
+ * The signed-in person with their role, Translator badge and saved language, in one call per
+ * request. null when the session has ended. `osu_id` is for dev, which has no session.
+ */
 export const viewer = serverQuery({
-	args: { osu_id: v.number() },
-	handler: async (ctx, { osu_id }) => {
+	args: { session_id: v.optional(v.string()), osu_id: v.optional(v.number()) },
+	handler: async (ctx, args) => {
+		let osu_id = args.osu_id;
+		let last_used_at: number | null = null;
+		if (args.session_id !== undefined) {
+			const session = await findSession(ctx, args.session_id);
+			if (!session) return null;
+			osu_id = session.osu_id;
+			last_used_at = session.last_used_at;
+		}
+		if (osu_id === undefined) return null;
+
 		const [role, translator, user] = await Promise.all([
 			roleOf(ctx, osu_id),
 			isTranslator(ctx, osu_id),
@@ -22,7 +36,7 @@ export const viewer = serverQuery({
 				.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
 				.unique()
 		]);
-		return { role, translator, locale: user?.locale ?? null };
+		return { osu_id, role, translator, locale: user?.locale ?? null, last_used_at };
 	}
 });
 

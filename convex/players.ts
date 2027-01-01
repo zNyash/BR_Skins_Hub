@@ -12,6 +12,7 @@ import { applySetupPatch, hasSetupData, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
 import { mergeUsernames } from "./lib/usernames";
 import { ownPlayer } from "./lib/ownPlayer";
+import { endSessionsOf } from "./lib/sessions";
 import { descriptionOf, setDescription } from "./lib/descriptions";
 import type { DeviceColor } from "./lib/devices";
 import { playerFields, playerLink, profileTab, setupPatchFields } from "./validators";
@@ -272,6 +273,7 @@ export const deleteOwn = serverMutation({
 			deleted_by: actor_osu_id,
 			deleted_self: true
 		});
+		await endSessionsOf(ctx, actor_osu_id);
 	}
 });
 

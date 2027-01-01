@@ -247,6 +247,12 @@ export default {
 		note: "Error toast when ignoring a typed model name that is blank (dashboard requests)."
 	},
 
+	// --- Sessions ---
+	"errors.session.not_found": {
+		text: "That session already ended",
+		note: "Error toast when logging out a session in Settings that no longer exists."
+	},
+
 	// --- Inbox ---
 	"errors.inbox.not_found": {
 		text: "This message is gone.",

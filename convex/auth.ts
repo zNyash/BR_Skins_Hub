@@ -11,10 +11,12 @@ import {
 import { fail, serverMutation, serverQuery } from "./lib/functions";
 import { ownPlayer } from "./lib/ownPlayer";
 import { can, ownerOsuId, roleOf } from "./lib/roles";
+import { findSession, sessionClient, type SessionClient } from "./lib/sessions";
 import { findByOsuId, insertFromOsu, syncExisting } from "./players";
 import { signupSettings } from "./siteSettings";
 import { locale } from "./validators";
 import type { Infer } from "convex/values";
+import type { Id } from "./_generated/dataModel";
 
 type Locale = Infer<typeof locale>;
 
@@ -73,6 +75,19 @@ export const upsertUser = serverMutation({
 	handler: (ctx, args) => upsertAuthUser(ctx, args)
 });
 
+/** Adds this login's session and drops the one the browser had before. */
+async function startSession(
+	ctx: MutationCtx,
+	osu_id: number,
+	{ client, replaces_session }: { client?: SessionClient; replaces_session?: string }
+): Promise<Id<"sessions"> | undefined> {
+	const replaced = replaces_session ? await findSession(ctx, replaces_session) : null;
+	if (replaced) await ctx.db.delete(replaced._id);
+	// no client = no row to make
+	if (!client) return undefined;
+	return await ctx.db.insert("sessions", { osu_id, ...client, last_used_at: Date.now() });
+}
+
 export type LoginResult = {
 	/** false = don't start a session (logins paused). */
 	session: boolean;
@@ -80,6 +95,8 @@ export type LoginResult = {
 	problem?: AccountProblem;
 	player_osu_id?: number;
 	deleted_at?: number;
+	/** What the cookie carries; only with `session` and a `client`. */
+	session_id?: Id<"sessions">;
 };
 
 /**
@@ -95,7 +112,9 @@ export const login = serverMutation({
 		cover_url: v.optional(v.string()),
 		avatar_url: v.optional(v.string()),
 		previous_usernames: v.array(v.string()),
-		account: osuAccountValidator
+		account: osuAccountValidator,
+		client: v.optional(sessionClient),
+		replaces_session: v.optional(v.string())
 	},
 	handler: async (ctx, args): Promise<LoginResult> => {
 		const { osu_id, username, cover_url, avatar_url, previous_usernames, account } = args;
@@ -112,7 +131,9 @@ export const login = serverMutation({
 				outcome: result.outcome,
 				...(result.problem && { problem: result.problem })
 			});
-			return result;
+			if (!result.session) return result;
+			const session_id = await startSession(ctx, osu_id, args);
+			return { ...result, ...(session_id && { session_id }) };
 		};
 
 		const settings = await signupSettings(ctx);

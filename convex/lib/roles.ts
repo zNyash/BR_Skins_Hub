@@ -20,6 +20,7 @@ export const PERMISSIONS = {
 	"roadmap.edit": "owner",
 	"theme.use": "owner",
 	"team.manage": "owner",
+	"sessions.end": "owner",
 	"translations.edit": "owner"
 } as const satisfies Record<string, Role>;
 
