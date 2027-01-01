@@ -8,7 +8,6 @@ import {
 	importedTablet,
 	importedTabletDevice,
 	keyboardBody,
-	mainInputPatch,
 	rtMode,
 	rtSingle,
 	setupLayout,
@@ -147,18 +146,6 @@ describe("centreCaption", () => {
 		expect(centreCaption({ ...t, center_x: 40 })).toBe(
 			"Centre at X 40 mm · Y centred, on a 152 × 95 mm tablet"
 		);
-	});
-});
-
-describe("mainInputPatch", () => {
-	it("sets the card as main input when turned on", () => {
-		expect(mainInputPatch(undefined, "tablet", true)).toEqual({ main_input: "tablet" });
-		expect(mainInputPatch("mouse", "tablet", true)).toEqual({ main_input: "tablet" });
-	});
-
-	it("clears it only when it points at this card", () => {
-		expect(mainInputPatch("tablet", "tablet", false)).toEqual({ main_input: null });
-		expect(mainInputPatch("mouse", "tablet", false)).toEqual({});
 	});
 });
 

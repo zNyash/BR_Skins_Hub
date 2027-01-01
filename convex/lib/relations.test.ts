@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Id } from "../_generated/dataModel";
 import type { DatabaseWriter } from "../_generated/server";
-import { reorderSkins, setPlayerSkins, setSkinHidden, setSkinPlayers } from "./relations";
+import { reorderSkins, setPlayerSkins, setSkinPlayers } from "./relations";
 
 type Row = {
 	_id: string;
@@ -172,14 +172,5 @@ describe("reorderSkins", () => {
 			data: { status: 409 }
 		});
 		expect(patched).toEqual([]);
-	});
-});
-
-describe("setSkinHidden", () => {
-	it("rejects a skin the player doesn't use", async () => {
-		const { db } = fakeDb([{ player_id: "p2", skin_id: "s1" }]);
-		await expect(setSkinHidden(db, player("p1"), skin("s1"), true)).rejects.toMatchObject({
-			data: { status: 404 }
-		});
 	});
 });

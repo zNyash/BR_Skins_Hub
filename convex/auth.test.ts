@@ -17,7 +17,7 @@ beforeEach(() => {
 describe("getUser", () => {
 	it("finds a player page made after the user logged in", async () => {
 		const t = convexTest(schema, modules);
-		await t.mutation(api.auth.upsertUser, { secret, osu_id: OSU_ID, username: "me" });
+		await t.run((ctx) => ctx.db.insert("authUsers", { osu_id: OSU_ID, username: "me" }));
 		const playerId = await t.run((ctx) =>
 			ctx.db.insert("players", { name: "me", osu_id: OSU_ID, hue: 120 })
 		);
@@ -31,7 +31,7 @@ describe("getUser", () => {
 		await t.run((ctx) =>
 			ctx.db.insert("players", { name: "me", osu_id: OSU_ID, deleted_at: 1, deleted_by: 1 })
 		);
-		await t.mutation(api.auth.upsertUser, { secret, osu_id: OSU_ID, username: "me" });
+		await t.run((ctx) => ctx.db.insert("authUsers", { osu_id: OSU_ID, username: "me" }));
 
 		const user = await t.query(api.auth.getUser, { secret, osu_id: OSU_ID });
 		expect(user).toMatchObject({ player_id: null, hue: null });

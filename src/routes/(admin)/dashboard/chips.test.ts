@@ -15,7 +15,7 @@ describe("chips", () => {
 	const withSetup = player({ _id: "b", setup, synced_at: NOW - 40 * DAY });
 	const never = player({ _id: "c" });
 	const players = [withSkin, withSetup, never];
-	const ctx = { skinCounts: new Map([[withSkin._id, 1]]), now: NOW };
+	const ctx = { skinCounts: new Map([[withSkin._id, 1]]) };
 	const chip = <T extends { id: string }>(list: readonly T[], id: string) =>
 		list.find((c) => c.id === id)!;
 

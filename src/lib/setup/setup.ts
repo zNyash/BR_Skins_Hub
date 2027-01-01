@@ -18,7 +18,6 @@ export const CARD_INFO: Record<CardId, { title: TKey; add: TKey; icon: string }>
 	pc: { title: "profile.card.pc", add: "profile.add.pc", icon: "cpu" }
 };
 export type Shape = "full" | "half" | "tall";
-type MainInput = "tablet" | "mouse";
 
 type KeyboardDraft = {
 	[K in keyof NonNullable<Setup["keyboard"]>]?: NonNullable<Setup["keyboard"]>[K] | null;
@@ -238,19 +237,6 @@ export function centreCaption(
 			? t("profile.diagram.axis_centred", { axis })
 			: t("profile.diagram.axis_at", { axis, value });
 	return t("profile.diagram.centre_at", { ...size, x: at("X", x), y: at("Y", y) });
-}
-
-/**
- * The main_input change for a card's "This is my main input" toggle. Turning it off only clears
- * main_input when it points at this card, so it never undoes the other card's choice.
- */
-export function mainInputPatch(
-	current: MainInput | undefined,
-	card: MainInput,
-	on: boolean
-): { main_input?: MainInput | null } {
-	if (on) return current === card ? {} : { main_input: card };
-	return current === card ? { main_input: null } : {};
 }
 
 /**

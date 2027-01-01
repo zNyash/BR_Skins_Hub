@@ -53,11 +53,6 @@ async function livePlayer(ctx: QueryCtx, id: string) {
 	return isLive(player) ? player : fail(404, "errors.player.not_found");
 }
 
-export const list = query({
-	args: {},
-	handler: async (ctx) => (await ctx.db.query("players").collect()).filter(isPublic)
-});
-
 /** The dashboard's player list: hidden pages included (marked by disabled_at). */
 export const listForStaff = serverQuery({
 	args: {},
@@ -73,7 +68,7 @@ export const listForStaff = serverQuery({
 });
 
 /** The players list: every live player with how many skins their page shows (hidden ones left
- * out). One read of each table, where players.list + skins.listWithPlayers read players twice. */
+ * out). One read of each table. */
 export const listWithSkinCounts = query({
 	args: {},
 	handler: async (ctx) => {

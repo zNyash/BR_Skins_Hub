@@ -20,7 +20,6 @@ type Doc<Text> = {
 };
 type Group<Text> = { title: Text; tags: Doc<Text>[] };
 
-export type BioTagDoc = Doc<string>;
 export type BioTagGroup = Group<string>;
 
 /** The reference in the viewer's language. */

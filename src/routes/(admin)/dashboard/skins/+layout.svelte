@@ -53,9 +53,6 @@
 	const skinHref = (id: string) => q.hrefWith(resolve(`/dashboard/skins/${id}`));
 
 	setSkinsList({
-		get results() {
-			return listQuery.results;
-		},
 		listHref: () => q.hrefWith(resolve("/dashboard/skins"))
 	});
 </script>

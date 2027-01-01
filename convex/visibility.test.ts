@@ -78,10 +78,11 @@ describe("hidden and empty players", () => {
 		expect(player.setup?.mouse?.model).toBe("my mouse");
 	});
 
-	it("the public players.list leaves out disabled players", async () => {
-		const { t } = await setup();
-		const ids = (await t.query(api.players.list, {})).map((p) => p.osu_id);
-		expect(ids).not.toContain(4);
+	it("a disabled player with a setup stays off the players list", async () => {
+		const { t, ids } = await setup();
+		await t.run((ctx) => ctx.db.patch(ids.hidden, { setup: { mouse: { model: "G Pro" } } }));
+		const listed = (await t.query(api.players.listWithSkinCounts, {})).map((p) => p.osu_id);
+		expect(listed).not.toContain(4);
 	});
 
 	it("the dashboard's lists keep disabled players, with their skins", async () => {

@@ -33,14 +33,14 @@
 			href: (p) => playerHref(p._id)
 		},
 		q,
-		() => ({ skinCounts, now: Date.now() })
+		() => ({ skinCounts })
 	);
 
 	const skinCounts = $derived(skinCountByPlayer(data.skins));
 
 	// The chips count over the whole list, whatever the search says.
 	const chips = $derived.by(() => {
-		const ctx = { skinCounts, now: Date.now() };
+		const ctx = { skinCounts };
 		const chips = PLAYER_CHIPS.map((c) => ({
 			...c,
 			label: t(c.label),
@@ -65,12 +65,6 @@
 	const playerHref = (id: string) => q.hrefWith(resolve(`/dashboard/players/${id}`));
 
 	setPlayersList({
-		get results() {
-			return listQuery.results;
-		},
-		get skinCounts() {
-			return skinCounts;
-		},
 		listHref: () => q.hrefWith(resolve("/dashboard/players"))
 	});
 </script>

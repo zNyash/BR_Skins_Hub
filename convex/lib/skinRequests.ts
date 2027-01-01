@@ -21,11 +21,6 @@ export type RequestImages = Partial<Record<Slot, string>> & {
 	song_select: string;
 };
 
-/** URLs of the kept slots, in slot order whatever order `keep` came in. */
-export function previewOrder(images: RequestImages, keep: Slot[]): string[] {
-	return SLOTS.filter((slot) => keep.includes(slot)).flatMap((slot) => images[slot] ?? []);
-}
-
 export function imageUrls(images: RequestImages): string[] {
 	return SLOTS.flatMap((slot) => images[slot] ?? []);
 }

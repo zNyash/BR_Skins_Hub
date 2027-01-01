@@ -330,7 +330,6 @@ export default {
 	"profile.theme.copied_view": "Ver minha página",
 	"profile.theme.copy_failed": "Não deu pra copiar o tema",
 	"profile.theme.copyable": "Deixar outros copiarem meu tema",
-	"profile.theme.save_failed": "Não deu pra salvar seu tema",
 	"profile.theme.contrast_notice": "Salvo. Algum texto pode ficar difícil de ler.",
 	"profile.theme_editor.title": "Editor de tema",
 	"profile.theme_editor.title_staff": "Tema de {name}",

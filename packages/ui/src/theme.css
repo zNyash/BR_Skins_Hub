@@ -173,13 +173,6 @@
 	mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
 }
 
-@supports (corner-shape: squircle) {
-	.corner-conditional {
-		corner-shape: squircle;
-		border-radius: 100%;
-	}
-}
-
 ::selection {
 	background-color: var(--accent-color);
 	color: var(--on-accent-color);

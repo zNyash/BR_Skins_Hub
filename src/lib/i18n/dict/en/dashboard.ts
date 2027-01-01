@@ -728,10 +728,6 @@ export default {
 		text: "setup",
 		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
 	},
-	"dashboard.reports.title": {
-		text: "Reports",
-		note: "Home card title linking to the Reports page."
-	},
 	"dashboard.reports.tab_open": {
 		text: "Open ({count})",
 		note: "Reports page tab: reports nobody handled yet; {count} is how many."
@@ -2011,10 +2007,6 @@ export default {
 	"dashboard.requests.back": {
 		text: "Back to requests",
 		note: "Review screen: link back to the list from the 'not waiting anymore' state."
-	},
-	"dashboard.requests.by": {
-		text: "{name} · {when}",
-		note: "Requests list row and review header: who sent it and how long ago, e.g. 'nyash · 2 hours ago'."
 	},
 	"dashboard.requests.sent": {
 		text: "Sent by {name} on {date}",

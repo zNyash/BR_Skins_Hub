@@ -70,11 +70,6 @@ async function upsertAuthUser(
 	return await ctx.db.insert("authUsers", { osu_id, username, locale });
 }
 
-export const upsertUser = serverMutation({
-	args: { osu_id: v.number(), username: v.string(), locale: v.optional(locale) },
-	handler: (ctx, args) => upsertAuthUser(ctx, args)
-});
-
 /** Adds this login's session and drops the one the browser had before. */
 async function startSession(
 	ctx: MutationCtx,

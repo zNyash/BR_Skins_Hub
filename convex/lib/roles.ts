@@ -2,8 +2,6 @@ import type { QueryCtx } from "../_generated/server";
 
 export const ROLES = ["moderator", "admin", "owner"] as const;
 export type Role = (typeof ROLES)[number];
-/** The roles the Owner hands out; the Owner itself comes from OWNER_OSU_ID. */
-export type TeamRole = Exclude<Role, "owner">;
 
 /** Each permission and the lowest role that has it; a higher role has all of a lower one's. */
 export const PERMISSIONS = {

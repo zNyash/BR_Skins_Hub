@@ -87,9 +87,6 @@
 	const deviceHref = (id: string) => q.hrefWith(resolve(`/dashboard/devices/${id}`));
 
 	setDevicesList({
-		get results() {
-			return listQuery.results;
-		},
 		listHref: () => q.hrefWith(resolve("/dashboard/devices"))
 	});
 </script>

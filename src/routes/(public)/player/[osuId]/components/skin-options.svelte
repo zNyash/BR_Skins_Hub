@@ -55,7 +55,7 @@
 			while (wanted) {
 				const body = wanted;
 				wanted = null;
-				await saveSkin(player._id, player.osu_id, skin._id, body);
+				await saveSkin(player._id, skin._id, body);
 			}
 		} catch (err) {
 			// Back to what the server has; anything queued after the failure is dropped with it.
