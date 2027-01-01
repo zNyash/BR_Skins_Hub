@@ -223,22 +223,20 @@
 </div>
 
 <style>
-	@media (prefers-reduced-motion: no-preference) {
-		[popover]:popover-open {
-			transition:
-				opacity 150ms var(--ease-out),
-				translate 150ms var(--ease-out);
+	:global(:where(html:not([data-reduced-motion]))) [popover]:popover-open {
+		transition:
+			opacity 150ms var(--ease-out),
+			translate 150ms var(--ease-out);
+	}
+
+	@starting-style {
+		:global(:where(html:not([data-reduced-motion]))) [data-motion="rise"]:popover-open {
+			opacity: 0;
+			translate: 0 100%;
 		}
 
-		@starting-style {
-			[data-motion="rise"]:popover-open {
-				opacity: 0;
-				translate: 0 100%;
-			}
-
-			[data-motion="fade"]:popover-open {
-				opacity: 0;
-			}
+		:global(:where(html:not([data-reduced-motion]))) [data-motion="fade"]:popover-open {
+			opacity: 0;
 		}
 	}
 </style>

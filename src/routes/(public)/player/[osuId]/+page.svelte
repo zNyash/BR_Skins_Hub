@@ -159,7 +159,8 @@
 </script>
 
 <PageMeta meta={playerMeta(player, page.url)} />
-<main class="main">
+<!-- overflow-x-clip: skins gliding in from the right edge would flash a sideways scrollbar. -->
+<main class="main overflow-x-clip">
 	{#if player.disabled_at !== undefined && data.user?.osu_id === player.osu_id}
 		<HiddenBanner />
 	{/if}

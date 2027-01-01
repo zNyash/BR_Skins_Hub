@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { prefersReducedMotion } from "@brskins/ui/motion";
 	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -6,7 +7,6 @@
 	import { cn } from "@brskins/ui/utils";
 	import { untrack } from "svelte";
 	import { expoOut } from "svelte/easing";
-	import { prefersReducedMotion } from "svelte/motion";
 	import { useGuard } from "$lib/unsaved/context.svelte";
 
 	// Rises from below its bottom gap (bottom-6) and leaves the same way, like a toast: in 300ms, out
@@ -14,7 +14,7 @@
 	// stays free for this: the centering uses Tailwind's separate `translate` property. Reduced
 	// motion: a fade only.
 	function rise(_node: HTMLElement, { duration }: { duration: number }) {
-		const reduce = prefersReducedMotion.current;
+		const reduce = prefersReducedMotion();
 		return {
 			duration,
 			easing: expoOut,
@@ -44,7 +44,7 @@
 		// Counted even while the bar is hidden, so a stale shake never plays when it next shows.
 		seen = count;
 		if (!bar) return;
-		if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		if (prefersReducedMotion()) return;
 		bar.animate(
 			[
 				{ transform: "none" },

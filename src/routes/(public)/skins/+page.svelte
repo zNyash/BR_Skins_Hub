@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fmtNumber, t } from "$lib/i18n/t.svelte";
+	import { columnGlide } from "$lib/hooks/column-glide";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 	import { PUBLIC_SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
@@ -27,7 +28,8 @@
 <PageMeta
 	meta={staticMeta("public.nav.skins", SKINS_DESCRIPTION, page.url, t, "summary_large_image")}
 />
-<main class="main">
+<!-- overflow-x-clip: skins gliding in from the right edge would flash a sideways scrollbar. -->
+<main class="main overflow-x-clip">
 	<section class="section">
 		<h1 class="pb-2 text-page-title text-text">
 			{t("public.nav.skins")}
@@ -37,11 +39,16 @@
 			list={skins}
 			placeholder={t("public.skins.search_placeholder")}
 			total={data.skins.length}
+			fieldClass="pointer-fine:h-9"
 		/>
 		{#if skins.results.length === 0 && q.value.trim()}
 			<SearchEmpty noun="skins" query={q.value} onclear={() => (q.value = "")} />
 		{/if}
-		<div class="common-grid enter-rows" data-enter={enter.on ? "" : undefined}>
+		<div
+			{@attach columnGlide}
+			class="common-grid enter-rows"
+			data-enter={enter.on ? "" : undefined}
+		>
 			{#each shown.shown as skin, i (skin._id)}
 				<SkinCard {skin} players={skin.players} style="--i: {i}" />
 			{/each}

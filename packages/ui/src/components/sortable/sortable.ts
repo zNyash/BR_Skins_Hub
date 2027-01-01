@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from "@brskins/ui/motion";
 import type { Action } from "svelte/action";
 import { edgeDirection, findTarget, type DragTarget, type ListGeometry } from "./target";
 
@@ -402,7 +403,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		offsetX = x - rect.left;
 		offsetY = y - rect.top;
 
-		reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		reduced = prefersReducedMotion();
 		// The shell moves with a transform written each pointermove and never transitions while
 		// tracking. The card inside is cloned before the item is marked, so it keeps full color.
 		copy = document.createElement("div");

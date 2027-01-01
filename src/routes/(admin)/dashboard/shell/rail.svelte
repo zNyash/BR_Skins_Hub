@@ -130,11 +130,9 @@
 </script>
 
 <!-- The placeholder keeps the page from moving; the panel inside grows over it. -->
-<!-- Pinned only shows from 1200px; CSS sets that width so the first paint matches. -->
-<div
-	class={cn("relative z-20 w-16 shrink-0", pinned && "min-[1200px]:w-(--rail-w)")}
-	style:--rail-w="{width}px"
->
+<!-- Pinned only shows from 1200px; CSS sets that width so the first paint matches. It's a <style>
+     and not a Tailwind class, so the public pages don't load that breakpoint. -->
+<div class={["relative z-20 w-16 shrink-0", pinned && "pinned"]} style:--rail-w="{width}px">
 	<nav
 		bind:this={panel}
 		aria-label={t("dashboard.title")}
@@ -188,3 +186,11 @@
 		{/if}
 	</nav>
 </div>
+
+<style>
+	@media (width >= 1200px) {
+		.pinned {
+			width: var(--rail-w);
+		}
+	}
+</style>

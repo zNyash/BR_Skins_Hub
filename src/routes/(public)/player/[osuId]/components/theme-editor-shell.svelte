@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { expoOut } from "svelte/easing";
-	import { prefersReducedMotion } from "svelte/motion";
+	import { prefersReducedMotion } from "@brskins/ui/motion";
 	import { MediaQuery } from "svelte/reactivity";
 	import { fly } from "svelte/transition";
 	import { afterNavigate, beforeNavigate, goto } from "$app/navigation";
@@ -135,7 +135,7 @@
 	// cubic-bezier(0.16, 1, 0.3, 1)). Reduced motion: a fade, no slide. `global`, because the
 	// outer `{#if}` is what opens and closes it.
 	const edge = (axis: "x" | "y", duration: number) => {
-		const reduce = prefersReducedMotion.current;
+		const reduce = prefersReducedMotion();
 		return {
 			[axis]: reduce ? 0 : "100%",
 			opacity: reduce ? 0 : 1,

@@ -43,6 +43,9 @@ export default {
 		"Limpa seu tom, intensidade e tema. Sua página passa a seguir o visual do site, mesmo quando ele muda.",
 	"profile.settings.theme.site_on": "Sua página já segue o visual do site.",
 	"profile.settings.theme.copy_text": 'Mostra um botão "Usar este tema" na sua página.',
+	"profile.settings.motion.title": "Neste navegador",
+	"profile.settings.motion.text":
+		"Em Reduzidas, as coisas aparecem aos poucos em vez de se mover. Vale na hora.",
 	"profile.settings.others.title": "Quando você visita outras páginas",
 	"profile.drag.title": "Arraste pra reordenar",
 	"profile.drag.skin": "Arraste {name} pra reordenar",

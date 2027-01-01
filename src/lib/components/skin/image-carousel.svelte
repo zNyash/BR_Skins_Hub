@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { prefersReducedMotion } from "@brskins/ui/motion";
 	import { dev } from "$app/environment";
 	import { resolve } from "$app/paths";
 	import { optimizedSrcset } from "$lib/images";
@@ -71,7 +72,7 @@
 	function go(index: number) {
 		if (!scroller) return;
 		const target = (index + total) % total;
-		const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const smooth = !prefersReducedMotion();
 		scroller.scrollTo({
 			left: target * scroller.clientWidth,
 			behavior: smooth ? "smooth" : "instant"

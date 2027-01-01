@@ -34,10 +34,7 @@
 
 <aside
 	aria-label={t("public.profile.sidebar")}
-	class={cn(
-		"flex max-w-80 shrink-0 grow basis-64 flex-col gap-4 pt-4 max-md:max-w-none",
-		className
-	)}
+	class={cn("flex shrink-0 grow basis-64 flex-col gap-4 pt-4", className)}
 >
 	{#if line || editable}
 		<!-- No heading: the short bio speaks for itself, like GitHub's or Bandcamp's. -->
@@ -188,13 +185,13 @@
 	}
 
 	/* Reduced motion: no growing or sliding, the buttons just fade in place. */
-	@media (width < 48rem) and (prefers-reduced-motion: reduce) {
-		.links-body,
-		button :global(.chevron) {
+	@media (width < 48rem) {
+		:global(:where(html[data-reduced-motion])) .links-body,
+		:global(:where(html[data-reduced-motion])) button :global(.chevron) {
 			transition: none;
 		}
-		.links-body li,
-		.links-body[data-open] li {
+		:global(:where(html[data-reduced-motion])) .links-body li,
+		:global(:where(html[data-reduced-motion])) .links-body[data-open] li {
 			translate: none;
 			transition-property: opacity, visibility;
 			transition-delay: 0s;

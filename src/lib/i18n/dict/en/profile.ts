@@ -150,6 +150,14 @@ export default {
 		text: 'Shows a "Use this theme" button on your page.',
 		note: "Settings window, Appearance section: under the switch that lets others copy the theme."
 	},
+	"profile.settings.motion.title": {
+		text: "This browser",
+		note: "Settings window, Appearance: heading of the options kept only in this browser."
+	},
+	"profile.settings.motion.text": {
+		text: "Reduced fades things instead of moving them. Applies right away.",
+		note: "Under 'Animations' in the Settings window. 'Reduced' is one of its options."
+	},
 	"profile.settings.others.title": {
 		text: "When you visit other pages",
 		note: "Settings window, Appearance section: title of the group with the two switches for how other pages look to you."

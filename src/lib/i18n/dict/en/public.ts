@@ -22,6 +22,26 @@ export default {
 		text: "Made by",
 		note: "Footer of every public page, followed by the site creator's name as a link."
 	},
+	"public.motion.label": {
+		text: "Animations",
+		note: "Name of the setting that picks how much the site moves, on the Settings window's Appearance section."
+	},
+	"public.motion.menu": {
+		text: "Animations: {choice}",
+		note: "Footer menu button; {choice} is the picked option, e.g. 'System'."
+	},
+	"public.motion.system": {
+		text: "System",
+		note: "Animations option: follow the device's own reduced motion setting."
+	},
+	"public.motion.reduced": {
+		text: "Reduced",
+		note: "Animations option: things fade instead of moving."
+	},
+	"public.motion.full": {
+		text: "Full",
+		note: "Animations option: every animation plays, even if the device asks for less."
+	},
 	"public.user.skin_page": {
 		text: "My page",
 		note: "Account menu (click your avatar in the navbar): opens your own player page."

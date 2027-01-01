@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { prefersReducedMotion } from "@brskins/ui/motion";
 	import { resolve } from "$app/paths";
 	import { t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
@@ -13,7 +14,7 @@
 	// (a hover-only rotate would turn back the other way when the pointer leaves).
 	let turns = $state(0);
 	function spin() {
-		if (!matchMedia("(prefers-reduced-motion: reduce)").matches) turns++;
+		if (!prefersReducedMotion()) turns++;
 	}
 </script>
 

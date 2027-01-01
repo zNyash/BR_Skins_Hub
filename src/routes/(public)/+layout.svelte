@@ -2,6 +2,7 @@
 	import { ScrollState } from "runed";
 	import { t } from "$lib/i18n/t.svelte";
 	import { playerPath } from "$lib/paths";
+	import MotionMenu from "./components/motion-menu.svelte";
 	import Navbar from "./components/navbar.svelte";
 	import { CREATOR } from "./constants";
 
@@ -26,9 +27,14 @@
 	{@render children()}
 </div>
 
-<footer class="border-t border-layer-2 py-6 text-center text-label text-text-muted">
-	{t("public.footer.made_by")}
-	<a href={playerPath(CREATOR.osu_id)} class="text-body-strong text-text hover:text-accent-color">
-		{CREATOR.name}
-	</a>
+<footer
+	class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t border-layer-2 py-4 text-label text-text-muted"
+>
+	<p>
+		{t("public.footer.made_by")}
+		<a href={playerPath(CREATOR.osu_id)} class="text-body-strong text-text hover:text-accent-color">
+			{CREATOR.name}
+		</a>
+	</p>
+	<MotionMenu />
 </footer>

@@ -143,19 +143,17 @@
 		/* Under the finger: follows it exactly. */
 		transition: none;
 	}
-	@media (prefers-reduced-motion: no-preference) {
-		.drawer {
-			transition:
-				translate 250ms var(--ease-drawer),
-				transform 150ms var(--ease-out);
-		}
-		.drawer.swiping {
-			transition: translate 250ms var(--ease-drawer);
-		}
-		@starting-style {
-			.drawer {
-				translate: 0 100%;
-			}
+	:global(:where(html:not([data-reduced-motion]))) .drawer {
+		transition:
+			translate 250ms var(--ease-drawer),
+			transform 150ms var(--ease-out);
+	}
+	:global(:where(html:not([data-reduced-motion]))) .drawer.swiping {
+		transition: translate 250ms var(--ease-drawer);
+	}
+	@starting-style {
+		:global(:where(html:not([data-reduced-motion]))) .drawer {
+			translate: 0 100%;
 		}
 	}
 	.drawer-overlay {

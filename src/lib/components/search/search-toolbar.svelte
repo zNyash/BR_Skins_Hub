@@ -416,18 +416,16 @@
 </div>
 
 <style>
-	@media (prefers-reduced-motion: no-preference) {
-		.suggestions:popover-open {
-			transition:
-				opacity 150ms var(--ease-out),
-				translate 150ms var(--ease-out);
-		}
+	:global(:where(html:not([data-reduced-motion]))) .suggestions:popover-open {
+		transition:
+			opacity 150ms var(--ease-out),
+			translate 150ms var(--ease-out);
+	}
 
-		@starting-style {
-			.suggestions:popover-open {
-				opacity: 0;
-				translate: 0 -4px;
-			}
+	@starting-style {
+		:global(:where(html:not([data-reduced-motion]))) .suggestions:popover-open {
+			opacity: 0;
+			translate: 0 -4px;
 		}
 	}
 </style>

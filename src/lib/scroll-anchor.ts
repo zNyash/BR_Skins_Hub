@@ -2,7 +2,7 @@ import { tick } from "svelte";
 
 // The element's top in the page's layout. Offsets ignore transforms, so a card that is still
 // gliding to its new place already reads that place.
-function layoutTop(el: HTMLElement): number {
+export function layoutTop(el: HTMLElement): number {
 	let top = 0;
 	for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null)
 		top += n.offsetTop;

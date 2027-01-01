@@ -154,11 +154,9 @@
 .bio-box[open]::details-content {
 	block-size: auto;
 }
-@media (prefers-reduced-motion: reduce) {
-	.bio-box::details-content,
-	.bio-box > summary::before {
-		transition: none;
-	}
+:where(html[data-reduced-motion]) .bio-box::details-content,
+:where(html[data-reduced-motion]) .bio-box > summary::before {
+	transition: none;
 }
 .bio-box > summary::-webkit-details-marker {
 	display: none;

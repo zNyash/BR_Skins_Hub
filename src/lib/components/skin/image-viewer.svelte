@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { prefersReducedMotion } from "@brskins/ui/motion";
 	import type { Snippet } from "svelte";
 	import { Dialog as DialogPrimitive } from "bits-ui";
 	import { dev } from "$app/environment";
@@ -59,7 +60,7 @@
 		}
 		const left = target * el.clientWidth;
 		if (Math.abs(el.scrollLeft - left) > 1) {
-			const smooth = placed && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+			const smooth = placed && !prefersReducedMotion();
 			el.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
 		}
 		placed = true;
@@ -250,10 +251,8 @@
 		transition: scale var(--duration-slow) var(--ease-out);
 	}
 
-	@media (prefers-reduced-motion: no-preference) {
-		:global([data-starting-style]) .viewer-pop,
-		:global([data-ending-style]) .viewer-pop {
-			scale: 0.97;
-		}
+	:global(:where(html:not([data-reduced-motion]))) :global([data-starting-style]) .viewer-pop,
+	:global(:where(html:not([data-reduced-motion]))) :global([data-ending-style]) .viewer-pop {
+		scale: 0.97;
 	}
 </style>
