@@ -9,7 +9,8 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import EmptyState from "../components/empty-state.svelte";
 	import { timeAgo } from "../format";
-	import { DAY_MS, SELF_DELETE_PURGE_DAYS } from "$convex/lib/autoProfile";
+	import { SELF_DELETE_PURGE_DAYS } from "$convex/lib/autoProfile";
+	import { DAY_MS } from "$convex/lib/time";
 	import PageFrame from "../components/page-frame.svelte";
 
 	let { data } = $props();

@@ -1,5 +1,6 @@
 import type { LoginResult } from "$convex/auth";
-import { DAY_MS, SELF_DELETE_NOTICE_DAYS } from "$convex/lib/autoProfile";
+import { SELF_DELETE_NOTICE_DAYS } from "$convex/lib/autoProfile";
+import { DAY_MS } from "$convex/lib/time";
 
 // What the player is told after a login that didn't go as usual, or a session that ended. It rides
 // a short-lived cookie to the next page load, where the root layout shows it as a toast.

@@ -5,18 +5,11 @@ import type { Id } from "./_generated/dataModel";
 import { changedFields, logPlayerEdit } from "./lib/activity";
 import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { isLive, isPublic } from "./lib/live";
-import { ownPlayer } from "./lib/players";
-import { findByOsuId } from "./players";
+import { findByOsuId, requireOwnPlayer } from "./lib/players";
+import { themeRow } from "./lib/themes";
 
 /** The API route has validated the content; Convex only guards the size. */
 const MAX_THEME_LENGTH = 32_768;
-
-async function themeRow(ctx: MutationCtx, playerId: Id<"players">) {
-	return await ctx.db
-		.query("playerThemes")
-		.withIndex("by_player", (q) => q.eq("player_id", playerId))
-		.unique();
-}
 
 async function putTheme(
 	ctx: MutationCtx,
@@ -75,7 +68,7 @@ export const saveOwn = serverMutation({
 		chroma_scale: v.optional(v.number())
 	},
 	handler: async (ctx, { actor_osu_id, ...theme }) => {
-		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.player.no_own_page");
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.player.no_own_page");
 		await saveTheme(ctx, player._id, actor_osu_id, theme);
 	}
 });
@@ -83,7 +76,7 @@ export const saveOwn = serverMutation({
 export const removeOwn = serverMutation({
 	args: { actor_osu_id: v.number() },
 	handler: async (ctx, { actor_osu_id }) => {
-		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.player.no_own_page");
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.player.no_own_page");
 		await removeTheme(ctx, player._id);
 	}
 });
@@ -92,7 +85,7 @@ export const removeOwn = serverMutation({
 export const copy = serverMutation({
 	args: { actor_osu_id: v.number(), from_osu_id: v.number() },
 	handler: async (ctx, { actor_osu_id, from_osu_id }) => {
-		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.player.no_own_page");
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.player.no_own_page");
 		if (from_osu_id === actor_osu_id) fail(400, "errors.theme.copy_self");
 
 		const source = await findByOsuId(ctx, from_osu_id);

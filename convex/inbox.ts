@@ -1,3 +1,4 @@
+import { DAY_MS } from "./lib/time";
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { fail, serverMutation, serverQuery } from "./lib/functions";
@@ -47,7 +48,7 @@ export const remove = serverMutation({
 export const cleanup = internalMutation({
 	args: {},
 	handler: async (ctx) => {
-		const cutoff = Date.now() - READ_KEEP_DAYS * 24 * 60 * 60 * 1000;
+		const cutoff = Date.now() - READ_KEEP_DAYS * DAY_MS;
 		for (const row of await ctx.db.query("inbox").collect()) {
 			if (row.read_at !== undefined && row.read_at < cutoff) await ctx.db.delete(row._id);
 		}

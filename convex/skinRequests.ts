@@ -4,7 +4,7 @@ import { fail, serverMutation, serverQuery, staffMutation, staffQuery } from "./
 import { logActivity } from "./lib/activity";
 import { insertSkin } from "./lib/insertSkin";
 import { isLive } from "./lib/live";
-import { ownPlayer } from "./lib/players";
+import { ownPlayer, requireOwnPlayer } from "./lib/players";
 import { appendPlayerSkin } from "./lib/relations";
 import { imageUrls, MAX_PENDING, MAX_REASON, MAX_TEXT, MAX_URL } from "./lib/skinRequests";
 import { skinFields, requestImages } from "./validators";
@@ -19,7 +19,7 @@ export const create = serverMutation({
 		images: requestImages
 	},
 	handler: async (ctx, { actor_osu_id, ...fields }) => {
-		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_requests");
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.access.own_requests");
 		if (
 			fields.name.length > MAX_TEXT ||
 			(fields.author?.length ?? 0) > MAX_TEXT ||
@@ -83,7 +83,7 @@ export const discardUploads = serverMutation({
 export const cancel = serverMutation({
 	args: { actor_osu_id: v.number(), id: v.string() },
 	handler: async (ctx, { actor_osu_id, id }) => {
-		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_requests");
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.access.own_requests");
 		const requestId = ctx.db.normalizeId("skinRequests", id);
 		const request = requestId && (await ctx.db.get(requestId));
 		if (!request || request.player_id !== player._id) fail(404, "errors.request.not_found");

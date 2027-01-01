@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { accountProblem, DAY_MS, type OsuAccount } from "./autoProfile";
+import { accountProblem, type OsuAccount } from "./autoProfile";
+import { DAY_MS } from "./time";
 
 const NOW = Date.UTC(2026, 11, 17);
 const months = (counts: number[]) =>

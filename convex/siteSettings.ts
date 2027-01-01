@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import type { QueryCtx } from "./_generated/server";
-import { HOUR_MS } from "./lib/autoProfile";
+import { HOUR_MS } from "./lib/time";
 import { staffMutation, staffQuery } from "./lib/functions";
 
 /** The Owner's Sign-ups switches. No row yet means both are on. */

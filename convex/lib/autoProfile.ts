@@ -1,9 +1,7 @@
+import { DAY_MS } from "./time";
 import { v, type Infer } from "convex/values";
 
 // Who gets a player page made for them on login (spec 2026-12-17-br-auto-profiles-design.md).
-
-export const HOUR_MS = 60 * 60 * 1000;
-export const DAY_MS = 24 * HOUR_MS;
 
 export const MIN_ACCOUNT_AGE_MS = 365 * DAY_MS;
 export const MIN_PLAY_TIME_S = 20 * 3600;

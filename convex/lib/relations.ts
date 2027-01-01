@@ -13,6 +13,13 @@ function playerRelations(db: DatabaseReader, playerId: Id<"players">) {
 		.collect();
 }
 
+export function playerSkinRow(db: DatabaseReader, playerId: Id<"players">, skinId: Id<"skins">) {
+	return db
+		.query("playerSkins")
+		.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skinId))
+		.unique();
+}
+
 /** The rows whose other side (`side`) is still live. */
 async function liveOnly<R extends { skin_id: Id<"skins">; player_id: Id<"players"> }>(
 	db: DatabaseReader,

@@ -1,36 +1,35 @@
 import { clampIntensity } from "./lib/intensity";
 import { v } from "convex/values";
-import { query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { query, type QueryCtx } from "./_generated/server";
 import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
 import { changedFields, logActivity, logPlayerEdit, playerTarget } from "./lib/activity";
 import { can, roleOf } from "./lib/roles";
 import { isLive, isPublic, live } from "./lib/live";
 import { addViews, viewsOf } from "./lib/counters";
-import { appendPlayerSkin, liveSkinEntries, reorderSkins, setPlayerSkins } from "./lib/relations";
+import {
+	appendPlayerSkin,
+	liveSkinEntries,
+	playerSkinRow,
+	reorderSkins,
+	setPlayerSkins
+} from "./lib/relations";
 import { sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch, hasSetupData, sameValue } from "./lib/setup";
 import { LINKABLE_CARDS, linkPatch, type LinkableCard } from "./lib/setupLinks";
-import { mergeUsernames } from "./lib/usernames";
-import { ownPlayer } from "./lib/players";
+import {
+	findByOsuId,
+	insertFromOsu,
+	ownPlayer,
+	requireOwnPlayer,
+	syncExisting
+} from "./lib/players";
+import { authUserOf } from "./lib/authUsers";
 import { endSessionsOf } from "./lib/sessions";
 import { descriptionOf, setDescription } from "./lib/descriptions";
 import type { DeviceColor } from "./lib/devices";
 import { playerFields, playerLink, profileTab, setupPatchFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
-
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-
-export function findByOsuId(ctx: QueryCtx, osuId: number) {
-	return ctx.db
-		.query("players")
-		.withIndex("by_osu_id", (q) => q.eq("osu_id", osuId))
-		.unique();
-}
-
-async function ownPlayerId(ctx: QueryCtx, actorOsuId: number) {
-	return (await ownPlayer(ctx, actorOsuId))?._id ?? null;
-}
 
 /** Staff with content.edit may edit any player; everyone else only their own. */
 async function assertMayEditPlayer(
@@ -40,7 +39,7 @@ async function assertMayEditPlayer(
 	errorKey: string
 ) {
 	if (can(await roleOf(ctx, actorOsuId), "content.edit")) return;
-	if ((await ownPlayerId(ctx, actorOsuId)) !== playerId) fail(403, errorKey);
+	if ((await ownPlayer(ctx, actorOsuId))?._id !== playerId) fail(403, errorKey);
 }
 
 function normalizePlayerId(ctx: QueryCtx, id: string): Id<"players"> {
@@ -261,7 +260,7 @@ export const ownSettings = serverQuery({
 export const setOwnDisabled = serverMutation({
 	args: { actor_osu_id: v.number(), disabled: v.boolean() },
 	handler: async (ctx, { actor_osu_id, disabled }) => {
-		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.player.no_own_page");
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.player.no_own_page");
 		await ctx.db.patch(player._id, { disabled_at: disabled ? Date.now() : undefined });
 	}
 });
@@ -273,11 +272,8 @@ export const setOwnDisabled = serverMutation({
 export const deleteOwn = serverMutation({
 	args: { actor_osu_id: v.number(), username: v.string() },
 	handler: async (ctx, { actor_osu_id, username }) => {
-		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.player.no_own_page");
-		const user = await ctx.db
-			.query("authUsers")
-			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
-			.unique();
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.player.no_own_page");
+		const user = await authUserOf(ctx, actor_osu_id);
 		const typed = username.trim().toLowerCase();
 		if (!user || typed !== user.username.toLowerCase()) {
 			fail(400, "errors.player.username_mismatch");
@@ -290,48 +286,6 @@ export const deleteOwn = serverMutation({
 		await endSessionsOf(ctx, actor_osu_id);
 	}
 });
-
-// Previous usernames are curated by admins, so new ones are added but none are dropped.
-type OsuFields = {
-	name: string;
-	cover_url?: string;
-	avatar_url?: string;
-	previous_usernames: string[];
-};
-
-/** Brings a live player up to date with their osu! profile. */
-export async function syncExisting(ctx: MutationCtx, existing: Doc<"players">, fields: OsuFields) {
-	const { name, cover_url, avatar_url, previous_usernames } = fields;
-	const now = Date.now();
-	const usernames = mergeUsernames(existing.previous_usernames ?? [], previous_usernames);
-	const changed =
-		existing.name !== name ||
-		existing.cover_url !== cover_url ||
-		existing.avatar_url !== avatar_url ||
-		!sameValue(usernames, existing.previous_usernames ?? []);
-	// Every write here makes the cached whole-table queries read all players again, so a
-	// login that changes nothing only refreshes synced_at, and at most once a day.
-	if (changed) {
-		await ctx.db.patch(existing._id, {
-			name,
-			cover_url,
-			avatar_url,
-			previous_usernames: usernames,
-			updated_at: now,
-			synced_at: now
-		});
-	} else if (existing.synced_at === undefined || now - existing.synced_at > ONE_DAY_MS) {
-		await ctx.db.patch(existing._id, { synced_at: now });
-	} else {
-		return existing;
-	}
-	return await ctx.db.get(existing._id);
-}
-
-export async function insertFromOsu(ctx: MutationCtx, fields: OsuFields & { osu_id: number }) {
-	const now = Date.now();
-	return await ctx.db.insert("players", { ...fields, updated_at: now, synced_at: now });
-}
 
 // With only_if_exists (logins, refreshes) a missing player is not created and null is returned.
 // A player it does create carries `created: true`.
@@ -422,8 +376,8 @@ export const updateOwnProfile = serverMutation({
 		if (chroma_scale !== undefined && !Number.isFinite(chroma_scale)) {
 			fail(400, "errors.theme.bad_chroma");
 		}
-		const playerId =
-			(await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_profile");
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.access.own_profile");
+		const playerId = player._id;
 
 		const changes = {
 			...(bio !== undefined && { bio }),
@@ -432,7 +386,6 @@ export const updateOwnProfile = serverMutation({
 			...(chroma_scale !== undefined && { chroma_scale: clampIntensity(chroma_scale) }),
 			...(links !== undefined && { links: links.filter((link) => link.value.trim() !== "") })
 		};
-		const player = (await ctx.db.get(playerId)) ?? fail(403, "errors.access.own_profile");
 		if (links_base !== undefined && !sameValue(player.links ?? [], links_base))
 			fail(409, "errors.player.links_changed");
 		// A save that changes nothing leaves the "updated" date alone.
@@ -451,8 +404,11 @@ export const updateOwnProfile = serverMutation({
 export const reorderOwnSkins = serverMutation({
 	args: { actor_osu_id: v.number(), skin_ids: v.array(v.id("skins")) },
 	handler: async (ctx, { actor_osu_id, skin_ids }) => {
-		const playerId =
-			(await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_skins_order");
+		const { _id: playerId } = await requireOwnPlayer(
+			ctx,
+			actor_osu_id,
+			"errors.access.own_skins_order"
+		);
 
 		const before = await ctx.db
 			.query("playerSkins")
@@ -470,14 +426,10 @@ export const reorderOwnSkins = serverMutation({
 export const addOwnSkin = serverMutation({
 	args: { actor_osu_id: v.number(), skin_id: v.id("skins") },
 	handler: async (ctx, { actor_osu_id, skin_id }) => {
-		const playerId = (await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_skins");
+		const { _id: playerId } = await requireOwnPlayer(ctx, actor_osu_id, "errors.access.own_skins");
 		if (!isLive(await ctx.db.get(skin_id))) fail(404, "errors.skin.not_found");
 
-		const linked = await ctx.db
-			.query("playerSkins")
-			.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skin_id))
-			.unique();
-		if (linked) return;
+		if (await playerSkinRow(ctx.db, playerId, skin_id)) return;
 
 		await appendPlayerSkin(ctx.db, playerId, skin_id);
 		await ctx.db.patch(playerId, { edited_at: Date.now() });
@@ -488,11 +440,8 @@ export const addOwnSkin = serverMutation({
 export const removeOwnSkin = serverMutation({
 	args: { actor_osu_id: v.number(), skin_id: v.id("skins") },
 	handler: async (ctx, { actor_osu_id, skin_id }) => {
-		const playerId = (await ownPlayerId(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_skins");
-		const relation = await ctx.db
-			.query("playerSkins")
-			.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skin_id))
-			.unique();
+		const { _id: playerId } = await requireOwnPlayer(ctx, actor_osu_id, "errors.access.own_skins");
+		const relation = await playerSkinRow(ctx.db, playerId, skin_id);
 		if (!relation) fail(404, "errors.skin.not_used");
 		await ctx.db.delete(relation._id);
 		await ctx.db.patch(playerId, { edited_at: Date.now() });
@@ -540,10 +489,7 @@ export const updateSkin = serverMutation({
 
 		await assertMayEditPlayer(ctx, actor_osu_id, playerId, "errors.access.own_skins");
 
-		const relation = await ctx.db
-			.query("playerSkins")
-			.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skinId))
-			.unique();
+		const relation = await playerSkinRow(ctx.db, playerId, skinId);
 		if (!relation) fail(404, "errors.skin.not_used");
 
 		const patch = skinPatch(flags);

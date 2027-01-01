@@ -1,3 +1,4 @@
+import { authUserOf } from "./lib/authUsers";
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { logActivity, personTarget } from "./lib/activity";
@@ -32,10 +33,7 @@ export const viewer = serverQuery({
 		const [role, translator, user] = await Promise.all([
 			roleOf(ctx, osu_id),
 			isTranslator(ctx, osu_id),
-			ctx.db
-				.query("authUsers")
-				.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
-				.unique()
+			authUserOf(ctx, osu_id)
 		]);
 		return { osu_id, role, translator, locale: user?.locale ?? null, last_used_at };
 	}
