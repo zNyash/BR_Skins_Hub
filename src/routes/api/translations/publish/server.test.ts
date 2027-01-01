@@ -10,13 +10,13 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("$lib/server/convex", () => mocks);
 // The real one decides by the token; only its calls to GitHub are faked.
-vi.mock("$lib/server/github", async (importOriginal) => {
-	const { publishRepo } = await importOriginal<typeof import("$lib/server/github")>();
+vi.mock("./github.server", async (importOriginal) => {
+	const { publishRepo } = await importOriginal<typeof import("./github.server")>();
 	return {
 		publishRepo: () => publishRepo() && { openPullRequest: mocks.openPullRequest }
 	};
 });
-vi.mock("$lib/server/publish-translations", () => ({ publishFixes: mocks.publishFixes }));
+vi.mock("./publish-translations.server", () => ({ publishFixes: mocks.publishFixes }));
 
 const post = (user: object = { osu_id: 1, role: "owner", translator: false }) =>
 	POST({ locals: { user } } as never);

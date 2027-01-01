@@ -12,6 +12,7 @@
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";
 	import OskDropzone from "../components/osk-dropzone.svelte";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	type Props = {
 		open: boolean;
@@ -26,6 +27,8 @@
 	let osk = $state<File | null>(null);
 	let optimize = $state(true);
 	let oskStatus = $state<OskStatus | null>(null);
+	// The last .osk uploaded, so trying again after a failed create doesn't upload it twice.
+	let uploaded: { file: File; name: string; optimize: boolean; url: string } | null = null;
 
 	const nameValid = $derived(form.name.trim().length > 0);
 	const urlValid = $derived(URL.canParse(form.download_url.trim()));
@@ -41,6 +44,21 @@
 		}
 	}
 
+	async function uploadOnce(file: File) {
+		const name = form.name.trim();
+		const unchanged =
+			uploaded?.file === file && uploaded.name === name && uploaded.optimize === optimize;
+		if (uploaded && unchanged) return uploaded.url;
+
+		const sent = { file, name, optimize };
+		const url = await uploadOsk(file, name, {
+			optimize,
+			onStatus: (status) => (oskStatus = status)
+		});
+		uploaded = { ...sent, url };
+		return url;
+	}
+
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		if (!nameValid || (!osk && !urlValid) || isCreating) return;
@@ -48,12 +66,7 @@
 		isCreating = true;
 
 		try {
-			const download_url = osk
-				? await uploadOsk(osk, form.name.trim(), {
-						optimize,
-						onStatus: (status) => (oskStatus = status)
-					})
-				: form.download_url.trim();
+			const download_url = osk ? await uploadOnce(osk) : form.download_url.trim();
 			const { id } = await request<{ id: Id<"skins"> }>("/api/skins", {
 				method: "POST",
 				body: {
@@ -86,6 +99,7 @@
 				osk = null;
 				optimize = true;
 				oskStatus = null;
+				uploaded = null;
 			});
 	});
 </script>
@@ -146,11 +160,7 @@
 		</form>
 
 		<Dialog.Footer>
-			<Dialog.Close>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-				{/snippet}
-			</Dialog.Close>
+			<DialogCancel />
 			<Button
 				form="skin-creator-form"
 				type="submit"

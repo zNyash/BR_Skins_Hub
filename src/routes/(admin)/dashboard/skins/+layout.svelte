@@ -5,7 +5,7 @@
 	import { page } from "$app/state";
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
-	import QueryChips from "$comp/search/query-chips.svelte";
+	import QueryChips from "../components/query-chips.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
@@ -53,9 +53,6 @@
 	const skinHref = (id: string) => q.hrefWith(resolve(`/dashboard/skins/${id}`));
 
 	setSkinsList({
-		get results() {
-			return listQuery.results;
-		},
 		listHref: () => q.hrefWith(resolve("/dashboard/skins"))
 	});
 </script>

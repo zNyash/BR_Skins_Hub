@@ -90,7 +90,7 @@
 
 	const attention = $derived.by(() => {
 		const skinCounts = skinCountByPlayer(data.skins);
-		const ctx = { skinCounts, now: Date.now() };
+		const ctx = { skinCounts };
 		const rows = [
 			...PLAYER_CHIPS.filter((c) => c.id in PLAYER_LABELS).map((c) => ({
 				label: t(PLAYER_LABELS[c.id]),

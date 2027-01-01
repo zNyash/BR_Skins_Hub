@@ -18,7 +18,6 @@ export const CARD_INFO: Record<CardId, { title: TKey; add: TKey; icon: string }>
 	pc: { title: "profile.card.pc", add: "profile.add.pc", icon: "cpu" }
 };
 export type Shape = "full" | "half" | "tall";
-type MainInput = "tablet" | "mouse";
 
 type KeyboardDraft = {
 	[K in keyof NonNullable<Setup["keyboard"]>]?: NonNullable<Setup["keyboard"]>[K] | null;
@@ -241,20 +240,7 @@ export function centreCaption(
 }
 
 /**
- * The main_input change for a card's "This is my main input" toggle. Turning it off only clears
- * main_input when it points at this card, so it never undoes the other card's choice.
- */
-export function mainInputPatch(
-	current: MainInput | undefined,
-	card: MainInput,
-	on: boolean
-): { main_input?: MainInput | null } {
-	if (on) return current === card ? {} : { main_input: card };
-	return current === card ? { main_input: null } : {};
-}
-
-/**
- * The keyboard card as the dialog saves it. Press and release are kept whatever the RT state, so
+ * The keyboard card as its editor saves it. Press and release are kept whatever the RT state, so
  * turning rapid trigger off and on again doesn't lose them; the release is only cleared when the
  * "Different release value" box is unchecked.
  */

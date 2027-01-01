@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from "svelte";
 	import { t } from "$lib/i18n/t.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
@@ -12,8 +13,10 @@
 	const titleOf = (id: string) => board.cards.find((c) => c._id === id)?.title ?? "";
 
 	// Prefilled with the card it was dropped onto, the one that names the feature most often.
+	// Untracked: a board reload while it's open mustn't replace the name being typed.
 	$effect(() => {
-		if (drag.naming) name = titleOf(drag.naming.target);
+		const naming = drag.naming;
+		if (naming) name = untrack(() => titleOf(naming.target));
 	});
 
 	function create(event: SubmitEvent) {

@@ -29,7 +29,7 @@
 	import RequestSkinDialog from "./request-skin-dialog.svelte";
 	import ProfileSkinCard from "./profile-skin-card.svelte";
 	import { canDragSkins } from "../skin-drag";
-	import { sendProfile } from "../save-profile";
+	import { saveProfile } from "../save-profile";
 	import { openSettings, preloadSettings } from "$lib/settings/launcher";
 	import SetupPanel from "./setup-panel.svelte";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
@@ -147,7 +147,7 @@
 		isDirty: () =>
 			pendingTabs !== null && pendingTabs.join() !== resolveTabs(player.tab_order).join(),
 		reset: () => (pendingTabsOf = null),
-		save: () => sendProfile({ tab_order: order })
+		save: () => saveProfile({ tab_order: order })
 	});
 
 	function moveSkin(from: number, to: number) {

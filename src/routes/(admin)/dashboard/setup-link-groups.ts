@@ -19,6 +19,19 @@ export type LinkGroup = {
 
 export type IgnoredModel = { type: string; key: string };
 
+function ignoredAs(forever: boolean, theseCards: true | undefined): LinkGroup["ignored"] {
+	if (forever) return "forever";
+	if (theseCards) return "cards";
+	return null;
+}
+
+/** The catalog device of this type whose name is closest to what was typed. */
+function closestDevice(ofType: Device[], typed: string): Device | null {
+	if (ofType.length === 0) return null;
+	const search = new Fuse(ofType, { keys: ["name"], threshold: 0.4 });
+	return search.search(typed)[0]?.item ?? null;
+}
+
 /**
  * Unlinked setup cards (or linked to a deleted device) with a typed model, grouped by (type, normalized model). A card flagged
  * "manual" is listed even when its text confidently matches; an unflagged confident match is not
@@ -59,7 +72,7 @@ export function linkGroups(
 			if (key === "") continue;
 			if (value.link !== "manual" && confidentMatch(model, card, devices)) continue;
 
-			const ignored = forever.has(`${card}:${key}`) ? "forever" : value.ignored ? "cards" : null;
+			const ignored = ignoredAs(forever.has(`${card}:${key}`), value.ignored);
 			const id = `${card}:${key}:${ignored}`;
 			let draft = drafts.get(id);
 			if (!draft) {
@@ -75,12 +88,10 @@ export function linkGroups(
 	return [...drafts.values()]
 		.map((d): LinkGroup => {
 			const variants = [...d.typed.entries()].sort((a, b) => b[1] - a[1]).map(([text]) => text);
-			const ofType = devices.filter((x) => x.type === d.type);
-			const closest =
-				ofType.length === 0
-					? null
-					: (new Fuse(ofType, { keys: ["name"], threshold: 0.4 }).search(variants[0])[0]?.item ??
-						null);
+			const closest = closestDevice(
+				devices.filter((x) => x.type === d.type),
+				variants[0]
+			);
 			return {
 				type: d.type,
 				key: d.key,

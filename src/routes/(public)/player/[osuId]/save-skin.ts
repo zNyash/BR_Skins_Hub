@@ -7,7 +7,6 @@ import { request } from "$lib/api";
  */
 export async function saveSkin(
 	playerId: string,
-	osuId: number,
 	skinId: string,
 	body: { main?: boolean; hidden?: boolean; mods?: Mod[] }
 ) {

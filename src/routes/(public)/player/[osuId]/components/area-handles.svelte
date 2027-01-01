@@ -6,7 +6,7 @@
 		resizeCursor,
 		type AreaChange,
 		type Corner
-	} from "$lib/setup/area-drag";
+	} from "../area-drag";
 	import type { Point, Size } from "$lib/setup/setup";
 	import type { AreaBox } from "$lib/setup/tablet-graph";
 	import { cn } from "@brskins/ui/utils";

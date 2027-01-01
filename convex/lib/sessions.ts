@@ -1,3 +1,4 @@
+import { DAY_MS } from "./time";
 import { v, type Infer } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
@@ -12,7 +13,7 @@ export const sessionClient = v.object({
 });
 export type SessionClient = Infer<typeof sessionClient>;
 
-const LAST_USE_SAVE_MS = 24 * 60 * 60 * 1000;
+const LAST_USE_SAVE_MS = DAY_MS;
 
 /** True once the saved last use is a day old or more. */
 export function lastUseIsOld(last_used_at: number, now: number): boolean {

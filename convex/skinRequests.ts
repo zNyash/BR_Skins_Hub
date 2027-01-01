@@ -4,9 +4,17 @@ import { fail, serverMutation, serverQuery, staffMutation, staffQuery } from "./
 import { logActivity } from "./lib/activity";
 import { insertSkin } from "./lib/insertSkin";
 import { isLive } from "./lib/live";
-import { ownPlayer } from "./lib/ownPlayer";
+import { ownPlayer, requireOwnPlayer } from "./lib/players";
 import { appendPlayerSkin } from "./lib/relations";
-import { imageUrls, MAX_PENDING, MAX_REASON, MAX_TEXT, MAX_URL } from "./lib/skinRequests";
+import {
+	imageUrls,
+	MAX_PENDING,
+	MAX_REASON,
+	MAX_TEXT,
+	MAX_UNSENT_UPLOADS,
+	MAX_URL
+} from "./lib/skinRequests";
+import { DAY_MS, HOUR_MS } from "./lib/time";
 import { skinFields, requestImages } from "./validators";
 
 /** The signed-in player sends a request for a skin that isn't on the site yet. */
@@ -19,7 +27,7 @@ export const create = serverMutation({
 		images: requestImages
 	},
 	handler: async (ctx, { actor_osu_id, ...fields }) => {
-		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_requests");
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.access.own_requests");
 		if (
 			fields.name.length > MAX_TEXT ||
 			(fields.author?.length ?? 0) > MAX_TEXT ||
@@ -56,11 +64,48 @@ async function uploadRow(ctx: MutationCtx, url: string, osuId: number) {
 	return rows.find((row) => row.osu_id === osuId) ?? null;
 }
 
+const uploadsOf = (ctx: MutationCtx, osuId: number) =>
+	ctx.db
+		.query("requestUploads")
+		.withIndex("by_osu_id", (q) => q.eq("osu_id", osuId))
+		.collect();
+
+/** Holds a spot for each screenshot about to be uploaded, or 429 when the player has none left. */
+export const reserveUploads = serverMutation({
+	args: { osu_id: v.number(), count: v.number() },
+	handler: async (ctx, { osu_id, count }) => {
+		const now = Date.now();
+		// An upload link works for an hour, so an older reservation will never be used.
+		const taken = (await uploadsOf(ctx, osu_id)).filter(
+			(row) => row.url !== undefined || row.created_at > now - HOUR_MS
+		);
+		if (taken.length + count > MAX_UNSENT_UPLOADS) fail(429, "errors.request.too_many_uploads");
+		for (let i = 0; i < count; i++)
+			await ctx.db.insert("requestUploads", { osu_id, created_at: now });
+	}
+});
+
 /** Called by the upload route when a player's screenshot finishes uploading. */
 export const recordUpload = serverMutation({
 	args: { osu_id: v.number(), url: v.string() },
 	handler: async (ctx, { osu_id, url }) => {
-		await ctx.db.insert("requestUploads", { osu_id, url, created_at: Date.now() });
+		const upload = { osu_id, url, created_at: Date.now() };
+		const reserved = (await uploadsOf(ctx, osu_id)).find((row) => row.url === undefined);
+		if (reserved) await ctx.db.patch(reserved._id, upload);
+		else await ctx.db.insert("requestUploads", upload);
+	}
+});
+
+/** Forgets uploads never sent in a request within a day, and returns their files to delete. */
+export const purgeUnsentUploads = serverMutation({
+	args: {},
+	handler: async (ctx) => {
+		const old = await ctx.db
+			.query("requestUploads")
+			.withIndex("by_creation_time", (q) => q.lt("_creationTime", Date.now() - DAY_MS))
+			.take(500);
+		for (const row of old) await ctx.db.delete(row._id);
+		return old.flatMap((row) => row.url ?? []);
 	}
 });
 
@@ -83,7 +128,7 @@ export const discardUploads = serverMutation({
 export const cancel = serverMutation({
 	args: { actor_osu_id: v.number(), id: v.string() },
 	handler: async (ctx, { actor_osu_id, id }) => {
-		const player = (await ownPlayer(ctx, actor_osu_id)) ?? fail(403, "errors.access.own_requests");
+		const player = await requireOwnPlayer(ctx, actor_osu_id, "errors.access.own_requests");
 		const requestId = ctx.db.normalizeId("skinRequests", id);
 		const request = requestId && (await ctx.db.get(requestId));
 		if (!request || request.player_id !== player._id) fail(404, "errors.request.not_found");

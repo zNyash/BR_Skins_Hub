@@ -33,6 +33,7 @@
 		type FieldChoice,
 		type PendingRequest
 	} from "../review";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	let {
 		request,
@@ -375,11 +376,7 @@
 			</p>
 		</div>
 		<Dialog.Footer>
-			<Dialog.Close>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-				{/snippet}
-			</Dialog.Close>
+			<DialogCancel />
 			<Button type="button" variant="destructive" disabled={busy !== null} onclick={decline}>
 				{#if busy === "decline"}
 					<Icon name="loader-circle" class="animate-spin" />

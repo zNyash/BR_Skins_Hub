@@ -2,7 +2,7 @@ import { api } from "$convex/_generated/api";
 import { requirePermission } from "$lib/server/auth";
 import { mutateAsServer } from "$lib/server/convex";
 import { translationBody } from "$lib/server/schemas";
-import { repoLines } from "$lib/server/translations";
+import { repoLines } from "./translations.server";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 

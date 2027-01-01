@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
-import { findByOsuId } from "./players";
+import { findByOsuId } from "./lib/players";
 import { insertSkin } from "./lib/insertSkin";
 import { isLive } from "./lib/live";
 import { directDriveLink } from "./lib/links";

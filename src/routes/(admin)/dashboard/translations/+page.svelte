@@ -5,7 +5,7 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
 	import { Switch } from "@brskins/ui/primitives/switch";
-	import FilterChips from "$comp/search/filter-chips.svelte";
+	import FilterChips from "./filter-chips.svelte";
 	import {
 		buildLines,
 		groupByArea,

@@ -12,6 +12,7 @@
 	import { Badge } from "@brskins/ui/primitives/badge";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import * as Tooltip from "@brskins/ui/primitives/tooltip";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	type Props = {
 		allSkins: SkinWithPlayers[];
@@ -197,11 +198,7 @@
 				{/if}
 			</span>
 			<div class="flex gap-2">
-				<Dialog.Close>
-					{#snippet child({ props })}
-						<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-					{/snippet}
-				</Dialog.Close>
+				<DialogCancel />
 				<Button type="button" disabled={selected.size === 0} onclick={confirm}>
 					{selected.size
 						? t("dashboard.assign.skins_n", { count: selected.size })

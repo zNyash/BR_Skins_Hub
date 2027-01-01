@@ -19,7 +19,7 @@
 	import ProfileTabs from "./components/profile-tabs.svelte";
 	import { afterNavigate, goto, invalidate, invalidateAll, replaceState } from "$app/navigation";
 	import { toast } from "svelte-sonner";
-	import { request } from "$lib/api";
+	import { errorMessage, request } from "$lib/api";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Button } from "@brskins/ui/primitives/button";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
@@ -111,7 +111,7 @@
 			});
 			await invalidateAll();
 		} catch (e) {
-			toast.error(e instanceof Error ? e.message : t("profile.theme.copy_failed"));
+			toast.error(errorMessage(e, t("profile.theme.copy_failed")));
 		} finally {
 			copying = false;
 		}

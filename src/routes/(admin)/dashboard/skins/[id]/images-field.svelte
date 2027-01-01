@@ -7,8 +7,12 @@
 	import { Badge } from "@brskins/ui/primitives/badge";
 	import { Button } from "@brskins/ui/primitives/button";
 	import type { ImageItem } from "../../skin-images";
+	import { useGuard } from "$lib/unsaved/context.svelte";
 
 	let { images = $bindable(), skinName }: { images: ImageItem[]; skinName: string } = $props();
+
+	// A save uploads the list as it was when it started, so it stays as is until the save ends.
+	const guard = useGuard();
 
 	let fileInput = $state<HTMLInputElement | null>(null);
 	let isFileDragOver = $state(false);
@@ -17,7 +21,7 @@
 		"flex size-11 shrink-0 items-center justify-center rounded-md transition-colors duration-fast min-[900px]:size-8";
 
 	function addFiles(files: FileList | null | undefined) {
-		if (!files) return;
+		if (!files || guard.saving) return;
 		for (const file of files) {
 			if (!file.type.startsWith("image/")) continue;
 			const preview = URL.createObjectURL(file);
@@ -80,7 +84,12 @@
 				{t("dashboard.skins.images_hint")}
 			</span>
 		</div>
-		<Button variant="secondary" class="min-[900px]:h-8" onclick={() => fileInput?.click()}>
+		<Button
+			variant="secondary"
+			class="min-[900px]:h-8"
+			disabled={guard.saving}
+			onclick={() => fileInput?.click()}
+		>
 			<Icon name="image-up" class="size-4" />
 			{t("dashboard.skins.add_images")}
 		</Button>
@@ -104,7 +113,11 @@
 	{/if}
 	<div
 		class="images-grid grid gap-4"
-		use:sortable={{ onMove: (from, to) => (images = moveItem(images, from, to)) }}
+		use:sortable={{
+			onMove: (from, to) => {
+				if (!guard.saving) images = moveItem(images, from, to);
+			}
+		}}
 	>
 		{#each images as item, i (item.id)}
 			<div
@@ -137,6 +150,7 @@
 						"absolute top-1 right-1 bg-surface/80 text-text-muted opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-text max-[899px]:opacity-100 [@media(hover:none)]:opacity-100"
 					)}
 					aria-label={t("dashboard.skins.remove_image", { n: i + 1 })}
+					disabled={guard.saving}
 					onclick={() => removeImage(i)}
 				>
 					<Icon name="x" class="size-4" />

@@ -1,3 +1,4 @@
+import { authUserOf } from "./lib/authUsers";
 import { v } from "convex/values";
 import { query, type MutationCtx } from "./_generated/server";
 import { fail, staffMutation, staffQuery } from "./lib/functions";
@@ -37,10 +38,7 @@ export const list = staffQuery("translations.edit")({
 		const ids = new Set(rows.flatMap((r) => [r.updated_by, ...r.history.map((h) => h.by)]));
 		const names: { osu_id: number; name: string }[] = [];
 		for (const osuId of ids) {
-			const user = await ctx.db
-				.query("authUsers")
-				.withIndex("by_osu_id", (q) => q.eq("osu_id", osuId))
-				.unique();
+			const user = await authUserOf(ctx, osuId);
 			if (user) names.push({ osu_id: osuId, name: user.username });
 		}
 		return {

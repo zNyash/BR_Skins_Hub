@@ -55,7 +55,7 @@ describe("SkinOptions", () => {
 		await rerender({ skin: skin({ mods: ["HD"] }), player });
 		await page.getByRole("button", { name: "DT" }).click();
 		await vi.waitFor(() =>
-			expect(saveSkin).toHaveBeenLastCalledWith("p1", 1, "s1", {
+			expect(saveSkin).toHaveBeenLastCalledWith("p1", "s1", {
 				main: false,
 				hidden: false,
 				mods: ["HD", "DT"]
@@ -75,7 +75,7 @@ describe("SkinOptions", () => {
 		expect(saveSkin).toHaveBeenCalledTimes(1);
 		finishFirst();
 		await vi.waitFor(() => expect(saveSkin).toHaveBeenCalledTimes(2));
-		expect(saveSkin).toHaveBeenLastCalledWith("p1", 1, "s1", {
+		expect(saveSkin).toHaveBeenLastCalledWith("p1", "s1", {
 			main: false,
 			hidden: false,
 			mods: ["HD", "HR", "DT"]
@@ -93,7 +93,7 @@ describe("SkinOptions", () => {
 		await page.getByRole("button", { name: "DT" }).click();
 		finishReload();
 		await vi.waitFor(() => expect(saveSkin).toHaveBeenCalledTimes(2));
-		expect(saveSkin).toHaveBeenLastCalledWith("p1", 1, "s1", {
+		expect(saveSkin).toHaveBeenLastCalledWith("p1", "s1", {
 			main: false,
 			hidden: false,
 			mods: ["HD", "DT"]

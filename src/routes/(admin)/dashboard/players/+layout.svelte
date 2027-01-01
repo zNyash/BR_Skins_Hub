@@ -5,7 +5,7 @@
 	import { page } from "$app/state";
 	import { useListQuery } from "$lib/hooks/list-query.svelte";
 	import { useUrlQuery } from "$lib/page-url.svelte";
-	import QueryChips from "$comp/search/query-chips.svelte";
+	import QueryChips from "../components/query-chips.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import SearchEmpty from "$comp/search/search-empty.svelte";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
@@ -33,14 +33,14 @@
 			href: (p) => playerHref(p._id)
 		},
 		q,
-		() => ({ skinCounts, now: Date.now() })
+		() => ({ skinCounts })
 	);
 
 	const skinCounts = $derived(skinCountByPlayer(data.skins));
 
 	// The chips count over the whole list, whatever the search says.
 	const chips = $derived.by(() => {
-		const ctx = { skinCounts, now: Date.now() };
+		const ctx = { skinCounts };
 		const chips = PLAYER_CHIPS.map((c) => ({
 			...c,
 			label: t(c.label),
@@ -65,12 +65,6 @@
 	const playerHref = (id: string) => q.hrefWith(resolve(`/dashboard/players/${id}`));
 
 	setPlayersList({
-		get results() {
-			return listQuery.results;
-		},
-		get skinCounts() {
-			return skinCounts;
-		},
 		listHref: () => q.hrefWith(resolve("/dashboard/players"))
 	});
 </script>

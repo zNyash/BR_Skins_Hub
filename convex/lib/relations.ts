@@ -13,6 +13,13 @@ function playerRelations(db: DatabaseReader, playerId: Id<"players">) {
 		.collect();
 }
 
+export function playerSkinRow(db: DatabaseReader, playerId: Id<"players">, skinId: Id<"skins">) {
+	return db
+		.query("playerSkins")
+		.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skinId))
+		.unique();
+}
+
 /** The rows whose other side (`side`) is still live. */
 async function liveOnly<R extends { skin_id: Id<"skins">; player_id: Id<"players"> }>(
 	db: DatabaseReader,
@@ -166,21 +173,6 @@ export async function reorderSkins(
 			if (row.position !== position) return db.patch(row._id, { position });
 		})
 	);
-}
-
-export async function setSkinHidden(
-	db: DatabaseWriter,
-	playerId: Id<"players">,
-	skinId: Id<"skins">,
-	hidden: boolean
-) {
-	const row = await db
-		.query("playerSkins")
-		.withIndex("by_player_skin", (q) => q.eq("player_id", playerId).eq("skin_id", skinId))
-		.unique();
-	if (!row) fail(404, "errors.skin.not_used");
-
-	await db.patch(row._id, { hidden });
 }
 
 export async function deleteRelations(

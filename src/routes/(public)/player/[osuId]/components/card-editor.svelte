@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DevicePicker from "$comp/device-picker.svelte";
+	import DevicePicker from "$comp/setup/device-picker.svelte";
 	import { t } from "$lib/i18n/t.svelte";
 	import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
@@ -37,37 +37,37 @@
 		type PlainCard
 	} from "../card-draft";
 	import type { MainInputDraft } from "../main-input.svelte";
-	import { sendSetup } from "../save-setup";
+	import { saveSetup } from "../save-setup";
 	import { FIELDS, MAX_DRIVES, PC_FIELDS, type Draft, type Field } from "../setup-fields";
 	import { keepTyped, pickDevice, replaceWithTyped, typeModel } from "../tablet-draft";
 	import KeybindInput from "./keybind-input.svelte";
 	import SwitchField from "./switch-field.svelte";
 	import UnitInput from "./unit-input.svelte";
 
-	// The plain in-place form for the cards without an editor of their own yet: every field the old
-	// Setup dialog had. Saves through the page's unsaved bar.
+	// The in-place form for every card but the tablet, which has its own editor. Saves through the
+	// page's unsaved bar.
 	let { id, player, main }: { id: PlainCard; player: PlayerWithSkins; main: MainInputDraft } =
 		$props();
 
 	const isLinkable = (card: PlainCard): card is PlainCard & LinkableCard =>
 		(LINKABLE_CARDS as readonly string[]).includes(card);
 
-	const card = createDraft<CardDraft>({
+	const editor = createDraft<CardDraft>({
 		loaded: () =>
 			cardDraftFrom(id, player.setup ?? {}, isLinkable(id) ? (player.devices[id] ?? null) : null),
 		isChanged: cardChanged,
-		send: (d) => sendSetup(player._id, cardPatch(id, d))
+		send: (d) => saveSetup(player._id, cardPatch(id, d))
 	});
 	registerEditor({
-		isDirty: card.isDirty,
-		reset: card.reset,
-		save: card.save,
-		status: card.status
+		isDirty: editor.isDirty,
+		reset: editor.reset,
+		save: editor.save,
+		status: editor.status
 	});
 	const guard = useGuard();
 
 	const info = $derived(CARD_INFO[id]);
-	const draft = $derived(card.draft.card);
+	const draft = $derived(editor.draft.card);
 	const fields = $derived<Field[]>(id === "pc" ? PC_FIELDS : FIELDS[id]);
 	let catalog = $state<PickerDevice[] | "loading" | "error">("loading");
 	// Change opens the picker over the linked device; the draft changes only on a pick.
@@ -135,7 +135,7 @@
 {/snippet}
 
 {#snippet deviceField(type: LinkableCard)}
-	{@const linked = card.draft.linked}
+	{@const linked = editor.draft.linked}
 	<div class="flex min-w-0 flex-col gap-2 @md:col-span-2">
 		<!-- Linked to a device that was since deleted: the typed model shows, as on the card. -->
 		{#if changing}
@@ -150,16 +150,16 @@
 				bind:query={changeQuery}
 				onFocus={() => fetchCatalog(type)}
 				onPick={(device) => {
-					pickDevice(card.draft, device);
+					pickDevice(editor.draft, device);
 					changing = false;
 				}}
 				onKeepTyped={() => {
-					replaceWithTyped(card.draft, changeQuery.trim());
+					replaceWithTyped(editor.draft, changeQuery.trim());
 					changing = false;
 				}}
 				onDismiss={() => (changing = false)}
 			/>
-		{:else if draft.device_id && card.draft.linked}
+		{:else if draft.device_id && editor.draft.linked}
 			<span class="text-label">{t("profile.field.model")}</span>
 			<div class="flex items-center gap-3 rounded-md bg-layer-2 p-2">
 				<div
@@ -194,10 +194,10 @@
 				devices={catalog}
 				inputId="ce-{id}-model"
 				inputClass="bg-layer-2"
-				bind:query={() => draft.model ?? "", (value) => typeModel(card.draft, value)}
+				bind:query={() => draft.model ?? "", (value) => typeModel(editor.draft, value)}
 				onFocus={() => fetchCatalog(type)}
-				onPick={(device) => pickDevice(card.draft, device)}
-				onKeepTyped={() => keepTyped(card.draft)}
+				onPick={(device) => pickDevice(editor.draft, device)}
+				onKeepTyped={() => keepTyped(editor.draft)}
 			/>
 		{/if}
 	</div>
@@ -220,7 +220,7 @@
 			size="sm"
 			class="text-text-muted"
 			onclick={() => {
-				clearCard(card.draft);
+				clearCard(editor.draft);
 				// A main input with no card would come back as "Main input" on the next mouse added.
 				if (id === "mouse") main.set("mouse", false);
 			}}
@@ -279,8 +279,8 @@
 		{#each fields as f (f.key)}
 			{#if f.key === "model" && isLinkable(id)}
 				{@render deviceField(id)}
-			{:else if f.key === "color" && picksColor(card.draft.linked)}
-				{@const linked = card.draft.linked}
+			{:else if f.key === "color" && picksColor(editor.draft.linked)}
+				{@const linked = editor.draft.linked}
 				{@const picked = findColor(linked, draft.color)}
 				<div class="flex min-w-0 flex-col gap-2">
 					<span class="text-label" id="ce-{id}-color-label">{t("profile.field.color")}</span>
@@ -347,21 +347,23 @@
 			<SwitchField
 				id="ce-rt"
 				label={t("public.setup.rapid_trigger")}
-				bind:checked={() => rtOn(card.draft), (on) => setRt(card.draft, on)}
+				bind:checked={() => rtOn(editor.draft), (on) => setRt(editor.draft, on)}
 			/>
-			{#if card.draft.rt === "enabled"}
+			{#if editor.draft.rt === "enabled"}
 				{@render field({
 					key: "rt_press",
-					label: card.draft.splitRelease ? "profile.editor.rt_press" : "profile.editor.rt_distance",
+					label: editor.draft.splitRelease
+						? "profile.editor.rt_press"
+						: "profile.editor.rt_distance",
 					unit: "mm",
 					number: true
 				})}
 				<SwitchField
 					id="ce-split-release"
 					label={t("profile.editor.split_release")}
-					bind:checked={card.draft.splitRelease}
+					bind:checked={editor.draft.splitRelease}
 				/>
-				{#if card.draft.splitRelease}
+				{#if editor.draft.splitRelease}
 					{@render field({
 						key: "rt_release",
 						label: "profile.editor.rt_release",
@@ -370,14 +372,14 @@
 					})}
 				{/if}
 			{/if}
-			<KeybindInput bind:slots={card.draft.osuKeys} />
+			<KeybindInput bind:slots={editor.draft.osuKeys} />
 		{/if}
 
 		{#if id === "in_game"}
 			<SwitchField
 				id="ce-raw-input"
 				label={t("public.setup.raw_input")}
-				bind:checked={() => rawInputOn(card.draft), (on) => setRawInput(card.draft, on)}
+				bind:checked={() => rawInputOn(editor.draft), (on) => setRawInput(editor.draft, on)}
 			/>
 		{/if}
 

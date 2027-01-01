@@ -11,6 +11,8 @@ export type Slot = (typeof SLOTS)[number];
 
 export const REQUIRED_SLOTS: Slot[] = ["gameplay_1", "song_select"];
 export const MAX_PENDING = 3;
+/** Screenshots a player may have uploaded without sending: four full requests. */
+export const MAX_UNSENT_UPLOADS = 4 * SLOTS.length;
 export const MAX_REASON = 300;
 /** Caps on what a player types: name and author, and the download link. */
 export const MAX_TEXT = 100;
@@ -20,11 +22,6 @@ export type RequestImages = Partial<Record<Slot, string>> & {
 	gameplay_1: string;
 	song_select: string;
 };
-
-/** URLs of the kept slots, in slot order whatever order `keep` came in. */
-export function previewOrder(images: RequestImages, keep: Slot[]): string[] {
-	return SLOTS.filter((slot) => keep.includes(slot)).flatMap((slot) => images[slot] ?? []);
-}
 
 export function imageUrls(images: RequestImages): string[] {
 	return SLOTS.flatMap((slot) => images[slot] ?? []);

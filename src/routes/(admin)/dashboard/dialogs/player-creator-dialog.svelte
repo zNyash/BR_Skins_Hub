@@ -10,6 +10,7 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	type Props = {
 		open: boolean;
@@ -81,11 +82,7 @@
 		</form>
 
 		<Dialog.Footer>
-			<Dialog.Close>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-				{/snippet}
-			</Dialog.Close>
+			<DialogCancel />
 			<Button form="player-creator-form" type="submit" disabled={!osuId || isCreating}>
 				{#if isCreating}
 					<Icon name="loader-circle" class="animate-spin" />

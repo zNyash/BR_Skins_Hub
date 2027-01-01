@@ -14,6 +14,7 @@
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";
 	import { SettingsGroup, SettingsRow } from "@brskins/ui/settings";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	let {
 		ownPage,
@@ -142,11 +143,7 @@
 			/>
 		</form>
 		<Dialog.Footer>
-			<Dialog.Close>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-				{/snippet}
-			</Dialog.Close>
+			<DialogCancel />
 			<Button
 				form="delete-page-form"
 				type="submit"

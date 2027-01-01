@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { capLabel, type Keybind } from "$lib/setup/keybinds";
+	import { capLabel, type Keybind } from "../keybinds";
 	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 

@@ -285,3 +285,15 @@ describe("hiding and deleting your own page", () => {
 		).rejects.toThrow(/no_own_page/);
 	});
 });
+
+describe("syncFromOsu", () => {
+	it("says when it created the player", async () => {
+		const { t } = await setup();
+		const profile = { secret, name: "New", previous_usernames: [], only_if_exists: false };
+		const first = await t.mutation(api.players.syncFromOsu, { ...profile, osu_id: 50 });
+		const again = await t.mutation(api.players.syncFromOsu, { ...profile, osu_id: 50 });
+		expect(first).toMatchObject({ osu_id: 50, created: true });
+		expect(again).toMatchObject({ osu_id: 50 });
+		expect(again).not.toHaveProperty("created");
+	});
+});

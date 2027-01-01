@@ -127,6 +127,12 @@
 			compact ? "pointer-events-none opacity-0 duration-fast" : "opacity-100 delay-60 duration-base"
 		)
 	);
+
+	function panelWidth(): string {
+		if (pinned) return "100%";
+		if (floating) return `${width}px`;
+		return `${RAIL_PX}px`;
+	}
 </script>
 
 <!-- The placeholder keeps the page from moving; the panel inside grows over it. -->
@@ -141,7 +147,7 @@
 			instant ? "transition-none" : "transition-[width,box-shadow]",
 			floating ? "shadow-float duration-200" : "duration-150"
 		)}
-		style:width={pinned ? "100%" : floating ? `${width}px` : `${RAIL_PX}px`}
+		style:width={panelWidth()}
 		onpointermove={pointer(() => intent.move())}
 		onpointerleave={pointer(() => intent.leave())}
 		{onfocusin}

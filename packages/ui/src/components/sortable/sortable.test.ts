@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { moveItem, slotAtPoint, type Rect } from "./sortable";
+import { moveItem, moveVisible, slotAtPoint, type Rect } from "./sortable";
 
 describe("moveItem", () => {
 	it("moves an item forward", () => {
@@ -26,5 +26,21 @@ describe("slotAtPoint", () => {
 		expect(slotAtPoint(slots, 105, 20)).toBe(-1);
 		expect(slotAtPoint(slots, 50, 55)).toBe(-1);
 		expect(slotAtPoint(slots, 500, 500)).toBe(-1);
+	});
+});
+
+describe("moveVisible", () => {
+	it("moves within the full order when nothing is hidden", () => {
+		const all = ["skins", "about", "setup"] as const;
+		expect(moveVisible(all, all, 0, 2)).toEqual(["about", "setup", "skins"]);
+	});
+
+	it("keeps a hidden tab in place", () => {
+		// setup is hidden from the bar, sitting between the two visible tabs
+		expect(moveVisible(["skins", "setup", "about"], ["skins", "about"], 1, 0)).toEqual([
+			"about",
+			"setup",
+			"skins"
+		]);
 	});
 });

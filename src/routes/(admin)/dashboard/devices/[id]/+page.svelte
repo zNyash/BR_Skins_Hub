@@ -3,8 +3,8 @@
 	import { page } from "$app/state";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getDevicesList } from "../../context";
-	import EmptyState from "../../components/empty-state.svelte";
 	import DeviceForm from "./device-form.svelte";
+	import EmptyPanel from "../../components/empty-panel.svelte";
 
 	let { data } = $props();
 
@@ -20,11 +20,9 @@
 		<DeviceForm {device} />
 	{/key}
 {:else}
-	<div class="flex h-full items-center justify-center rounded-xl bg-layer-1">
-		<EmptyState icon="search-x" title={t("dashboard.devices.gone")}>
-			{#snippet action()}
-				<Button variant="link" href={ctx.listHref()}>{t("dashboard.devices.back")}</Button>
-			{/snippet}
-		</EmptyState>
-	</div>
+	<EmptyPanel icon="search-x" title={t("dashboard.devices.gone")}>
+		{#snippet action()}
+			<Button variant="link" href={ctx.listHref()}>{t("dashboard.devices.back")}</Button>
+		{/snippet}
+	</EmptyPanel>
 {/if}

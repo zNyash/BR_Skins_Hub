@@ -1,6 +1,6 @@
 import type { PlayerWithSkins } from "$lib/types";
 import { createDraft } from "$lib/unsaved/draft.svelte";
-import { sendSetup } from "./save-setup";
+import { saveSetup } from "./save-setup";
 
 type MainInput = "tablet" | "mouse";
 
@@ -13,7 +13,7 @@ export function createMainInput(player: () => PlayerWithSkins) {
 	const main = createDraft<MainInput | null>({
 		loaded: () => player().setup?.main_input ?? null,
 		isChanged: (draft, base) => draft !== base,
-		send: (draft) => sendSetup(player()._id, { main_input: draft })
+		send: (draft) => saveSetup(player()._id, { main_input: draft })
 	});
 	return {
 		is: (card: MainInput) => main.draft === card,

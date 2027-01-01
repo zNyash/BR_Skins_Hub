@@ -8,7 +8,7 @@ export function viewsLabel(views: number | undefined, t: Translate): string | nu
 }
 
 // The profile skin card's detail line: "author · Mon YYYY" (last change, else when it was added).
-export function skinMeta(
+export function skinCardLine(
 	skin: {
 		author?: string;
 		updated_at?: number;

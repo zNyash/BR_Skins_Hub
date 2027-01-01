@@ -11,7 +11,7 @@ import {
 	POST_LOGIN_REDIRECT_COOKIE,
 	SESSION_COOKIE
 } from "$lib/server/auth";
-import { safeRedirectTarget } from "$lib/server/redirect";
+import { safeRedirectTarget } from "../redirect.server";
 import { mutateAsServer } from "$lib/server/convex";
 import { readClient } from "$lib/server/client-info";
 import { SESSION_DAYS } from "$convex/lib/sessions";

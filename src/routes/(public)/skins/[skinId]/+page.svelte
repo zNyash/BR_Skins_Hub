@@ -5,7 +5,7 @@
 	import { can } from "$convex/lib/roles";
 	import { resolve } from "$app/paths";
 	import { formatDay } from "@brskins/ui/dates";
-	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
+	import { useCopyLink } from "./copy-link.svelte";
 	import { RelativeTime } from "@brskins/ui/relative-time";
 	import { Icon } from "@brskins/ui/icon";
 	import ImageViewer from "$comp/skin/image-viewer.svelte";
@@ -13,7 +13,7 @@
 	import { skinMeta } from "$lib/meta";
 	import { page } from "$app/state";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { formatBytes } from "$lib/bytes";
+	import { formatBytes } from "./bytes";
 	import { dev } from "$app/environment";
 	import { optimizedSrcset } from "$lib/images";
 	import { aspectRatio, placeholderUrl } from "$lib/thumbhash";
@@ -29,9 +29,11 @@
 
 	const clipboard = useCopyLink();
 
-	// Closed again when another skin's page reuses this component (back/forward).
-	let viewerOpen = $derived.by(() => (data.skin._id, false));
-	let viewerIndex = $derived.by(() => (data.skin._id, 0));
+	// What the visitor did here starts over when another skin's page reuses this component
+	// (back/forward). Read through this, a reload of the same skin's data keeps it.
+	const skinId = $derived(data.skin._id);
+	let viewerOpen = $derived.by(() => (void skinId, false));
+	let viewerIndex = $derived.by(() => (void skinId, 0));
 	let viewerOpener = $state<HTMLElement | null>(null);
 	let grid = $state<ScreenshotGrid>();
 	let bannerButton = $state<HTMLElement | null>(null);
@@ -41,7 +43,7 @@
 		banner === null ? undefined : placeholderUrl(data.skin.preview_hashes?.[banner])
 	);
 	// The optimizer couldn't serve the banner (say, over the month's limit): use the original.
-	let bannerFailed = $derived.by(() => (data.skin._id, false));
+	let bannerFailed = $derived.by(() => (void skinId, false));
 	// The box takes the image's shape, but never gets taller than 16:9: a taller picture sits
 	// centred in it instead of pushing the page down.
 	const bannerRatio = $derived(
@@ -56,24 +58,23 @@
 		viewerOpen = true;
 	}
 
-	// Added here when the server counts the click (once an hour per visitor), so it shows without
-	// a reload.
-	// Both reset when another skin's page reuses this component.
-	let extraDownloads = $derived.by(() => (data.skin._id, 0));
+	// The count with this visitor's click, once the server counts it (once an hour per visitor), so
+	// it shows without a reload. A reloaded count may or may not have it yet: the higher one shows.
+	let ownCount = $derived.by(() => (void skinId, 0));
 	// Bumped on each click to restart the arrow's drop animation.
-	let drops = $derived.by(() => (data.skin._id, 0));
-	const downloads = $derived(data.skin.download_count + extraDownloads);
+	let drops = $derived.by(() => (void skinId, 0));
+	const downloads = $derived(Math.max(data.skin.download_count, ownCount));
 	const playerCount = $derived(data.skin.players.length);
 
 	async function handleDownload() {
 		drops++;
-		const id = data.skin._id;
+		const id = skinId;
 		try {
 			const res = await fetch(resolve("/api/skins/[id]/download", { id }), { method: "POST" });
 			if (!res.ok) return;
 			const { counted }: { counted: boolean } = await res.json();
 			// The visitor may have moved to another skin meanwhile.
-			if (counted && data.skin._id === id) extraDownloads++;
+			if (counted && skinId === id) ownCount = downloads + 1;
 		} catch {
 			// Only the count is lost; the download itself doesn't go through here.
 		}

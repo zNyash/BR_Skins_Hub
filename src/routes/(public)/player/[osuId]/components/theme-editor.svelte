@@ -2,7 +2,7 @@
 	import { toast } from "svelte-sonner";
 	import { invalidate, invalidateAll } from "$app/navigation";
 	import { page } from "$app/state";
-	import { request } from "$lib/api";
+	import { errorMessage, request } from "$lib/api";
 	import { t } from "$lib/i18n/t.svelte";
 	import { SITE_HUE } from "$lib/theme-color";
 	import { contrastReport } from "$lib/theme/contrast";
@@ -14,7 +14,6 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
-	import { errorMessage } from "../save-profile";
 	import {
 		closeThemeEditor,
 		editTheme,

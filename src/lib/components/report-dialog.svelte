@@ -9,6 +9,7 @@
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import * as Select from "@brskins/ui/primitives/select";
 	import { Textarea } from "@brskins/ui/primitives/textarea";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	let { open = $bindable(), target }: { open: boolean; target: ReportTarget } = $props();
 
@@ -73,11 +74,7 @@
 		</form>
 
 		<Dialog.Footer>
-			<Dialog.Close>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-				{/snippet}
-			</Dialog.Close>
+			<DialogCancel />
 			<Button form="report-form" type="submit" disabled={!reason || sending}>
 				{#if sending}<Icon name="loader-circle" class="animate-spin" />{/if}
 				{t("errors.report_form.send")}

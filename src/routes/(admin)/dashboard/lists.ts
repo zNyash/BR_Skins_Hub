@@ -4,9 +4,8 @@ import { presentCards } from "$lib/setup/setup";
 import type { Field, ListConfig } from "$lib/search/types";
 import type { SkinWithPlayers } from "$lib/types";
 
-export type PlayerListCtx = { skinCounts: Map<Id<"players">, number>; now: number };
+export type PlayerListCtx = { skinCounts: Map<Id<"players">, number> };
 
-const STALE_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
 /** How many skins each player uses. Players on no skin are absent (use `?? 0`). */
 export function skinCountByPlayer(skins: SkinWithPlayers[]): Map<Id<"players">, number> {
 	const counts = new Map<Id<"players">, number>();
@@ -18,10 +17,6 @@ export function skinCountByPlayer(skins: SkinWithPlayers[]): Map<Id<"players">, 
 
 export function setupFilled(player: Doc<"players">): number {
 	return presentCards(player.setup).size;
-}
-
-export function isStale(player: Doc<"players">, now: number): boolean {
-	return player.synced_at === undefined || now - player.synced_at > STALE_AFTER_MS;
 }
 
 export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = {

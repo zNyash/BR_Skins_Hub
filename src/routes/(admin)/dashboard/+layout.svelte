@@ -39,7 +39,6 @@
 	// Wide by default so the server renders the saved (pinned) sidebar without a flash.
 	const desktop = new MediaQuery("min-width: 900px", true);
 	let mounted = $state(false);
-	onMount(() => (mounted = true));
 
 	const pinned = $derived(desktop.current && showPinned(layout, innerWidth ?? Infinity));
 	// Below 1200px the rail can't stay open, so the toggle and Ctrl+B do nothing there.
@@ -104,6 +103,8 @@
 		const section = sectionAt(page.url.pathname);
 		return !section || can(data.user?.role, section.permission, data.user?.translator);
 	});
+
+	onMount(() => (mounted = true));
 </script>
 
 <svelte:head>

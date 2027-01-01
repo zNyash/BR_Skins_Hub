@@ -313,6 +313,29 @@ describe("players", () => {
 		]);
 	});
 
+	it("leaves the skins alone when a save has no skin list", async () => {
+		const { t, bruno, skin } = await setup();
+		const other = await t.run(async (ctx) => {
+			const second = await ctx.db.insert("skins", { name: "B", preview_images: [] });
+			await ctx.db.insert("playerSkins", { player_id: bruno, skin_id: skin, position: 1 });
+			await ctx.db.insert("playerSkins", {
+				player_id: bruno,
+				skin_id: second,
+				position: 0,
+				hidden: true
+			});
+			return second;
+		});
+		const links = () => t.run((ctx) => ctx.db.query("playerSkins").collect());
+		const before = await links();
+
+		await t.mutation(api.players.update, { ...ana, id: bruno, bio: "hi" });
+
+		expect(await links()).toEqual(before);
+		expect(before.map((l) => l.skin_id)).toEqual([skin, other]);
+		expect(await log(t)).toEqual([expect.objectContaining({ fields: ["bio"] })]);
+	});
+
 	it("keeps setup, skin and theme changes staff make on someone's page", async () => {
 		const { t, bruno, skin } = await setup();
 		await t.run((ctx) => ctx.db.insert("playerSkins", { player_id: bruno, skin_id: skin }));

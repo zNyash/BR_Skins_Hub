@@ -70,6 +70,10 @@ export default {
 		text: "You already have 3 requests waiting.",
 		note: "Error toast when a player sends a 4th skin request while 3 are still waiting for review."
 	},
+	"errors.request.too_many_uploads": {
+		text: "Too many screenshots uploaded without sending a request. Try again in an hour.",
+		note: "Refusal when a player uploads many skin request screenshots but never sends the request."
+	},
 	"errors.request.reason_too_long": {
 		text: "The reason can be at most 300 characters.",
 		note: "Error toast when a moderator declines a skin request with a reason over 300 characters."

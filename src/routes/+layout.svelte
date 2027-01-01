@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onMount, untrack } from "svelte";
 	import { afterNavigate, onNavigate } from "$app/navigation";
 	import { page, updated } from "$app/state";
 	import favicon from "$lib/assets/favicon.svg";
@@ -48,7 +48,8 @@
 	// Only when the page changes: a link to the page you're on (the Settings tab you're already on)
 	// would otherwise drop a color being tried out, with no warning since the guard lets it through.
 	afterNavigate((n) => {
-		if (n.from?.url.pathname !== n.to?.url.pathname) lookPreview.value = null;
+		// `from.url` is null on the first load of a page with ssr off, though its type says otherwise.
+		if (n.from?.url?.pathname !== n.to?.url.pathname) lookPreview.value = null;
 		// The carried look has stopped showing by now (carriedOn); forget it, so Back to that skin
 		// later doesn't bring it back.
 		if (lookCarried.value && lookCarried.value.path !== n.to?.url.pathname) {
@@ -116,8 +117,14 @@
 		session_ended: "public.login_notice.session_ended"
 	} as const;
 
-	// The note about an unusual login or an ended session. Once per page load.
+	// The note about an unusual login or an ended session. A string, so a data reload that brings
+	// the same note again doesn't count as a new one.
+	const noticeKey = $derived(JSON.stringify(data.login_notice ?? null));
 	$effect(() => {
+		if (noticeKey !== "null") untrack(showLoginNotice);
+	});
+
+	function showLoginNotice() {
 		const notice = data.login_notice;
 		if (!notice) return;
 		if (notice.kind === "self_deleted") {
@@ -135,16 +142,19 @@
 			return;
 		}
 		toast(t(NOTICE_KEYS[notice.kind]), { duration: 12_000 });
-	});
+	}
 
 	// A new deploy went out while this tab was open. The next link click loads the new version on
 	// its own (SvelteKit does a full reload once `updated` is set); this offers it right away.
 	$effect(() => {
 		if (!updated.current) return;
-		toast(t("public.update.available"), {
-			duration: Infinity,
-			action: { label: t("public.update.refresh"), onClick: () => location.reload() }
-		});
+		// Untracked: t() reads the page data, and a reload would show the note again.
+		untrack(() =>
+			toast(t("public.update.available"), {
+				duration: Infinity,
+				action: { label: t("public.update.refresh"), onClick: () => location.reload() }
+			})
+		);
 	});
 </script>
 

@@ -5,7 +5,7 @@
 	import { BIO_MAX } from "$lib/limits";
 	import { registerEditor } from "$lib/unsaved/context.svelte";
 	import { createDraft } from "$lib/unsaved/draft.svelte";
-	import { sendProfile } from "../save-profile";
+	import { saveProfile } from "../save-profile";
 
 	// The short bio's text box in Edit mode, wherever the page shows the short line.
 	let { player, rows = 4 }: { player: PlayerWithSkins; rows?: number } = $props();
@@ -14,7 +14,7 @@
 		loaded: () => player.bio ?? "",
 		isChanged: (draft, base) => draft !== base,
 		problem: (draft) => (draft.trim().length > BIO_MAX ? t("profile.bio.too_long") : null),
-		send: (draft) => sendProfile({ bio: draft })
+		send: (draft) => saveProfile({ bio: draft })
 	});
 
 	registerEditor({

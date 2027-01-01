@@ -5,12 +5,12 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
-	import MotionGroup from "$comp/theme/motion-group.svelte";
-	import RadiusGroup from "$comp/theme/radius-group.svelte";
+	import MotionGroup from "./components/motion-group.svelte";
+	import RadiusGroup from "./components/radius-group.svelte";
 	import ThemePanel, { type PanelState } from "$comp/theme/theme-panel.svelte";
 	import Preview from "./components/preview.svelte";
 	import { DEFAULT_THEME } from "$lib/theme/default-theme";
-	import { loadDraft, saveDraft } from "$lib/theme/draft";
+	import { loadDraft, saveDraft } from "./draft";
 	import { themeToCss } from "$lib/theme/emit";
 	import { createHistory } from "$lib/theme/history";
 	import type { Theme } from "$lib/theme/model";

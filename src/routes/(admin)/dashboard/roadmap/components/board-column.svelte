@@ -66,6 +66,7 @@
 				<div
 					animate:flip={{ duration: 150 }}
 					data-sortable-item={row === PLACEHOLDER ? undefined : row._id}
+					data-no-drag={row !== PLACEHOLDER && board.isNew(row._id) ? "" : undefined}
 					data-sortable-placeholder={row === PLACEHOLDER || undefined}
 					style:height={row === PLACEHOLDER ? `${drag.draggedHeight}px` : undefined}
 					class={row === PLACEHOLDER

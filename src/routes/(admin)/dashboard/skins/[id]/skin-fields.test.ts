@@ -78,6 +78,21 @@ describe("draftError", () => {
 	});
 });
 
+describe("download link limit", () => {
+	const draftWith = (count: number, osk: File | null) =>
+		edit((d) => {
+			d.skin.sources = [...Array.from({ length: count }, (_, i) => `https://a.test/${i}`), ""];
+			d.osk = osk;
+		});
+	const osk = new File(["x"], "a.osk");
+
+	it("counts a pending .osk as one more link, before it uploads", () => {
+		expect(draftError(draftWith(9, osk))).toBeNull();
+		expect(draftError(draftWith(10, null))).toBeNull();
+		expect(draftError(draftWith(10, osk))).toBe("A skin needs 1 to 10 download links");
+	});
+});
+
 describe("skinBody", () => {
 	it("trims the text fields and sends images and players", () => {
 		const d = edit((d) => {
@@ -86,7 +101,7 @@ describe("skinBody", () => {
 			d.skin.sources = [" https://example.com/x ", "", "https://b.test"];
 			d.skin.tags = ["hd"];
 		});
-		expect(skinBody(d, ["https://img/z"])).toEqual({
+		expect(skinBody(d, snapshotFromSkin(skin({ players: [] })), ["https://img/z"])).toEqual({
 			name: "Cool",
 			author: "me",
 			sources: [{ url: "https://example.com/x" }, { url: "https://b.test" }],
@@ -102,8 +117,21 @@ describe("skinBody", () => {
 			skin({ preview_images: ["https://img/a", "https://img/b"], preview_hashes: ["ha", ""] })
 		);
 		d.images.reverse();
-		const body = skinBody(d, ["https://img/b", "https://img/a"]);
+		const body = skinBody(d, d, ["https://img/b", "https://img/a"]);
 		expect(body.preview_hashes).toEqual(["", "ha"]);
+	});
+});
+
+describe("skinBody players", () => {
+	it("leaves them out unless the assignment changed, so a player who added it meanwhile stays", () => {
+		const base = snapshotFromSkin(skin());
+		const renamed = edit((d) => {
+			d.skin.name = "Cooler";
+			d.player_ids.reverse();
+		});
+		expect(skinBody(renamed, base, [])).not.toHaveProperty("player_ids");
+		const removed = edit((d) => d.player_ids.pop());
+		expect(skinBody(removed, base, []).player_ids).toEqual(["p1"]);
 	});
 });
 
@@ -132,10 +160,11 @@ describe("pending .osk", () => {
 describe("extras link", () => {
 	it("is sent trimmed when filled in, and left out when blank", () => {
 		const filled = edit((d) => (d.skin.extras = " https://e.test "));
-		expect(skinBody(filled, []).extras).toEqual({ url: "https://e.test" });
+		expect(skinBody(filled, filled, []).extras).toEqual({ url: "https://e.test" });
 		expect(
 			skinBody(
 				edit((d) => (d.skin.extras = "  ")),
+				snapshotFromSkin(skin()),
 				[]
 			).extras
 		).toBeUndefined();

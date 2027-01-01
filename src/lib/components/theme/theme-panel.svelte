@@ -45,6 +45,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import ColorPicker from "./color-picker.svelte";
 	import ColorRow from "./color-row.svelte";
+	import ContrastPane from "./contrast-pane.svelte";
 	import CurvePane from "./curve-pane.svelte";
 	import Segmented from "./segmented.svelte";
 	import { MAX_INTENSITY } from "$convex/lib/intensity";
@@ -86,6 +87,11 @@
 	function settle() {
 		onsettle();
 	}
+	/** A change that's an undo step on its own. */
+	function commitTheme(next: PlayerTheme) {
+		setTheme(next);
+		settle();
+	}
 
 	// -- The floating spot: one picker, the curve editor or the readability list.
 
@@ -100,13 +106,12 @@
 	// bottom), capped to the screen's height. autoUpdate follows the row while the panel scrolls and
 	// when the pane changes size.
 	const EDGE = 8;
-	const paneLabel = $derived(
-		pane?.kind === "color"
-			? nameOf(pane.path)
-			: pane?.kind === "curve"
-				? t("theme.panel.curve_title")
-				: t("theme.panel.contrast_title")
-	);
+	function paneTitle(): string {
+		if (pane?.kind === "color") return nameOf(pane.path);
+		if (pane?.kind === "curve") return t("theme.panel.curve_title");
+		return t("theme.panel.contrast_title");
+	}
+	const paneLabel = $derived(paneTitle());
 	let floating = $state<HTMLElement | null>(null);
 	$effect(() => {
 		const row = anchor;
@@ -214,8 +219,7 @@
 		{ value: "hand" as const, label: t("theme.panel.by_hand") }
 	]);
 	const setMode = (mode: "curve" | "hand") => {
-		setTheme(setLayersByHand(theme, mode === "hand"));
-		settle();
+		commitTheme(setLayersByHand(theme, mode === "hand"));
 	};
 
 	const hueSummary = $derived.by(() => {
@@ -234,8 +238,7 @@
 	let aliasesOpen = $state(false);
 
 	function setAliasRef(name: AliasName, ref: (typeof PALETTE_NAMES)[number]) {
-		setTheme({ ...theme, aliases: { ...theme.aliases, [name]: { ref } } });
-		settle();
+		commitTheme({ ...theme, aliases: { ...theme.aliases, [name]: { ref } } });
 	}
 </script>
 
@@ -279,17 +282,11 @@
 			matchAccent={status
 				? {
 						on: theme.status[status].matchAccent,
-						onchange: (on) => {
-							setTheme(withMatchAccent(theme, status, on));
-							settle();
-						}
+						onchange: (on) => commitTheme(withMatchAccent(theme, status, on))
 					}
 				: undefined}
 			backToCurve={layer && !byHand && theme.layers.overrides[layer]
-				? () => {
-						setTheme(backToCurve(theme, layer));
-						settle();
-					}
+				? () => commitTheme(backToCurve(theme, layer))
 				: undefined}
 		/>
 	{:else if current.kind === "curve"}
@@ -303,50 +300,13 @@
 			onclose={close}
 		/>
 	{:else}
-		<div class="flex w-full flex-col gap-2">
-			<div class="flex items-center gap-2">
-				<span class="min-w-0 flex-1 text-body-strong">{t("theme.panel.contrast_title")}</span>
-				<Button
-					variant="ghost"
-					size="icon"
-					class="size-8"
-					aria-label={t("common.close")}
-					onclick={close}
-				>
-					<Icon name="x" class="size-4" />
-				</Button>
-			</div>
-			<span class="text-caption text-text-muted tabular-nums">
-				{t("theme.contrast_pass", {
-					pass: contrast.length - failing.length,
-					total: contrast.length
-				})}
-			</span>
-			<p class="text-caption text-text-muted">{t("theme.contrast_hint")}</p>
-			<ul class="flex flex-col gap-1">
-				{#each failing as pair (pair.text + pair.bg)}
-					<li>
-						<button
-							type="button"
-							class="flex min-h-9 w-full items-center gap-2 rounded-sm px-2 text-left text-caption hover:bg-layer-3 focus-visible:outline-2 focus-visible:outline-accent-color"
-							onclick={() => openColor(pathOfPalette(pair.text), null)}
-						>
-							<span
-								class="grid size-6 shrink-0 place-items-center rounded-xs text-caption font-medium"
-								style:background={swatchCss(palette[pair.bg], pageHue)}
-								style:color={swatchCss(palette[pair.text], pageHue)}>Aa</span
-							>
-							<span class="min-w-0 flex-1"
-								>{t("theme.contrast_pair", { text: pair.text, bg: pair.bg })}</span
-							>
-							<span class="text-text-muted tabular-nums">
-								{t("theme.contrast_needs", { lc: String(pair.lc), min: String(pair.min) })}
-							</span>
-						</button>
-					</li>
-				{/each}
-			</ul>
-		</div>
+		<ContrastPane
+			{contrast}
+			{palette}
+			{pageHue}
+			onopen={(path) => openColor(path, null)}
+			onclose={close}
+		/>
 	{/if}
 {/snippet}
 

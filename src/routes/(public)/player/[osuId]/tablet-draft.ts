@@ -6,7 +6,7 @@ import {
 	type LinkedDevice,
 	type Setup
 } from "$lib/setup/setup";
-import type { OtdProfile } from "./otd";
+import type { OtdProfile } from "$lib/setup/otd";
 import { draftFromCard, type Draft } from "./setup-fields";
 
 /**

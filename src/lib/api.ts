@@ -11,6 +11,9 @@ export class RequestError extends Error {
 	}
 }
 
+export const errorMessage = (err: unknown, fallback: string) =>
+	err instanceof Error ? err.message : fallback;
+
 export async function readErrorMessage(response: Response): Promise<string> {
 	const fallback = t("errors.request_failed", { status: String(response.status) });
 	const text = (await response.text()).trim();

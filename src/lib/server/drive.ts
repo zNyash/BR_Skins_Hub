@@ -36,10 +36,11 @@ const quote = (value: string) => `'${value.replace(/\\/g, "\\\\").replace(/'/g, 
 export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) {
 	let token: { value: string; expiresAt: number } | null = null;
 
-	async function accessToken() {
+	async function accessToken(signal?: AbortSignal) {
 		if (token && Date.now() < token.expiresAt) return token.value;
 		const response = await fetchFn("https://oauth2.googleapis.com/token", {
 			method: "POST",
+			signal,
 			body: new URLSearchParams({
 				client_id: config.clientId,
 				client_secret: config.clientSecret,
@@ -61,7 +62,7 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 	async function call(url: string, init: RequestInit & { json?: unknown } = {}) {
 		const { json, ...rest } = init;
 		const headers = new Headers(rest.headers);
-		headers.set("Authorization", `Bearer ${await accessToken()}`);
+		headers.set("Authorization", `Bearer ${await accessToken(rest.signal ?? undefined)}`);
 		if (json !== undefined) headers.set("Content-Type", "application/json; charset=UTF-8");
 		return ok(
 			await fetchFn(url, {
@@ -129,10 +130,10 @@ export function createDrive(config: DriveConfig, fetchFn: typeof fetch = fetch) 
 		},
 
 		/** The file's size in bytes, or null when Drive doesn't give one. */
-		async size(url: string): Promise<number | null> {
+		async size(url: string, signal?: AbortSignal): Promise<number | null> {
 			const id = getDriveFileId(url);
 			if (!id) return null;
-			const response = await call(`${FILES}/${encodeURIComponent(id)}?fields=size`);
+			const response = await call(`${FILES}/${encodeURIComponent(id)}?fields=size`, { signal });
 			const size = Number((await response.json()).size);
 			return Number.isFinite(size) && size > 0 ? size : null;
 		},
@@ -194,13 +195,31 @@ export function getDrive() {
 	return drive;
 }
 
+// A page waits for the size, so the lookup is short and a link that gave none is left alone a while.
+const SIZE_LOOKUP_MS = 2000;
+const SIZE_RETRY_MS = 60 * 60 * 1000;
+const MAX_REMEMBERED_LINKS = 500;
+/** Links that gave no size, and when each may be asked again. */
+const noSizeUntil = new Map<string, number>();
+
+function rememberNoSize(url: string) {
+	noSizeUntil.delete(url);
+	noSizeUntil.set(url, Date.now() + SIZE_RETRY_MS);
+	// A Map keeps insertion order, so the first key is the oldest.
+	if (noSizeUntil.size > MAX_REMEMBERED_LINKS) noSizeUntil.delete(noSizeUntil.keys().next().value!);
+}
+
 // A missing size must never fail a page, so errors are only logged.
 export async function driveFileSize(url: string): Promise<number | null> {
 	if (!getDriveFileId(url)) return null;
+	if (Date.now() < (noSizeUntil.get(url) ?? 0)) return null;
 	try {
-		return await getDrive().size(url);
+		const size = await getDrive().size(url, AbortSignal.timeout(SIZE_LOOKUP_MS));
+		if (size === null) rememberNoSize(url);
+		return size;
 	} catch (e) {
 		console.error("[drive] failed to read the size of", url, e);
+		rememberNoSize(url);
 		return null;
 	}
 }

@@ -4,7 +4,7 @@
 	import { invalidate } from "$app/navigation";
 	import { MODS, orderMods, type Mod } from "$convex/lib/playerSkins";
 	import type { PlayerSkin } from "$lib/types";
-	import { request } from "$lib/api";
+	import { errorMessage, request } from "$lib/api";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -55,13 +55,13 @@
 			while (wanted) {
 				const body = wanted;
 				wanted = null;
-				await saveSkin(player._id, player.osu_id, skin._id, body);
+				await saveSkin(player._id, skin._id, body);
 			}
 		} catch (err) {
 			// Back to what the server has; anything queued after the failure is dropped with it.
 			wanted = null;
 			flags = saved();
-			toast.error(err instanceof Error ? err.message : t("profile.skin.save_failed"));
+			toast.error(errorMessage(err, t("profile.skin.save_failed")));
 		}
 		try {
 			await invalidate(`app:player:${player.osu_id}`);
@@ -87,7 +87,7 @@
 			await invalidate(`app:player:${player.osu_id}`);
 			toast.success(t("profile.skin.removed", { name: skin.name }));
 		} catch (err) {
-			toast.error(err instanceof Error ? err.message : t("profile.skin.remove_failed"));
+			toast.error(errorMessage(err, t("profile.skin.remove_failed")));
 		}
 	}
 

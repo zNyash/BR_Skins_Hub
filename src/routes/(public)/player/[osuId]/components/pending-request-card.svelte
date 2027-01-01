@@ -2,7 +2,7 @@
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
 	import { t } from "$lib/i18n/t.svelte";
-	import { request } from "$lib/api";
+	import { errorMessage, request } from "$lib/api";
 	import type { Doc } from "$convex/_generated/dataModel";
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Icon } from "@brskins/ui/icon";
@@ -29,7 +29,7 @@
 			await invalidate("app:requests");
 			toast.success(t("profile.request.cancelled"));
 		} catch (err) {
-			toast.error(err instanceof Error ? err.message : t("profile.request.cancel_failed"));
+			toast.error(errorMessage(err, t("profile.request.cancel_failed")));
 		} finally {
 			cancelling = false;
 		}

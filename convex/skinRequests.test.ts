@@ -2,6 +2,8 @@
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./_generated/api";
+import { MAX_UNSENT_UPLOADS } from "./lib/skinRequests";
+import { DAY_MS, HOUR_MS } from "./lib/time";
 import schema from "./schema";
 
 const modules = import.meta.glob("./**/*.ts");
@@ -353,5 +355,59 @@ describe("discardUploads", () => {
 		expect(out).toEqual(["https://u.test/mine"]);
 		const left = await t.run((ctx) => ctx.db.query("requestUploads").collect());
 		expect(left.map((r) => r.url)).toEqual(["https://u.test/theirs"]);
+	});
+});
+
+describe("upload limit", () => {
+	const reserve = (t: T, osu_id: number, count: number) =>
+		t.mutation(api.skinRequests.reserveUploads, { secret, osu_id, count });
+	const tooMany = expect.objectContaining({ data: expect.objectContaining({ status: 429 }) });
+
+	it("counts reserved and unsent screenshots together, per player", async () => {
+		const { t } = await setup();
+		await upload(t, SELF, "https://u.test/unsent");
+		await reserve(t, SELF, MAX_UNSENT_UPLOADS - 1);
+		await expect(reserve(t, SELF, 1)).rejects.toEqual(tooMany);
+		await reserve(t, STRANGER, 1);
+	});
+
+	it("an upload takes its reservation, and sending the request frees the spots", async () => {
+		const { t } = await setup();
+		await reserve(t, SELF, 3);
+		await make(t, SELF);
+		await expect(reserve(t, SELF, MAX_UNSENT_UPLOADS)).resolves.toBeNull();
+	});
+
+	it("a reservation whose upload never came stops counting after an hour", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		const { t } = await setup();
+		await reserve(t, SELF, MAX_UNSENT_UPLOADS);
+		vi.setSystemTime(Date.now() + HOUR_MS + 1);
+		await expect(reserve(t, SELF, 1)).resolves.toBeNull();
+	});
+
+	it("an unsent screenshot counts until it's cleaned up", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		const { t } = await setup();
+		for (let i = 0; i < MAX_UNSENT_UPLOADS; i++) await upload(t, SELF, `https://u.test/${i}`);
+		vi.setSystemTime(Date.now() + HOUR_MS + 1);
+		await expect(reserve(t, SELF, 1)).rejects.toEqual(tooMany);
+	});
+});
+
+describe("purgeUnsentUploads", () => {
+	it("forgets day-old uploads and returns their files, keeping newer and sent ones", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		const { t } = await setup();
+		await make(t, SELF);
+		await upload(t, SELF, "https://u.test/old");
+		await t.mutation(api.skinRequests.reserveUploads, { secret, osu_id: SELF, count: 1 });
+		vi.setSystemTime(Date.now() + DAY_MS + 1);
+		await upload(t, STRANGER, "https://u.test/new");
+
+		const urls = await t.mutation(api.skinRequests.purgeUnsentUploads, { secret });
+		expect(urls).toEqual(["https://u.test/old"]);
+		const left = await t.run((ctx) => ctx.db.query("requestUploads").collect());
+		expect(left.map((row) => row.url)).toEqual(["https://u.test/new"]);
 	});
 });

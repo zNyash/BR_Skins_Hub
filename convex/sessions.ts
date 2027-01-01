@@ -1,3 +1,4 @@
+import { DAY_MS } from "./lib/time";
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { logActivity, personTarget } from "./lib/activity";
@@ -90,7 +91,7 @@ export const endAllOf = staffMutation("sessions.end")({
 export const cleanup = internalMutation({
 	args: {},
 	handler: async (ctx) => {
-		const cutoff = Date.now() - SESSION_DAYS * 24 * 60 * 60 * 1000;
+		const cutoff = Date.now() - SESSION_DAYS * DAY_MS;
 		const expired = await ctx.db
 			.query("sessions")
 			.withIndex("by_creation_time", (q) => q.lt("_creationTime", cutoff))

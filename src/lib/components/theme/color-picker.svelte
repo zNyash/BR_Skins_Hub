@@ -106,13 +106,12 @@
 		onchange(on ? toFollow(value, pageHue) : toExact(value, pageHue), "end");
 	}
 
-	const followText = $derived(
-		value.follow
-			? scaled
-				? t("theme.picker.follow_scaled")
-				: t("theme.picker.follow_hue")
-			: t("theme.picker.exact_text")
-	);
+	function followNote(): string {
+		if (!value.follow) return t("theme.picker.exact_text");
+		if (scaled) return t("theme.picker.follow_scaled");
+		return t("theme.picker.follow_hue");
+	}
+	const followText = $derived(followNote());
 </script>
 
 <div class="flex w-full flex-col gap-3">

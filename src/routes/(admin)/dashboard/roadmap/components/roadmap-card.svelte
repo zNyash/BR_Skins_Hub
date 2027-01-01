@@ -152,6 +152,7 @@
 				<li
 					animate:flip={{ duration: 150 }}
 					data-sortable-item={child === PLACEHOLDER ? undefined : child._id}
+					data-no-drag={child !== PLACEHOLDER && board.isNew(child._id) ? "" : undefined}
 					data-sortable-placeholder={child === PLACEHOLDER || undefined}
 					class={child === PLACEHOLDER
 						? "h-6 rounded-sm border border-dashed border-layer-5"

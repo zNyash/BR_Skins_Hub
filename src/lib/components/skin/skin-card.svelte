@@ -28,13 +28,12 @@
 
 	const MAX_AVATARS = 3;
 	const shownPlayers = $derived(players.slice(0, MAX_AVATARS));
-	const usedBy = $derived(
-		players.length === 0
-			? ""
-			: players.length === 1
-				? players[0].name
-				: `${players[0].name} +${players.length - 1}`
-	);
+	function usedByLine(): string {
+		if (players.length === 0) return "";
+		if (players.length === 1) return players[0].name;
+		return `${players[0].name} +${players.length - 1}`;
+	}
+	const usedBy = $derived(usedByLine());
 </script>
 
 <!-- data-morph: the image and name turn into the skin page's on click (see $lib/morph). -->

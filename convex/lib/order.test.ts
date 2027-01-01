@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSameSet, sortPlayerSkins } from "./order";
+import { sortPlayerSkins } from "./order";
 
 const entry = (id: string, created: number, position?: number) => ({
 	id,
@@ -17,14 +17,5 @@ describe("sortPlayerSkins", () => {
 			entry("p0", 2, 0)
 		]);
 		expect(ids(sorted)).toEqual(["p1", "p0", "new", "old"]);
-	});
-});
-
-describe("isSameSet", () => {
-	it("rejects a missing, extra or repeated id", () => {
-		expect(isSameSet(["a", "b"], ["a"])).toBe(false);
-		expect(isSameSet(["a", "b"], ["a", "b", "c"])).toBe(false);
-		expect(isSameSet(["a", "b"], ["a", "a"])).toBe(false);
-		expect(isSameSet(["a", "b"], ["a", "c"])).toBe(false);
 	});
 });

@@ -1,4 +1,5 @@
 import { flushSync } from "svelte";
+import { toast } from "svelte-sonner";
 import { page as appPage } from "$app/state";
 import { mergeDictionary } from "$lib/i18n/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -10,7 +11,10 @@ import { createUnsavedGuard } from "$lib/unsaved/guard.svelte";
 import "../../../../../routes/layout.css";
 
 const request = vi.hoisted(() => vi.fn(async () => undefined));
-vi.mock("$lib/api", () => ({ request }));
+vi.mock("$lib/api", async (original) => ({
+	...(await original<typeof import("$lib/api")>()),
+	request
+}));
 vi.mock("$lib/setup/device-catalog", () => ({ loadDevices: async () => [] }));
 
 import TabletEditor from "./tablet-editor.svelte";
@@ -135,5 +139,16 @@ describe("TabletEditor", () => {
 		const { container } = mount({ area_w: 70, area_h: 40 });
 		await expect.element(page.getByText("Full tablet size not set")).toBeVisible();
 		expect(container.querySelector("[data-area]")).toBeNull();
+	});
+
+	it("says so when the browser blocks copying the settings path", async () => {
+		vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+		const error = vi.spyOn(toast, "error");
+		mount();
+		await page.getByRole("button", { name: "Import", exact: true }).click();
+		await page.getByRole("button", { name: "Copy path" }).click();
+		await expect
+			.poll(() => error.mock.calls[0]?.[0])
+			.toBe("Your browser blocked clipboard access. Check its permissions for this site.");
 	});
 });

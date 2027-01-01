@@ -17,7 +17,7 @@
 	} from "$lib/setup/setup";
 	import { shapeTile, speedTile, tabletUsedTile } from "$lib/setup/tablet-tiles";
 	import { cn } from "@brskins/ui/utils";
-	import { t as tr } from "$lib/i18n/t.svelte";
+	import { t } from "$lib/i18n/t.svelte";
 	import type { TKey } from "$lib/i18n/dict";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { FadeText } from "@brskins/ui/fade-text";
@@ -29,16 +29,16 @@
 	import { registerEditor } from "$lib/unsaved/context.svelte";
 	import { createMainInput } from "../main-input.svelte";
 	import CardEditor from "./card-editor.svelte";
-	import FilterChips from "./tablet-filter-chips.svelte";
+	import FilterChips from "$comp/setup/tablet-filter-chips.svelte";
 	import Keycap from "./keycap.svelte";
-	import SetupCard from "./setup-card.svelte";
-	import DeviceDialog from "$comp/device-dialog.svelte";
+	import SetupCard from "$comp/setup/setup-card.svelte";
+	import DeviceDialog from "./device-dialog.svelte";
 	import { page } from "$app/state";
 	import { resolve } from "$app/paths";
 	import { can } from "$convex/lib/roles";
-	import TabletDiagram from "./tablet-diagram.svelte";
+	import TabletDiagram from "$comp/setup/tablet-diagram.svelte";
 	import TabletEditor from "./tablet-editor.svelte";
-	import TabletFooter from "./tablet-footer.svelte";
+	import TabletFooter from "$comp/setup/tablet-footer.svelte";
 
 	const RT_BADGE = {
 		enabled: { text: "public.setup.rt_enabled", variant: "accent" },
@@ -56,9 +56,6 @@
 
 	// Empty cards whose editor was opened from their "Add …" prompt; forgotten when Edit goes off.
 	const added = new SvelteSet<CardId>();
-	$effect(() => {
-		if (!editing) added.clear();
-	});
 	const isOpen = (id: CardId) => editing && (Boolean(setup[id]) || added.has(id));
 
 	// Main input spans the tablet and mouse cards, so both editors share this one draft.
@@ -84,12 +81,11 @@
 			: undefined;
 	const colorOf = (id: CardId) =>
 		id === "keyboard" || id === "mouse" ? setup[id]?.color || undefined : undefined;
-	const imageOf = (id: CardId) =>
-		id === "keyboard" || id === "mouse"
-			? deviceImage(player.devices[id], colorOf(id))
-			: id === "tablet" || id === "monitor"
-				? player.devices[id]?.image_url
-				: undefined;
+	function imageOf(id: CardId) {
+		if (id === "keyboard" || id === "mouse") return deviceImage(player.devices[id], colorOf(id));
+		if (id === "tablet" || id === "monitor") return player.devices[id]?.image_url;
+		return undefined;
+	}
 	const linkedDevice = (id: CardId) =>
 		!editing && (id === "keyboard" || id === "tablet" || id === "mouse" || id === "monitor")
 			? player.devices[id]
@@ -121,7 +117,11 @@
 		["public.setup.cooler", "cooler"]
 	] as const;
 	const onOff = (on?: boolean) =>
-		on === undefined ? undefined : tr(on ? "public.setup.on" : "public.setup.off");
+		on === undefined ? undefined : t(on ? "public.setup.on" : "public.setup.off");
+
+	$effect(() => {
+		if (!editing) added.clear();
+	});
 </script>
 
 <!-- A value the player didn't set isn't shown at all. Every value is one size, so a row reads evenly;
@@ -139,7 +139,7 @@
 				opts.wide && "basis-64"
 			)}
 		>
-			<span class="text-label trim text-text-muted">{tr(label)}</span>
+			<span class="text-label trim text-text-muted">{t(label)}</span>
 			<FadeText
 				text={String(value)}
 				class={cn("text-section-title trim", opts.hot && "text-accent-color")}
@@ -165,7 +165,7 @@
 		onclick={() => added.add(id)}
 	>
 		<Icon name="plus" class="size-4" />
-		{tr(CARD_INFO[id].add)}
+		{t(CARD_INFO[id].add)}
 	</button>
 {/snippet}
 
@@ -188,7 +188,7 @@
 				{@const rt = setup.keyboard?.rapid_trigger}
 				<!-- Rapid trigger off is the usual case, so it gets no badge. -->
 				{#if rt && rt !== "disabled"}
-					<Badge variant={RT_BADGE[rt].variant}>{tr(RT_BADGE[rt].text)}</Badge>
+					<Badge variant={RT_BADGE[rt].variant}>{t(RT_BADGE[rt].text)}</Badge>
 				{/if}
 			{/snippet}
 			{@const deviceName = modelOf(id)}
@@ -196,8 +196,8 @@
 			<!-- The device's name is the title; the kind of device (and its color) follows it in
 			     small text. -->
 			<SetupCard
-				title={deviceName ?? tr(info.title)}
-				caption={deviceName ? [tr(info.title), color].filter(Boolean).join(" · ") : color}
+				title={deviceName ?? t(info.title)}
+				caption={deviceName ? [t(info.title), color].filter(Boolean).join(" · ") : color}
 				image={imageOf(id)}
 				icon={info.icon}
 				mainInput={setup.main_input === id && Boolean(setup[id])}
@@ -216,7 +216,7 @@
 							<div
 								class="flex h-18 flex-[1_0_auto] flex-col justify-between gap-2 rounded-md bg-layer-2 p-3"
 							>
-								<span class="text-label trim text-text-muted">{tr("public.setup.osu_keys")}</span>
+								<span class="text-label trim text-text-muted">{t("public.setup.osu_keys")}</span>
 								<div class="flex gap-1.5">
 									{#each k.keybinds.osu as key, i (i)}
 										<Keycap {key} />
@@ -234,16 +234,16 @@
 						{/if}
 					</div>
 				{:else if id === "tablet" && setup.tablet}
-					{@const t = setup.tablet}
-					{@const used = tabletUsedTile(t, tr)}
-					{@const speed = speedTile(t, setup.monitor, tr)}
+					{@const tablet = setup.tablet}
+					{@const used = tabletUsedTile(tablet, t)}
+					{@const speed = speedTile(tablet, setup.monitor, t)}
 					<!-- The tall slot has room for two tiles: its speed goes under the drawing, and Shape is
 					     full width only. -->
 					{@const speedInTile = shape === "tall" ? null : speed}
-					{@const areaShape = shape === "tall" ? null : shapeTile(t, setup.monitor, tr)}
-					{#if t.rotation || used || speedInTile || areaShape}
+					{@const areaShape = shape === "tall" ? null : shapeTile(tablet, setup.monitor, t)}
+					{#if tablet.rotation || used || speedInTile || areaShape}
 						<div class={TILES}>
-							{@render tile("public.setup.rotation", t.rotation || undefined, "°")}
+							{@render tile("public.setup.rotation", tablet.rotation || undefined, "°")}
 							{@render tile("public.setup.tablet_used", used?.value, used?.unit)}
 							{@render tile("public.setup.speed", speedInTile?.value, "px/mm", {
 								caption: speedInTile?.caption
@@ -256,14 +256,14 @@
 					{#if shape === "tall"}
 						<!-- Mouse + Monitor set the height; the diagram takes what's left. -->
 						<TabletDiagram
-							tablet={t}
+							{tablet}
 							class="tall-diagram min-h-0 flex-1 basis-0 max-md:h-50 max-md:flex-none"
 						/>
-						<TabletFooter filters={t.filters ?? []} {speed} />
+						<TabletFooter filters={tablet.filters ?? []} {speed} />
 					{:else}
 						<!-- Nothing beside it to pair with: full width, the drawing on a row of its own. -->
-						<TabletDiagram tablet={t} class="h-50" />
-						<FilterChips filters={t.filters ?? []} />
+						<TabletDiagram {tablet} class="h-50" />
+						<FilterChips filters={tablet.filters ?? []} />
 					{/if}
 				{:else if id === "mouse" && setup.mouse}
 					{@const m = setup.mouse}
@@ -275,7 +275,7 @@
 					{@const m = setup.monitor}
 					<div class={TILES}>
 						{@render tile("public.setup.refresh_rate", m.refresh_hz, "Hz")}
-						{@render tile("public.setup.size", m.size_in, tr("public.setup.inches"))}
+						{@render tile("public.setup.size", m.size_in, t("public.setup.inches"))}
 						{@render tile("public.setup.resolution", pair(m.res_w, m.res_h))}
 					</div>
 				{:else if id === "in_game" && setup.in_game}
@@ -294,14 +294,14 @@
 							{@const value = pc[part]}
 							{#if value}
 								<div class="flex flex-col gap-1">
-									<dt class="text-label text-text-muted">{tr(label)}</dt>
+									<dt class="text-label text-text-muted">{t(label)}</dt>
 									<dd class="text-body-strong break-words">{value}</dd>
 								</div>
 							{/if}
 						{/each}
 						{#if pc.storage?.length}
 							<div class="flex flex-col gap-1">
-								<dt class="text-label text-text-muted">{tr("public.setup.storage")}</dt>
+								<dt class="text-label text-text-muted">{t("public.setup.storage")}</dt>
 								{#each pc.storage as drive, i (i)}
 									<dd class="text-body-strong break-words">
 										{STORAGE_LABELS[drive.kind]} · {drive.name}
@@ -352,7 +352,7 @@
 		<DeviceDialog
 			bind:open={dialogOpen}
 			device={dialogDevice}
-			kind={tr(CARD_INFO[dialogCard].title)}
+			kind={t(CARD_INFO[dialogCard].title)}
 			color={colorOf(dialogCard)}
 			{dashboardHref}
 			signedIn={Boolean(user)}

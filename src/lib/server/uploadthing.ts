@@ -25,10 +25,14 @@ function allow(permission: Permission) {
 }
 
 // A player with a profile uploads the screenshots of a skin request.
-export async function allowProfile({ req }: { req: Request }) {
+export async function allowProfile({ req, files }: { req: Request; files: readonly unknown[] }) {
 	const viewer = await viewerOf(req);
 	const account = viewer && (await queryAsServer(api.auth.getUser, { osu_id: viewer.osu_id }));
 	if (!viewer || !account?.player_id) throw new UploadThingError("You don't have access");
+	await mutateAsServer(api.skinRequests.reserveUploads, {
+		osu_id: viewer.osu_id,
+		count: files.length
+	});
 	return { osu_id: viewer.osu_id };
 }
 

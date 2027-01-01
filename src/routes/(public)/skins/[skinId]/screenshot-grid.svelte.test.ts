@@ -49,11 +49,11 @@ describe("ScreenshotGrid", () => {
 		expect(component.tile(0)).toBeUndefined();
 	});
 
-	it("asks for an image as wide as its tile", async () => {
+	it("keeps a lone image tile-sized instead of stretching it across the row", async () => {
 		render(ScreenshotGrid, { images: images(2), main: 0, onopen: () => {} });
 		const img = visible()[0].querySelector("img");
 		expect(img?.getAttribute("sizes")).toBe(
-			"(min-width: 1024px) 1040px, (min-width: 640px) 100vw, 100vw"
+			"(min-width: 1024px) 260px, (min-width: 640px) 33vw, 50vw"
 		);
 	});
 

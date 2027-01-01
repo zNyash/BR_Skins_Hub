@@ -3,16 +3,17 @@ import type { MutationCtx } from "./_generated/server";
 import {
 	accountProblem,
 	AUTO_PROFILES_PER_HOUR,
-	HOUR_MS,
 	osuAccountValidator,
 	type AccountProblem,
 	type LoginOutcome
 } from "./lib/autoProfile";
 import { fail, serverMutation, serverQuery } from "./lib/functions";
-import { ownPlayer } from "./lib/ownPlayer";
+import { authUserOf } from "./lib/authUsers";
+import { findByOsuId, insertFromOsu, ownPlayer, syncExisting } from "./lib/players";
+import { themeRow } from "./lib/themes";
+import { HOUR_MS } from "./lib/time";
 import { can, ownerOsuId, roleOf } from "./lib/roles";
 import { findSession, sessionClient, type SessionClient } from "./lib/sessions";
-import { findByOsuId, insertFromOsu, syncExisting } from "./players";
 import { signupSettings } from "./siteSettings";
 import { locale } from "./validators";
 import type { Infer } from "convex/values";
@@ -23,21 +24,10 @@ type Locale = Infer<typeof locale>;
 export const getUser = serverQuery({
 	args: { osu_id: v.number() },
 	handler: async (ctx, { osu_id }) => {
-		const [user, player] = await Promise.all([
-			ctx.db
-				.query("authUsers")
-				.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
-				.unique(),
-			ownPlayer(ctx, osu_id)
-		]);
+		const [user, player] = await Promise.all([authUserOf(ctx, osu_id), ownPlayer(ctx, osu_id)]);
 		if (!user) return null;
 
-		const theme = player
-			? await ctx.db
-					.query("playerThemes")
-					.withIndex("by_player", (q) => q.eq("player_id", player._id))
-					.unique()
-			: null;
+		const theme = player ? await themeRow(ctx, player._id) : null;
 
 		return {
 			...user,
@@ -54,10 +44,7 @@ async function upsertAuthUser(
 	ctx: MutationCtx,
 	{ osu_id, username, locale }: { osu_id: number; username: string; locale?: Locale }
 ) {
-	const user = await ctx.db
-		.query("authUsers")
-		.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
-		.unique();
+	const user = await authUserOf(ctx, osu_id);
 
 	if (user) {
 		await ctx.db.patch(user._id, {
@@ -69,11 +56,6 @@ async function upsertAuthUser(
 	}
 	return await ctx.db.insert("authUsers", { osu_id, username, locale });
 }
-
-export const upsertUser = serverMutation({
-	args: { osu_id: v.number(), username: v.string(), locale: v.optional(locale) },
-	handler: (ctx, args) => upsertAuthUser(ctx, args)
-});
 
 /** Adds this login's session and drops the one the browser had before. */
 async function startSession(
@@ -206,10 +188,7 @@ export const setPreferences = serverMutation({
 		replace_others: v.optional(v.boolean())
 	},
 	handler: async (ctx, { actor_osu_id, use_my_color, replace_others }) => {
-		const user = await ctx.db
-			.query("authUsers")
-			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
-			.unique();
+		const user = await authUserOf(ctx, actor_osu_id);
 		if (!user) fail(404, "errors.user.not_found");
 
 		const siteThemeOff = use_my_color !== undefined ? !use_my_color : user.site_hue_off === true;
@@ -228,10 +207,7 @@ export const setPreferences = serverMutation({
 export const setLocale = serverMutation({
 	args: { actor_osu_id: v.number(), locale },
 	handler: async (ctx, { actor_osu_id, locale }) => {
-		const user = await ctx.db
-			.query("authUsers")
-			.withIndex("by_osu_id", (q) => q.eq("osu_id", actor_osu_id))
-			.unique();
+		const user = await authUserOf(ctx, actor_osu_id);
 		if (!user) fail(404, "errors.user.not_found");
 
 		await ctx.db.patch(user._id, { locale });

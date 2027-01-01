@@ -4,8 +4,8 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { Button } from "@brskins/ui/primitives/button";
-	import EmptyState from "../../components/empty-state.svelte";
 	import ReviewForm from "./review-form.svelte";
+	import EmptyPanel from "../../components/empty-panel.svelte";
 
 	let { data } = $props();
 
@@ -28,13 +28,11 @@
 		<ReviewForm {request} skins={data.skins} {done} />
 	{/key}
 {:else}
-	<div class="flex h-full items-center justify-center rounded-xl bg-layer-1">
-		<EmptyState icon="search-x" title={t("dashboard.requests.gone")}>
-			{#snippet action()}
-				<Button variant="link" href={resolve("/dashboard/requests")}>
-					{t("dashboard.requests.back")}
-				</Button>
-			{/snippet}
-		</EmptyState>
-	</div>
+	<EmptyPanel icon="search-x" title={t("dashboard.requests.gone")}>
+		{#snippet action()}
+			<Button variant="link" href={resolve("/dashboard/requests")}>
+				{t("dashboard.requests.back")}
+			</Button>
+		{/snippet}
+	</EmptyPanel>
 {/if}

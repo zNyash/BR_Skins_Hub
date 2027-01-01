@@ -5,7 +5,12 @@ type RateLimiterOptions = {
 	key: string;
 	maxRequests: number;
 	windowMs: number;
+	/** Who a request counts for. Missing = the IP address. */
+	by?: (event: RequestEvent) => string;
 };
+
+// On Vercel this is the real client ip: the platform overwrites x-forwarded-for.
+const clientIp = (event: RequestEvent) => event.getClientAddress();
 
 type Bucket = {
 	count: number;
@@ -14,8 +19,8 @@ type Bucket = {
 
 const buckets = new Map<string, Bucket>();
 
-function getBucketKey(key: string, ip: string, scope?: string): string {
-	return scope ? `${key}:${scope}:${ip}` : `${key}:${ip}`;
+function getBucketKey(key: string, who: string, scope?: string): string {
+	return scope ? `${key}:${scope}:${who}` : `${key}:${who}`;
 }
 
 function cleanupExpiredBuckets() {
@@ -25,8 +30,13 @@ function cleanupExpiredBuckets() {
 	}
 }
 
-export function createRateLimiter({ key, maxRequests, windowMs }: RateLimiterOptions) {
-	/** Counts the request; false once the IP is past the limit in this window. */
+export function createRateLimiter({
+	key,
+	maxRequests,
+	windowMs,
+	by = clientIp
+}: RateLimiterOptions) {
+	/** Counts the request; false once its sender is past the limit in this window. */
 	function take(
 		event: RequestEvent,
 		scope?: string
@@ -34,9 +44,7 @@ export function createRateLimiter({ key, maxRequests, windowMs }: RateLimiterOpt
 		cleanupExpiredBuckets();
 
 		const now = Date.now();
-		// On Vercel this is the real client ip: the platform overwrites x-forwarded-for.
-		const ip = event.getClientAddress();
-		const bucketKey = getBucketKey(key, ip, scope);
+		const bucketKey = getBucketKey(key, by(event), scope);
 		const existing = buckets.get(bucketKey);
 
 		if (!existing || now > existing.resetAt) {

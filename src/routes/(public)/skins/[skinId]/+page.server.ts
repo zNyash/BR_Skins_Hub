@@ -63,5 +63,7 @@ export async function load({ params, depends, locals, setHeaders }) {
 		...other,
 		players: players.filter((p) => !p.hidden).map((p) => ({ osu_id: p.osu_id, name: p.name }))
 	}));
-	return { skin: { ...skin, sources: shown, extras }, moreFrom };
+	// The same for this skin's own players: the chips need a face and a link.
+	const players = skin.players.map(({ _id, osu_id, name, hue }) => ({ _id, osu_id, name, hue }));
+	return { skin: { ...skin, players, sources: shown, extras }, moreFrom };
 }

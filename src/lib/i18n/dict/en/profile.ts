@@ -1145,10 +1145,6 @@ export default {
 		text: "Allow others to copy my theme",
 		note: "Theme card: switch that lets other players copy this theme. Saves at once."
 	},
-	"profile.theme.save_failed": {
-		text: "Couldn't save your theme",
-		note: "Error toast when the copy switch didn't save."
-	},
 	"profile.theme.contrast_notice": {
 		text: "Saved. Some text may be hard to read.",
 		note: "Warning toast after saving a theme where some text/background pairs have low contrast."
