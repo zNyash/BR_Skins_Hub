@@ -1,37 +1,25 @@
 import type { ChangelogUpdate } from "../types";
 
-const update: ChangelogUpdate = {
-	title: {
-		en: "A new look and a better search",
-		pt: "Visual novo e uma busca melhor"
-	},
+export default {
+	title: { en: "A new look and a better search", pt: "Visual novo e uma busca melhor" },
 	lines: [
 		{
 			text: {
-				en: "I changed the default look to osu! rose and switched the site to Figtree.",
-				pt: "Mudei o visual padrão para osu! rose e troquei a fonte do site para Figtree."
+				en: "The site is pink now! The default colors come from osu! lazer, and the font is Figtree.",
+				pt: "O site agora é rosa! As cores padrão vêm do osu! lazer, e a fonte é a Figtree."
 			}
 		},
 		{
 			text: {
-				en: "Search puts the closest matching players or skins first while you type.",
-				pt: "A busca coloca os players ou as skins mais parecidos no topo enquanto você digita."
-			},
-			link: {
-				href: "/",
-				label: {
-					en: "Search players",
-					pt: "Buscar players"
-				}
+				en: "The search was so loose it looked broken. Now the closest match comes first, and a small typo is fine.",
+				pt: "A busca era tão solta que parecia quebrada. Agora o resultado mais parecido vem primeiro, e um errinho de digitação não atrapalha."
 			}
 		},
 		{
 			text: {
-				en: "Signed-in players can report a player, skin or linked device from its page.",
-				pt: "Quem está conectado pode reportar um player, uma skin ou um dispositivo vinculado pela página dele."
+				en: "See something wrong? Report a player, a skin or a device, and you get the answer in your messages.",
+				pt: "Viu algo errado? Reporte um player, uma skin ou um dispositivo, e a resposta chega nas suas mensagens."
 			}
 		}
 	]
-};
-
-export default update;
+} satisfies ChangelogUpdate;

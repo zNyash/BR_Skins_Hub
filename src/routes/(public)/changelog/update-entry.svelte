@@ -37,7 +37,10 @@
 		<Button
 			variant="secondary"
 			size="icon"
-			class="size-11 shrink-0 min-[900px]:size-8"
+			class={[
+				"shrink-0 pointer-coarse:size-11",
+				clipboard.copied && "bg-success/20 text-success hover:bg-success/20"
+			]}
 			aria-label={t("public.changelog.copy_link", { title: update.title[locale()] })}
 			onclick={() => clipboard.copy(`${window.location.origin}/changelog#${update.date}`)}
 		>
@@ -58,7 +61,7 @@
 		/>
 	{/if}
 
-	<ul class="flex flex-col gap-2">
+	<ul class="flex list-disc flex-col gap-2 pl-4 marker:text-text-muted">
 		{#each update.lines as line, index (index)}
 			<li class="text-body text-text-muted">
 				{line.text[locale()]}
@@ -80,7 +83,7 @@
 				/>
 				{t("public.changelog.under_the_hood")}
 			</summary>
-			<ul class="flex flex-col gap-2 px-3 pt-1 pb-3">
+			<ul class="flex list-disc flex-col gap-2 pt-1 pr-3 pb-3 pl-7">
 				{#each update.under_the_hood as line, index (index)}
 					<li class="text-body text-text-muted">
 						{line.text[locale()]}

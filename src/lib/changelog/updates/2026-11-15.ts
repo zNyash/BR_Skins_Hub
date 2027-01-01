@@ -1,38 +1,30 @@
 import type { ChangelogUpdate } from "../types";
 
-const update: ChangelogUpdate = {
-	title: {
-		en: "Search with filters",
-		pt: "Busca com filtros"
-	},
+export default {
+	title: { en: "Search with filters", pt: "Busca com filtros" },
 	lines: [
 		{
 			text: {
-				en: "Filters and sorting now work in the player search, and the query stays in the URL so you can share the same list.",
-				pt: "A busca de players agora tem filtros e ordenação, e o que você digitou fica no link pra compartilhar a mesma lista."
+				en: "The search takes filters now, like only the players who filled in their setup.",
+				pt: "A busca agora aceita filtros, tipo só os players que preencheram o setup."
+			},
+			link: { href: "/?q=has:setup", label: { en: "Try has:setup", pt: "Testar has:setup" } }
+		},
+		{
+			text: {
+				en: "It works on skins too, and your search stays in the link, so you can send the same list to someone.",
+				pt: "Também funciona nas skins, e sua busca fica no link, então dá pra mandar a mesma lista pra alguém."
 			},
 			link: {
-				href: "/",
-				label: {
-					en: "Search players",
-					pt: "Buscar players"
-				}
+				href: "/skins?q=sort:downloads",
+				label: { en: "Most downloaded skins", pt: "Skins mais baixadas" }
 			}
 		},
 		{
 			text: {
-				en: "The Skins list uses the same search.",
-				pt: "A lista de skins usa a mesma busca."
-			},
-			link: {
-				href: "/skins",
-				label: {
-					en: "Search skins",
-					pt: "Buscar skins"
-				}
+				en: "Your page has an Edit button, and with it on you can drag your skins into order.",
+				pt: "Sua página tem um botão Editar, e com ele ligado dá pra arrastar suas skins pra ordem que quiser."
 			}
 		}
 	]
-};
-
-export default update;
+} satisfies ChangelogUpdate;

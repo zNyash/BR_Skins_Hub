@@ -1,31 +1,19 @@
 import type { ChangelogUpdate } from "../types";
 
-const update: ChangelogUpdate = {
-	title: {
-		en: "Edit your own profile",
-		pt: "Edite seu próprio perfil"
-	},
+export default {
+	title: { en: "Edit your own profile", pt: "Edite seu próprio perfil" },
 	lines: [
 		{
 			text: {
-				en: "I added an Edit toggle to your player page. You can update your bio and links, pick a color, and reorder your skins.",
-				pt: "Coloquei um botão de edição na página do player. Dá pra mudar a bio, os links e a cor, além de reordenar as skins."
-			},
-			link: {
-				href: "/",
-				label: {
-					en: "Browse players",
-					pt: "Ver players"
-				}
+				en: "You can now write your bio, add your links and pick your page's color, right on your page.",
+				pt: "Agora dá pra escrever sua bio, colocar seus links e escolher a cor da sua página, direto nela."
 			}
 		},
 		{
 			text: {
-				en: "You can hide skins from the first view too; visitors can still choose to show them all.",
-				pt: "Também dá pra esconder skins da lista inicial; quem visita ainda pode escolher mostrar todas."
+				en: "Put your skins in the order you want, and hide the ones you don't want up front. People can still choose to see them.",
+				pt: "Coloque suas skins na ordem que quiser e esconda as que não quer mostrar de cara. Quem visita ainda pode escolher ver elas."
 			}
 		}
 	]
-};
-
-export default update;
+} satisfies ChangelogUpdate;

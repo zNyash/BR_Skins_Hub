@@ -1,70 +1,51 @@
 import type { ChangelogUpdate } from "../types";
 
-const update: ChangelogUpdate = {
-	title: {
-		en: "Drag your tablet area",
-		pt: "Arraste a área do seu tablet"
-	},
+export default {
+	title: { en: "Drag your tablet area", pt: "Arraste a área do seu tablet" },
 	lines: [
 		{
 			text: {
-				en: "You can drag the active area on the tablet drawing to move it, or drag a corner to resize it.",
-				pt: "Dá pra arrastar a área ativa no desenho do tablet para mover, ou puxar um canto para redimensionar."
-			},
-			link: {
-				href: "/",
-				label: {
-					en: "Browse players",
-					pt: "Ver players"
-				}
+				en: "When you edit your tablet, drag the area to move it, or a corner to resize it. Ctrl+Z undoes it.",
+				pt: "Quando você edita seu tablet, arraste a área pra mover, ou um canto pra mudar o tamanho. Ctrl+Z desfaz."
 			}
 		},
 		{
 			text: {
-				en: "Settings can now open over any page, and you can check or end your sign-in sessions there.",
-				pt: "Agora as Configurações abrem sobre qualquer página, e dá pra conferir ou encerrar suas sessões por lá."
+				en: "Settings open on any page now, and they show everywhere you're logged in, so you can log out from there.",
+				pt: "As Configurações agora abrem em qualquer página, e mostram todo lugar onde você está conectado, pra você sair por lá."
 			}
 		},
 		{
 			text: {
-				en: "I added an Animations setting, so you can choose System, Reduced or Full.",
-				pt: "Adicionei a opção Animações, para você escolher entre Do sistema, Reduzidas ou Completas."
+				en: "Too much motion? Or too little? Pick how much the site moves, at the bottom of any page.",
+				pt: "Animação demais? Ou de menos? Escolha o quanto o site se mexe, no fim de qualquer página."
 			}
 		},
 		{
 			text: {
-				en: "The players list loads 36 at a time, and Back keeps your place.",
-				pt: "A lista de players carrega 36 por vez, e Voltar mantém você no mesmo lugar."
-			},
-			link: {
-				href: "/",
-				label: {
-					en: "Browse players",
-					pt: "Ver players"
-				}
+				en: "Going Back to the players or skins list puts you right where you were.",
+				pt: "Voltar pra lista de players ou de skins te deixa bem onde você estava."
 			}
 		},
 		{
 			text: {
-				en: "Search shows the Ctrl+Enter hint when there's a result to open.",
-				pt: "A busca mostra o atalho Ctrl+Enter quando tem um resultado para abrir."
+				en: "Ctrl+Enter opens the first search result, and now the search field tells you so.",
+				pt: "Ctrl+Enter abre o primeiro resultado da busca, e agora o campo de busca avisa isso."
 			}
 		}
 	],
 	under_the_hood: [
 		{
 			text: {
-				en: "I cut back the work the browser does when the window changes size.",
-				pt: "Reduzi o trabalho do navegador quando o tamanho da janela muda."
+				en: "Resizing the window was laggy. On the players list, the worst freeze went from around 200 ms to under 100.",
+				pt: "Redimensionar a janela travava. Na lista de players, a pior travada foi de uns 200 ms pra menos de 100."
 			}
 		},
 		{
 			text: {
-				en: "The player and skin lists keep their cache when a change can't affect them.",
-				pt: "As listas de players e skins mantêm o cache quando uma mudança não pode afetar o que aparece nelas."
+				en: "The site keeps the lists in memory, but any profile view used to clear them. Now only changes that matter do.",
+				pt: "O site guarda as listas na memória, mas qualquer visita a um perfil apagava elas. Agora só o que realmente muda a lista faz isso."
 			}
 		}
 	]
-};
-
-export default update;
+} satisfies ChangelogUpdate;

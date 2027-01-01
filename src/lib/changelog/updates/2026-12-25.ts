@@ -1,44 +1,26 @@
 import type { ChangelogUpdate } from "../types";
 
-const update: ChangelogUpdate = {
-	title: {
-		en: "New skin page and players list",
-		pt: "Nova página de skin e lista de players"
-	},
+export default {
+	title: { en: "New skin page and players list", pt: "Página de skin e lista de players novas" },
 	lines: [
 		{
 			text: {
-				en: "I redrew the players list and the skin page.",
-				pt: "Redesenhei a lista de players e a página de skin."
-			},
-			link: {
-				href: "/skins",
-				label: {
-					en: "Browse skins",
-					pt: "Ver skins"
-				}
+				en: "A skin's page shows the whole image, with the details and the download beside it.",
+				pt: "A página da skin mostra a imagem inteira, com os detalhes e o download do lado."
 			}
 		},
 		{
 			text: {
-				en: "The players list has a Recently active row when you're not searching.",
-				pt: "Quando você não está buscando, a lista mostra os players ativos recentemente no topo."
-			},
-			link: {
-				href: "/",
-				label: {
-					en: "Browse players",
-					pt: "Ver players"
-				}
+				en: "It also shows other skins that the same players use, so you can find more like it.",
+				pt: "Ela também mostra outras skins que os mesmos players usam, pra você achar mais do tipo."
 			}
 		},
 		{
 			text: {
-				en: "A skin page brings its screenshots, downloads and the players who use it together.",
-				pt: "A página da skin reúne as imagens, os downloads e os players que usam essa skin."
-			}
+				en: "On the players list you can sort with one click, and pick which device shows on every row.",
+				pt: "Na lista de players dá pra ordenar com um clique, e escolher qual dispositivo aparece em cada linha."
+			},
+			link: { href: "/", label: { en: "Try it", pt: "Testar" } }
 		}
 	]
-};
-
-export default update;
+} satisfies ChangelogUpdate;

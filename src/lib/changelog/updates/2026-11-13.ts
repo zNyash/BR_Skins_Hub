@@ -1,57 +1,45 @@
 import type { ChangelogUpdate } from "../types";
 
-const update: ChangelogUpdate = {
-	title: {
-		en: "Show your setup",
-		pt: "Seu setup no perfil"
-	},
+export default {
+	title: { en: "Show your setup", pt: "Mostre seu setup" },
 	lines: [
 		{
 			text: {
-				en: "You can add your keyboard, tablet, mouse, monitor, in-game settings and PC to the Setup tab.",
-				pt: "Agora dá pra colocar teclado, tablet, mouse, monitor, configurações do jogo e PC na aba Setup."
-			},
-			link: {
-				href: "/",
-				label: {
-					en: "Browse players",
-					pt: "Ver players"
-				}
+				en: "Your page has a Setup tab now, for your tablet, mouse, keyboard, monitor, PC and in-game settings.",
+				pt: "Sua página agora tem uma aba Setup, pro seu tablet, mouse, teclado, monitor, PC e configurações do jogo."
 			}
 		},
 		{
 			text: {
-				en: "I added an OpenTabletDriver import, so the tablet area and filters can come from your settings.json.",
-				pt: "Também dá pra importar a área e os filtros do tablet pelo settings.json do OpenTabletDriver."
+				en: "Use OpenTabletDriver? Import its settings.json and your area and filters fill themselves in.",
+				pt: "Usa OpenTabletDriver? Importe o settings.json dele e sua área e seus filtros são preenchidos sozinhos."
 			}
 		},
 		{
 			text: {
-				en: "Link a keyboard, tablet, mouse or monitor from the device catalog to show its photo on your page.",
-				pt: "Vincule um teclado, tablet, mouse ou monitor do catálogo para mostrar a foto dele no seu Setup."
+				en: "Pick your device from the list and its photo shows up on the card. If it's not there, just type the name.",
+				pt: "Escolha seu dispositivo na lista e a foto dele aparece no card. Se não estiver lá, é só digitar o nome."
 			}
 		}
 	],
 	under_the_hood: [
 		{
 			text: {
-				en: "Before upload, the browser shrinks images in .osk files and adds the SD copies that are missing.",
-				pt: "Antes do upload, o navegador reduz as imagens do .osk e cria as cópias SD que estão faltando."
+				en: "Tablets come from OpenTabletDriver's own configs, which the site checks every week. That was 363 tablets when I added it.",
+				pt: "Os tablets vêm das configurações do próprio OpenTabletDriver, que o site confere toda semana. Eram 363 tablets quando adicionei isso."
 			}
 		},
 		{
 			text: {
-				en: "I set up the device catalog to sync tablet specs from OpenTabletDriver.",
-				pt: "Configurei o catálogo de dispositivos para sincronizar os dados dos tablets pelo OpenTabletDriver."
+				en: "Skin files get smaller before they're uploaded, and the images don't change by a single pixel. Missing SD images are made too, so skins don't break on lower resolutions.",
+				pt: "Os arquivos das skins ficam menores antes do upload, e as imagens não mudam nem um pixel. As imagens SD que faltam também são criadas, pra skin não quebrar em resoluções menores."
 			}
 		},
 		{
 			text: {
-				en: "The dashboard got a Devices tab to search, filter and edit the catalog.",
-				pt: "O dashboard ganhou uma aba Dispositivos para buscar, filtrar e editar o catálogo."
+				en: "I rebuilt the dashboard we use to manage the site, and now it works on phones.",
+				pt: "Refiz o dashboard que a gente usa pra cuidar do site, e agora ele funciona no celular."
 			}
 		}
 	]
-};
-
-export default update;
+} satisfies ChangelogUpdate;

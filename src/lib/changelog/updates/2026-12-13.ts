@@ -1,43 +1,38 @@
 import type { ChangelogUpdate } from "../types";
 
-const update: ChangelogUpdate = {
-	title: {
-		en: "Now in Portuguese",
-		pt: "Agora em português"
-	},
+export default {
+	title: { en: "Now in Portuguese", pt: "Agora em português" },
 	lines: [
 		{
 			text: {
-				en: "The site now has Brazilian Portuguese too.",
-				pt: "O site também está em português do Brasil."
+				en: "The whole site is in Portuguese and English. Switch it with the flag at the top.",
+				pt: "O site inteiro está em português e inglês. Troque na bandeira lá em cima."
 			}
 		},
 		{
 			text: {
-				en: "You can add your osu! keybinds to the keyboard card and edit Setup cards where they appear.",
-				pt: "Dá pra colocar as teclas que você usa no osu! no card do teclado e editar os cards do Setup sem tirar eles do lugar."
+				en: "Show the keys you play osu! with on your keyboard card.",
+				pt: "Mostre no card do teclado as teclas que você usa no osu!."
 			}
 		},
 		{
 			text: {
-				en: "Player rows now turn into the profile when you open one, and Back reverses the transition.",
-				pt: "Ao abrir um player, a linha se transforma no perfil, e Voltar desfaz a transição."
+				en: "You edit your setup right on the cards now, instead of in a separate window.",
+				pt: "Agora você edita o setup direto nos cards, em vez de numa janela separada."
+			}
+		},
+		{
+			text: {
+				en: "Player and skin links show a preview image when you send them on Discord or anywhere else.",
+				pt: "Links de players e skins mostram uma imagem de prévia quando você manda no Discord ou em qualquer outro lugar."
+			}
+		},
+		{
+			text: {
+				en: "The home page shows who was active recently.",
+				pt: "A página inicial mostra quem esteve ativo recentemente."
 			},
-			link: {
-				href: "/",
-				label: {
-					en: "Browse players",
-					pt: "Ver players"
-				}
-			}
-		},
-		{
-			text: {
-				en: "Player and skin links now get previews when you share them.",
-				pt: "Os links de player e skin agora mostram uma prévia quando você compartilha."
-			}
+			link: { href: "/", label: { en: "See who", pt: "Ver quem" } }
 		}
 	]
-};
-
-export default update;
+} satisfies ChangelogUpdate;

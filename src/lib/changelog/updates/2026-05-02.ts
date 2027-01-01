@@ -1,38 +1,27 @@
 import type { ChangelogUpdate } from "../types";
 
-const update: ChangelogUpdate = {
-	title: {
-		en: "The new BR Skins Hub",
-		pt: "O novo BR Skins Hub"
-	},
+export default {
+	title: { en: "The new BR Skins Hub", pt: "O novo BR Skins Hub" },
 	lines: [
 		{
 			text: {
-				en: "I rebuilt the site around a list of Brazilian osu! players. You can search for players and open their pages.",
-				pt: "Refiz o site em volta de uma lista de jogadores brasileiros de osu!. Dá pra buscar e abrir a página de cada um."
+				en: "I started the site over from scratch. It lists Brazilian osu! players and the skins each one uses.",
+				pt: "Refiz o site do zero. Ele lista players brasileiros de osu! e as skins que cada um usa."
 			},
-			link: {
-				href: "/",
-				label: {
-					en: "Browse players",
-					pt: "Ver jogadores"
-				}
-			}
+			link: { href: "/", label: { en: "See the players", pt: "Ver os players" } }
 		},
 		{
 			text: {
-				en: "Skins have their own pages now, so you can browse them separately from player profiles.",
-				pt: "As skins também têm páginas próprias, separadas dos perfis dos jogadores."
+				en: "Every skin has its own page too, with screenshots, the download and who uses it.",
+				pt: "Cada skin também tem sua própria página, com imagens, o download e quem usa."
 			},
-			link: {
-				href: "/skins",
-				label: {
-					en: "Browse skins",
-					pt: "Ver skins"
-				}
+			link: { href: "/skins", label: { en: "See the skins", pt: "Ver as skins" } }
+		},
+		{
+			text: {
+				en: "You log in with your osu! account, so there's no new password to make.",
+				pt: "Você entra com sua conta do osu!, então não precisa criar outra senha."
 			}
 		}
 	]
-};
-
-export default update;
+} satisfies ChangelogUpdate;
