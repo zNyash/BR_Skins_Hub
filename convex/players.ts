@@ -339,6 +339,7 @@ export async function insertFromOsu(ctx: MutationCtx, fields: OsuFields & { osu_
 }
 
 // With only_if_exists (logins, refreshes) a missing player is not created and null is returned.
+// A player it does create carries `created: true`.
 export const syncFromOsu = serverMutation({
 	args: {
 		osu_id: v.number(),
@@ -365,7 +366,7 @@ export const syncFromOsu = serverMutation({
 				...playerTarget(player)
 			});
 		}
-		return player;
+		return { ...player, created: true };
 	}
 });
 

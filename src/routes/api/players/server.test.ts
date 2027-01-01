@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { POST } from "./+server";
 
-const { query, mutateAsServer } = vi.hoisted(() => ({
-	query: vi.fn(async () => null),
-	mutateAsServer: vi.fn(async () => null)
+const { mutateAsServer } = vi.hoisted(() => ({
+	mutateAsServer: vi.fn<() => Promise<object | null>>(async () => null)
 }));
-vi.mock("$lib/server/convex", () => ({ convex: { query }, mutateAsServer }));
+// The public query gives nothing for a deleted or a hidden player alike.
+vi.mock("$lib/server/convex", () => ({ convex: { query: async () => null }, mutateAsServer }));
 vi.mock("$lib/server/osu", () => ({
 	fetchOsuProfile: async () => ({ username: "x", cover_url: undefined, previous_usernames: [] })
 }));
@@ -18,7 +18,16 @@ const event = () =>
 
 describe("POST /api/players", () => {
 	it("409s instead of crashing when the osu! id belongs to a deleted player", async () => {
-		// Neither the live lookup nor the sync returns a player: it exists, but is deleted.
 		await expect(POST(event())).rejects.toMatchObject({ status: 409 });
+	});
+
+	it.each([
+		["new player", { _id: "p", created: true }, 201, true],
+		["player who hid their page", { _id: "p" }, 200, false]
+	])("answers for a %s", async (_who, player, status, created) => {
+		mutateAsServer.mockResolvedValueOnce(player);
+		const response = await POST(event());
+		expect(response.status).toBe(status);
+		expect(await response.json()).toMatchObject({ created });
 	});
 });
