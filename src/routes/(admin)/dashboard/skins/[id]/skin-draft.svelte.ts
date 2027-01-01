@@ -1,10 +1,10 @@
-import { invalidate } from "$app/navigation";
 import { request } from "$lib/api";
 import { t } from "$lib/i18n/t.svelte";
 import { uploadOsk, type OskStatus } from "$lib/osk/drive-upload";
 import { hashImage } from "$lib/thumbhash";
-import type { SkinWithPlayers } from "$lib/types";
+import type { DashboardSkin } from "$lib/types";
 import { createDraft, type Report } from "$lib/unsaved/draft.svelte";
+import { reloadDashboard } from "../../kept-lists.svelte";
 import { revokePreviews, uploadPending } from "../../skin-images";
 import { createImageUploader } from "$lib/uploadthing";
 import {
@@ -15,7 +15,7 @@ import {
 	type SkinDraft
 } from "./skin-fields";
 
-export function createSkinDraft(skin: () => SkinWithPlayers) {
+export function createSkinDraft(skin: () => DashboardSkin) {
 	// Not part of the draft: neither makes the skin "changed".
 	let optimizeOsk = $state(true);
 	let oskStatus = $state<OskStatus | null>(null);
@@ -57,7 +57,7 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 				body: skinBody($state.snapshot(draft) as SkinDraft, base, preview_images)
 			});
 		},
-		reload: () => Promise.all([invalidate("app:skins"), invalidate("app:players")]),
+		reload: reloadDashboard,
 		get savedMessage() {
 			return t("dashboard.skins.saved");
 		},

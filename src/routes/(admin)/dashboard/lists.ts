@@ -1,13 +1,13 @@
-import type { Doc, Id } from "$convex/_generated/dataModel";
+import type { Id } from "$convex/_generated/dataModel";
 import { PLAYER_HAS, PLAYER_LIST, SKIN_HAS, SKIN_LIST } from "$lib/hooks/list-query.svelte";
 import { presentCards } from "$lib/setup/setup";
 import type { Field, ListConfig } from "$lib/search/types";
-import type { SkinWithPlayers } from "$lib/types";
+import type { DashboardPlayer, DashboardSkin } from "$lib/types";
 
 export type PlayerListCtx = { skinCounts: Map<Id<"players">, number> };
 
 /** How many skins each player uses. Players on no skin are absent (use `?? 0`). */
-export function skinCountByPlayer(skins: SkinWithPlayers[]): Map<Id<"players">, number> {
+export function skinCountByPlayer(skins: DashboardSkin[]): Map<Id<"players">, number> {
 	const counts = new Map<Id<"players">, number>();
 	for (const skin of skins) {
 		for (const p of skin.players) counts.set(p._id, (counts.get(p._id) ?? 0) + 1);
@@ -15,16 +15,16 @@ export function skinCountByPlayer(skins: SkinWithPlayers[]): Map<Id<"players">, 
 	return counts;
 }
 
-export function setupFilled(player: Doc<"players">): number {
+export function setupFilled(player: Pick<DashboardPlayer, "setup">): number {
 	return presentCards(player.setup).size;
 }
 
-export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = {
+export const DASHBOARD_PLAYER_LIST: ListConfig<DashboardPlayer, PlayerListCtx> = {
 	...PLAYER_LIST,
 	fields: [
 		// Safe: no public field reads the context. Its has: is replaced below.
 		...(PLAYER_LIST.fields.filter((f) => f.key !== "has") as readonly Field<
-			Doc<"players">,
+			DashboardPlayer,
 			PlayerListCtx
 		>[]),
 		{
@@ -54,7 +54,7 @@ export const DASHBOARD_PLAYER_LIST: ListConfig<Doc<"players">, PlayerListCtx> = 
 	href: undefined
 };
 
-export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers> = {
+export const DASHBOARD_SKIN_LIST: ListConfig<DashboardSkin> = {
 	...SKIN_LIST,
 	keys: ["name", "author", "tags", "players.name", "players.previous_usernames"],
 	fields: [
@@ -73,7 +73,7 @@ export const DASHBOARD_SKIN_LIST: ListConfig<SkinWithPlayers> = {
 				{
 					value: "images",
 					label: "dashboard.filter.has.images",
-					test: (s: SkinWithPlayers) => s.preview_images.length > 0
+					test: (s: DashboardSkin) => s.preview_images.length > 0
 				}
 			]
 		}

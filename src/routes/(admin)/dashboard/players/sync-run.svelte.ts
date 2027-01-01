@@ -1,5 +1,5 @@
 import { toast } from "svelte-sonner";
-import type { Doc } from "$convex/_generated/dataModel";
+import type { DashboardPlayer } from "$lib/types";
 import { request } from "$lib/api";
 import { t } from "$lib/i18n/t.svelte";
 import { stalestFirst, syncPlayers, type SyncResult } from "./sync-players";
@@ -12,7 +12,7 @@ const MAX_NAMES_SHOWN = 10;
  */
 export const syncRun = $state({ running: false, done: 0, total: 0 });
 
-export async function syncAllPlayers(players: Doc<"players">[], reload: () => Promise<unknown>) {
+export async function syncAllPlayers(players: DashboardPlayer[], reload: () => Promise<unknown>) {
 	if (syncRun.running) return;
 	Object.assign(syncRun, { running: true, done: 0, total: players.length });
 	try {

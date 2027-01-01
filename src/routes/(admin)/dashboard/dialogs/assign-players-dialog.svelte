@@ -3,7 +3,8 @@
 	import { locale, t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { SvelteSet } from "svelte/reactivity";
-	import type { Doc, Id } from "$convex/_generated/dataModel";
+	import type { Id } from "$convex/_generated/dataModel";
+	import type { DashboardPlayer } from "$lib/types";
 	import { PLAYER_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { osuAvatar } from "$lib/osu";
 	import { cn, formatDate } from "@brskins/ui/utils";
@@ -16,7 +17,7 @@
 	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	type Props = {
-		allPlayers: Doc<"players">[];
+		allPlayers: DashboardPlayer[];
 		assignedIds: Id<"players">[];
 		skinName: string;
 		onAssign: (playerIds: Id<"players">[]) => void;

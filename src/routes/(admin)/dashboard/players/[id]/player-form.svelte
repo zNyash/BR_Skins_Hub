@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
-	import { goto, invalidate } from "$app/navigation";
+	import { goto } from "$app/navigation";
 	import { page } from "$app/state";
-	import type { Doc } from "$convex/_generated/dataModel";
 	import { can } from "$convex/lib/roles";
 	import { playerPath } from "$lib/paths";
 	import { request } from "$lib/api";
-	import type { SkinWithPlayers } from "$lib/types";
+	import type { DashboardPlayer, DashboardSkin, EditedPlayer } from "$lib/types";
 	import Avatar from "$comp/avatar.svelte";
 	import { getPlayersList } from "../../context";
 	import { askToEndSessions } from "../../end-sessions";
 	import { parseTab, type EditorTab } from "../../editor-tab";
+	import { reloadDashboard, reloadLists } from "../../kept-lists.svelte";
 	import { setupFilled } from "../../lists";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
@@ -31,17 +31,24 @@
 	import SkinsTab from "./skins-tab.svelte";
 
 	let {
-		player,
+		item,
 		players,
 		skins
-	}: { player: Doc<"players">; players: Doc<"players">[]; skins: SkinWithPlayers[] } = $props();
+	}: {
+		/** The player being edited, fetched fresh. The lists only fill suggestions and the dialog. */
+		item: EditedPlayer;
+		players: DashboardPlayer[];
+		skins: DashboardSkin[];
+	} = $props();
+
+	const player = $derived(item.player);
 
 	const ctx = getPlayersList();
 
 	const editor = createDraft<PlayerDraft>({
 		loaded: () => ({
 			player: snapshotFromPlayer(player),
-			skins: playerSkinItems(skins, player._id)
+			skins: playerSkinItems(item.skins)
 		}),
 		isChanged: (draft, base) => draftChanged($state.snapshot(draft) as PlayerDraft, base),
 		problem: (draft) => (hasBlankLink(draft.player.links) ? t("profile.links.blank") : null),
@@ -50,7 +57,7 @@
 				method: "PATCH",
 				body: playerPatch($state.snapshot(draft) as PlayerDraft, base)
 			}),
-		reload: () => Promise.all([invalidate("app:players"), invalidate("app:skins")]),
+		reload: reloadDashboard,
 		get savedMessage() {
 			return t("dashboard.players.saved");
 		}
@@ -84,7 +91,7 @@
 		try {
 			await request("/api/players/sync", { method: "POST", body: { osu_id: player.osu_id } });
 			toast.success(t("dashboard.players.synced"));
-			await invalidate("app:players");
+			await reloadDashboard();
 		} catch (e) {
 			toast.error((e as Error).message);
 		}
@@ -112,7 +119,7 @@
 		// listHref is built with resolve() in the list layout.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(ctx.listHref());
-		await Promise.all([invalidate("app:players"), invalidate("app:skins")]);
+		await reloadLists();
 	}
 </script>
 

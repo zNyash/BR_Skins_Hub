@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Id } from "$convex/_generated/dataModel";
-import type { SkinWithPlayers } from "$lib/types";
+import type { DashboardSkin } from "$lib/types";
 import type { ImageItem } from "../../skin-images";
 import {
 	draftChanged,
@@ -10,9 +10,9 @@ import {
 	type SkinDraft
 } from "./skin-fields";
 
-const rel = (id: string) => ({ _id: id as Id<"players"> }) as SkinWithPlayers["players"][number];
+const rel = (id: string) => ({ _id: id as Id<"players"> }) as DashboardSkin["players"][number];
 
-const skin = (fields: Partial<SkinWithPlayers> = {}) =>
+const skin = (fields: Partial<DashboardSkin> = {}) =>
 	({
 		_id: "s1" as Id<"skins">,
 		_creationTime: 0,
@@ -21,7 +21,7 @@ const skin = (fields: Partial<SkinWithPlayers> = {}) =>
 		preview_images: ["https://img/a", "https://img/b"],
 		players: [rel("p1"), rel("p2")],
 		...fields
-	}) as SkinWithPlayers;
+	}) as DashboardSkin;
 
 const file = (name: string): ImageItem => ({
 	id: `blob:${name}`,

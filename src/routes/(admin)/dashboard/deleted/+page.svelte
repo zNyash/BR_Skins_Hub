@@ -8,6 +8,7 @@
 	import { Card } from "@brskins/ui/card";
 	import { Button } from "@brskins/ui/primitives/button";
 	import EmptyState from "../components/empty-state.svelte";
+	import { reloadDevices, reloadLists } from "../kept-lists.svelte";
 	import { timeAgo } from "../format";
 	import { SELF_DELETE_PURGE_DAYS } from "$convex/lib/autoProfile";
 	import { DAY_MS } from "$convex/lib/time";
@@ -27,7 +28,7 @@
 	const nameOf = (osuId: number | null) =>
 		osuId === null
 			? t("dashboard.deleted.someone")
-			: (data.players.find((p) => p.osu_id === osuId)?.name ??
+			: (data.lists.players.find((p) => p.osu_id === osuId)?.name ??
 				t("dashboard.team.osu_id", { id: String(osuId) }));
 
 	let busy = $state<string | null>(null);
@@ -37,7 +38,7 @@
 		try {
 			await request("/api/deleted/restore", { method: "POST", body: { table, id } });
 			// Restored items come back in every list, so everything reloads.
-			await invalidateAll();
+			await Promise.all([reloadLists(), reloadDevices(), invalidateAll()]);
 			toast.success(t("dashboard.deleted.restored", { name }));
 		} catch (e) {
 			toast.error((e as Error).message);

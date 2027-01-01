@@ -4,6 +4,7 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { Button } from "@brskins/ui/primitives/button";
+	import { reloadLists } from "../../kept-lists.svelte";
 	import ReviewForm from "./review-form.svelte";
 	import EmptyPanel from "../../components/empty-panel.svelte";
 
@@ -16,16 +17,13 @@
 	async function done(handledId: string, skinsChanged: boolean) {
 		const next = data.requests.find((r) => r._id !== handledId);
 		await goto(next ? resolve(`/dashboard/requests/${next._id}`) : resolve("/dashboard/requests"));
-		await Promise.all([
-			invalidate("app:requests"),
-			skinsChanged ? invalidate("app:skins") : undefined
-		]);
+		await Promise.all([invalidate("app:requests"), skinsChanged ? reloadLists() : undefined]);
 	}
 </script>
 
 {#if request}
 	{#key request._id}
-		<ReviewForm {request} skins={data.skins} {done} />
+		<ReviewForm {request} skins={data.lists.skins} {done} />
 	{/key}
 {:else}
 	<EmptyPanel icon="search-x" title={t("dashboard.requests.gone")}>

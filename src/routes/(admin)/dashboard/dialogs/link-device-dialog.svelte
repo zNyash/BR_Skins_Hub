@@ -2,13 +2,13 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
-	import { invalidate } from "$app/navigation";
 	import { request } from "$lib/api";
 	import { DEVICE_LABELS } from "$lib/setup/devices";
 	import type { PickerDevice } from "$lib/setup/device-catalog";
 	import type { Device } from "$lib/types";
 	import DevicePicker from "$comp/setup/device-picker.svelte";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import { reloadLists } from "../kept-lists.svelte";
 	import type { LinkGroup } from "../setup-link-groups";
 
 	type Props = {
@@ -39,7 +39,7 @@
 					device: device.name
 				})
 			);
-			await invalidate("app:players");
+			await reloadLists();
 			onClose();
 		} catch (e) {
 			toast.error((e as Error).message);

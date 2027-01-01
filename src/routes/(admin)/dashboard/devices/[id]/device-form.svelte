@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
-	import { goto, invalidate } from "$app/navigation";
+	import { goto } from "$app/navigation";
 	import { request } from "$lib/api";
 	import { DEVICE_ICONS, DEVICE_LABELS } from "$lib/setup/devices";
 	import type { Device } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
 	import { Input } from "@brskins/ui/primitives/input";
 	import { getDevicesList } from "../../context";
+	import { reloadDevices, reloadLists } from "../../kept-lists.svelte";
 	import { formatArea } from "../../format";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import LastEdit from "../../components/last-edit.svelte";
@@ -52,7 +53,7 @@
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(ctx.listHref());
 		// Deleting unlinks it from every setup, so the players reload too.
-		await Promise.all([invalidate("app:devices"), invalidate("app:players")]);
+		await Promise.all([reloadDevices(), reloadLists()]);
 	}
 </script>
 

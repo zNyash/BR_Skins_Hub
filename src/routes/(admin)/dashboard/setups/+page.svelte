@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto, invalidate } from "$app/navigation";
+	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { toast } from "svelte-sonner";
 	import { request } from "$lib/api";
@@ -14,6 +14,7 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import EmptyState from "../components/empty-state.svelte";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
+	import { reloadLists } from "../kept-lists.svelte";
 	import LinkDeviceDialog from "../dialogs/link-device-dialog.svelte";
 	import { groupPlayers, linkGroups, type LinkGroup } from "../setup-link-groups";
 	import PageFrame from "../components/page-frame.svelte";
@@ -28,7 +29,9 @@
 	let creatingFor = $state<LinkGroup | null>(null);
 	let deviceDialogOpen = $state(false);
 
-	const allGroups = $derived(linkGroups(data.players, data.devices, data.ignored_models));
+	const allGroups = $derived(
+		linkGroups(data.lists.players, data.lists.devices, data.lists.ignored_models)
+	);
 	const groups = $derived(allGroups.filter((g) => !g.ignored));
 	const ignoredGroups = $derived(allGroups.filter((g) => g.ignored));
 
@@ -51,10 +54,10 @@
 					method: "POST",
 					body: { type: g.type, model: g.variants[0] }
 				});
-				await invalidate("app:ignored-models");
+				await reloadLists();
 			} else {
 				await request("/api/setup-links/ignore", { method: "POST", body: { cards: g.cards } });
-				await invalidate("app:players");
+				await reloadLists();
 			}
 			toast.success(
 				t(forever ? "dashboard.home.ignored_forever_toast" : "dashboard.home.ignored_toast", {
@@ -73,10 +76,10 @@
 					method: "DELETE",
 					body: { type: g.type, key: g.key }
 				});
-				await invalidate("app:ignored-models");
+				await reloadLists();
 			} else {
 				await request("/api/setup-links/ignore", { method: "DELETE", body: { cards: g.cards } });
-				await invalidate("app:players");
+				await reloadLists();
 			}
 			toast.success(t("dashboard.home.unignored_toast", { name: g.label }));
 		} catch (e) {
@@ -91,7 +94,7 @@
 </script>
 
 {#snippet groupInfo(group: LinkGroup)}
-	{@const who = groupPlayers(group.cards, data.players)}
+	{@const who = groupPlayers(group.cards, data.lists.players)}
 	<div class={cn("flex min-w-0 flex-1 items-center gap-3", group.ignored && "opacity-60")}>
 		<div
 			class="flex size-10 shrink-0 items-center justify-center rounded-md bg-layer-3 text-text-muted"
@@ -238,7 +241,7 @@
 	</Tabs.Root>
 </PageFrame>
 
-<LinkDeviceDialog group={linking} devices={data.devices} onClose={() => (linking = null)} />
+<LinkDeviceDialog group={linking} devices={data.lists.devices} onClose={() => (linking = null)} />
 <DeviceCreatorDialog
 	bind:open={deviceDialogOpen}
 	initial={creatingFor ? { name: creatingFor.variants[0], type: creatingFor.type } : undefined}

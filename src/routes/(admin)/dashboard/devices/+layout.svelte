@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { locale, t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
-	import { goto, invalidate } from "$app/navigation";
+	import { goto } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { request } from "$lib/api";
@@ -14,6 +14,7 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import { setDevicesList } from "../context";
 	import { DEVICE_IMAGE_CHIPS, DEVICE_TYPE_CHIPS, countMatches } from "../chips";
+	import { reloadDevices } from "../kept-lists.svelte";
 	import { syncSummary } from "../format";
 	import { type Chip } from "../chips";
 	import DeviceCreatorDialog from "../dialogs/device-creator-dialog.svelte";
@@ -29,7 +30,7 @@
 
 	const q = useUrlQuery();
 	const listQuery = useListQuery(
-		() => data.devices,
+		() => data.lists.devices,
 		{
 			...DEVICE_LIST,
 			href: (d) => deviceHref(d._id)
@@ -37,8 +38,8 @@
 		q
 	);
 
-	const summary = (run: typeof data.device_sync) => syncSummary(run, Date.now(), t, locale());
-	const sync = $derived(summary(data.device_sync));
+	const summary = (run: typeof data.lists.device_sync) => syncSummary(run, Date.now(), t, locale());
+	const sync = $derived(summary(data.lists.device_sync));
 
 	// The chips count over the whole list, whatever the search says.
 	// Type and image are two groups, each one at a time; together they combine.
@@ -46,7 +47,7 @@
 		list.map((c) => ({
 			...c,
 			label: t(c.label),
-			count: countMatches(data.devices, c.token, DEVICE_LIST, undefined)
+			count: countMatches(data.lists.devices, c.token, DEVICE_LIST, undefined)
 		}));
 	const chips = $derived([
 		{ chips: counted(DEVICE_TYPE_CHIPS) },
@@ -64,13 +65,13 @@
 	// records its run, up to two minutes; the spinner keeps going until then.
 	async function syncNow() {
 		syncing = true;
-		const ranBefore = data.device_sync?.ran_at ?? 0;
+		const ranBefore = data.lists.device_sync?.ran_at ?? 0;
 		try {
 			await request("/api/devices/sync", { method: "POST" });
 			for (let i = 0; i < 40; i++) {
 				await new Promise((r) => setTimeout(r, 3000));
-				await invalidate("app:devices");
-				const run = data.device_sync;
+				await reloadDevices();
+				const run = data.lists.device_sync;
 				if (run && run.ran_at !== ranBefore) {
 					if (run.ok) toast.success(summary(run).text);
 					else toast.error(summary(run).text);
@@ -96,12 +97,12 @@
 
 <ListPane
 	hasItem={page.params.id !== undefined}
-	empty={data.devices.length === 0}
+	empty={data.lists.devices.length === 0}
 	onClose={() => goto(q.hrefWith(resolve("/dashboard/devices")))}
 >
 	{#snippet list()}
 		{@render header()}
-		{#if data.devices.length === 0}
+		{#if data.lists.devices.length === 0}
 			<div class="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-layer-1">
 				<EmptyState icon="cpu" title={t("dashboard.devices.empty")} />
 			</div>
@@ -145,14 +146,14 @@
 		</div>
 		<p
 			class="text-caption {sync.error ? 'text-error' : 'text-text-muted'}"
-			title={data.device_sync?.skipped.join("\n") || undefined}
+			title={data.lists.device_sync?.skipped.join("\n") || undefined}
 		>
 			{sync.text}
 		</p>
 		<SearchToolbar
 			list={listQuery}
 			placeholder={t("dashboard.devices.search")}
-			total={data.devices.length}
+			total={data.lists.devices.length}
 		>
 			<QueryChips
 				label={t("dashboard.devices.filter")}
