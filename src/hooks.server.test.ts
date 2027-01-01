@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
 import { createSessionToken } from "$lib/server/auth";
 import { en } from "$lib/i18n/dict";
+import { clearCache } from "$lib/server/cache";
 import { handle, handleError } from "./hooks.server";
 
 const env = vi.hoisted(() => ({ dev: false }));
@@ -25,6 +26,7 @@ beforeEach(() => {
 	mocks.viewer.mockResolvedValue(moderator);
 	mocks.fixes.mockResolvedValue([]);
 });
+vi.mock("$lib/server/cache", () => ({ clearCache: vi.fn() }));
 
 const event = { request: { method: "GET" }, url: new URL("http://localhost/nope") } as RequestEvent;
 
@@ -64,6 +66,7 @@ describe("handle", () => {
 			cookies: { get: (name: string) => cookies[name] },
 			request: { headers: new Headers() },
 			url: new URL(url),
+			route: { id: "/" },
 			locals
 		} as unknown as RequestEvent;
 		await handle({ event, resolve: async () => new Response() });
@@ -101,6 +104,7 @@ describe("handle", () => {
 				cookies: { get: (name: string) => cookies[name] },
 				request: { headers: new Headers() },
 				url: new URL(path, "http://localhost:5173"),
+				route: { id: path },
 				locals
 			} as unknown as RequestEvent;
 			await handle({ event, resolve: async () => new Response() });
@@ -145,6 +149,66 @@ describe("handle", () => {
 	it("treats a cookie under the old name as logged out", async () => {
 		const token = await createSessionToken({ osu_id: 7 });
 		expect(await userFor({ session: token })).toBeNull();
+	});
+
+	describe("clearing the cached pages", () => {
+		async function clearsAfter(method: string, routeId: string | null, status: number) {
+			vi.mocked(clearCache).mockClear();
+			const event = {
+				cookies: { get: () => undefined },
+				request: { method, headers: new Headers() },
+				url: new URL("http://localhost:5173/api/anything"),
+				route: { id: routeId },
+				locals: {}
+			} as unknown as RequestEvent;
+			await handle({ event, resolve: async () => new Response(null, { status }) });
+			return vi.mocked(clearCache).mock.calls.length > 0;
+		}
+
+		it("clears after a saved change", async () => {
+			expect(await clearsAfter("PATCH", "/api/me/profile", 204)).toBe(true);
+			expect(await clearsAfter("POST", "/api/skins", 201)).toBe(true);
+			expect(await clearsAfter("POST", "/api/skin-requests/[id]/approve", 200)).toBe(true);
+		});
+
+		it("keeps them on a read", async () => {
+			expect(await clearsAfter("GET", "/api/devices", 200)).toBe(false);
+		});
+
+		it.each([400, 401, 403, 404, 429])(
+			"keeps them when the write is refused (%i)",
+			async (status) => {
+				expect(await clearsAfter("PATCH", "/api/me/profile", status)).toBe(false);
+			}
+		);
+
+		it("clears after a crash, since the change may have been saved before it", async () => {
+			expect(await clearsAfter("PATCH", "/api/me/profile", 500)).toBe(true);
+		});
+
+		it("keeps them on an address the site doesn't have", async () => {
+			expect(await clearsAfter("POST", null, 404)).toBe(false);
+		});
+
+		it.each(["/api/players/[id]/views", "/api/skins/[id]/download", "/api/me/locale"])(
+			"keeps them after a visitor's count or language change (%s)",
+			async (routeId) => {
+				expect(await clearsAfter("POST", routeId, 200)).toBe(false);
+				expect(await clearsAfter("POST", routeId, 500)).toBe(false);
+			}
+		);
+
+		it.each([
+			"/api/me/inbox",
+			"/api/me/inbox/[id]",
+			"/api/me/skin-requests",
+			"/api/reports",
+			"/api/roadmap/[id]/move",
+			"/api/translations",
+			"/api/uploadthing"
+		])("keeps them after a write the public pages don't show (%s)", async (routeId) => {
+			expect(await clearsAfter("POST", routeId, 204)).toBe(false);
+		});
 	});
 
 	describe("in dev", () => {
