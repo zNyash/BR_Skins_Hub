@@ -17,6 +17,10 @@ describe("openSection", () => {
 		expect(openSection({}, url("?settings=appearance"))).toBe("appearance");
 	});
 
+	it("opens Sessions from the address bar", () => {
+		expect(openSection({}, url("?settings=sessions"))).toBe("sessions");
+	});
+
 	it("falls back to the first section for an unknown value", () => {
 		expect(openSection({}, url("?settings=nope"))).toBe("links");
 	});

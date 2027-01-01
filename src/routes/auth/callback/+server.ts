@@ -13,6 +13,8 @@ import {
 } from "$lib/server/auth";
 import { safeRedirectTarget } from "$lib/server/redirect";
 import { mutateAsServer } from "$lib/server/convex";
+import { readClient } from "$lib/server/client-info";
+import { SESSION_DAYS } from "$convex/lib/sessions";
 import { createRateLimiter } from "$lib/server/rate-limit";
 import { encodeNotice, noticeFor } from "$lib/login-notice";
 
@@ -77,7 +79,9 @@ export async function GET(event: RequestEvent) {
 		cover_url: profile.cover_url,
 		avatar_url: profile.avatar_url,
 		previous_usernames: profile.previous_usernames ?? [],
-		account: accountOf(profile as MeProfile)
+		account: accountOf(profile as MeProfile),
+		client: readClient(event.request.headers),
+		replaces_session: event.locals.user?.session_id ?? undefined
 	});
 
 	const notice = noticeFor(result);
@@ -86,15 +90,19 @@ export async function GET(event: RequestEvent) {
 			...COOKIE_OPTIONS,
 			maxAge: 120
 		});
+	} else {
+		// e.g. "your session ended", left by this same login's first request
+		event.cookies.delete(LOGIN_NOTICE_COOKIE, COOKIE_OPTIONS);
 	}
 	if (!result.session) {
 		event.cookies.delete(POST_LOGIN_REDIRECT_COOKIE, COOKIE_OPTIONS);
 		redirect(302, "/");
 	}
 
-	const token = await createSessionToken({ osu_id: profile.id });
-
-	event.cookies.set(SESSION_COOKIE, token, { ...COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 30 });
+	if (!result.session_id) throw new Error("login allowed a session but made no session");
+	const token = await createSessionToken(result.session_id);
+	const maxAge = 60 * 60 * 24 * SESSION_DAYS;
+	event.cookies.set(SESSION_COOKIE, token, { ...COOKIE_OPTIONS, maxAge });
 
 	// A new page is where a new player goes first.
 	if (result.outcome === "created") {

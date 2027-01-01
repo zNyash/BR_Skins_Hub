@@ -4,14 +4,19 @@ import { DELETE, POST } from "./+server";
 const { mutateAsServer } = vi.hoisted(() => ({ mutateAsServer: vi.fn(async () => null) }));
 vi.mock("$lib/server/convex", () => ({ mutateAsServer }));
 
+const removeCookie = vi.fn();
 const event = (method: string, body: unknown, user?: { osu_id: number }) =>
 	({
 		locals: { user, dict: {} },
+		cookies: { delete: removeCookie },
 		request: new Request("http://x", { method, body: JSON.stringify(body) })
 	}) as never;
 
 describe("/api/me/page", () => {
-	beforeEach(() => mutateAsServer.mockClear());
+	beforeEach(() => {
+		mutateAsServer.mockClear();
+		removeCookie.mockClear();
+	});
 
 	it("needs a session", async () => {
 		await expect(POST(event("POST", { disabled: true }))).rejects.toMatchObject({ status: 401 });
@@ -36,5 +41,9 @@ describe("/api/me/page", () => {
 			username: "me",
 			actor_osu_id: 7
 		});
+		expect(removeCookie).toHaveBeenCalledWith(
+			"__Host-session",
+			expect.objectContaining({ secure: true })
+		);
 	});
 });

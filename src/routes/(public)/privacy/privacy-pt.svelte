@@ -1,7 +1,7 @@
 <main class="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-8">
 	<header class="flex flex-col gap-2">
 		<h1 class="text-page-title">Política de Privacidade</h1>
-		<p class="text-caption text-text-muted">Última atualização: 12 de novembro de 2026</p>
+		<p class="text-caption text-text-muted">Última atualização: 31 de dezembro de 2026</p>
 	</header>
 
 	<section class="flex flex-col gap-2">
@@ -13,6 +13,18 @@
 			passa, além de uma contagem de visualizações do perfil. Tudo o que você adiciona ao seu perfil
 			(bio, links, setup, configurações, as skins que você usa) fica guardado para ser mostrado no
 			seu perfil público.
+		</p>
+	</section>
+
+	<section class="flex flex-col gap-2">
+		<h2 class="text-section-title">Suas sessões</h2>
+		<p class="text-body text-text-muted">
+			Para cada lugar em que você está conectado, guardamos o navegador e o sistema (como Chrome no
+			Windows), uma localização aproximada (cidade e país, estimados pela sua conexão), quando você
+			entrou e quando usou pela última vez. Não guardamos o seu endereço IP. Você pode ver e
+			encerrar as suas sessões nas Configurações. Os dados de uma sessão são apagados quando ela
+			acaba, ou no máximo cerca de 30 dias depois do login. Também guardamos um registro de cada
+			login: o seu ID de usuário do osu!, o horário e se você ganhou uma página.
 		</p>
 	</section>
 

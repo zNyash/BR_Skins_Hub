@@ -632,6 +632,10 @@ export default {
 		text: "removed {item}'s theme",
 		note: "Activity page, after the staff member's name ('Ana …'). {item} is the player's name, or dashboard.activity.gone.player."
 	},
+	"dashboard.activity.players.sessions_ended": {
+		text: "logged {item} out everywhere",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the person whose sessions all ended."
+	},
 	"dashboard.activity.team.role_given": {
 		text: "gave {item} the {role} role",
 		note: "Activity page, after the staff member's name ('Ana …'). {item} is the person, {role} is Admin or Moderator."
@@ -2103,5 +2107,21 @@ export default {
 	"dashboard.requests.declined": {
 		text: "Declined {name}",
 		note: "Toast after declining a request; {name} is the requested skin."
+	},
+	"dashboard.sessions.end": {
+		text: "Log out everywhere",
+		note: "Owner's action in the player editor's menu and on Team rows: ends all of a person's sessions; also the confirm button."
+	},
+	"dashboard.sessions.confirm_title": {
+		text: "Log {name} out everywhere?",
+		note: "Confirm dialog title; {name} is the person."
+	},
+	"dashboard.sessions.confirm_body": {
+		text: "All their sessions end now. They can log in again.",
+		note: "Confirm dialog text before ending a person's sessions."
+	},
+	"dashboard.sessions.done": {
+		text: "{name} was logged out everywhere",
+		note: "Toast after ending a person's sessions; {name} is the person."
 	}
 } as const satisfies Record<string, Entry>;

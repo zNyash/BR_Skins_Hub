@@ -151,6 +151,48 @@ describe("login", () => {
 		expect(await login(t)).toMatchObject({ outcome: "created" });
 	});
 
+	const sessions = (t: ReturnType<typeof convexTest>) =>
+		t.run((ctx) => ctx.db.query("sessions").collect());
+	const client = { browser: "Chrome", os: "Windows", city: "São Paulo", country: "BR" };
+
+	it("adds a session for the client and returns its ID", async () => {
+		const t = convexTest(schema, modules);
+		const result = await login(t, { client });
+		const rows = await sessions(t);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]).toMatchObject({ ...client, osu_id: OSU_ID, last_used_at: NOW });
+		expect(result.session_id).toBe(rows[0]._id);
+	});
+
+	it("replaces the session this browser already had", async () => {
+		const t = convexTest(schema, modules);
+		const first = await login(t, { client });
+		const second = await login(t, { client, replaces_session: first.session_id });
+		expect((await sessions(t)).map((r) => r._id)).toEqual([second.session_id]);
+		await login(t, { client, replaces_session: "garbage" });
+		expect(await sessions(t)).toHaveLength(2);
+	});
+
+	it("adds no session without a client", async () => {
+		const t = convexTest(schema, modules);
+		const result = await login(t);
+		expect(result.session).toBe(true);
+		expect(result.session_id).toBeUndefined();
+		expect(await sessions(t)).toHaveLength(0);
+	});
+
+	it("leaves sessions alone while logins are paused", async () => {
+		const t = convexTest(schema, modules);
+		const old = await t.run(async (ctx) => {
+			await ctx.db.insert("siteSettings", { logins_off: true });
+			return await ctx.db.insert("sessions", { osu_id: OSU_ID, last_used_at: NOW });
+		});
+		const result = await login(t, { client, replaces_session: old });
+		expect(result.session).toBe(false);
+		expect(result.session_id).toBeUndefined();
+		expect((await sessions(t)).map((r) => r._id)).toEqual([old]);
+	});
+
 	it("never brings back a deleted page", async () => {
 		const t = convexTest(schema, modules);
 		await t.run(async (ctx) => {

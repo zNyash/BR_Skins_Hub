@@ -24,3 +24,46 @@ describe("setRole", () => {
 		expect(await t.run((ctx) => ctx.db.query("roles").collect())).toEqual([]);
 	});
 });
+
+describe("viewer", () => {
+	const SELF = 3;
+
+	it("finds the person from their session", async () => {
+		const t = convexTest(schema, modules);
+		const id = await t.run(async (ctx) => {
+			await ctx.db.insert("authUsers", { osu_id: SELF, username: "me", locale: "pt" });
+			await ctx.db.insert("roles", { osu_id: SELF, role: "moderator", added_by: OWNER });
+			return await ctx.db.insert("sessions", { osu_id: SELF, last_used_at: 500 });
+		});
+		expect(await t.query(api.roles.viewer, { secret, session_id: id })).toEqual({
+			osu_id: SELF,
+			role: "moderator",
+			translator: false,
+			locale: "pt",
+			last_used_at: 500
+		});
+	});
+
+	it("is nobody with an ended session, a garbage ID or nothing", async () => {
+		const t = convexTest(schema, modules);
+		const id = await t.run(async (ctx) => {
+			const id = await ctx.db.insert("sessions", { osu_id: SELF, last_used_at: 500 });
+			await ctx.db.delete(id);
+			return id;
+		});
+		expect(await t.query(api.roles.viewer, { secret, session_id: id })).toBeNull();
+		expect(await t.query(api.roles.viewer, { secret, session_id: "garbage" })).toBeNull();
+		expect(await t.query(api.roles.viewer, { secret })).toBeNull();
+	});
+
+	it("still takes an osu! ID, with no session", async () => {
+		const t = convexTest(schema, modules);
+		expect(await t.query(api.roles.viewer, { secret, osu_id: OWNER })).toEqual({
+			osu_id: OWNER,
+			role: "owner",
+			translator: false,
+			locale: null,
+			last_used_at: null
+		});
+	});
+});

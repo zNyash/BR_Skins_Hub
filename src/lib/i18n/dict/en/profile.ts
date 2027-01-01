@@ -50,6 +50,86 @@ export default {
 		text: "Appearance",
 		note: "Settings window sidebar: the section for your colors and intensity."
 	},
+	"profile.settings.section.sessions": {
+		text: "Sessions",
+		note: "Settings window sidebar: the section for where you're logged in."
+	},
+	"profile.settings.sessions.this": {
+		text: "This device",
+		note: "Sessions section: title of the group with the login you're using now."
+	},
+	"profile.settings.sessions.other": {
+		text: "Other sessions",
+		note: "Sessions section: title of the group with your other logins."
+	},
+	"profile.settings.sessions.hint": {
+		text: "See one you don't know? Log it out. The place is a guess and can be wrong, mostly on phone networks.",
+		note: "Sessions section: under 'Other sessions'."
+	},
+	"profile.settings.sessions.name": {
+		text: "{browser} on {os}",
+		note: "Sessions section: a login's name; {browser} is e.g. Chrome and {os} is e.g. Windows."
+	},
+	"profile.settings.sessions.unknown_browser": {
+		text: "Unknown browser",
+		note: "Sessions section: a login's name when neither the browser nor the system is known."
+	},
+	"profile.settings.sessions.unknown_place": {
+		text: "Unknown place",
+		note: "Sessions section: shown when a login's city and country aren't known."
+	},
+	"profile.settings.sessions.used_today": {
+		text: "Used today",
+		note: "Sessions section: when a session was last used."
+	},
+	"profile.settings.sessions.used_yesterday": {
+		text: "Used yesterday",
+		note: "Sessions section: when a session was last used."
+	},
+	"profile.settings.sessions.used_on": {
+		text: "Used {date}",
+		note: "Sessions section: when a session was last used; {date} is a short date like Dec 29."
+	},
+	"profile.settings.sessions.since": {
+		text: "Logged in {date}",
+		note: "Sessions section: when a session started; {date} is a short date like Dec 29."
+	},
+	"profile.settings.sessions.logout": {
+		text: "Log out",
+		note: "Sessions section: button that ends one session."
+	},
+	"profile.settings.sessions.logout_of": {
+		text: "Log out of {name}",
+		note: "Sessions section: screen-reader name of a session's Log out button; {name} is e.g. 'Chrome on Windows'."
+	},
+	"profile.settings.sessions.ended": {
+		text: "Session ended",
+		note: "Toast after logging out another session."
+	},
+	"profile.settings.sessions.everywhere": {
+		text: "Log out everywhere",
+		note: "Sessions section: the row and button that end every session; also the confirm button."
+	},
+	"profile.settings.sessions.everywhere_hint": {
+		text: "Ends every session, this one too.",
+		note: "Sessions section: under 'Log out everywhere'."
+	},
+	"profile.settings.sessions.confirm_title": {
+		text: "Log out everywhere?",
+		note: "Title of the confirm dialog of 'Log out everywhere'."
+	},
+	"profile.settings.sessions.confirm_body": {
+		text: "You'll have to log in again here too.",
+		note: "Text of the confirm dialog of 'Log out everywhere'."
+	},
+	"profile.settings.sessions.load_failed": {
+		text: "Couldn't load your sessions",
+		note: "Sessions section: shown when the list couldn't load."
+	},
+	"profile.settings.sessions.retry": {
+		text: "Try again",
+		note: "Sessions section: button that loads the list again after it failed."
+	},
 	"profile.settings.title": {
 		text: "Settings",
 		note: "Title of the settings window on your own profile (phone top bar and screen readers)."
