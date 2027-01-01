@@ -19,20 +19,26 @@
 		</Button>
 	</div>
 {:else}
-	<!-- Two rows' shape while your page loads. -->
+	<!-- The shape of a SettingsGroup (title, description, rows), so nothing jumps when it arrives. -->
 	<div
-		class="flex flex-col rounded-lg bg-layer-2 motion-safe:animate-pulse [&>*+*]:shadow-[0_-1px_0_0_var(--layer-3)]"
+		class="flex flex-col gap-2 motion-safe:animate-pulse"
 		aria-hidden="true"
 		data-own-page-placeholder
 	>
-		{#each [1, 2] as row (row)}
-			<div class="flex min-h-14 items-center gap-4 p-4">
-				<div class="flex min-w-0 flex-1 flex-col gap-1">
-					<span class="w-40 max-w-full rounded-sm bg-layer-3 text-body-strong">&nbsp;</span>
-					<span class="w-56 max-w-full rounded-sm bg-layer-3 text-caption">&nbsp;</span>
+		<div class="flex flex-col gap-1">
+			<span class="w-24 rounded-sm bg-layer-2 text-caption">&nbsp;</span>
+			<span class="w-56 max-w-full rounded-sm bg-layer-2 text-caption">&nbsp;</span>
+		</div>
+		<div class="flex flex-col rounded-lg bg-layer-2 [&>*+*]:shadow-[0_-1px_0_0_var(--layer-3)]">
+			{#each [1, 2] as row (row)}
+				<div class="flex min-h-14 items-center gap-4 p-4">
+					<div class="flex min-w-0 flex-1 flex-col gap-1">
+						<span class="w-40 max-w-full rounded-sm bg-layer-3 text-body-strong">&nbsp;</span>
+						<span class="w-56 max-w-full rounded-sm bg-layer-3 text-caption">&nbsp;</span>
+					</div>
+					<span class="h-11 w-18 shrink-0 rounded-md bg-layer-3 min-[900px]:h-8"></span>
 				</div>
-				<span class="h-11 w-18 shrink-0 rounded-md bg-layer-3 min-[900px]:h-8"></span>
-			</div>
-		{/each}
+			{/each}
+		</div>
 	</div>
 {/if}

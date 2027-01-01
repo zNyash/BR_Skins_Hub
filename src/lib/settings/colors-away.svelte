@@ -12,7 +12,10 @@
 		if (!mayLeave()) return;
 		// playerPath() resolves the route already.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		goto(`${playerPath(page.data.user!.osu_id)}?settings=colors`);
+		goto(`${playerPath(page.data.user!.osu_id)}?settings=colors`, {
+			// Takes the place of the entry that opened Settings, so Back shows the page itself.
+			replaceState: page.state.settingsOpened === true
+		});
 	}
 </script>
 

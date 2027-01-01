@@ -74,7 +74,9 @@ describe("settings window away from your profile", () => {
 			.toBeVisible();
 		expect(page.getByRole("slider").elements()).toHaveLength(0);
 		await goButton().click();
-		expect(mocks.goto).toHaveBeenCalledWith("/player/1?settings=colors");
+		expect(mocks.goto).toHaveBeenCalledWith("/player/1?settings=colors", {
+			replaceState: false
+		});
 	});
 
 	it("shows the edits underneath before leaving", async () => {
