@@ -520,12 +520,18 @@
 			<div class="grid grid-cols-1 items-stretch gap-4 @xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
 				{#if hasArea}
 					<div class="flex min-h-40 flex-col gap-2">
-						<TabletDiagram tablet={preview} showRatio class="flex-1">
-							{#snippet layer({ area, tablet: fullSize, scale, holdScale })}
+						<!-- On its own row it's as big as the width allows: small drawings are hard to drag on. -->
+						<TabletDiagram
+							tablet={preview}
+							showRatio
+							class="aspect-[4/3] max-h-72 w-full @xl:aspect-auto @xl:max-h-none @xl:flex-1"
+						>
+							{#snippet layer({ area, tablet: fullSize, scale, pastEdge, holdScale })}
 								<AreaHandles
 									{area}
 									tablet={fullSize}
 									{scale}
+									{pastEdge}
 									ratio={keptRatio}
 									name={areaName}
 									position={nudgedTo}

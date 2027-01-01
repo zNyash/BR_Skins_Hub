@@ -176,7 +176,10 @@ export function areaLabelSpot(
 	labelRoom?: number
 ): LabelSpot {
 	const shown = sizeToNearestQuarterTurn(area);
-	if (!areaLabelFits({ w: shown.w * pxPerMm, h: shown.h * pxPerMm }, labelRoom)) {
+	// A long label would cross the slanted edges of a tilted area.
+	const crossesEdges = labelRoom !== undefined && area.rotation % 90 !== 0;
+	const shownPx = { w: shown.w * pxPerMm, h: shown.h * pxPerMm };
+	if (crossesEdges || !areaLabelFits(shownPx, labelRoom)) {
 		return spotOutsideSmallArea(area, pxPerMm, limits);
 	}
 	if (looksTurned(area)) return spotAtTurnedTop(area, pxPerMm);

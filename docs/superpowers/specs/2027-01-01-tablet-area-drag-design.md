@@ -22,7 +22,8 @@ Area                                      [undo] [redo]
 
 On phones the fields go under the drawing, as today.
 
-- **Aspect ratio:** on the drawing, on the same line as the area's size: `70 × 39.38 mm · 1.78 : 1`. That's where you look while dragging, and OTD draws it inside the area too. It uses the format of the Shape tile. When the line doesn't fit inside the area it goes below it, as the size label already does. Only in the editor: the public page has the Shape tile.
+- **Aspect ratio:** on the drawing, on the same line as the area's size: `70 × 39.38 mm · 1.78 : 1`. That's where you look while dragging, and OTD draws it inside the area too. It uses the format of the Shape tile. When the line doesn't fit inside the area it goes below it, as the size label already does. A tilted area always gets it below, or its slanted edges would cross it. Only in the editor: the public page has the Shape tile.
+- **The drawing is bigger** when the fields sit under it: 4:3, up to 288 px tall (it was 160 px). At the old size one pixel was almost a millimetre.
 - **Keep proportions:** a switch directly under Size, because that's what it changes. Off every time the editor opens, and never saved.
 - **Corner handles:** 8 px squares in the accent color, centred on the corners. The pressable part is 24 px with a mouse and 44 px on touch, and grows outwards so a small area can still be grabbed in the middle.
 - **Undo and redo:** two small icon buttons at the end of the "Area" title row, disabled when there's nothing to undo or redo.
@@ -116,3 +117,5 @@ On phones the fields go under the drawing, as today.
 - Browser: drag, Esc, arrow keys, Ctrl+Z inside and outside the card, tap to select with a touch pointer.
 - By hand at 1280, 375 and 320 px, in both languages.
 - Measured before and after: frame time during a drag (target: no frame over 16.7 ms on this PC) and the profile page's JavaScript (target: under 3 KB more, gzipped).
+
+Results (2027-01-01): 16.7 ms median and 16.8 ms at worst over a 5-second drag, in headless Chromium. The profile page's file went from 43.6 to 47.5 KB gzipped, so 3.9 KB more, 0.9 KB over the target.

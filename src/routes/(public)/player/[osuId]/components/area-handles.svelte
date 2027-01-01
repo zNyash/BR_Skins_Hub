@@ -17,6 +17,7 @@
 		area,
 		tablet,
 		scale,
+		pastEdge = false,
 		ratio,
 		name,
 		position,
@@ -30,6 +31,8 @@
 		tablet: Size;
 		/** Pixels per mm. */
 		scale: number;
+		/** The area is drawn as a warning, so its handles are too. */
+		pastEdge?: boolean;
 		/** The proportions a corner keeps; null resizes freely, unless Shift is held. */
 		ratio: number | null;
 		/** The area's name for screen readers. */
@@ -164,7 +167,7 @@
 	aria-label={name}
 	data-area
 	class={cn(
-		"group/area absolute cursor-move rounded-xs select-none focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-accent-color",
+		"group/area absolute cursor-move rounded-xs select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-color",
 		selected && "touch-none"
 	)}
 	style:left="{(area.cx - area.w / 2) * scale}px"
@@ -200,7 +203,8 @@
 		<span
 			aria-hidden="true"
 			class={cn(
-				"pointer-events-none absolute size-2 border border-layer-1 bg-accent-color",
+				"pointer-events-none absolute size-2 border border-layer-1",
+				pastEdge ? "bg-warning" : "bg-accent-color",
 				corner.x < 0 ? "-left-1" : "-right-1",
 				corner.y < 0 ? "-top-1" : "-bottom-1",
 				!selected && "pointer-coarse:opacity-50"

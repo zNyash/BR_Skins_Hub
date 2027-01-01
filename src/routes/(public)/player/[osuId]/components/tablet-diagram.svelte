@@ -8,6 +8,8 @@
 		tablet: Size;
 		/** Pixels per mm. */
 		scale: number;
+		/** The area is bigger than the tablet and drawn as a warning. */
+		pastEdge: boolean;
 		/** Keeps the drawing at its current scale, so a drag never moves it under the pointer. */
 		holdScale: (on: boolean) => void;
 	};
@@ -83,6 +85,15 @@
 	/** Keeps a label of this width inside the slot. */
 	function insideSlot(x: number, width: number) {
 		return Math.max(0, Math.min(x, slotWidth - width));
+	}
+
+	/** Keeps a label on the tablet when it's narrower than it, so the edge never runs through it. */
+	function insideTablet(x: number, width: number) {
+		if (!layout || graph.kind !== "full") return x;
+		const left = layout.originX + LABEL_MARGIN / 2;
+		const right = layout.originX + graph.tablet.w * layout.scale - LABEL_MARGIN / 2;
+		if (width > right - left) return x;
+		return Math.max(left, Math.min(x, right - width));
 	}
 
 	let readout = $state<HTMLElement>();
@@ -306,7 +317,8 @@
 				{@const limits = { top: LABEL_SPACE - originY, bottom: slotHeight - originY }}
 				{@const labelRoom = showRatio ? areaLabelWidth + LABEL_MARGIN : undefined}
 				{@const spot = areaLabelSpot(area, scale, limits, labelRoom)}
-				{@const spotX = originX + spot.x - (spot.centred ? areaLabelWidth / 2 : 0)}
+				{@const wantedX = originX + spot.x - (spot.centred ? areaLabelWidth / 2 : 0)}
+				{@const spotX = showRatio ? insideTablet(wantedX, areaLabelWidth) : wantedX}
 				<div
 					class={cn(
 						"absolute text-caption trim whitespace-nowrap tabular-nums",
@@ -354,7 +366,7 @@
 								class="pointer-events-none absolute top-0 left-0 text-caption whitespace-nowrap text-text tabular-nums [text-shadow:0_0_4px_var(--layer-1),0_0_2px_var(--layer-1)]"
 							></span>
 						</div>
-						{@render layer?.({ area, tablet: graph.tablet, scale, holdScale })}
+						{@render layer?.({ area, tablet: graph.tablet, scale, pastEdge, holdScale })}
 					</div>
 				{/if}
 			{/if}
