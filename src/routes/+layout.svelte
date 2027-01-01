@@ -13,6 +13,7 @@
 	import { entrancePlays } from "$lib/entrance";
 	import { entrance } from "$lib/entrance.svelte";
 	import { lookPreview } from "$lib/look-preview.svelte";
+	import { clearKeptCopies } from "$lib/kept-copy.svelte";
 	import { lookCarried } from "$lib/carried-look.svelte";
 	import SettingsHost from "$lib/settings/settings-host.svelte";
 	import { ConfirmDialog } from "@brskins/ui/confirm-dialog";
@@ -42,6 +43,12 @@
 	// SSR sets <html lang>; after a switch without a reload this keeps it in step.
 	$effect(() => {
 		document.documentElement.lang = htmlLang(data.locale);
+	});
+
+	// Logged out here, in another tab, or because the session ended: staff data doesn't stay behind.
+	const signedOut = $derived(data.user === null);
+	$effect(() => {
+		if (signedOut) void clearKeptCopies();
 	});
 
 	// A color the owner was trying out never follows them to another page.
