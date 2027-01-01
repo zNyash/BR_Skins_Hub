@@ -4,6 +4,7 @@ import type { ProfileTab } from "./profile-tabs";
 
 export const fakePage = {
 	url: new SvelteURL("http://localhost/player/1?tab=skins"),
+	state: {} as App.PageState,
 	data: {
 		locale: "en",
 		dict: mergeDictionary("en", []),

@@ -18,6 +18,8 @@ declare global {
 			settings?: import("./lib/settings/settings-url").SettingsSection | null;
 			/** The settings window was opened from the page, so Back closes it. */
 			settingsOpened?: boolean;
+			/** How many items Load more had drawn, and for which search. */
+			loaded?: { listKey: string; count: number };
 		}
 		interface PageData {
 			user: import("$lib/types").AuthUser | null;

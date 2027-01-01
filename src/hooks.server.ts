@@ -56,11 +56,19 @@ async function saveLastUse(session_id: string, headers: Headers) {
 	}
 }
 
-export const handle: Handle = async ({ event, resolve }) => {
-	const token = event.cookies.get(SESSION_COOKIE);
-	event.locals.user = null;
+// Lists that are the same for everyone, which their pages also ask for while the server draws them.
+const PUBLIC_LISTS = ["/api/players", "/api/skins"];
 
-	const args = await viewerArgs(token, event.url);
+/** The page's own request already looked up who's asking, so this one skips a second lookup. */
+const isPagesOwnList = (event: RequestEvent) =>
+	event.isSubRequest && event.request.method === "GET" && PUBLIC_LISTS.includes(event.route.id!);
+
+export const handle: Handle = async ({ event, resolve }) => {
+	event.locals.user = null;
+	const skipsLookup = isPagesOwnList(event);
+	// Skipped also means no token here: otherwise it would look like an ended session and log you out.
+	const token = skipsLookup ? undefined : event.cookies.get(SESSION_COOKIE);
+	const args = skipsLookup ? null : await viewerArgs(token, event.url);
 	// Looked up once per request (person, role, Translator badge, saved language); every Convex
 	// write checks the role again on its own.
 	const viewer = args ? await queryAsServer(api.roles.viewer, args) : null;
