@@ -83,7 +83,7 @@ export default {
 	"errors.report.not_found": "Denúncia não encontrada",
 	"errors.report.handled": "Essa denúncia já foi resolvida",
 	"errors.report.target_gone": "Isso não está mais no site",
-	"errors.report.self": "Você não pode denunciar sua própria página",
+	"errors.report.self": "Você não pode reportar sua própria página",
 	"errors.report.duplicate": "Você já denunciou isso",
 	"errors.report.too_many": "Você tem 5 denúncias abertas. Espere elas serem resolvidas primeiro",
 	"errors.report.about_you": "Outra pessoa da equipe precisa cuidar dessa denúncia",
@@ -134,9 +134,9 @@ export default {
 
 	// --- Report dialog ---
 	"errors.report_form.menu": "Mais opções pra {name}",
-	"errors.report_form.open": "Denunciar",
+	"errors.report_form.open": "Reportar",
 	"errors.report_form.dashboard": "Ver no dashboard",
-	"errors.report_form.title": "Denunciar {name}",
+	"errors.report_form.title": "Reportar {name}",
 	"errors.report_form.description": "Um admin vai dar uma olhada e decidir o que fazer.",
 	"errors.report_form.reason": "Motivo",
 	"errors.report_form.pick_reason": "Escolha um motivo",

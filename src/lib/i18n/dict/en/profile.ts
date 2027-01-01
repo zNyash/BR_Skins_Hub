@@ -95,7 +95,7 @@ export default {
 		note: "Settings window, Appearance section: title of the group with hue and intensity."
 	},
 	"profile.settings.color.text": {
-		text: "What visitors see on your page. Previews on the page as you change it.",
+		text: "How visitors see your page.",
 		note: "Settings window, Appearance section: under 'Page color'."
 	},
 	"profile.settings.intensity_text": {
