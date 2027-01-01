@@ -2,10 +2,12 @@ import { error, json } from "@sveltejs/kit";
 import { tRequest } from "$lib/i18n/server";
 import * as v from "valibot";
 import { api } from "$convex/_generated/api";
+import { HOUR, browserCache } from "$lib/browser-cache";
 import { requirePermission } from "$lib/server/auth";
 import { convex, mutateAsServer } from "$lib/server/convex";
 import { fetchOsuProfile } from "$lib/server/osu";
 import { osuId } from "$lib/server/schemas";
+import { listPublicPlayers } from "$lib/server/public-lists";
 import { parseBody } from "$lib/server/validation";
 import type { RequestHandler } from "./$types";
 
@@ -31,4 +33,11 @@ export const POST: RequestHandler = async (event) => {
 	if (!player) error(409, tRequest()("errors.player.deleted"));
 
 	return json({ player, created: !existed }, { status: existed ? 200 : 201 });
+};
+
+/** The public list, the same for everyone. */
+export const GET: RequestHandler = async ({ locals, isSubRequest, setHeaders }) => {
+	// The page's own request doesn't know who's asking; the page sets its own headers.
+	if (!locals.user && !isSubRequest) setHeaders(browserCache(HOUR));
+	return json(await listPublicPlayers());
 };

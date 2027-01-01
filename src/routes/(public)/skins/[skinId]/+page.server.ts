@@ -1,7 +1,8 @@
 import { error } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
 import { mutateAsServer } from "$lib/server/convex";
-import { FIVE_MINUTES, browserCache, cachedQuery, clearCache } from "$lib/server/cache";
+import { FIVE_MINUTES, browserCache } from "$lib/browser-cache";
+import { cachedQuery, clearCache } from "$lib/server/cache";
 import { downloadCounts, withDownloads } from "$lib/server/counts";
 import { directDownloadUrl, driveFileSize } from "$lib/server/drive";
 import { tFor } from "$lib/i18n/server";

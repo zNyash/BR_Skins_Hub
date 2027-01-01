@@ -246,6 +246,46 @@ describe("handle", () => {
 		});
 	});
 
+	describe("a page asking for its own public list", () => {
+		async function ask(method: string, routeId: string, isSubRequest: boolean) {
+			mocks.viewer.mockClear();
+			// The session can't be found, which normally logs you out.
+			mocks.viewer.mockResolvedValue(null);
+			const token = await createSessionToken("s1");
+			const cookies = {
+				get: (name: string) => (name === "__Host-session" ? token : undefined),
+				delete: vi.fn(),
+				set: vi.fn()
+			};
+			const event = {
+				cookies,
+				request: { method, headers: new Headers() },
+				url: new URL(routeId, "http://localhost:5173"),
+				route: { id: routeId },
+				isSubRequest,
+				locals: {}
+			} as unknown as RequestEvent;
+			await handle({ event, resolve: async () => new Response() });
+			return {
+				looksUp: mocks.viewer.mock.calls.length > 0,
+				logsOut: cookies.delete.mock.calls.length > 0
+			};
+		}
+
+		it("skips the sign-in lookup without logging anyone out", async () => {
+			const skipped = { looksUp: false, logsOut: false };
+			expect(await ask("GET", "/api/players", true)).toEqual(skipped);
+			expect(await ask("GET", "/api/skins", true)).toEqual(skipped);
+		});
+
+		it("looks up everything else", async () => {
+			const checked = { looksUp: true, logsOut: true };
+			expect(await ask("GET", "/api/players", false)).toEqual(checked);
+			expect(await ask("POST", "/api/players", true)).toEqual(checked);
+			expect(await ask("GET", "/api/activity", true)).toEqual(checked);
+		});
+	});
+
 	it("treats a cookie under the old name as logged out", async () => {
 		const token = await createSessionToken("s1");
 		expect(await userFor({ session: token })).toBeNull();
