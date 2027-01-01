@@ -3,6 +3,7 @@ import { api } from "$convex/_generated/api";
 import { SESSION_COOKIE, devUser, verifySessionToken } from "$lib/server/auth";
 import { convex, queryAsServer } from "$lib/server/convex";
 import { clearCache } from "$lib/server/cache";
+import { writeClearsCache } from "$lib/server/cache-clearing";
 import { htmlLang, mergeDictionary, pickLocale, type Override } from "$lib/i18n/core";
 import { english } from "$lib/i18n/english";
 import { tFor } from "$lib/i18n/server";
@@ -53,8 +54,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event, {
 		transformPageChunk: ({ html }) => html.replace("%lang%", htmlLang(locale))
 	});
-	// A write may change what the cached lists return.
-	if (event.request.method !== "GET" && event.url.pathname.startsWith("/api/")) clearCache();
+	if (writeClearsCache(event.request.method, event.route.id, response.status)) clearCache();
 	return response;
 };
 
