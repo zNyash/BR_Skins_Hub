@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from "$app/state";
 	import { t } from "$lib/i18n/t.svelte";
+	import { logout } from "$lib/logout";
 	import { playerPath } from "$lib/paths";
 	import { Icon } from "@brskins/ui/icon";
 	import IOsuStandard from "$comp/icons/i-osu-standard.svelte";
@@ -9,11 +10,6 @@
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
 
 	const user = $derived(page.data.user);
-
-	async function logout() {
-		await fetch("/auth/logout", { method: "POST" });
-		window.location.href = "/";
-	}
 
 	async function login() {
 		const currentUrl = window.location.href;

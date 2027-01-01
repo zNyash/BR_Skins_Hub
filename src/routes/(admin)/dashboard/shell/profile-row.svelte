@@ -2,6 +2,7 @@
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
 	import { t } from "$lib/i18n/t.svelte";
+	import { logout } from "$lib/logout";
 	import type { AuthUser } from "$lib/types";
 	import Avatar from "$comp/avatar.svelte";
 	import InboxBell from "$comp/inbox-bell.svelte";
@@ -52,11 +53,6 @@
 			tall
 		)
 	);
-
-	async function logout() {
-		await fetch("/auth/logout", { method: "POST" });
-		window.location.href = "/";
-	}
 </script>
 
 {#snippet who()}

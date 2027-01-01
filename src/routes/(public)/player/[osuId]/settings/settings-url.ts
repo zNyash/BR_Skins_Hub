@@ -1,6 +1,6 @@
 import type { TKey } from "$lib/i18n/dict";
 
-export type SettingsSection = "links" | "visibility" | "appearance";
+export type SettingsSection = "links" | "visibility" | "appearance" | "sessions";
 
 export const SETTINGS_GROUPS: readonly {
 	/** Left out for a group of one section, whose own name says it all. */
@@ -16,6 +16,9 @@ export const SETTINGS_GROUPS: readonly {
 	},
 	{
 		sections: [{ id: "appearance", label: "profile.settings.section.appearance", icon: "palette" }]
+	},
+	{
+		sections: [{ id: "sessions", label: "profile.settings.section.sessions", icon: "monitor" }]
 	}
 ];
 

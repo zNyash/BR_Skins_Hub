@@ -61,6 +61,7 @@
 	import LinksSection from "./links-section.svelte";
 	import MotionSection from "./motion-section.svelte";
 	import OthersSection from "./others-section.svelte";
+	import SessionsSection from "./sessions-section.svelte";
 	import { openSection } from "./settings-url";
 	import VisibilitySection from "./visibility-section.svelte";
 
@@ -337,6 +338,8 @@
 					<AppearanceSection appearance={drafts.appearance} {onEditTheme} />
 					<OthersSection prefs={drafts.prefs} />
 					<MotionSection />
+				{:else if shown === "sessions"}
+					<SessionsSection />
 				{/if}
 				<!-- Wide screens: inside the scroll so its spacer adds room at the end; placed against
 				     the section column, so it floats over the content without scrolling. On phones
