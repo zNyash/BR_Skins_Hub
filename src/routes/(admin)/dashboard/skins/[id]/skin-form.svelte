@@ -18,6 +18,7 @@
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
 	import OskDropzone from "../../components/osk-dropzone.svelte";
 	import TagInput from "../../dialogs/tag-input.svelte";
+	import LastEdit from "../../components/last-edit.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
 	import { registerEditor } from "$lib/unsaved/context.svelte";
 	import ImagesField from "./images-field.svelte";
@@ -217,6 +218,8 @@
 				</ul>
 			{/if}
 		</section>
+
+		<div class="full"><LastEdit id={skin._id} updatedAt={skin.updated_at} /></div>
 	</div>
 </EditorFrame>
 

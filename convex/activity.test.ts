@@ -165,5 +165,7 @@ describe("lastEdit and deviceCredits", () => {
 			[device]: { added_by: "Ana", updated_by: String(OWNER) }
 		});
 		await expect(credits(99)).rejects.toThrow(denied);
+		await t.run((ctx) => ctx.db.patch(other, { otd_path: "Wacom/CTL-472" }));
+		expect((await credits(MOD))[other]).toEqual({ synced: true });
 	});
 });

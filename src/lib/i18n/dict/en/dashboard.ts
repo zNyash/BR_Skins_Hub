@@ -31,6 +31,10 @@ export default {
 		text: "Account menu",
 		note: "Screen-reader name of the profile row at the bottom of the dashboard sidebar, which opens a menu."
 	},
+	"dashboard.last_edited": {
+		text: "Last edited by {name}, {time}",
+		note: "Last line of the skin and device editors: {name} is the staff member, {time} is e.g. '2 hours ago'."
+	},
 	"dashboard.role.owner": {
 		text: "Owner",
 		note: "Role shown under the user's name in the dashboard sidebar."

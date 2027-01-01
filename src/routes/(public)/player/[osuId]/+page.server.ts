@@ -1,5 +1,6 @@
 import { error } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
+import { hasPermission } from "$lib/server/auth";
 import { convex, queryAsServer } from "$lib/server/convex";
 import { FIVE_MINUTES, browserCache, cachedQuery } from "$lib/server/cache";
 import { downloadCounts, withDownloads, withViews } from "$lib/server/counts";
@@ -28,12 +29,21 @@ export async function load({ params, depends, cookies, locals, setHeaders }) {
 	// The player on their own page can add any of the site's skins, so they get the whole list,
 	// and their pending skin requests. Visitors never get either.
 	const isSelf = locals.user?.osu_id === found.osu_id;
-	const [views, downloads, staffRoles, siteSkins, requests] = await Promise.all([
+	// Who added and edited the devices is for staff only, so it never joins the cached player.
+	const deviceIds = Object.values(found.devices).map((d) => d._id);
+	const showCredits = hasPermission(locals, "activity.credits") && deviceIds.length > 0;
+	const [views, downloads, staffRoles, siteSkins, requests, deviceCredits] = await Promise.all([
 		cachedQuery(api.players.viewsFor, { id: found._id }),
 		downloadCounts(),
 		convex.query(api.roles.staffRoles, {}),
 		isSelf ? convex.query(api.skins.list, {}) : null,
-		isSelf ? queryAsServer(api.skinRequests.mine, { actor_osu_id: found.osu_id }) : []
+		isSelf ? queryAsServer(api.skinRequests.mine, { actor_osu_id: found.osu_id }) : [],
+		showCredits
+			? queryAsServer(api.activity.deviceCredits, {
+					actor_osu_id: locals.user!.osu_id,
+					ids: deviceIds
+				})
+			: undefined
 	]);
 	const player = {
 		...withViews(found, views),
@@ -69,6 +79,7 @@ export async function load({ params, depends, cookies, locals, setHeaders }) {
 		},
 		site_skins: siteSkins?.map((s) => withDownloads(s, downloads)) ?? null,
 		requests,
+		...(deviceCredits && { device_credits: deviceCredits }),
 		edit_mode: cookies.get(EDIT_MODE_COOKIE) === "1"
 	};
 }

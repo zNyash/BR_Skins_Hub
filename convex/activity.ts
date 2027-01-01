@@ -99,21 +99,25 @@ export const lastEdit = staffQuery("content.edit")({
 	}
 });
 
-export type DeviceCredit = { added_by?: string; updated_by?: string };
+/** `synced`: the OpenTabletDriver sync added it, not a person. */
+export type DeviceCredit = { added_by?: string; updated_by?: string; synced?: true };
 
-/** Who added and last edited each device, for the device dialog. Devices with no lines are left out. */
-export const deviceCredits = staffQuery("dashboard.home")({
+/** Who added and last edited each device, for the device dialog. Devices nobody is known for are left out. */
+export const deviceCredits = staffQuery("activity.credits")({
 	args: { ids: v.array(v.id("devices")) },
 	handler: async (ctx, { ids }) => {
 		const credits: Record<string, DeviceCredit> = {};
 		for (const id of ids) {
-			const [added, edited] = await Promise.all([
+			const [device, added, edited] = await Promise.all([
+				ctx.db.get(id),
 				latest(ctx, id, "added"),
 				latest(ctx, id, "edited")
 			]);
-			if (!added && !edited) continue;
+			const synced = !added && device?.otd_path !== undefined;
+			if (!added && !edited && !synced) continue;
 			credits[id] = {
 				...(added && { added_by: await nameOf(ctx, added.actor_osu_id) }),
+				...(synced && { synced }),
 				...(edited && { updated_by: await nameOf(ctx, edited.actor_osu_id) })
 			};
 		}
