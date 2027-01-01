@@ -46,7 +46,7 @@
 </script>
 
 <!-- The width and the line below are reserved, so nothing moves once the status arrives. -->
-<div class="flex flex-col gap-2 self-start">
+<div class="flex w-full flex-col gap-2 self-start sm:w-auto">
 	<Button class="min-w-52" onclick={publish} disabled={!canPublish || publishing}>
 		<Icon name="git-pull-request" />
 		{#if publishing}
