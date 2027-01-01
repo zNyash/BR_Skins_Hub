@@ -9,9 +9,11 @@ const WRITES_THAT_KEEP_THE_CACHE = [
 	"/api/skins/[id]/download",
 	"/api/me/inbox",
 	"/api/me/locale",
+	"/api/me/sessions",
 	"/api/me/skin-requests",
 	"/api/reports",
 	"/api/roadmap",
+	"/api/sessions",
 	"/api/translations",
 	"/api/uploadthing"
 ];

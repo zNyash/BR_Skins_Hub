@@ -47,7 +47,8 @@ const SENTENCES: Sentences = {
 		restored: "dashboard.activity.players.restored",
 		purged: "dashboard.activity.players.purged",
 		theme_edited: "dashboard.activity.players.theme_edited",
-		theme_removed: "dashboard.activity.players.theme_removed"
+		theme_removed: "dashboard.activity.players.theme_removed",
+		sessions_ended: "dashboard.activity.players.sessions_ended"
 	},
 	team: {
 		role_given: "dashboard.activity.team.role_given",

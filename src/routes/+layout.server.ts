@@ -14,7 +14,7 @@ export async function load({ locals, depends, cookies }) {
 	const { locale } = locals;
 	const dict = publicDictionary(locals.dict);
 
-	// Shown once: the callback's note about a login that didn't go as usual.
+	// Shown once: the note about an unusual login or an ended session.
 	const raw = cookies.get(LOGIN_NOTICE_COOKIE);
 	if (raw !== undefined) cookies.delete(LOGIN_NOTICE_COOKIE, COOKIE_OPTIONS);
 	const notice = decodeNotice(raw);

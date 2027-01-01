@@ -248,6 +248,20 @@ export default defineSchema({
 		added_by: v.number()
 	}).index("by_osu_id", ["osu_id"]),
 
+	/* -------- */
+	/* Sessions */
+	/* -------- */
+	/** One row per login; the cookie carries its _id. */
+	sessions: defineTable({
+		osu_id: v.number(),
+		browser: v.optional(v.string()),
+		os: v.optional(v.string()),
+		city: v.optional(v.string()),
+		country: v.optional(v.string()),
+		/** Saved at most once a day. */
+		last_used_at: v.number()
+	}).index("by_osu_id", ["osu_id"]),
+
 	/* -------------- */
 	/* Skin requests  */
 	/* -------------- */

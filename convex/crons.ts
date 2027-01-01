@@ -14,4 +14,11 @@ crons.weekly(
 
 crons.daily("clean read inbox messages", { hourUTC: 6, minuteUTC: 30 }, internal.inbox.cleanup, {});
 
+crons.daily(
+	"delete expired sessions",
+	{ hourUTC: 6, minuteUTC: 45 },
+	internal.sessions.cleanup,
+	{}
+);
+
 export default crons;

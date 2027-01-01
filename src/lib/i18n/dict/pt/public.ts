@@ -31,6 +31,7 @@ export default {
 		"Muitos logins vindos da sua conexão. Espere um minuto e tente de novo.",
 	"public.login_notice.logins_paused":
 		"Os logins estão pausados por enquanto. Tente de novo mais tarde.",
+	"public.login_notice.session_ended": "Sua sessão acabou. Entre de novo.",
 
 	// --- Error page ---
 	"public.error.not_found_title": "Não encontrado",

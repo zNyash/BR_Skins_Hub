@@ -395,6 +395,19 @@ describe("team", () => {
 	});
 });
 
+describe("sessions", () => {
+	it("keeps who logged someone out, once, and nothing when nobody was logged in", async () => {
+		const { t, bruno } = await setup();
+		await t.run((ctx) => ctx.db.insert("sessions", { osu_id: BRUNO, last_used_at: 1 }));
+		const end = () => t.mutation(api.sessions.endAllOf, { ...owner, osu_id: BRUNO });
+		await end();
+		await end();
+		const lines = await log(t);
+		expect(lines).toHaveLength(1);
+		expect(lines[0]).toMatchObject({ action: "sessions_ended", target_id: bruno });
+	});
+});
+
 describe("every staff write", () => {
 	/** Left out on purpose; the spec says why. */
 	const NOT_LOGGED = [

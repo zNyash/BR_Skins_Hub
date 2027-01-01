@@ -106,7 +106,16 @@
 		});
 	});
 
-	// The callback's note about a login that got no page (or no session). Once per page load.
+	const NOTICE_KEYS = {
+		checks: "public.login_notice.checks",
+		paused: "public.login_notice.paused",
+		capped: "public.login_notice.paused",
+		logins_paused: "public.login_notice.logins_paused",
+		rate_limited: "public.login_notice.rate_limited",
+		session_ended: "public.login_notice.session_ended"
+	} as const;
+
+	// The note about an unusual login or an ended session. Once per page load.
 	$effect(() => {
 		const notice = data.login_notice;
 		if (!notice) return;
@@ -124,15 +133,7 @@
 			});
 			return;
 		}
-		const key =
-			notice.kind === "checks"
-				? "public.login_notice.checks"
-				: notice.kind === "logins_paused"
-					? "public.login_notice.logins_paused"
-					: notice.kind === "rate_limited"
-						? "public.login_notice.rate_limited"
-						: "public.login_notice.paused";
-		toast(t(key), { duration: 12_000 });
+		toast(t(NOTICE_KEYS[notice.kind]), { duration: 12_000 });
 	});
 
 	// A new deploy went out while this tab was open. The next link click loads the new version on

@@ -4,11 +4,13 @@
 	import { goto, invalidate } from "$app/navigation";
 	import { page } from "$app/state";
 	import type { Doc } from "$convex/_generated/dataModel";
+	import { can } from "$convex/lib/roles";
 	import { playerPath } from "$lib/paths";
 	import { request } from "$lib/api";
 	import type { SkinWithPlayers } from "$lib/types";
 	import Avatar from "$comp/avatar.svelte";
 	import { getPlayersList } from "../../context";
+	import { askToEndSessions } from "../../end-sessions";
 	import { parseTab, type EditorTab } from "../../editor-tab";
 	import { setupFilled } from "../../lists";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
@@ -88,6 +90,18 @@
 		}
 	}
 
+	// Admins use this editor too.
+	const sessionItems = $derived(
+		can(page.data.user?.role, "sessions.end")
+			? [
+					{
+						label: t("dashboard.sessions.end"),
+						onSelect: () => askToEndSessions(player.osu_id, player.name)
+					}
+				]
+			: []
+	);
+
 	async function remove() {
 		// Rejections are shown by the dialog, which then stays open.
 		await request(`/api/players/${player._id}`, { method: "DELETE" });
@@ -108,6 +122,7 @@
 	cover={player.cover_url}
 	menu={[
 		{ label: t("dashboard.players.sync"), onSelect: sync },
+		...sessionItems,
 		{ label: t("dashboard.delete_menu"), onSelect: () => (deleteOpen = true), destructive: true }
 	]}
 	{tabs}

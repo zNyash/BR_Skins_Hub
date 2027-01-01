@@ -6,10 +6,16 @@ import { JWT_SECRET } from "$env/static/private";
 import { env } from "$env/dynamic/private";
 import { tRequest } from "$lib/i18n/server";
 import { can, ownerOsuId, type Permission, type Role } from "$convex/lib/roles";
+import { SESSION_DAYS } from "$convex/lib/sessions";
 
 type SessionUser = { osu_id: number };
-/** The signed-in person: the session's osu! id plus the role and Translator badge hooks.server.ts looked up. */
-export type LocalUser = SessionUser & { role: Role | null; translator: boolean };
+/** The signed-in person: osu! id, role and Translator badge, looked up by hooks.server.ts, and
+ * the session the request came with (null in dev, which has none). */
+export type LocalUser = SessionUser & {
+	role: Role | null;
+	translator: boolean;
+	session_id: string | null;
+};
 
 // --- Session cookie ---
 /** `__Host-` makes browsers only accept it from this exact host, over https, for the whole site. */
@@ -27,19 +33,20 @@ const secret = new TextEncoder().encode(JWT_SECRET);
 // can't pass as a session.
 const ISSUER = "br-skins-hub";
 const AUDIENCE = "br-skins-hub:session";
-const sessionPayload = v.object({ osu_id: v.number() });
+const sessionPayload = v.object({ sid: v.string() });
 
-export async function createSessionToken(user: SessionUser): Promise<string> {
-	return new SignJWT({ osu_id: user.osu_id })
+export async function createSessionToken(sessionId: string): Promise<string> {
+	return new SignJWT({ sid: sessionId })
 		.setProtectedHeader({ alg: "HS256" })
 		.setIssuer(ISSUER)
 		.setAudience(AUDIENCE)
 		.setIssuedAt()
-		.setExpirationTime("30d")
+		.setExpirationTime(`${SESSION_DAYS}d`)
 		.sign(secret);
 }
 
-export async function verifySessionToken(token: string): Promise<SessionUser | null> {
+/** The session's ID, or null when the token isn't one of ours. */
+export async function verifySessionToken(token: string): Promise<string | null> {
 	try {
 		const { payload } = await jwtVerify(token, secret, {
 			issuer: ISSUER,
@@ -47,17 +54,27 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
 			algorithms: ["HS256"]
 		});
 		const parsed = v.safeParse(sessionPayload, payload);
-		return parsed.success ? { osu_id: parsed.output.osu_id } : null;
+		return parsed.success ? parsed.output.sid : null;
 	} catch {
 		return null;
 	}
 }
 
 /** For handlers that only get a plain Request (UploadThing). SvelteKit routes use locals.user. */
-export async function readSessionFromRequest(request: Request): Promise<SessionUser | null> {
+export function sessionTokenFrom(request: Request): string | undefined {
 	const cookies = request.headers.get("cookie") ?? "";
 	const token = cookies.match(new RegExp(`(?:^|;\\s*)${SESSION_COOKIE}=([^;]+)`))?.[1];
-	return token ? verifySessionToken(decodeURIComponent(token)) : null;
+	return token && decodeURIComponent(token);
+}
+
+/** What roles.viewer needs: the cookie's session, or the Owner in dev. */
+export async function viewerArgs(
+	token: string | undefined,
+	url: URL
+): Promise<{ session_id: string } | { osu_id: number } | null> {
+	const session_id = token ? await verifySessionToken(token) : null;
+	if (session_id) return { session_id };
+	return devUser(url);
 }
 
 // --- Guards ---

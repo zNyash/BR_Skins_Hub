@@ -2,6 +2,7 @@ import { v, type Infer } from "convex/values";
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { reportTarget } from "../validators";
+import { nameOf } from "./names";
 import { sameValue } from "./setup";
 
 /** The parts of the site staff work on, in the order the Activity page's filter lists them. */
@@ -24,7 +25,7 @@ export const ACTIONS = {
 	setups: ["linked", "ignored", "unignored"],
 	skins: CONTENT_ACTIONS,
 	devices: CONTENT_ACTIONS,
-	players: [...CONTENT_ACTIONS, "theme_edited", "theme_removed"],
+	players: [...CONTENT_ACTIONS, "theme_edited", "theme_removed", "sessions_ended"],
 	team: ["role_given", "role_changed", "role_removed"]
 } as const satisfies Record<Area, readonly string[]>;
 export type Action<A extends Area = Area> = (typeof ACTIONS)[A][number];
@@ -108,6 +109,15 @@ export function playerTarget(player: Doc<"players">) {
 		target_name: player.name,
 		player_id: player._id
 	};
+}
+
+/** A line about a person: their page when they have one, else just their name. */
+export async function personTarget(ctx: MutationCtx, osu_id: number) {
+	const player = await ctx.db
+		.query("players")
+		.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
+		.unique();
+	return player ? playerTarget(player) : { target_name: await nameOf(ctx, osu_id) };
 }
 
 /** Takes a player's name off every line about them, when their page is deleted for good. */

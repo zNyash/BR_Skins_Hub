@@ -2,7 +2,7 @@ import { createUploadthing, UploadThingError, UTApi, type FileRouter } from "upl
 import { api } from "$convex/_generated/api";
 import { MAX_COLORS } from "$convex/lib/devices";
 import { can, type Permission } from "$convex/lib/roles";
-import { devUser, readSessionFromRequest } from "./auth";
+import { sessionTokenFrom, viewerArgs } from "./auth";
 import { mutateAsServer, queryAsServer } from "./convex";
 
 export type OurFileRouter = typeof ourFileRouter;
@@ -10,21 +10,26 @@ export type OurFileRouter = typeof ourFileRouter;
 // --- Upload route ---
 const f = createUploadthing();
 
+/** The signed-in person behind an upload, or null. */
+async function viewerOf(req: Request) {
+	const args = await viewerArgs(sessionTokenFrom(req), new URL(req.url));
+	return args && (await queryAsServer(api.roles.viewer, args));
+}
+
 function allow(permission: Permission) {
 	return async ({ req }: { req: Request }) => {
-		const user = (await readSessionFromRequest(req)) ?? devUser(new URL(req.url));
-		const role = user && (await queryAsServer(api.roles.roleFor, { osu_id: user.osu_id }));
-		if (!can(role, permission)) throw new UploadThingError("You don't have access");
+		const viewer = await viewerOf(req);
+		if (!can(viewer?.role, permission)) throw new UploadThingError("You don't have access");
 		return {};
 	};
 }
 
 // A player with a profile uploads the screenshots of a skin request.
 export async function allowProfile({ req }: { req: Request }) {
-	const user = (await readSessionFromRequest(req)) ?? devUser(new URL(req.url));
-	const account = user && (await queryAsServer(api.auth.getUser, { osu_id: user.osu_id }));
-	if (!user || !account?.player_id) throw new UploadThingError("You don't have access");
-	return { osu_id: user.osu_id };
+	const viewer = await viewerOf(req);
+	const account = viewer && (await queryAsServer(api.auth.getUser, { osu_id: viewer.osu_id }));
+	if (!viewer || !account?.player_id) throw new UploadThingError("You don't have access");
+	return { osu_id: viewer.osu_id };
 }
 
 export const ourFileRouter = {

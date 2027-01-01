@@ -1,8 +1,8 @@
 import { v } from "convex/values";
-import { query, type MutationCtx } from "./_generated/server";
-import { logActivity, playerTarget } from "./lib/activity";
+import { query } from "./_generated/server";
+import { logActivity, personTarget } from "./lib/activity";
 import { fail, serverQuery, staffMutation, staffQuery } from "./lib/functions";
-import { nameOf } from "./lib/names";
+import { findSession } from "./lib/sessions";
 import { isTranslator } from "./lib/translator";
 import { ownerOsuId, roleOf, type Role } from "./lib/roles";
 
@@ -12,10 +12,23 @@ export const roleFor = serverQuery({
 	handler: (ctx, { osu_id }) => roleOf(ctx, osu_id)
 });
 
-/** Role, Translator badge and saved language of the signed-in person, in one call per request. */
+/**
+ * The signed-in person with their role, Translator badge and saved language, in one call per
+ * request. null when the session has ended. `osu_id` is for dev, which has no session.
+ */
 export const viewer = serverQuery({
-	args: { osu_id: v.number() },
-	handler: async (ctx, { osu_id }) => {
+	args: { session_id: v.optional(v.string()), osu_id: v.optional(v.number()) },
+	handler: async (ctx, args) => {
+		let osu_id = args.osu_id;
+		let last_used_at: number | null = null;
+		if (args.session_id !== undefined) {
+			const session = await findSession(ctx, args.session_id);
+			if (!session) return null;
+			osu_id = session.osu_id;
+			last_used_at = session.last_used_at;
+		}
+		if (osu_id === undefined) return null;
+
 		const [role, translator, user] = await Promise.all([
 			roleOf(ctx, osu_id),
 			isTranslator(ctx, osu_id),
@@ -24,7 +37,7 @@ export const viewer = serverQuery({
 				.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
 				.unique()
 		]);
-		return { role, translator, locale: user?.locale ?? null };
+		return { osu_id, role, translator, locale: user?.locale ?? null, last_used_at };
 	}
 });
 
@@ -58,15 +71,6 @@ export const team = staffQuery("team.manage")({
 	}
 });
 
-/** The person a team line is about: their page when they have one, else just their name. */
-async function memberTarget(ctx: MutationCtx, osu_id: number) {
-	const player = await ctx.db
-		.query("players")
-		.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
-		.unique();
-	return player ? playerTarget(player) : { target_name: await nameOf(ctx, osu_id) };
-}
-
 export const setRole = staffMutation("team.manage")({
 	args: { osu_id: v.number(), role: v.union(v.literal("admin"), v.literal("moderator")) },
 	handler: async (ctx, { osu_id, role }) => {
@@ -82,7 +86,7 @@ export const setRole = staffMutation("team.manage")({
 		await logActivity(ctx, ctx.actorOsuId, {
 			area: "team",
 			action: row ? "role_changed" : "role_given",
-			...(await memberTarget(ctx, osu_id)),
+			...(await personTarget(ctx, osu_id)),
 			role
 		});
 	}
@@ -100,7 +104,7 @@ export const removeRole = staffMutation("team.manage")({
 		await logActivity(ctx, ctx.actorOsuId, {
 			area: "team",
 			action: "role_removed",
-			...(await memberTarget(ctx, osu_id)),
+			...(await personTarget(ctx, osu_id)),
 			role: row.role
 		});
 	}
