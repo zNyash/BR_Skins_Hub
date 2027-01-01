@@ -15,7 +15,7 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
-	import ReportDialog from "./report-dialog.svelte";
+	import ReportDialog from "$comp/report-dialog.svelte";
 
 	let {
 		open = $bindable(),

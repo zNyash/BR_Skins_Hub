@@ -29,16 +29,16 @@
 	import { registerEditor } from "$lib/unsaved/context.svelte";
 	import { createMainInput } from "../main-input.svelte";
 	import CardEditor from "./card-editor.svelte";
-	import FilterChips from "./tablet-filter-chips.svelte";
+	import FilterChips from "$comp/setup/tablet-filter-chips.svelte";
 	import Keycap from "./keycap.svelte";
-	import SetupCard from "./setup-card.svelte";
-	import DeviceDialog from "$comp/device-dialog.svelte";
+	import SetupCard from "$comp/setup/setup-card.svelte";
+	import DeviceDialog from "./device-dialog.svelte";
 	import { page } from "$app/state";
 	import { resolve } from "$app/paths";
 	import { can } from "$convex/lib/roles";
-	import TabletDiagram from "./tablet-diagram.svelte";
+	import TabletDiagram from "$comp/setup/tablet-diagram.svelte";
 	import TabletEditor from "./tablet-editor.svelte";
-	import TabletFooter from "./tablet-footer.svelte";
+	import TabletFooter from "$comp/setup/tablet-footer.svelte";
 
 	const RT_BADGE = {
 		enabled: { text: "public.setup.rt_enabled", variant: "accent" },

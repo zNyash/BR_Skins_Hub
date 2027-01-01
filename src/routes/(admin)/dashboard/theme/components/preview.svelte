@@ -9,7 +9,7 @@
 	import * as Tabs from "@brskins/ui/primitives/tabs";
 	import { declarationsToStyle, themeDeclarations } from "$lib/theme/emit";
 	import { LAYER_NAMES, type Theme } from "$lib/theme/model";
-	import HueStrip from "$comp/theme/hue-strip.svelte";
+	import HueStrip from "./hue-strip.svelte";
 
 	// The hue is set in the theme panel's Page color section.
 	let { theme, hue = 250 }: { theme: Theme; hue?: number } = $props();

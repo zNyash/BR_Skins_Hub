@@ -5,7 +5,7 @@
 	import { can } from "$convex/lib/roles";
 	import { resolve } from "$app/paths";
 	import { formatDay } from "@brskins/ui/dates";
-	import { useCopyLink } from "$lib/hooks/copy-link.svelte";
+	import { useCopyLink } from "./copy-link.svelte";
 	import { RelativeTime } from "@brskins/ui/relative-time";
 	import { Icon } from "@brskins/ui/icon";
 	import ImageViewer from "$comp/skin/image-viewer.svelte";
@@ -13,7 +13,7 @@
 	import { skinMeta } from "$lib/meta";
 	import { page } from "$app/state";
 	import { Button } from "@brskins/ui/primitives/button";
-	import { formatBytes } from "$lib/bytes";
+	import { formatBytes } from "./bytes";
 	import { dev } from "$app/environment";
 	import { optimizedSrcset } from "$lib/images";
 	import { aspectRatio, placeholderUrl } from "$lib/thumbhash";

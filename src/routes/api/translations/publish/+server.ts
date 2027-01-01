@@ -4,8 +4,8 @@ import type { PublishStatus, PublishSummary } from "$lib/i18n/review";
 import { tRequest } from "$lib/i18n/server";
 import { requirePermission } from "$lib/server/auth";
 import { mutateAsServer, queryAsServer } from "$lib/server/convex";
-import { publishRepo } from "$lib/server/github";
-import { publishFixes, type PublishResult } from "$lib/server/publish-translations";
+import { publishRepo } from "./github.server";
+import { publishFixes, type PublishResult } from "./publish-translations.server";
 import type { RequestHandler } from "./$types";
 
 /** Whether publishing is set up here, and the open pull request's link. */

@@ -1,6 +1,6 @@
 import { flushSync } from "svelte";
 import { describe, expect, it, vi } from "vitest";
-import { createDraft } from "./draft.svelte";
+import { createDraft } from "$lib/unsaved/draft.svelte";
 import { createDraftHistory } from "./draft-history.svelte";
 
 type Area = { w: number; h: number };

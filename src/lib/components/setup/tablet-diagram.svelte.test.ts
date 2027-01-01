@@ -4,7 +4,7 @@ import { mergeDictionary } from "$lib/i18n/core";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
-import "../../../../../routes/layout.css";
+import "../../../routes/layout.css";
 import TabletDiagram from "./tablet-diagram.svelte";
 
 // Rendered without the root layout, so the page carries no dictionary.

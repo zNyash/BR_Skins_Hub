@@ -1,6 +1,6 @@
 import { SvelteURL } from "svelte/reactivity";
 import { mergeDictionary } from "$lib/i18n/core";
-import type { ProfileTab } from "./profile-tabs";
+import type { ProfileTab } from "../profile-tabs";
 
 export const fakePage = {
 	url: new SvelteURL("http://localhost/player/1?tab=skins"),

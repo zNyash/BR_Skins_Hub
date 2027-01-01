@@ -5,8 +5,8 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import { sampleSeries } from "$lib/theme/bezier";
 	import { RADIUS_RANGE, RADIUS_STEPS, type RadiusStep, type Series } from "$lib/theme/model";
-	import NumberInput from "./number-input.svelte";
-	import SeriesEditor from "./series-editor.svelte";
+	import NumberInput from "$comp/theme/number-input.svelte";
+	import SeriesEditor from "$comp/theme/series-editor.svelte";
 
 	let { radius = $bindable() }: { radius: Series } = $props();
 

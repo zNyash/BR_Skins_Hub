@@ -4,7 +4,7 @@ import { render } from "vitest-browser-svelte";
 import { mergeDictionary } from "$lib/i18n/core";
 import { createUnsavedGuard, type UnsavedGuard } from "$lib/unsaved/guard.svelte";
 import type { SettingsSection } from "./settings-url";
-import { fakePage } from "./fake-page.svelte";
+import { fakePage } from "./__tests__/fake-page.svelte";
 import SettingsWindow from "./settings-window.svelte";
 
 const mocks = vi.hoisted(() => ({
@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("$app/state", async () => ({
-	page: (await import("./fake-page.svelte")).fakePage
+	page: (await import("./__tests__/fake-page.svelte")).fakePage
 }));
 vi.mock("$app/navigation", async (original) => ({
 	...(await original<typeof import("$app/navigation")>()),

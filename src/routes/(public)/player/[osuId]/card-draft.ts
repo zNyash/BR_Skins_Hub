@@ -1,6 +1,6 @@
 import type { SetupPatch } from "$convex/lib/setup";
 import type { PickerDevice } from "$lib/setup/device-catalog";
-import { keybindsFromSlots, osuSlots, type Keybind } from "$lib/setup/keybinds";
+import { keybindsFromSlots, osuSlots, type Keybind } from "./keybinds";
 import { keyboardBody, type CardId, type LinkedDevice, type Setup } from "$lib/setup/setup";
 import { draftFromCard, type Draft } from "./setup-fields";
 

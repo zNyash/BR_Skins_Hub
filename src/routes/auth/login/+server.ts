@@ -2,7 +2,7 @@ import { redirect } from "@sveltejs/kit";
 import { auth } from "osu-api-extended";
 import { CURRENT_DOMAIN, OSU_CLIENT_ID } from "$env/static/private";
 import { COOKIE_OPTIONS, OAUTH_STATE_COOKIE, POST_LOGIN_REDIRECT_COOKIE } from "$lib/server/auth";
-import { safeRedirectTarget } from "$lib/server/redirect";
+import { safeRedirectTarget } from "../redirect.server";
 import type { RequestHandler } from "./$types";
 
 export const GET: RequestHandler = (event) => {

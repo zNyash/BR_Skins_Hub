@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Id } from "$convex/_generated/dataModel";
 import type { PickerDevice } from "$lib/setup/device-catalog";
-import type { OtdProfile } from "./otd";
+import type { OtdProfile } from "$lib/setup/otd";
 import {
 	applyImport,
 	keepTyped,

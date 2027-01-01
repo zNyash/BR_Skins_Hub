@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeRedirectTarget } from "./redirect";
+import { safeRedirectTarget } from "./redirect.server";
 
 const site = "https://brskins.com";
 

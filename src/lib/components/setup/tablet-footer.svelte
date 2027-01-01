@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
-	import type { OtdFilter } from "../otd";
+	import type { OtdFilter } from "$lib/setup/otd";
 	import FilterChips from "./tablet-filter-chips.svelte";
 
 	/** Under the tall slot's drawing: the filters, and the speed that has no tile there. */

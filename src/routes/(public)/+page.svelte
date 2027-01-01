@@ -1,6 +1,6 @@
 <script lang="ts" module>
 	import { columnGlide } from "$lib/hooks/column-glide";
-	import { trackNearScreen } from "$lib/hooks/near-screen.svelte";
+	import { trackNearScreen } from "./near-screen.svelte";
 	import { useShowMore } from "$lib/hooks/show-more.svelte";
 
 	// Rows further than this from the screen are only a name, so resizing the window stays smooth.

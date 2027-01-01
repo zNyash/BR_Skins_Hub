@@ -4,7 +4,7 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import type { Bezier, Theme } from "$lib/theme/model";
-	import NumberInput from "./number-input.svelte";
+	import NumberInput from "$comp/theme/number-input.svelte";
 
 	let { motion = $bindable() }: { motion: Theme["motion"] } = $props();
 

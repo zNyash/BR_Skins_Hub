@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Id } from "$convex/_generated/dataModel";
 	import type { PickerDevice } from "$lib/setup/device-catalog";
-	import DevicePicker from "../device-picker.svelte";
+	import DevicePicker from "$comp/setup/device-picker.svelte";
 
 	const devices: PickerDevice[] = [
 		{ _id: "a" as Id<"devices">, name: "Wacom CTL-472" },

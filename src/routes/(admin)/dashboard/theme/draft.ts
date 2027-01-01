@@ -1,6 +1,6 @@
-import { DEFAULT_THEME } from "./default-theme";
-import type { Theme } from "./model";
-import { parseThemeJson } from "./theme-json";
+import { DEFAULT_THEME } from "$lib/theme/default-theme";
+import type { Theme } from "$lib/theme/model";
+import { parseThemeJson } from "$lib/theme/theme-json";
 
 export const DRAFT_KEY = "theme-generator:draft";
 

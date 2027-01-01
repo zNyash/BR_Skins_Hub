@@ -2,14 +2,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-svelte";
 import type { PlayerWithSkins } from "$lib/types";
-import { fakeOpenTab, fakePage, navigation } from "../fake-page.svelte";
+import { fakeOpenTab, fakePage, navigation } from "../__tests__/fake-page.svelte";
 import { UNSAVED_GUARD } from "$lib/unsaved/context.svelte";
 import { createUnsavedGuard, type UnsavedGuard } from "$lib/unsaved/guard.svelte";
 import ProfileTabs from "./profile-tabs.svelte";
 
 const { openTab } = vi.hoisted(() => ({ openTab: vi.fn() }));
 
-vi.mock("$app/state", async () => ({ page: (await import("../fake-page.svelte")).fakePage }));
+vi.mock("$app/state", async () => ({
+	page: (await import("../__tests__/fake-page.svelte")).fakePage
+}));
 vi.mock("$lib/page-url.svelte", async (original) => ({
 	...(await original<typeof import("$lib/page-url.svelte")>()),
 	openTab

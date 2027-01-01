@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatBytes } from "$lib/bytes";
+	import { formatBytes } from "./bytes";
 	import { t } from "$lib/i18n/t.svelte";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";

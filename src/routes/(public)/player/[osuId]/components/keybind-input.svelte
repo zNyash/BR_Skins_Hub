@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
-	import { keyKeybind, mouseKeybind, type Keybind } from "$lib/setup/keybinds";
+	import { keyKeybind, mouseKeybind, type Keybind } from "../keybinds";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { cn } from "@brskins/ui/utils";

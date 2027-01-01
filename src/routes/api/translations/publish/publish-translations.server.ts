@@ -2,7 +2,7 @@ import type { Locale, Override } from "$lib/i18n/core";
 import { areaOf, type Area } from "$lib/i18n/dict";
 import { readLines, replaceLine } from "$lib/i18n/dictionary-file";
 import { fixState, type Dicts, type Fix } from "$lib/i18n/fix-state";
-import type { PullRequestRepo } from "./github";
+import type { PullRequestRepo } from "./github.server";
 
 export type PublishResult = {
 	/** The pull request, or null when there was nothing to send. */

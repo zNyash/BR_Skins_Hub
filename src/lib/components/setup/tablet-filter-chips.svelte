@@ -6,7 +6,7 @@
 	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
-	import { humanize } from "../otd";
+	import { humanize } from "$lib/setup/otd";
 
 	type Filter = NonNullable<NonNullable<Setup["tablet"]>["filters"]>[number];
 

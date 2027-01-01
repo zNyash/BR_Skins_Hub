@@ -9,8 +9,8 @@ import {
 	type AreaChange,
 	type Corner
 } from "./area-drag";
-import type { Point, Size } from "./setup";
-import type { AreaBox } from "./tablet-graph";
+import type { Point, Size } from "$lib/setup/setup";
+import type { AreaBox } from "$lib/setup/tablet-graph";
 
 const tablet = { w: 152, h: 95 };
 

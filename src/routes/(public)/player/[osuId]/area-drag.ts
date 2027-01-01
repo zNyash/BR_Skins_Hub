@@ -1,7 +1,7 @@
 /** Where an area ends up when it's dragged, nudged or resized on the tablet drawing, in mm. */
 
-import { clamp, type Point, type Size } from "./setup";
-import { sizeToNearestQuarterTurn, type AreaBox } from "./tablet-graph";
+import { clamp, type Point, type Size } from "$lib/setup/setup";
+import { sizeToNearestQuarterTurn, type AreaBox } from "$lib/setup/tablet-graph";
 
 /** A corner seen from the area's centre, before it's turned: -1 is left or top, 1 right or bottom. */
 export type Corner = { x: -1 | 1; y: -1 | 1 };

@@ -20,11 +20,11 @@
 	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Badge, type BadgeVariant } from "@brskins/ui/primitives/badge";
-	import FilterChips from "../../../../(public)/player/[osuId]/components/tablet-filter-chips.svelte";
-	import SetupCard from "../../../../(public)/player/[osuId]/components/setup-card.svelte";
+	import FilterChips from "$comp/setup/tablet-filter-chips.svelte";
+	import SetupCard from "$comp/setup/setup-card.svelte";
 	import { CARD_INFO } from "$lib/setup/setup";
-	import TabletDiagram from "../../../../(public)/player/[osuId]/components/tablet-diagram.svelte";
-	import TabletFooter from "../../../../(public)/player/[osuId]/components/tablet-footer.svelte";
+	import TabletDiagram from "$comp/setup/tablet-diagram.svelte";
+	import TabletFooter from "$comp/setup/tablet-footer.svelte";
 
 	// Tiles wrap and the last one in a row stretches, as on the profile.
 	const TABLET_TILE = "flex-1 basis-32";

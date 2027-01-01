@@ -8,10 +8,10 @@
 	import { expoOut } from "svelte/easing";
 	import type { TransitionConfig } from "svelte/transition";
 	import { t } from "$lib/i18n/t.svelte";
-	import { humanize, type OtdFilter } from "../otd";
+	import { humanize, type OtdFilter } from "$lib/setup/otd";
 	import SwitchField from "./switch-field.svelte";
 	import UnitInput from "./unit-input.svelte";
-	import { KNOWN_FILTERS, knownFilter, type KnownFilter } from "$lib/setup/known-filters";
+	import { KNOWN_FILTERS, knownFilter, type KnownFilter } from "../known-filters";
 
 	let { filters = $bindable([]) }: { filters: OtdFilter[] } = $props();
 	const listId = $props.id();

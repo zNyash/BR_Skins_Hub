@@ -1,5 +1,5 @@
 <script lang="ts">
-	import DevicePicker from "$comp/device-picker.svelte";
+	import DevicePicker from "$comp/setup/device-picker.svelte";
 	import { t } from "$lib/i18n/t.svelte";
 	import { LINKABLE_CARDS, type LinkableCard } from "$convex/lib/setupLinks";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";

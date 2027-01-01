@@ -3,14 +3,14 @@
 	import { toast } from "svelte-sonner";
 	import { t } from "$lib/i18n/t.svelte";
 	import type { TKey } from "$lib/i18n/dict";
-	import DevicePicker from "$comp/device-picker.svelte";
+	import DevicePicker from "$comp/setup/device-picker.svelte";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
-	import { heightForWidth, widthForHeight, type AreaChange } from "$lib/setup/area-drag";
+	import { heightForWidth, widthForHeight, type AreaChange } from "../area-drag";
 	import { centreCaption, flipHandedness, type Setup } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import { createDraft } from "$lib/unsaved/draft.svelte";
-	import { createDraftHistory } from "$lib/unsaved/draft-history.svelte";
+	import { createDraftHistory } from "../draft-history.svelte";
 	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
@@ -18,7 +18,7 @@
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import { cn } from "@brskins/ui/utils";
 	import type { MainInputDraft } from "../main-input.svelte";
-	import { otdSettingsHint, parseOtdSettings, type OtdProfile } from "../otd";
+	import { otdSettingsHint, parseOtdSettings, type OtdProfile } from "$lib/setup/otd";
 	import { saveSetup } from "../save-setup";
 	import type { Draft } from "../setup-fields";
 	import {
@@ -35,7 +35,7 @@
 	import AreaHandles from "./area-handles.svelte";
 	import FilterList from "./filter-list.svelte";
 	import SwitchField from "./switch-field.svelte";
-	import TabletDiagram from "./tablet-diagram.svelte";
+	import TabletDiagram from "$comp/setup/tablet-diagram.svelte";
 	import UnitInput from "./unit-input.svelte";
 	import { errorMessage } from "$lib/api";
 

@@ -7,7 +7,7 @@
 	import { DEVICE_LABELS } from "$lib/setup/devices";
 	import type { PickerDevice } from "$lib/setup/device-catalog";
 	import type { Device } from "$lib/types";
-	import DevicePicker from "$comp/device-picker.svelte";
+	import DevicePicker from "$comp/setup/device-picker.svelte";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import type { LinkGroup } from "../setup-link-groups";
 

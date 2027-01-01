@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { githubRepo } from "./github";
+import { githubRepo } from "./github.server";
 
 type Reply = { status?: number; body?: unknown };
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { tick } from "svelte";
-import "../../../routes/layout.css";
+import "../../../layout.css";
 import { render } from "vitest-browser-svelte";
 import Harness, { calls } from "./__tests__/query-chips-harness.svelte";
 

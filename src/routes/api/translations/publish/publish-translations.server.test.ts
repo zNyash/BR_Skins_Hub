@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Fix } from "$lib/i18n/fix-state";
-import type { PullRequestRepo } from "./github";
-import { publishFixes } from "./publish-translations";
+import type { PullRequestRepo } from "./github.server";
+import { publishFixes } from "./publish-translations.server";
 
 const sources = import.meta.glob<string>("/src/lib/i18n/dict/{en,pt}/*.ts", {
 	query: "?raw",
