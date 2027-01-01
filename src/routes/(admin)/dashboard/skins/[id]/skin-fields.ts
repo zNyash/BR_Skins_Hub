@@ -2,7 +2,7 @@ import { english, type Translate } from "$lib/i18n/english";
 import type { Id } from "$convex/_generated/dataModel";
 import type { SkinWithPlayers } from "$lib/types";
 import type { ImageItem } from "../../skin-images";
-import { sourcesOf } from "$convex/lib/sources";
+import { MAX_SOURCES, sourcesOf } from "$convex/lib/sources";
 
 export type SkinDraft = {
 	/** `sources` are the download links in order, main one first; blank rows are dropped on save. */
@@ -62,6 +62,8 @@ export function draftError(draft: SkinDraft, t: Translate = english): string | n
 	if (links.some((url) => !URL.canParse(url)) || (!draft.osk && links.length === 0)) {
 		return t("dashboard.skins.needs_link");
 	}
+	// Checked before the upload, which would otherwise finish and then be refused as one link too many.
+	if (links.length + (draft.osk ? 1 : 0) > MAX_SOURCES) return t("errors.skin.bad_sources");
 	const extras = draft.skin.extras.trim();
 	if (extras && !URL.canParse(extras)) return t("dashboard.skins.needs_extras_link");
 	return null;

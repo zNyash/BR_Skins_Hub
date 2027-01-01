@@ -78,6 +78,21 @@ describe("draftError", () => {
 	});
 });
 
+describe("download link limit", () => {
+	const draftWith = (count: number, osk: File | null) =>
+		edit((d) => {
+			d.skin.sources = [...Array.from({ length: count }, (_, i) => `https://a.test/${i}`), ""];
+			d.osk = osk;
+		});
+	const osk = new File(["x"], "a.osk");
+
+	it("counts a pending .osk as one more link, before it uploads", () => {
+		expect(draftError(draftWith(9, osk))).toBeNull();
+		expect(draftError(draftWith(10, null))).toBeNull();
+		expect(draftError(draftWith(10, osk))).toBe("A skin needs 1 to 10 download links");
+	});
+});
+
 describe("skinBody", () => {
 	it("trims the text fields and sends images and players", () => {
 		const d = edit((d) => {
