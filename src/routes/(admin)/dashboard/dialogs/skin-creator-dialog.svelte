@@ -26,6 +26,8 @@
 	let osk = $state<File | null>(null);
 	let optimize = $state(true);
 	let oskStatus = $state<OskStatus | null>(null);
+	// The last .osk uploaded, so trying again after a failed create doesn't upload it twice.
+	let uploaded: { file: File; url: string } | null = null;
 
 	const nameValid = $derived(form.name.trim().length > 0);
 	const urlValid = $derived(URL.canParse(form.download_url.trim()));
@@ -41,6 +43,16 @@
 		}
 	}
 
+	async function uploadOnce(file: File) {
+		if (uploaded?.file === file) return uploaded.url;
+		const url = await uploadOsk(file, form.name.trim(), {
+			optimize,
+			onStatus: (status) => (oskStatus = status)
+		});
+		uploaded = { file, url };
+		return url;
+	}
+
 	async function handleSubmit(event: SubmitEvent) {
 		event.preventDefault();
 		if (!nameValid || (!osk && !urlValid) || isCreating) return;
@@ -48,12 +60,7 @@
 		isCreating = true;
 
 		try {
-			const download_url = osk
-				? await uploadOsk(osk, form.name.trim(), {
-						optimize,
-						onStatus: (status) => (oskStatus = status)
-					})
-				: form.download_url.trim();
+			const download_url = osk ? await uploadOnce(osk) : form.download_url.trim();
 			const { id } = await request<{ id: Id<"skins"> }>("/api/skins", {
 				method: "POST",
 				body: {
@@ -86,6 +93,7 @@
 				osk = null;
 				optimize = true;
 				oskStatus = null;
+				uploaded = null;
 			});
 	});
 </script>
