@@ -3,7 +3,7 @@
 	import { invalidate } from "$app/navigation";
 	import { t } from "$lib/i18n/t.svelte";
 	import type { TKey } from "$lib/i18n/dict";
-	import { request } from "$lib/api";
+	import { errorMessage, request } from "$lib/api";
 	import { createImageUploader } from "$lib/uploadthing";
 	import { MAX_PENDING, REQUIRED_SLOTS, SLOTS, type Slot } from "$convex/lib/skinRequests";
 	import { cn } from "@brskins/ui/utils";
@@ -12,6 +12,7 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { canSend, fillSlot, uploadOrder, type SlotFiles } from "../request-form";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	/** The player on their own page asks for a skin the site doesn't have yet. */
 	let { open = $bindable(false), pending }: { open: boolean; pending: number } = $props();
@@ -119,7 +120,7 @@
 			open = false;
 			reset();
 		} catch (err) {
-			toast.error(err instanceof Error ? err.message : t("profile.request.failed"));
+			toast.error(errorMessage(err, t("profile.request.failed")));
 		} finally {
 			sending = false;
 		}
@@ -253,11 +254,7 @@
 					? t("profile.request.limit_reached")
 					: t("profile.request.limit_note")}
 			</p>
-			<Dialog.Close>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-				{/snippet}
-			</Dialog.Close>
+			<DialogCancel />
 			<Button form="request-skin-form" type="submit" disabled={!check.ok || busy}>
 				{#if sending}
 					<Icon name="loader-circle" class="animate-spin" />

@@ -8,7 +8,10 @@ import { UNSAVED_GUARD } from "$lib/unsaved/context.svelte";
 import { createUnsavedGuard } from "$lib/unsaved/guard.svelte";
 
 const request = vi.hoisted(() => vi.fn(async () => undefined));
-vi.mock("$lib/api", () => ({ request }));
+vi.mock("$lib/api", async (original) => ({
+	...(await original<typeof import("$lib/api")>()),
+	request
+}));
 vi.mock("$lib/setup/device-catalog", () => ({ loadDevices: async () => [] }));
 
 import SetupPanel from "./setup-panel.svelte";

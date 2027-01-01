@@ -9,7 +9,7 @@
 	import { toast } from "svelte-sonner";
 	import { PersistedState } from "runed";
 	import BioContent from "$comp/bio-content.svelte";
-	import { request } from "$lib/api";
+	import { errorMessage, request } from "$lib/api";
 	import { bioCompletions, iconOption } from "$lib/bio/editor/complete";
 	import { enterBetweenTags } from "$lib/bio/editor/enter";
 	import { bbcode, bbcodeHighlight } from "$lib/bio/editor/language";
@@ -32,7 +32,6 @@
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Switch } from "@brskins/ui/primitives/switch";
 	import * as ToggleGroup from "@brskins/ui/primitives/toggle-group";
-	import { errorMessage } from "../save-profile";
 	import BioHelp from "./bio-help.svelte";
 	import BioIconPicker from "./bio-icon-picker.svelte";
 

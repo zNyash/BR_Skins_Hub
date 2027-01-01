@@ -1,6 +1,6 @@
 import { MAX_INTENSITY } from "$convex/lib/intensity";
 import * as v from "valibot";
-import { BADGE_IDS, REPORT_REASONS, REPORT_TARGETS } from "$convex/validators";
+import { BADGE_IDS, DEVICE_TYPES, REPORT_REASONS, REPORT_TARGETS } from "$convex/validators";
 import { MODS } from "$convex/lib/playerSkins";
 import { LINKABLE_CARDS } from "$convex/lib/setupLinks";
 import { MAX_COLORS, MAX_COLOR_NAME } from "$convex/lib/devices";
@@ -144,16 +144,9 @@ export const playerSkins = v.pipe(
 	)
 );
 
-export const bio = v.pipe(
-	v.string(),
-	v.trim(),
-	v.maxLength(200, msg("errors.field.max_chars", { max: 200 }))
-);
+export const bio = v.pipe(v.string(), v.trim(), maxChars(200));
 
-export const description = v.pipe(
-	v.string(),
-	v.maxLength(DESCRIPTION_MAX, msg("errors.field.max_chars", { max: DESCRIPTION_MAX }))
-);
+export const description = v.pipe(v.string(), maxChars(DESCRIPTION_MAX));
 
 const PROFILE_TABS = ["skins", "about", "setup"] as const;
 
@@ -171,9 +164,7 @@ export const tabOrder = v.pipe(
 // Empty inputs arrive as "" or null and become undefined, so they're dropped instead of stored.
 
 const setupText = v.pipe(
-	v.nullish(
-		v.pipe(v.string(), v.trim(), v.maxLength(100, msg("errors.field.max_chars", { max: 100 })))
-	),
+	v.nullish(v.pipe(v.string(), v.trim(), maxChars(100))),
 	v.transform((text) => text || undefined)
 );
 
@@ -197,12 +188,7 @@ const tabletMm = setupNumber(0.01, 500);
 
 const keybind = v.object({
 	kind: v.picklist(["key", "mouse", "text"], oneOf(["key", "mouse", "text"])),
-	label: v.pipe(
-		v.string(),
-		v.trim(),
-		v.minLength(1, msg("errors.field.empty")),
-		v.maxLength(20, msg("errors.field.max_chars", { max: 20 }))
-	)
+	label: v.pipe(v.string(), v.trim(), v.minLength(1, msg("errors.field.empty")), maxChars(20))
 });
 
 const deviceLink = {
@@ -262,19 +248,13 @@ export const setupPatch = v.strictObject({
 								v.string(),
 								v.trim(),
 								v.minLength(1, msg("errors.field.required")),
-								v.maxLength(200, msg("errors.field.max_chars", { max: 200 }))
+								maxChars(200)
 							),
 							settings: v.pipe(
 								v.array(
 									v.object({
-										property: v.pipe(
-											v.string(),
-											v.maxLength(200, msg("errors.field.max_chars", { max: 200 }))
-										),
-										value: v.pipe(
-											v.string(),
-											v.maxLength(200, msg("errors.field.max_chars", { max: 200 }))
-										)
+										property: v.pipe(v.string(), maxChars(200)),
+										value: v.pipe(v.string(), maxChars(200))
 									})
 								),
 								v.maxLength(50, msg("errors.field.max_items", { max: 50 }))
@@ -357,7 +337,6 @@ export const oskSize = v.pipe(
 	v.maxValue(MAX_OSK_BYTES, msg("errors.field.max_mb", { max: MAX_OSK_BYTES / 1024 / 1024 }))
 );
 
-const DEVICE_TYPES = ["tablet", "keyboard", "mouse", "monitor"] as const;
 export const deviceType = v.picklist(DEVICE_TYPES, oneOf(DEVICE_TYPES));
 
 export const deviceColors = v.pipe(
@@ -432,16 +411,12 @@ export const reportBody = v.object({
 	target_type: v.picklist(REPORT_TARGETS, oneOf(REPORT_TARGETS)),
 	target_id: v.pipe(v.string(), v.minLength(1, msg("errors.field.empty"))),
 	reason: v.picklist(REPORT_REASONS, msg("errors.field.known_reason")),
-	note: v.optional(
-		v.pipe(v.string(), v.trim(), v.maxLength(500, msg("errors.field.max_chars", { max: 500 })))
-	)
+	note: v.optional(v.pipe(v.string(), v.trim(), maxChars(500)))
 });
 
 export const reportDecision = v.object({
 	status: v.picklist(["resolved", "dismissed"], oneOf(["resolved", "dismissed"])),
-	note: v.optional(
-		v.pipe(v.string(), v.trim(), v.maxLength(500, msg("errors.field.max_chars", { max: 500 })))
-	)
+	note: v.optional(v.pipe(v.string(), v.trim(), maxChars(500)))
 });
 
 const LOCALES = ["en", "pt"] as const;

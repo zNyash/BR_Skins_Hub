@@ -11,7 +11,10 @@ import { createUnsavedGuard } from "$lib/unsaved/guard.svelte";
 import "../../../../../routes/layout.css";
 
 const request = vi.hoisted(() => vi.fn(async () => undefined));
-vi.mock("$lib/api", () => ({ request }));
+vi.mock("$lib/api", async (original) => ({
+	...(await original<typeof import("$lib/api")>()),
+	request
+}));
 vi.mock("$lib/setup/device-catalog", () => ({ loadDevices: async () => [] }));
 
 import TabletEditor from "./tablet-editor.svelte";

@@ -2,7 +2,7 @@
 	import { toast } from "svelte-sonner";
 	import { invalidate } from "$app/navigation";
 	import { t } from "$lib/i18n/t.svelte";
-	import { request } from "$lib/api";
+	import { errorMessage, request } from "$lib/api";
 	import { SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import type { Skin } from "$lib/types";
 	import { cn } from "@brskins/ui/utils";
@@ -51,7 +51,7 @@
 			toast.success(t("profile.add_skin.done", { name: skin.name }));
 			open = false;
 		} catch (err) {
-			toast.error(err instanceof Error ? err.message : t("profile.add_skin.failed"));
+			toast.error(errorMessage(err, t("profile.add_skin.failed")));
 		} finally {
 			adding = null;
 		}

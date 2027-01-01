@@ -3,8 +3,8 @@
 	import { page } from "$app/state";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { getPlayersList } from "../../context";
-	import EmptyState from "../../components/empty-state.svelte";
 	import PlayerForm from "./player-form.svelte";
+	import EmptyPanel from "../../components/empty-panel.svelte";
 
 	let { data } = $props();
 
@@ -20,11 +20,9 @@
 		<PlayerForm {player} players={data.players} skins={data.skins} />
 	{/key}
 {:else}
-	<div class="flex h-full items-center justify-center rounded-xl bg-layer-1">
-		<EmptyState icon="search-x" title={t("dashboard.players.gone")}>
-			{#snippet action()}
-				<Button variant="link" href={ctx.listHref()}>{t("dashboard.players.back")}</Button>
-			{/snippet}
-		</EmptyState>
-	</div>
+	<EmptyPanel icon="search-x" title={t("dashboard.players.gone")}>
+		{#snippet action()}
+			<Button variant="link" href={ctx.listHref()}>{t("dashboard.players.back")}</Button>
+		{/snippet}
+	</EmptyPanel>
 {/if}

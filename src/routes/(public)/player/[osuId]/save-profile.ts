@@ -4,6 +4,3 @@ import { request } from "$lib/api";
 export async function sendProfile(body: Record<string, unknown>) {
 	await request("/api/me/profile", { method: "PATCH", body });
 }
-
-export const errorMessage = (err: unknown, fallback: string) =>
-	err instanceof Error ? err.message : fallback;

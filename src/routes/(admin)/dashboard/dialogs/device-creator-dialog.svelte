@@ -11,6 +11,7 @@
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";
 	import TypeSelect from "../devices/type-select.svelte";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	type Props = {
 		open: boolean;
@@ -77,11 +78,7 @@
 		</form>
 
 		<Dialog.Footer>
-			<Dialog.Close>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-				{/snippet}
-			</Dialog.Close>
+			<DialogCancel />
 			<Button form="device-creator-form" type="submit" disabled={!nameValid || isCreating}>
 				{#if isCreating}
 					<Icon name="loader-circle" class="animate-spin" />

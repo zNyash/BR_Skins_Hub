@@ -4,6 +4,7 @@
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Dialog from "@brskins/ui/primitives/dialog";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	type Props = {
 		open: boolean;
@@ -47,11 +48,7 @@
 		</Dialog.Header>
 
 		<Dialog.Footer>
-			<Dialog.Close>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-				{/snippet}
-			</Dialog.Close>
+			<DialogCancel />
 			<Button type="button" variant="destructive" disabled={isDeleting} onclick={confirm}>
 				{#if isDeleting}
 					<Icon name="loader-circle" class="animate-spin" />

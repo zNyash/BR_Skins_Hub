@@ -37,6 +37,7 @@
 	import SwitchField from "./switch-field.svelte";
 	import TabletDiagram from "./tablet-diagram.svelte";
 	import UnitInput from "./unit-input.svelte";
+	import { errorMessage } from "$lib/api";
 
 	// The tablet card's editor, shown in its place while Edit is on. It saves through the page's
 	// unsaved bar; the main-input switch shares the panel's draft with the mouse's.
@@ -211,7 +212,7 @@
 			if (found.length === 1) applyProfile(found[0]);
 			else profiles = found;
 		} catch (err) {
-			toast.error(err instanceof Error ? err.message : t("profile.import.read_failed"));
+			toast.error(errorMessage(err, t("profile.import.read_failed")));
 		}
 	}
 

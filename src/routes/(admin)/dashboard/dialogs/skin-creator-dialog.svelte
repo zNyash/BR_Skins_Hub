@@ -12,6 +12,7 @@
 	import * as Dialog from "@brskins/ui/primitives/dialog";
 	import { Input } from "@brskins/ui/primitives/input";
 	import OskDropzone from "../components/osk-dropzone.svelte";
+	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	type Props = {
 		open: boolean;
@@ -154,11 +155,7 @@
 		</form>
 
 		<Dialog.Footer>
-			<Dialog.Close>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="secondary">{t("common.cancel")}</Button>
-				{/snippet}
-			</Dialog.Close>
+			<DialogCancel />
 			<Button
 				form="skin-creator-form"
 				type="submit"
