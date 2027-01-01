@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from "$app/paths";
 	import { page } from "$app/state";
+	import type { DeviceCredit } from "$convex/activity";
 	import { intlLocale } from "$lib/i18n/core";
 	import { locale, t } from "$lib/i18n/t.svelte";
 	import {
@@ -22,7 +23,8 @@
 		kind,
 		color,
 		dashboardHref,
-		signedIn
+		signedIn,
+		credit
 	}: {
 		open: boolean;
 		device: LinkedDevice;
@@ -32,6 +34,8 @@
 		color: string | undefined;
 		dashboardHref: string | undefined;
 		signedIn: boolean;
+		/** Who added and last edited it. Only staff pages have it. */
+		credit?: DeviceCredit;
 	} = $props();
 
 	// The chips only swap the photo; the player's setup stays as it is.
@@ -42,16 +46,18 @@
 	const selected = $derived(findColor(device, shownColor));
 	const image = $derived(deviceImage(device, shownColor));
 	const dates = $derived(deviceDates(device));
-	const added = $derived(
-		t("public.setup.device.added", { date: formatDay(dates.added, intlLocale(locale())) })
-	);
-	const updated = $derived(
-		dates.updated === undefined
-			? undefined
-			: t("public.setup.device.updated", {
-					time: timeAgo(dates.updated, Date.now(), locale(), t("common.just_now"))
-				})
-	);
+	const addedBy = $derived(credit?.synced ? t("public.setup.device.otd_sync") : credit?.added_by);
+	const added = $derived.by(() => {
+		const date = formatDay(dates.added, intlLocale(locale()));
+		if (!addedBy) return t("public.setup.device.added", { date });
+		return t("public.setup.device.added_by", { date, name: addedBy });
+	});
+	const updated = $derived.by(() => {
+		if (dates.updated === undefined) return undefined;
+		const time = timeAgo(dates.updated, Date.now(), locale(), t("common.just_now"));
+		if (!credit?.updated_by) return t("public.setup.device.updated", { time });
+		return t("public.setup.device.updated_by", { time, name: credit.updated_by });
+	});
 	const loginHref = $derived(
 		`${resolve("/auth/login")}?${new URLSearchParams({ from: page.url.href })}`
 	);
@@ -100,7 +106,9 @@
 			</div>
 		{/if}
 
-		<p class="text-caption text-text-muted">{[added, updated].filter(Boolean).join(" · ")}</p>
+		<p class="text-caption break-words text-text-muted">
+			{[added, updated].filter(Boolean).join(" · ")}
+		</p>
 
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			{#if signedIn}

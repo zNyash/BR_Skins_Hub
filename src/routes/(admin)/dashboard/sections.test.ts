@@ -16,6 +16,7 @@ describe("dashboard sections", () => {
 			"setups",
 			"devices",
 			"roadmap",
+			"activity",
 			"docs"
 		]);
 	});
@@ -45,7 +46,7 @@ describe("dashboard sections", () => {
 			"requests:requests,reports,setups",
 			"content:players,skins,devices",
 			"project:roadmap,translations,theme",
-			"manage:team,deleted",
+			"manage:activity,team,deleted",
 			"docs"
 		]);
 	});
@@ -56,6 +57,7 @@ describe("dashboard sections", () => {
 			"requests:requests,reports,setups",
 			"content:players,skins,devices",
 			"roadmap",
+			"activity",
 			"docs"
 		]);
 	});

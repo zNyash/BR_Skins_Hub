@@ -1,14 +1,16 @@
 import { v } from "convex/values";
 import { internalMutation, query, type QueryCtx } from "./_generated/server";
 import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
-import { setSkinPlayers } from "./lib/relations";
+import { livePlayerIds, setSkinPlayers } from "./lib/relations";
 import { skinFields } from "./validators";
 import type { Doc, Id } from "./_generated/dataModel";
+import { changedFields, logActivity } from "./lib/activity";
 import { authorParts } from "./lib/authors";
 import { isLive, isPublic, live } from "./lib/live";
 import { addDownloads, downloadsOf } from "./lib/counters";
 import { alignHashes } from "./lib/previews";
 import { checkSourceCount, insertSkin } from "./lib/insertSkin";
+import { sameValue } from "./lib/setup";
 import { linksOf, mergeExtras, mergeSources, sourcesOf } from "./lib/sources";
 
 function normalizeSkinId(ctx: QueryCtx, id: string): Id<"skins"> {
@@ -126,39 +128,89 @@ export const upsert = staffMutation("content.edit")({
 		player_ids: v.optional(v.array(v.id("players")))
 	},
 	handler: async (ctx, { id, player_ids, ...rest }) => {
-		const now = Date.now();
-		const fields = { ...rest };
-		let skinId: Id<"skins">;
-
-		if (id === undefined) {
-			skinId = await insertSkin(ctx.db, rest);
-		} else {
-			const current = await liveSkin(ctx, id);
-			skinId = current._id;
-			// Hashes the editor sent first, then the stored ones for images that stayed.
-			fields.preview_hashes = alignHashes(fields.preview_images, rest, current);
-			checkSourceCount(rest.sources);
-			// A new link is a new file: its size is looked up again on the next visit.
-			const sources = mergeSources(rest.sources, sourcesOf(current));
-			await ctx.db.patch(skinId, {
-				...fields,
-				sources,
-				// Left out of the save = no extras.
-				extras: mergeExtras(rest.extras, current.extras),
-				download_url: undefined,
-				download_size: undefined,
-				updated_at: now
-			});
-		}
-
 		if (player_ids) {
 			const players = await Promise.all(player_ids.map((p) => ctx.db.get(p)));
 			if (!players.every(isLive)) fail(404, "errors.player.not_found");
-			await setSkinPlayers(ctx.db, skinId, player_ids);
+		}
+		if (id === undefined) {
+			const skinId = await insertSkin(ctx.db, rest);
+			if (player_ids) await setSkinPlayers(ctx.db, skinId, player_ids);
+			await logActivity(ctx, ctx.actorOsuId, {
+				area: "skins",
+				action: "added",
+				...skinTarget(skinId, rest.name)
+			});
+			return skinId;
+		}
+
+		const current = await liveSkin(ctx, id);
+		const skinId = current._id;
+		checkSourceCount(rest.sources);
+		const next = {
+			...rest,
+			// Hashes the editor sent first, then the stored ones for images that stayed.
+			preview_hashes: alignHashes(rest.preview_images, rest, current),
+			// A new link is a new file: its size is looked up again on the next visit.
+			sources: mergeSources(rest.sources, sourcesOf(current)),
+			// Left out of the save = no extras.
+			extras: mergeExtras(rest.extras, current.extras)
+		};
+		const fields = await changedSkinFields(ctx, current, next, player_ids);
+		// A save that changes nothing leaves the "updated" date alone.
+		if (fields.length === 0 && sameValue(next.preview_hashes, current.preview_hashes))
+			return skinId;
+
+		await ctx.db.patch(skinId, {
+			...next,
+			download_url: undefined,
+			download_size: undefined,
+			...(fields.length > 0 && { updated_at: Date.now() })
+		});
+		if (player_ids) await setSkinPlayers(ctx.db, skinId, player_ids);
+		if (fields.length > 0) {
+			await logActivity(ctx, ctx.actorOsuId, {
+				area: "skins",
+				action: "edited",
+				...skinTarget(skinId, rest.name),
+				fields
+			});
 		}
 		return skinId;
 	}
 });
+
+const skinTarget = (id: Id<"skins">, name: string) => ({
+	target_type: "skin" as const,
+	target_id: id as string,
+	target_name: name
+});
+
+type SkinSave = Pick<Doc<"skins">, "name" | "author" | "extras" | "preview_images" | "tags"> & {
+	sources: NonNullable<Doc<"skins">["sources"]>;
+};
+
+/** What a save changes, compared by what staff see: links without their looked-up sizes, and the
+ * players whatever their order. */
+async function changedSkinFields(
+	ctx: QueryCtx,
+	current: Doc<"skins">,
+	next: SkinSave,
+	playerIds: Id<"players">[] | undefined
+): Promise<string[]> {
+	const shown = (skin: SkinSave) => ({
+		name: skin.name,
+		author: skin.author,
+		sources: skin.sources.map((s) => s.url),
+		extras: skin.extras?.url ?? null,
+		preview_images: skin.preview_images,
+		tags: skin.tags
+	});
+	const fields = changedFields(shown({ ...current, sources: sourcesOf(current) }), shown(next));
+	if (!playerIds) return fields;
+	const before = await livePlayerIds(ctx.db, current._id);
+	const samePlayers = sameValue([...before].sort(), [...new Set(playerIds)].sort());
+	return samePlayers ? fields : [...fields, "players"];
+}
 
 /** Saves the sizes the skin page looked up, for the links the skin still has. */
 export const setSourceSizes = serverMutation({
@@ -193,9 +245,14 @@ export const incrementDownloads = serverMutation({
 export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
-		const skinId = (await liveSkin(ctx, id))._id;
+		const skin = await liveSkin(ctx, id);
 		// Soft: the files and player links stay, so the Owner can restore it (convex/deleted.ts).
-		await ctx.db.patch(skinId, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
+		await ctx.db.patch(skin._id, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "skins",
+			action: "deleted",
+			...skinTarget(skin._id, skin.name)
+		});
 	}
 });
 

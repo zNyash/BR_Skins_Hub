@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import type { MutationCtx } from "./_generated/server";
 import { fail, serverMutation, serverQuery, staffMutation, staffQuery } from "./lib/functions";
+import { logActivity } from "./lib/activity";
 import { insertSkin } from "./lib/insertSkin";
 import { isLive } from "./lib/live";
 import { ownPlayer } from "./lib/ownPlayer";
@@ -181,6 +182,15 @@ export const approve = staffMutation("requests.handle")({
 			created_at: Date.now()
 		});
 		await ctx.db.delete(request._id);
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "requests",
+			action: "approved",
+			target_type: "skin",
+			target_id: skinId,
+			target_name: fields.name,
+			player_id: player._id,
+			player_name: player.name
+		});
 		return {
 			skin_id: skinId,
 			unused_images: [...own].filter((url) => !previews.has(url))
@@ -203,6 +213,14 @@ export const decline = staffMutation("requests.handle")({
 			created_at: Date.now()
 		});
 		await ctx.db.delete(request._id);
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "requests",
+			action: "declined",
+			target_name: request.name,
+			player_id: player._id,
+			player_name: player.name,
+			...(text && { note: text })
+		});
 		return imageUrls(request.images);
 	}
 });

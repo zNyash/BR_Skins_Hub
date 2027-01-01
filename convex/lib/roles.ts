@@ -13,6 +13,8 @@ export const PERMISSIONS = {
 	"content.edit": "admin",
 	"content.delete": "admin",
 	"themes.edit": "admin",
+	"activity.credits": "moderator",
+	"activity.view": "admin",
 	"roadmap.view": "admin",
 	"deleted.manage": "owner",
 	"signups.manage": "owner",

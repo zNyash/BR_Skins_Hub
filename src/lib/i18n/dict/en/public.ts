@@ -738,6 +738,18 @@ export default {
 		text: "Updated {time}",
 		note: "Device dialog: when the device was last edited; {time} is e.g. '3 days ago'."
 	},
+	"public.setup.device.added_by": {
+		text: "Added {date} by {name}",
+		note: "Device dialog, staff only: the added line with who added it. {name} is a staff member or public.setup.device.otd_sync."
+	},
+	"public.setup.device.updated_by": {
+		text: "Updated {time} by {name}",
+		note: "Device dialog, staff only: the updated line with the staff member who edited it; {time} is e.g. '3 days ago'."
+	},
+	"public.setup.device.otd_sync": {
+		text: "OpenTabletDriver sync",
+		note: "Device dialog, staff only: stands in for a person on tablets the site imported by itself, as in 'Added Nov 12 by OpenTabletDriver sync'."
+	},
 	"public.setup.device.report": {
 		text: "Report",
 		note: "Device dialog: button that opens the report form for this device."

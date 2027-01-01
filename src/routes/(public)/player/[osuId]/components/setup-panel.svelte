@@ -356,6 +356,7 @@
 			color={colorOf(dialogCard)}
 			{dashboardHref}
 			signedIn={Boolean(user)}
+			credit={page.data.device_credits?.[dialogDevice._id]}
 		/>
 	{/key}
 {/if}

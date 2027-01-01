@@ -2,10 +2,11 @@ import { clampIntensity } from "./lib/intensity";
 import { v } from "convex/values";
 import { query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
+import { changedFields, logActivity, logPlayerEdit, playerTarget } from "./lib/activity";
 import { can, roleOf } from "./lib/roles";
 import { isLive, isPublic, live } from "./lib/live";
 import { addViews, viewsOf } from "./lib/counters";
-import { appendPlayerSkin, reorderSkins, setPlayerSkins } from "./lib/relations";
+import { appendPlayerSkin, liveSkinEntries, reorderSkins, setPlayerSkins } from "./lib/relations";
 import { sortPlayerSkins } from "./lib/order";
 import { modValidator, otherPlayers, skinPatch } from "./lib/playerSkins";
 import { applySetupPatch, hasSetupData, sameValue } from "./lib/setup";
@@ -325,16 +326,26 @@ export const syncFromOsu = serverMutation({
 		cover_url: v.optional(v.string()),
 		avatar_url: v.optional(v.string()),
 		previous_usernames: v.array(v.string()),
-		only_if_exists: v.boolean()
+		only_if_exists: v.boolean(),
+		/** The staff member adding the player by hand, for the activity log. */
+		added_by: v.optional(v.number())
 	},
-	handler: async (ctx, { osu_id, only_if_exists, ...fields }) => {
+	handler: async (ctx, { osu_id, only_if_exists, added_by, ...fields }) => {
 		const existing = await findByOsuId(ctx, osu_id);
 		// A deleted player stays deleted: logging in again neither restores nor re-creates it.
 		if (existing?.deleted_at !== undefined) return null;
 
 		if (existing) return await syncExisting(ctx, existing, fields);
 		if (only_if_exists) return null;
-		return await ctx.db.get(await insertFromOsu(ctx, { osu_id, ...fields }));
+		const player = (await ctx.db.get(await insertFromOsu(ctx, { osu_id, ...fields })))!;
+		if (added_by !== undefined) {
+			await logActivity(ctx, added_by, {
+				area: "players",
+				action: "added",
+				...playerTarget(player)
+			});
+		}
+		return player;
 	}
 });
 
@@ -354,6 +365,15 @@ export const update = staffMutation("content.edit")({
 			if (!can(ctx.role, "badges.give")) fail(403, "errors.access.denied");
 		}
 
+		const before = {
+			...current,
+			description: await descriptionOf(ctx, current),
+			skins: await liveSkinEntries(ctx.db, playerId)
+		};
+		const changed = changedFields(before, { ...fields, hue, description, skins });
+		// A save that changes nothing leaves the "updated" date alone.
+		if (changed.length === 0) return;
+
 		await ctx.db.patch(playerId, {
 			...fields,
 			...(hue !== undefined && { hue: hue ?? undefined }),
@@ -361,6 +381,7 @@ export const update = staffMutation("content.edit")({
 		});
 		if (description !== undefined) await setDescription(ctx, current, description);
 		await setPlayerSkins(ctx.db, playerId, skins);
+		await logPlayerEdit(ctx, ctx.actorOsuId, current, "edited", changed);
 	}
 });
 
@@ -480,6 +501,7 @@ export const updateSetup = serverMutation({
 		const now = Date.now();
 		const self = player.osu_id === actor_osu_id;
 		await ctx.db.patch(playerId, { setup, updated_at: now, ...(self && { edited_at: now }) });
+		await logPlayerEdit(ctx, actor_osu_id, player, "edited", ["setup"]);
 	}
 });
 
@@ -507,8 +529,12 @@ export const updateSkin = serverMutation({
 			.unique();
 		if (!relation) fail(404, "errors.skin.not_used");
 
-		await ctx.db.patch(relation._id, skinPatch(flags));
+		const patch = skinPatch(flags);
+		const before = { ...relation, main: relation.main ?? false, hidden: relation.hidden ?? false };
+		if (changedFields(before, patch).length === 0) return;
+		await ctx.db.patch(relation._id, patch);
 		if (player.osu_id === actor_osu_id) await ctx.db.patch(playerId, { edited_at: Date.now() });
+		await logPlayerEdit(ctx, actor_osu_id, player, "edited", ["skins"]);
 	}
 });
 
@@ -523,13 +549,18 @@ export const incrementViews = serverMutation({
 export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
 	handler: async (ctx, { id }) => {
-		const playerId = (await livePlayer(ctx, id))._id;
+		const player = await livePlayer(ctx, id);
 		// Soft: skin links, setup and the login link stay, so the Owner can restore it.
 		// deleted_self cleared: a staff delete waits for the Owner, never for the 60-day purge.
-		await ctx.db.patch(playerId, {
+		await ctx.db.patch(player._id, {
 			deleted_at: Date.now(),
 			deleted_by: ctx.actorOsuId,
 			deleted_self: undefined
+		});
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "players",
+			action: "deleted",
+			...playerTarget(player)
 		});
 	}
 });

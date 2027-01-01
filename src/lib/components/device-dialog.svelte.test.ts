@@ -58,6 +58,20 @@ describe("DeviceDialog", () => {
 		await expect.element(page.getByText(/Updated 3 days ago/)).toBeVisible();
 	});
 
+	it("names who added and updated it, for staff", async () => {
+		await openDialog({
+			device: { ...device, updated_at: Date.now() - 3 * 24 * 3600 * 1000 },
+			credit: { added_by: "Ana", updated_by: "Carla" }
+		});
+		const line = `Added ${formatDay(ADDED, "en-US")} by Ana · Updated 3 days ago by Carla`;
+		await expect.element(page.getByText(line)).toBeVisible();
+	});
+
+	it("says a synced tablet came from the sync", async () => {
+		await openDialog({ credit: { synced: true } });
+		await expect.element(page.getByText(/by OpenTabletDriver sync/)).toBeVisible();
+	});
+
 	it("starts on the player's color and swaps the photo per chip", async () => {
 		await openDialog();
 		await expect.element(chip("White")).toHaveAttribute("aria-pressed", "true");

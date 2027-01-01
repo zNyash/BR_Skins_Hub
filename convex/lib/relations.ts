@@ -58,6 +58,31 @@ export async function setPlayerSkins(
 	);
 }
 
+/** The live players who use a skin. */
+export async function livePlayerIds(
+	db: DatabaseReader,
+	skinId: Id<"skins">
+): Promise<Id<"players">[]> {
+	const rows = await db
+		.query("playerSkins")
+		.withIndex("by_skin", (q) => q.eq("skin_id", skinId))
+		.collect();
+	return (await liveOnly(db, rows, "player_id")).map((r) => r.player_id);
+}
+
+/** A player's live skins in their saved order, as setPlayerSkins takes them. */
+export async function liveSkinEntries(
+	db: DatabaseReader,
+	playerId: Id<"players">
+): Promise<SkinEntry[]> {
+	const rows = await liveOnly(db, await playerRelations(db, playerId), "skin_id");
+	const skins = await Promise.all(rows.map((r) => db.get(r.skin_id)));
+	const shown = sortPlayerSkins(
+		rows.map((row, i) => ({ row, position: row.position, skin: skins[i]! }))
+	);
+	return shown.map(({ row }) => ({ id: row.skin_id, hidden: row.hidden ?? false }));
+}
+
 /**
  * Mirror of setPlayerSkins: makes exactly `playerIds` use the skin. A player who already has a
  * custom order gets the skin on top of it; without one, date order already shows it first.

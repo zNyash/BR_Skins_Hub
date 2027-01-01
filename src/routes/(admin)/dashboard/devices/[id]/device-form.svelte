@@ -10,6 +10,7 @@
 	import { getDevicesList } from "../../context";
 	import { formatArea } from "../../format";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
+	import LastEdit from "../../components/last-edit.svelte";
 	import EditorFrame from "../../components/editor-frame.svelte";
 	import { registerEditor } from "$lib/unsaved/context.svelte";
 	import TypeSelect from "../type-select.svelte";
@@ -133,6 +134,8 @@
 				{importedNote[0]}<code>{device.otd_path}</code>{importedNote[1]}
 			</p>
 		{/if}
+
+		<div class="full"><LastEdit id={device._id} updatedAt={device.updated_at} /></div>
 	</div>
 </EditorFrame>
 

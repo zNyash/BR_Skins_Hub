@@ -8,12 +8,14 @@
  * @module
  */
 
+import type * as activity from "../activity.js";
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
 import type * as deleted from "../deleted.js";
 import type * as devices from "../devices.js";
 import type * as importSkins from "../importSkins.js";
 import type * as inbox from "../inbox.js";
+import type * as lib_activity from "../lib/activity.js";
 import type * as lib_authors from "../lib/authors.js";
 import type * as lib_autoProfile from "../lib/autoProfile.js";
 import type * as lib_counters from "../lib/counters.js";
@@ -25,6 +27,7 @@ import type * as lib_insertSkin from "../lib/insertSkin.js";
 import type * as lib_intensity from "../lib/intensity.js";
 import type * as lib_links from "../lib/links.js";
 import type * as lib_live from "../lib/live.js";
+import type * as lib_names from "../lib/names.js";
 import type * as lib_order from "../lib/order.js";
 import type * as lib_otd from "../lib/otd.js";
 import type * as lib_ownPlayer from "../lib/ownPlayer.js";
@@ -63,12 +66,14 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  activity: typeof activity;
   auth: typeof auth;
   crons: typeof crons;
   deleted: typeof deleted;
   devices: typeof devices;
   importSkins: typeof importSkins;
   inbox: typeof inbox;
+  "lib/activity": typeof lib_activity;
   "lib/authors": typeof lib_authors;
   "lib/autoProfile": typeof lib_autoProfile;
   "lib/counters": typeof lib_counters;
@@ -80,6 +85,7 @@ declare const fullApi: ApiFromModules<{
   "lib/intensity": typeof lib_intensity;
   "lib/links": typeof lib_links;
   "lib/live": typeof lib_live;
+  "lib/names": typeof lib_names;
   "lib/order": typeof lib_order;
   "lib/otd": typeof lib_otd;
   "lib/ownPlayer": typeof lib_ownPlayer;
