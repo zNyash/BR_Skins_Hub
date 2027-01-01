@@ -4,7 +4,9 @@
  * own link stays as the second. Screenshots are copied to UploadThing.
  *
  * Usage: bun --preload ./scripts/kit-shim.ts scripts/import-kurumiw.ts [--prod] [--run]
- * Without --run it's a dry run: it downloads and checks every .osk but uploads and writes nothing.
+ * Without --run it's a dry run: it downloads and checks every .osk and screenshot but uploads and
+ * writes nothing. The real run does the same checks first and stops if anything is wrong, then
+ * stops at the first skin that fails: going on would put that skin last on a rerun.
  * Drive and UploadThing keys come from the env (Bun loads .env; pass --env-file for other values).
  * A rerun skips the skins it already created.
  */
@@ -22,20 +24,35 @@ const args = process.argv.slice(2);
 const prod = args.includes("--prod");
 const run = args.includes("--run");
 
-// Only where the name makes the original skinner clear; everything else is Kurumiw's alone.
+// Kurumiw plus the author named inside the .osk, or in the skin's name; the rest are Kurumiw's alone.
 const AUTHORS: Record<string, string> = {
 	"azerite edit": "Kurumiw, Azerite",
-	"vaxei nomod": "Kurumiw, Vaxei",
-	rafisss: "Kurumiw, Rafis",
+	"tsukasa hyeok": "Kurumiw, Any_Curve",
+	"vaxei nomod": "Kurumiw, Seouless + Various Artists",
+	aaaaaa: "Kurumiw, DDK RPK",
+	rafisss: "Kurumiw, DDK RPK",
+	"subahibi fnidksanf": "Kurumiw, 9+various",
 	"pink rafis kurumiw": "Kurumiw, Rafis",
-	"Kurumi rafis": "Kurumiw, Rafis",
-	"subahibi tekkito": "Kurumiw, Tekkito",
-	Delis: "Kurumiw, Delis",
-	CharleLee: "Kurumiw, CharleLee"
+	"subahibi tekkito": "Kurumiw, 9+various",
+	subahibi: "Kurumiw, DDK RPK",
+	"yugen emilia": "Kurumiw, [Garin]",
+	"Kurumi seoul v11": "Kurumiw, Seouless",
+	"emilia edit": "Kurumiw, Pannari",
+	Delis: "Kurumiw, [Garin] + Aristia + Various",
+	CharleLee: "Kurumiw, CharleLee",
+	Gambler: "Kurumiw, ThePooN",
+	Chroma: "Kurumiw, Breic (all)",
+	"Andros Varvalian": "Kurumiw, [Garin] + Aristia + Various",
+	"Purple Boop": "Kurumiw, ryuk",
+	Jace: "Kurumiw, cy+drs+freeze"
 };
 
+// Its Drive link is dead (404, 2027-01-01).
+const LEFT_OUT = ["Kurumi rafis"];
+
 type Entry = { name: string; link: string; image: string | null; author: string };
-type Checked = Entry & { bytes: Uint8Array | null; problem: string | null; taken: boolean };
+type Files = { osk: Uint8Array<ArrayBuffer>; screenshot: File | null };
+type Checked = Entry & { imported: boolean; files: Files | null; problem: string | null };
 
 async function convex(fn: string, fnArgs: object = {}): Promise<unknown> {
 	const proc = Bun.spawn(
@@ -73,7 +90,7 @@ async function mediafireFile(page: string): Promise<string> {
 	return direct;
 }
 
-async function download(link: string): Promise<Uint8Array> {
+async function downloadOsk(link: string): Promise<Files["osk"]> {
 	const url =
 		host(link) === "drive.google.com"
 			? (directDownloadUrl(directDriveLink(link)) ?? link)
@@ -90,58 +107,83 @@ async function download(link: string): Promise<Uint8Array> {
 	return bytes;
 }
 
+async function downloadScreenshot(image: string, name: string): Promise<File> {
+	const response = await fetch(image);
+	if (!response.ok) throw new Error(`screenshot: HTTP ${response.status}`);
+	const type = response.headers.get("content-type")?.split(";")[0] ?? "";
+	if (!type.startsWith("image/")) throw new Error(`screenshot: not an image (${type})`);
+	return new File([await response.arrayBuffer()], `${name}.${type.split("/")[1]}`, { type });
+}
+
 const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 // ----- Read and check -----
-const entries = parse(await (await fetch(LIST)).text());
-if (entries.length !== EXPECTED) {
-	console.error(`Expected ${EXPECTED} skins, found ${entries.length}. Check the list first.`);
+const listed = parse(await (await fetch(LIST)).text());
+if (listed.length !== EXPECTED) {
+	console.error(`Expected ${EXPECTED} skins, found ${listed.length}. Check the list first.`);
+	process.exit(1);
+}
+
+const entries = listed.filter((e) => !LEFT_OUT.includes(e.name));
+
+const page = (await convex("players:get", { osu_id: KURUMIW })) as { skins: unknown[] } | null;
+if (!page) {
+	console.error("Kurumiw has no public page on the site (missing, hidden or deleted).");
 	process.exit(1);
 }
 
 const live = (await convex("skins:list")) as Doc<"skins">[];
-const done = (e: Entry) =>
-	live.some(
-		(s) => s.name === e.name && sourcesOf(s).some((d) => d.url === directDriveLink(e.link))
-	);
-const taken = (e: Entry) => !done(e) && live.some((s) => s.name === e.name);
 
-const checked: Checked[] = [];
-for (const entry of entries) {
-	if (done(entry)) {
-		checked.push({ ...entry, bytes: null, problem: "already imported", taken: false });
-		continue;
+async function check(entry: Entry): Promise<Checked> {
+	const sameLink = live.find((s) =>
+		sourcesOf(s).some((d) => d.url === directDriveLink(entry.link))
+	);
+	if (sameLink?.name === entry.name) {
+		return { ...entry, imported: true, files: null, problem: null };
 	}
+	const unusable = (problem: string) => ({ ...entry, imported: false, files: null, problem });
+	if (sameLink) return unusable(`same link as "${sameLink.name}" on the site`);
+	if (live.some((s) => s.name === entry.name)) return unusable("NAME TAKEN");
 	try {
-		checked.push({
-			...entry,
-			bytes: await download(entry.link),
-			problem: null,
-			taken: taken(entry)
-		});
+		const osk = await downloadOsk(entry.link);
+		const screenshot = entry.image ? await downloadScreenshot(entry.image, entry.name) : null;
+		return { ...entry, imported: false, files: { osk, screenshot }, problem: null };
 	} catch (e) {
-		checked.push({ ...entry, bytes: null, problem: (e as Error).message, taken: taken(entry) });
+		return unusable((e as Error).message);
 	}
 }
 
-console.log(`\n${prod ? "PROD" : "dev"} · ${run ? "RUN" : "dry run"} · ${checked.length} skins\n`);
+function statusOf(c: Checked): string {
+	if (c.imported) return "already imported";
+	if (c.files) return `ok, ${mb(c.files.osk.length)}`;
+	return `PROBLEM: ${c.problem}`;
+}
+
+const checked: Checked[] = [];
+for (const entry of entries) checked.push(await check(entry));
+
+console.log(`\n${prod ? "PROD" : "dev"} · ${run ? "RUN" : "dry run"} · ${checked.length} skins`);
+console.log(`Kurumiw's page has ${page.skins.length} skins now; new ones go after them.\n`);
 for (const [i, c] of checked.entries()) {
-	const status = c.problem ?? (c.taken ? "NAME TAKEN" : `ok, ${mb(c.bytes!.length)}`);
 	console.log(
 		`${String(i + 1).padStart(2)}. ${c.name}  ·  ${c.author}\n` +
 			`    1: (our Drive)  2: ${c.link}\n` +
-			`    image: ${c.image ? host(c.image) : "none"}  ·  ${status}`
+			`    image: ${c.image ? host(c.image) : "none"}  ·  ${statusOf(c)}`
 	);
 }
 
-const todo = checked.filter((c) => c.bytes && !c.taken);
-const blocked = checked.filter((c) => c.taken);
+const problems = checked.filter((c) => c.problem);
 if (!run) {
-	console.log(`\nWould import ${todo.length}. Nothing was uploaded or written.`);
+	const ready = checked.filter((c) => c.files).length;
+	console.log(
+		`\n${ready} ready, ${problems.length} with a problem. Nothing was uploaded or written.`
+	);
 	process.exit(0);
 }
-if (blocked.length > 0) {
-	console.error(`\nStopping: ${blocked.map((c) => c.name).join(", ")} already exist on the site.`);
+if (problems.length > 0) {
+	console.error(
+		`\nStopping, nothing written. Fix first: ${problems.map((c) => c.name).join(", ")}`
+	);
 	process.exit(1);
 }
 
@@ -164,7 +206,7 @@ const drive = createDrive({
 });
 const utapi = new UTApi();
 
-async function toDrive(name: string, bytes: Uint8Array): Promise<string> {
+async function toDrive(name: string, bytes: Files["osk"]): Promise<string> {
 	const uploadUrl = await drive.startUpload({
 		fileName: `${name}.osk`,
 		size: bytes.length,
@@ -176,39 +218,37 @@ async function toDrive(name: string, bytes: Uint8Array): Promise<string> {
 	return await drive.publish((await response.json()).id);
 }
 
-async function toUploadThing(image: string, name: string): Promise<string> {
-	const response = await fetch(image);
-	if (!response.ok) throw new Error(`screenshot: HTTP ${response.status}`);
-	const type = response.headers.get("content-type") ?? "image/png";
-	const ext = type.split("/")[1]?.split(";")[0] ?? "png";
-	const file = new File([await response.arrayBuffer()], `${name}.${ext}`, { type });
+async function toUploadThing(file: File): Promise<string> {
 	const { data, error } = await utapi.uploadFiles(file);
 	if (error) throw new Error(`UploadThing: ${error.message}`);
 	return data.ufsUrl;
 }
 
-const results: string[] = [];
+async function importSkin(c: Checked, files: Files) {
+	const preview = files.screenshot && (await toUploadThing(files.screenshot));
+	const ours = await toDrive(c.name, files.osk);
+	await convex("importSkins:createOne", {
+		osu_id: KURUMIW,
+		name: c.name,
+		author: c.author,
+		sources: [{ url: ours }, { url: c.link }],
+		preview_images: preview ? [preview] : []
+	});
+}
+
 for (const c of checked) {
-	if (!c.bytes) {
-		results.push(`skipped  ${c.name}: ${c.problem}`);
+	if (!c.files) {
+		console.log(`already there  ${c.name}`);
 		continue;
 	}
 	try {
-		const preview = c.image ? await toUploadThing(c.image, c.name) : null;
-		const ours = await toDrive(c.name, c.bytes);
-		const { created } = (await convex("importSkins:createOne", {
-			osu_id: KURUMIW,
-			name: c.name,
-			author: c.author,
-			sources: [{ url: ours }, { url: c.link }],
-			preview_images: preview ? [preview] : []
-		})) as { created: boolean };
-		results.push(`${created ? "created" : "existed"}  ${c.name}`);
+		await importSkin(c, c.files);
+		console.log(`created  ${c.name}`);
 	} catch (e) {
-		results.push(`FAILED   ${c.name}: ${(e as Error).message}`);
+		console.error(`FAILED   ${c.name}: ${(e as Error).message}`);
+		console.error("Stopped here to keep the list's order. Run it again to go on from this skin.");
+		process.exit(1);
 	}
-	console.log(results.at(-1));
 }
 
-console.log(`\n${results.join("\n")}`);
 console.log(`\nNext: bun scripts/backfill-preview-hashes.ts${prod ? " --prod" : ""}`);

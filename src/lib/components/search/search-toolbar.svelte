@@ -11,6 +11,7 @@
 	import { modKey } from "$lib/components/search/platform";
 	import type { ListQuery } from "$lib/hooks/list-query.svelte";
 	import { Icon } from "@brskins/ui/icon";
+	import { cn } from "@brskins/ui/utils";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as Command from "@brskins/ui/primitives/command";
 	import * as InputGroup from "@brskins/ui/primitives/input-group";
@@ -44,8 +45,9 @@
 	let open = $state(false);
 	let caret = $state(0);
 	let scrollLeft = $state(0);
-	// The hints only show in the open panel, so the server's "Ctrl" never needs to match.
-	const openKeys = `${modKey(browser ? navigator : undefined)}+Enter`;
+	let focused = $state(false);
+	// The hint only shows while the field is focused, so the server's "Ctrl" never needs to match.
+	const openKeys = [modKey(browser ? navigator : undefined), "Enter"];
 
 	const text = $derived(list.query.value);
 
@@ -66,6 +68,9 @@
 		)
 	);
 	const canOpen = $derived(Boolean(onPick || list.config.href));
+	const showOpenHint = $derived(
+		focused && canOpen && text.trim() !== "" && list.results.length > 0
+	);
 
 	/** The query split into plain gaps and tokens, drawn behind the (transparent) input text. */
 	const segments = $derived.by(() => {
@@ -255,7 +260,7 @@
 			class="overflow-visible rounded-none bg-transparent p-0"
 		>
 			<!-- No flex-1: in the Command's column it would set the height to 0 and squash the field. -->
-			<InputGroup.Root class={fieldClass}>
+			<InputGroup.Root class={cn("@container", fieldClass)}>
 				<InputGroup.Addon>
 					<Icon name="search" class="size-4" />
 				</InputGroup.Addon>
@@ -289,6 +294,7 @@
 								{...props}
 								bind:this={input}
 								bind:value={list.query.value}
+								bind:focused
 								data-slot="input-group-control"
 								{placeholder}
 								aria-label={placeholder}
@@ -316,6 +322,17 @@
 					</CommandPrimitive.Input>
 				</div>
 				<InputGroup.Addon align="inline-end">
+					{#if showOpenHint}
+						<!-- A narrow field keeps its room for the text: first the words go, then the keys. -->
+						<span
+							class="ml-2 hidden shrink-0 items-center gap-1 text-caption whitespace-nowrap @xs:pointer-fine:flex"
+						>
+							{#each openKeys as key (key)}
+								<kbd class="rounded-sm bg-layer-3 px-1 font-sans text-text">{key}</kbd>
+							{/each}
+							<span class="hidden @md:inline">{t("public.search.top_result")}</span>
+						</span>
+					{/if}
 					{#if text}
 						<Button
 							size="icon-xs"
@@ -389,9 +406,7 @@
 					<p
 						class="mt-1 hidden border-t border-layer-3 px-2 pt-2 pb-1 text-caption text-text-muted pointer-fine:block"
 					>
-						{canOpen
-							? t("public.search.keys_with_open", { open: openKeys })
-							: t("public.search.keys")}
+						{t("public.search.keys")}
 					</p>
 				</div>
 			{/if}
