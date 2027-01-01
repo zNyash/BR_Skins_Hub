@@ -1,40 +1,18 @@
-import type { Entry, Locale } from "./core";
+import type { Locale } from "./core";
 import { en, pt, type Key } from "./dict";
+import { fixState, type Fix, type FixState } from "./fix-state";
 
-export type LineStatus = "untranslated" | "fixed" | "out_of_date" | "plain";
+export type LineStatus = "untranslated" | "waiting" | "out_of_date" | "plain";
 
 export type HistoryEntry = { text: string; by: number; at: number };
 
 /** A fix from the `translations` table, as `translations.list` returns it. */
-export type FixRow = {
-	key: string;
-	locale: Locale;
-	text: string;
-	base_en: string;
-	base_pt: string;
-	updated_by: number;
-	updated_at: number;
-	history: HistoryEntry[];
-};
+export type FixRow = Fix & { updated_by: number; updated_at: number; history: HistoryEntry[] };
 
-type Dicts = { en: Record<string, Entry>; pt: Partial<Record<string, string>> };
-const REPO: Dicts = { en, pt };
-
-/**
- * Where a line stands. A fix is out of date once the repo's English or Portuguese changed after it
- * was made, so someone should check it still fits. `dicts` is only for tests.
- */
-export function lineStatus(
-	key: string,
-	row: Pick<FixRow, "base_en" | "base_pt"> | undefined,
-	dicts: Dicts = REPO
-): LineStatus {
-	if (row) {
-		const current = row.base_en === dicts.en[key]?.text && row.base_pt === (dicts.pt[key] ?? "");
-		return current ? "fixed" : "out_of_date";
-	}
-	return dicts.pt[key]?.trim() ? "plain" : "untranslated";
-}
+/** What `/api/translations/publish` answers: whether it can publish, and the open pull request. */
+export type PublishStatus = { available: boolean; url: string | null };
+/** What a publish did. `skipped` fixes were left out because the repo changed their line. */
+export type PublishSummary = { url: string | null; sent: number; skipped: number };
 
 /** Fixes for keys the site no longer has: they do nothing and can be deleted. */
 export function unusedRows<R extends { key: string }>(rows: R[]): R[] {
@@ -49,9 +27,10 @@ export type Line = {
 	/** The repo lines. */
 	en: string;
 	pt: string;
+	/** Fixes the repo doesn't have yet. */
 	fixedPt?: string;
 	fixedEn?: string;
-	/** Who made the latest fix on this line, and when. */
+	/** Who made the latest of those, and when. */
 	by?: number;
 	at?: number;
 	status: LineStatus;
@@ -60,7 +39,14 @@ export type Line = {
 	history: Record<Locale, HistoryEntry[]>;
 };
 
-const RANK: Record<LineStatus, number> = { plain: 0, fixed: 1, untranslated: 2, out_of_date: 3 };
+/** The line's status is the one that most needs a look across its two languages. */
+function lineStatus(key: Key, states: Record<Locale, FixState>): LineStatus {
+	if (states.en === "out_of_date" || states.pt === "out_of_date") return "out_of_date";
+	// An English fix alone doesn't translate the line.
+	if (!pt[key]?.trim() && states.pt !== "waiting") return "untranslated";
+	if (states.en === "waiting" || states.pt === "waiting") return "waiting";
+	return "plain";
+}
 
 /** One line per dictionary key, in dictionary order, with its fixes merged in. */
 export function buildLines(rows: FixRow[]): Line[] {
@@ -68,15 +54,14 @@ export function buildLines(rows: FixRow[]): Line[] {
 	for (const row of rows) byKey.set(row.key, { ...byKey.get(row.key), [row.locale]: row });
 
 	return (Object.keys(en) as Key[]).map((key) => {
-		const fixes = byKey.get(key) ?? {};
-		const fixed = [fixes.pt, fixes.en].filter((r) => r !== undefined);
-		const latest = fixed.toSorted((a, b) => b.updated_at - a.updated_at)[0];
-		// The line's status is the one that most needs a look across its two fixes.
-		// An English fix alone doesn't translate the line, so without a Portuguese fix it can still
-		// be "not translated".
-		const statuses = fixed.map((r) => lineStatus(key, r));
-		if (!fixes.pt) statuses.push(lineStatus(key, undefined));
-		const status = statuses.reduce((a, b) => (RANK[b] > RANK[a] ? b : a));
+		const rowsOfKey = byKey.get(key) ?? {};
+		const stateOf = (l: Locale) => (rowsOfKey[l] ? fixState(rowsOfKey[l]) : "live");
+		const states = { en: stateOf("en"), pt: stateOf("pt") };
+		const unpublished = (l: Locale) => (states[l] === "live" ? undefined : rowsOfKey[l]);
+		const fixes = { en: unpublished("en"), pt: unpublished("pt") };
+		const latest = [fixes.pt, fixes.en]
+			.filter((r) => r !== undefined)
+			.toSorted((a, b) => b.updated_at - a.updated_at)[0];
 		return {
 			key,
 			area: key.split(".")[0],
@@ -87,12 +72,9 @@ export function buildLines(rows: FixRow[]): Line[] {
 			fixedEn: fixes.en?.text,
 			by: latest?.updated_by,
 			at: latest?.updated_at,
-			status,
-			outOfDate: {
-				pt: !!fixes.pt && lineStatus(key, fixes.pt) === "out_of_date",
-				en: !!fixes.en && lineStatus(key, fixes.en) === "out_of_date"
-			},
-			history: { pt: fixes.pt?.history ?? [], en: fixes.en?.history ?? [] }
+			status: lineStatus(key, states),
+			outOfDate: { pt: states.pt === "out_of_date", en: states.en === "out_of_date" },
+			history: { pt: rowsOfKey.pt?.history ?? [], en: rowsOfKey.en?.history ?? [] }
 		};
 	});
 }
@@ -123,6 +105,13 @@ export function searchLines(lines: Line[], query: string): Line[] {
 export function searchRows<R extends { key: string; text: string }>(rows: R[], query: string): R[] {
 	const w = words(query);
 	return w.length ? rows.filter((r) => matches([r.key, r.text], w)) : rows;
+}
+
+/** Whether the line has a fix that the next publish sends. */
+export function hasWaitingFix(line: Line): boolean {
+	const waits = (fixed: string | undefined, outOfDate: boolean) =>
+		fixed !== undefined && !outOfDate;
+	return waits(line.fixedEn, line.outOfDate.en) || waits(line.fixedPt, line.outOfDate.pt);
 }
 
 /** [area, lines] pairs, areas in the order they first appear. */

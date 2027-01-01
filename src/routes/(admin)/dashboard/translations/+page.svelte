@@ -9,6 +9,7 @@
 	import {
 		buildLines,
 		groupByArea,
+		hasWaitingFix,
 		searchLines,
 		searchRows,
 		unusedRows,
@@ -16,15 +17,17 @@
 	} from "$lib/i18n/review";
 	import { t } from "$lib/i18n/t.svelte";
 	import EmptyState from "../components/empty-state.svelte";
+	import { can } from "$convex/lib/roles";
 	import { resetFix } from "./actions";
 	import LineRow from "./line-row.svelte";
+	import PublishBar from "./publish-bar.svelte";
 	import { readSaved, topVisibleKey, writeSaved } from "./scroll-memory";
 	import PageFrame from "../components/page-frame.svelte";
 
 	let { data } = $props();
 
-	type Filter = "untranslated" | "fixed" | "out_of_date" | "unused";
-	const FILTERS: Filter[] = ["untranslated", "fixed", "out_of_date", "unused"];
+	type Filter = "untranslated" | "waiting" | "out_of_date" | "unused";
+	const FILTERS: Filter[] = ["untranslated", "waiting", "out_of_date", "unused"];
 
 	let query = $state("");
 	let filter = $state<Filter | null>(null);
@@ -36,7 +39,7 @@
 	const nameOf = (osuId: number) => names[osuId] ?? t("translations.osu_id", { id: osuId });
 
 	const matches = (line: Line, f: Filter) =>
-		f === "fixed" ? line.fixedEn !== undefined || line.fixedPt !== undefined : line.status === f;
+		f === "waiting" ? hasWaitingFix(line) : line.status === f;
 
 	const chips = $derived(
 		FILTERS.map((f) => ({
@@ -115,6 +118,11 @@
 	title={t("translations.title")}
 	intro={t("translations.intro")}
 >
+	{#snippet actions()}
+		{#if can(data.user?.role, "translations.publish")}
+			<PublishBar hasFixes={lines.some(hasWaitingFix)} />
+		{/if}
+	{/snippet}
 	<div class="flex flex-col gap-3">
 		<div class="flex flex-wrap items-center gap-4">
 			<div class="relative min-w-60 flex-1">

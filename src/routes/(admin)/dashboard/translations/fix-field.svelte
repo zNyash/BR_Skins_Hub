@@ -27,7 +27,7 @@
 		label: string;
 		/** The text in the repo dictionary. */
 		repo: string;
-		/** The text fixed on this page, if any. */
+		/** The fix the repo doesn't have yet, if any. */
 		fixed: string | undefined;
 		history: HistoryEntry[];
 		editable: boolean;

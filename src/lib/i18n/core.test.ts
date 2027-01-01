@@ -30,6 +30,13 @@ describe("mergeDictionary", () => {
 });
 
 describe("publicDictionary", () => {
+	it("is built once per repo dictionary, not on every request", () => {
+		expect(mergeDictionary("pt", [])).toBe(mergeDictionary("pt", []));
+		expect(publicDictionary(mergeDictionary("pt", []))).toBe(
+			publicDictionary(mergeDictionary("pt", []))
+		);
+	});
+
 	it("leaves out the dashboard's and the translation editor's lines", () => {
 		const d = publicDictionary({
 			"common.save": "Save",
