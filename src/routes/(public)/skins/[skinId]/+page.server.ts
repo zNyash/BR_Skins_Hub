@@ -50,13 +50,13 @@ export async function load({ params, depends, locals, setHeaders }) {
 			url: direct ?? s.url,
 			size: s.size ?? looked[i] ?? undefined,
 			name: sourceName(s.url),
-			in_place: direct !== null
+			inPlace: direct !== null
 		};
 	});
 	const extras = skin.extras ? shown.pop() : undefined;
 
 	// Cards only need who uses the skin, not whole player records.
-	const more_from = moreFromPlayers(
+	const moreFrom = moreFromPlayers(
 		found._id,
 		allSkins.map((s) => withDownloads(s, allDownloads))
 	).map(({ players, ...other }) => ({
@@ -65,5 +65,5 @@ export async function load({ params, depends, locals, setHeaders }) {
 	}));
 	// The same for this skin's own players: the chips need a face and a link.
 	const players = skin.players.map(({ _id, osu_id, name, hue }) => ({ _id, osu_id, name, hue }));
-	return { skin: { ...skin, players, sources: shown, extras }, more_from };
+	return { skin: { ...skin, players, sources: shown, extras }, moreFrom };
 }
