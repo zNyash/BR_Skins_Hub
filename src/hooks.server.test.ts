@@ -239,7 +239,10 @@ describe("handle", () => {
 			"/api/reports",
 			"/api/roadmap/[id]/move",
 			"/api/translations",
-			"/api/uploadthing"
+			"/api/uploadthing",
+			"/api/me/sessions",
+			"/api/me/sessions/[id]",
+			"/api/sessions/[osuId]"
 		])("keeps them after a write the public pages don't show (%s)", async (routeId) => {
 			expect(await clearsAfter("POST", routeId, 204)).toBe(false);
 		});

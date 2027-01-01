@@ -36,3 +36,15 @@ export type SkinWithPlayers = FunctionReturnType<typeof api.skins.listWithPlayer
 	WithDownloads;
 
 export type Device = Doc<"devices">;
+
+/** One login, as the Sessions list shows it. */
+export type SessionItem = {
+	id: string;
+	browser: string | null;
+	os: string | null;
+	city: string | null;
+	country: string | null;
+	created_at: number;
+	last_used_at: number;
+	current: boolean;
+};
