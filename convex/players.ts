@@ -244,6 +244,17 @@ export const getOwn = serverQuery({
 	}
 });
 
+/** What Settings edits away from the profile. Unlike getOwn, it reads no skins. */
+export const ownSettings = serverQuery({
+	args: { actor_osu_id: v.number() },
+	handler: async (ctx, { actor_osu_id }) => {
+		const player = await ownPlayer(ctx, actor_osu_id);
+		if (!player) return null;
+		const { name, links = [], disabled_at } = player;
+		return { name, links, disabled_at };
+	}
+});
+
 /** The player hides their page (visitors get "not found") or shows it again. */
 export const setOwnDisabled = serverMutation({
 	args: { actor_osu_id: v.number(), disabled: v.boolean() },

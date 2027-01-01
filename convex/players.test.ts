@@ -248,6 +248,18 @@ describe("hiding and deleting your own page", () => {
 		expect(await t.query(api.players.get, { osu_id: SELF })).not.toBeNull();
 	});
 
+	it("gives the settings only the name, links and hidden state", async () => {
+		const { t, playerId } = await setup();
+		const link = { type: "custom" as const, value: "https://example.com" };
+		await t.run((ctx) => ctx.db.patch(playerId, { links: [link], disabled_at: 5 }));
+		expect(await t.query(api.players.ownSettings, self)).toEqual({
+			name: "self",
+			links: [link],
+			disabled_at: 5
+		});
+		expect(await t.query(api.players.ownSettings, { secret, actor_osu_id: STRANGER })).toBeNull();
+	});
+
 	it("deletes the page only when the typed name matches", async () => {
 		const { t, player } = await setup();
 		await expect(
