@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
 	import type { ReportTarget } from "$lib/reports";
+	import { preloadSettingsWindow } from "$lib/settings/open-settings";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
@@ -37,6 +38,10 @@
 
 	let reporting = $state(false);
 	const phoneOnly = $derived(!canReport && !dashboardHref && !onEditTheme);
+
+	function onOpenChange(open: boolean) {
+		if (open && onOpenSettings) preloadSettingsWindow();
+	}
 </script>
 
 <div
@@ -46,7 +51,7 @@
 		phoneOnly && "sm:hidden"
 	)}
 >
-	<DropdownMenu.Root>
+	<DropdownMenu.Root {onOpenChange}>
 		<DropdownMenu.Trigger>
 			{#snippet child({ props })}
 				<Button

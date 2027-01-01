@@ -74,3 +74,8 @@ export function loadSettingsWindow(): Promise<typeof import("./settings-window.s
 	});
 	return windowCode;
 }
+
+/** Fetches the code ahead of a likely click. A failure is reported when the window is opened. */
+export function preloadSettingsWindow() {
+	loadSettingsWindow().catch(() => {});
+}
