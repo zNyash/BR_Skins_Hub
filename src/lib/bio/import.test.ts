@@ -57,4 +57,22 @@ describe("osuPageToBio", () => {
 	it("leaves the start and end of the page alone", () => {
 		expect(osuPageToBio("\n\n[centre]a[/centre]\n\n")).toBe("\n\n[centre]a[/centre]\n\n");
 	});
+
+	it("counts a tag with a bracket in its value, and spaces before the newline", () => {
+		expect(osuPageToBio("[box=a[b]\n\n[centre]x[/centre]")).toBe("[box=a[b]\n\n[centre]x[/centre]");
+		expect(osuPageToBio("[/notice] \t\n \n[notice]")).toBe("[/notice]\n[br]\n[notice]");
+	});
+
+	it.each([
+		["spaces", " "],
+		["unclosed code tags", "[code]"],
+		["half-written code tags", "[code="],
+		["lines", "[centre]a[/centre]\n\n"],
+		["open brackets and lines", "[a\n"]
+	])("reads a full page of %s quickly", (_name, piece) => {
+		const page = piece.repeat(Math.ceil(60_000 / piece.length));
+		const start = performance.now();
+		osuPageToBio(page);
+		expect(performance.now() - start).toBeLessThan(200);
+	});
 });

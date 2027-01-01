@@ -22,6 +22,14 @@ describe("/api/me/osu-page", () => {
 		expect(await res.json()).toEqual({ raw: "[centre]a[/centre]\n[br]\n[centre]b[/centre]" });
 	});
 
+	it("lets each person import 3 times a minute, whatever address they come from", async () => {
+		fetchOsuPage.mockResolvedValue("hi");
+		for (let i = 0; i < 3; i++) await GET(event({ osu_id: 8 }));
+		await expect(GET(event({ osu_id: 8 }))).rejects.toMatchObject({ status: 429 });
+		expect(fetchOsuPage).toHaveBeenCalledTimes(3);
+		await expect(GET(event({ osu_id: 9 }))).resolves.toBeDefined();
+	});
+
 	it("answers 404 when the osu! page is empty", async () => {
 		fetchOsuPage.mockResolvedValue("  \n");
 		await expect(GET(event({ osu_id: 7 }))).rejects.toMatchObject({ status: 404 });
