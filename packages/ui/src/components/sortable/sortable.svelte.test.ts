@@ -43,6 +43,28 @@ async function dragTo(testId: string, x: number, y: number) {
 }
 
 describe("sortable grouped mode", () => {
+	it("an item marked data-no-drag stays put, even by a handle inside it", async () => {
+		const onTransfer = vi.fn();
+		render(Harness, { onTransfer });
+		const item = center("a2").el;
+		item.setAttribute("data-no-drag", "");
+		const handle = document.createElement("button");
+		handle.setAttribute("data-sortable-handle", "");
+		item.append(handle);
+
+		const from = handle.getBoundingClientRect();
+		const b1 = center("b1");
+		pointer("pointerdown", handle, from.left + 1, from.top + 1);
+		for (let i = 0; i < 4; i++) {
+			pointer("pointermove", window, b1.x, b1.y + 40);
+			await frame();
+		}
+		pointer("pointerup", window, b1.x, b1.y + 40);
+		await wait(300);
+
+		expect(onTransfer).not.toHaveBeenCalled();
+	});
+
 	it("drag from A to B between reports a between transfer", async () => {
 		const onTransfer = vi.fn();
 		render(Harness, { onTransfer });

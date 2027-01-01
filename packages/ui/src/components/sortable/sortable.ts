@@ -15,7 +15,8 @@ import { edgeDirection, findTarget, type DragTarget, type ListGeometry } from ".
  * anywhere else the action reports the target through `onOver` (render a placeholder marked
  * `data-sortable-placeholder` there) and commits with `onTransfer`. Vertical lists only.
  *
- * Controls never start a drag unless marked `[data-sortable-handle]`. A drag starts after a few
+ * Controls never start a drag unless marked `[data-sortable-handle]`, and an item marked
+ * `data-no-drag` can't be dragged at all. A drag starts after a few
  * pixels (mouse) or a short hold (touch), so clicks stay clicks and swiping still scrolls. A touch
  * hold released without moving calls `onPress` instead (e.g. to open a menu).
  */
@@ -55,7 +56,8 @@ const ITEM_ATTR = "data-sortable-item";
 const DRAGGING_ATTR = "data-dragging";
 const OVER_ATTR = "data-sortable-over";
 const PLACEHOLDER = "[data-sortable-placeholder]";
-const IGNORE = "button, a, input, textarea, select, [data-no-drag]";
+const NO_DRAG = "[data-no-drag]";
+const IGNORE = `button, a, input, textarea, select, ${NO_DRAG}`;
 const HANDLE = "[data-sortable-handle]";
 
 const MOUSE_THRESHOLD_PX = 4;
@@ -259,7 +261,7 @@ export const sortable: Action<HTMLElement, SortableOptions> = (node, initialOpti
 		const ignored = pressedOn.closest(IGNORE);
 		if (ignored && !ignored.matches(HANDLE)) return;
 		const item = pressedOn.closest<HTMLElement>(`[${ITEM_ATTR}]`);
-		if (!item || item.parentElement !== node) return;
+		if (!item || item.parentElement !== node || item.matches(NO_DRAG)) return;
 
 		pressed = item;
 		pointerId = event.pointerId;

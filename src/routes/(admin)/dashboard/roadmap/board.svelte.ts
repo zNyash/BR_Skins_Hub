@@ -47,6 +47,11 @@ export type Op =
 	| { kind: "ungroup"; id: string }
 	| { kind: "remove"; id: string };
 
+/** The fields of an `Op` that name a card already on the board. */
+const ID_FIELDS = ["id", "parent_id", "dragged", "target"] as const;
+
+type Created = { id?: string; feature?: string };
+
 type OpOf<Kind extends Op["kind"]> = Extract<Op, { kind: Kind }>;
 
 /** Where a card sits: what undo puts back. */
@@ -87,7 +92,7 @@ export class RoadmapBoard {
 		const entry = this.undoStack.pop();
 		if (!entry) return false;
 		this.redoStack.push(entry);
-		await this.commit({ kind: "move", id: entry.id, ...entry.before });
+		await this.commit({ kind: "move", ...entry.before, id: this.currentId(entry.id) });
 		return true;
 	}
 
@@ -97,7 +102,7 @@ export class RoadmapBoard {
 		const entry = this.redoStack.pop();
 		if (!entry) return false;
 		this.undoStack.push(entry);
-		await this.commit({ kind: "move", id: entry.id, ...entry.after });
+		await this.commit({ kind: "move", ...entry.after, id: this.currentId(entry.id) });
 		return true;
 	}
 
@@ -105,10 +110,20 @@ export class RoadmapBoard {
 	private creations = new SvelteMap<string, Promise<string | null>>();
 	private realIds = new SvelteMap<string, string>();
 
+	/** The id the board holds the card under, for one remembered by its temporary id. */
+	private currentId(id: string): string {
+		return this.card(id)?._id ?? id;
+	}
+
 	/** The card by its id, or by the temporary one it had before its create returned. */
 	card(id: string): Card | undefined {
 		const real = this.realIds.get(id);
 		return this.cards.find((c) => c._id === id || c._id === real);
+	}
+
+	/** The server hasn't saved this card yet, so it can't be dragged. */
+	isNew(id: string): boolean {
+		return this.creations.has(id);
 	}
 
 	/** Typed values whose save failed, by card. The drawer shows them over the stored ones. */
@@ -286,12 +301,30 @@ export class RoadmapBoard {
 		let realId: string | null = null;
 		try {
 			// A create answers with `id`, a group with the `feature` the card ended up in.
-			const answer = (await send(op)) as { id?: string; feature?: string } | undefined;
+			const answer = (await this.sendWithRealIds(op)) as Created | undefined;
 			realId = answer?.id ?? answer?.feature ?? null;
 			if (realId) this.realIds.set(op.tempId, realId);
 		} finally {
 			settle(realId);
 		}
+	}
+
+	/** Sends a change, first waiting for the real ids of cards it names that are still being created. */
+	private async sendWithRealIds(op: Op): Promise<unknown> {
+		const named = ID_FIELDS.flatMap((field) => {
+			const creation = this.creations.get((op as Record<string, unknown>)[field] as string);
+			return creation ? [{ field, creation }] : [];
+		});
+		if (!named.length) return send(op);
+
+		const realIds: Record<string, string> = {};
+		for (const { field, creation } of named) {
+			const id = await creation;
+			// The create failed and has said why; the reload takes the card away.
+			if (id === null) return;
+			realIds[field] = id;
+		}
+		return send({ ...op, ...realIds } as Op);
 	}
 
 	private async sendUpdate(op: Extract<Op, { kind: "update" }>) {
@@ -316,7 +349,7 @@ export class RoadmapBoard {
 		try {
 			if (op.kind === "update") await this.sendUpdate(op);
 			else if (op.kind === "create" || op.kind === "group") await this.sendCreation(op);
-			else await send(op);
+			else await this.sendWithRealIds(op);
 		} catch (e) {
 			toast.error((e as Error).message);
 			reload = true;
