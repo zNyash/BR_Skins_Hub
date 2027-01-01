@@ -24,12 +24,12 @@ export async function load({ locals, depends, cookies }) {
 
 	if (!locals.user) return { user: null, inbox: null, locale, dict, login_notice };
 
-	const authUser = await queryAsServer(api.auth.getUser, { osu_id: locals.user.osu_id });
-	// Only players with a profile get messages (their requests' answers).
+	// Everyone signed in gets messages: a report's answer needs no player page.
 	depends("app:inbox");
-	const inbox = authUser?.player_id
-		? await queryAsServer(api.inbox.mine, { actor_osu_id: locals.user.osu_id })
-		: null;
+	const [authUser, inbox] = await Promise.all([
+		queryAsServer(api.auth.getUser, { osu_id: locals.user.osu_id }),
+		queryAsServer(api.inbox.mine, { actor_osu_id: locals.user.osu_id })
+	]);
 
 	return {
 		user: {
