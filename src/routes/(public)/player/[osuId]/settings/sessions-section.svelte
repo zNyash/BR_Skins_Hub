@@ -184,6 +184,7 @@
 			<SettingsRow
 				label={t("profile.settings.sessions.everywhere")}
 				description={t("profile.settings.sessions.everywhere_hint")}
+				class="max-[900px]:flex-col max-[900px]:items-stretch"
 			>
 				<Button
 					variant="ghost"
