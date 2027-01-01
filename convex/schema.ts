@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { activityFields } from "./lib/activity";
 import { accountProblemValidator, loginOutcomeValidator } from "./lib/autoProfile";
 import { modValidator } from "./lib/playerSkins";
 import { sourceValidator } from "./lib/sources";
@@ -222,6 +223,18 @@ export default defineSchema({
 		.index("by_status", ["status"])
 		.index("by_reporter_status", ["reporter_osu_id", "status"])
 		.index("by_handled", ["handled_at"]),
+
+	/* -------------- */
+	/* Staff activity */
+	/* -------------- */
+	/** One line per staff action, never deleted; the time is _creationTime. Only staff queries may
+	 * read it (convex/activity.ts). */
+	staffActivity: defineTable(activityFields)
+		.index("by_actor", ["actor_osu_id"])
+		.index("by_area", ["area"])
+		.index("by_actor_area", ["actor_osu_id", "area"])
+		.index("by_target", ["target_id", "action"])
+		.index("by_player", ["player_id"]),
 
 	/* ----- */
 	/* Roles */

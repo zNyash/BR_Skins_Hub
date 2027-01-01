@@ -13,7 +13,7 @@ const CreatePlayerBody = v.object({ osu_id: osuId });
 
 /** Creates a player from their osu! profile. An existing player is re-synced and returned with 200 (created: false). */
 export const POST: RequestHandler = async (event) => {
-	requirePermission(event, "content.edit");
+	const admin = requirePermission(event, "content.edit");
 	const { osu_id } = await parseBody(event.request, CreatePlayerBody);
 
 	const existed = (await convex.query(api.players.get, { osu_id })) !== null;
@@ -24,7 +24,8 @@ export const POST: RequestHandler = async (event) => {
 		cover_url: profile.cover_url,
 		avatar_url: profile.avatar_url,
 		previous_usernames: profile.previous_usernames,
-		only_if_exists: false
+		only_if_exists: false,
+		added_by: admin.osu_id
 	});
 	// syncFromOsu leaves a deleted player deleted and returns nothing for it.
 	if (!player) error(409, tRequest()("errors.player.deleted"));

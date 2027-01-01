@@ -2,7 +2,9 @@ import { v } from "convex/values";
 import type { QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { fail, serverMutation, staffMutation, staffQuery } from "./lib/functions";
+import { logActivity } from "./lib/activity";
 import { isLive } from "./lib/live";
+import { nameOf } from "./lib/names";
 import { MAX_OPEN_REPORTS, reasonsFor } from "./lib/reports";
 import { reportReason, reportTarget } from "./validators";
 
@@ -28,15 +30,6 @@ async function targetOf(ctx: QueryCtx, r: Target) {
 	return isLive(player)
 		? { name: player.name, path: `/player/${player.osu_id}`, osu_id: player.osu_id }
 		: null;
-}
-
-/** An osu! username for staff to read, or the id when the person never logged in. */
-async function nameOf(ctx: QueryCtx, osu_id: number) {
-	const user = await ctx.db
-		.query("authUsers")
-		.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
-		.unique();
-	return user?.username ?? String(osu_id);
 }
 
 /** A report about this staff member's own page: they never see it or handle it (the reported
@@ -156,6 +149,17 @@ export const decide = staffMutation("reports.review")({
 			...(target && { target_name: target.name }),
 			...(text && { reason: text }),
 			created_at: now
+		});
+		const playerId =
+			report.target_type === "player" ? ctx.db.normalizeId("players", report.target_id) : null;
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "reports",
+			action: status,
+			target_type: report.target_type,
+			target_id: report.target_id,
+			...(target && { target_name: target.name }),
+			...(playerId && { player_id: playerId }),
+			...(text && { note: text })
 		});
 	}
 });
