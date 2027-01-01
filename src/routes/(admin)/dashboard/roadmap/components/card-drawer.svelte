@@ -24,7 +24,7 @@
 	import IconPicker from "./icon-picker.svelte";
 	import InsideList from "./inside-list.svelte";
 	import type { BoardDrag } from "../board-drag.svelte";
-	import type { CardPatch, RoadmapBoard } from "../board.svelte";
+	import type { CardPatch, RoadmapBoard, TextField } from "../board.svelte";
 
 	const label = "text-label text-text-muted";
 
@@ -64,7 +64,7 @@
 	// They keep what's being typed and save when they lose focus, or when the drawer moves to
 	// another card or closes (a removed field never fires blur). A change made elsewhere (the CLI,
 	// another device) replaces every field that isn't being edited, so a blur can't write it back.
-	type TextField = keyof typeof text;
+	// A field whose save failed keeps the typed text, and the next blur tries it again.
 	let text = $state({ title: "", summary: "", notes: "", spec: "", plan: "", pr: "" });
 	let focused = $state<TextField | null>(null);
 	let loadedFor: string | null = null;
@@ -93,10 +93,11 @@
 	}
 
 	function flush(id: string) {
-		const c = board.cards.find((x) => x._id === id);
+		// A new card's reload swaps its id while the drawer may still hold unsaved text.
+		const c = board.card(id);
 		if (!c) return;
 		const patch = edits(c);
-		if (Object.keys(patch).length) board.save({ kind: "update", id, patch });
+		if (Object.keys(patch).length) board.save({ kind: "update", id: c._id, patch });
 	}
 
 	$effect.pre(() => {
@@ -107,7 +108,7 @@
 				loadedFor = null;
 				return;
 			}
-			const fresh = stored(next);
+			const fresh = stored({ ...next, ...board.unsavedText(next._id) } as Card);
 			if (next._id !== loadedFor) {
 				loadedFor = next._id;
 				text = fresh;
@@ -128,6 +129,7 @@
 	/** Focus and blur handlers for a text field: blur saves what changed. */
 	const field = (key: TextField) => ({
 		onfocus: () => (focused = key),
+		oninput: () => card && board.dropUnsaved(card._id, key),
 		onblur: () => {
 			focused = null;
 			if (!card) return;

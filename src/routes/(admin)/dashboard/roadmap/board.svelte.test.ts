@@ -57,6 +57,58 @@ describe("RoadmapBoard", () => {
 		vi.unstubAllGlobals();
 	});
 
+	describe("editing a card before its real id arrives", () => {
+		const create = { kind: "create", tempId: "temp", title: "New", stage: "ideas" } as const;
+		const rename = { kind: "update", id: "temp", patch: { title: "Renamed" } } as const;
+
+		function stubFetch() {
+			const sent: string[] = [];
+			let answer!: (r: Response) => void;
+			vi.stubGlobal("fetch", (url: string) => {
+				sent.push(url);
+				if (sent.length > 1) return Promise.resolve(new Response(null, { status: 204 }));
+				return new Promise<Response>((r) => (answer = r));
+			});
+			return { sent, answer: (r: Response) => answer(r) };
+		}
+
+		it("holds the update until the create returns, then sends it to the real id", async () => {
+			const server = stubFetch();
+			invalidate.mockReset();
+			const board = new RoadmapBoard([]);
+			const creating = board.save(create);
+			const updating = board.save(rename);
+			expect(board.cards[0].title).toBe("Renamed");
+			expect(server.sent).toEqual(["/api/roadmap"]);
+			expect(invalidate).not.toHaveBeenCalled();
+
+			server.answer(Response.json({ id: "real" }, { status: 201 }));
+			await Promise.all([creating, updating]);
+
+			expect(server.sent).toEqual(["/api/roadmap", "/api/roadmap/real"]);
+			expect(invalidate).toHaveBeenCalledTimes(1);
+			// The reload swaps the ids; whoever still holds the temporary one finds the card.
+			board.reset([make("real", { title: "Renamed" })]);
+			expect(board.card("temp")?._id).toBe("real");
+			vi.unstubAllGlobals();
+		});
+
+		it("drops the update when the create fails", async () => {
+			const server = stubFetch();
+			invalidate.mockReset();
+			const board = new RoadmapBoard([]);
+			const creating = board.save(create);
+			const updating = board.save(rename);
+
+			server.answer(new Response("{}", { status: 500 }));
+			await Promise.all([creating, updating]);
+
+			expect(server.sent).toEqual(["/api/roadmap"]);
+			expect(invalidate).toHaveBeenCalledTimes(1);
+			vi.unstubAllGlobals();
+		});
+	});
+
 	describe("undo and redo", () => {
 		const ok = () => Promise.resolve(new Response(null, { status: 204 }));
 		const order = (board: RoadmapBoard) => board.columns.backlog.map((c) => c._id);

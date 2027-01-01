@@ -1,4 +1,5 @@
 import { invalidate } from "$app/navigation";
+import { SvelteMap } from "svelte/reactivity";
 import { toast } from "svelte-sonner";
 import {
 	buildBoard,
@@ -25,6 +26,10 @@ export type CardPatch = {
 	show_inside?: boolean;
 	icon?: string | null;
 };
+
+/** The fields typed as text; a failed save must not lose what's in them. */
+const TEXT_FIELDS = ["title", "summary", "notes", "spec", "plan", "pr"] as const;
+export type TextField = (typeof TEXT_FIELDS)[number];
 
 /** One change to the board. `tempId` names a card the server hasn't created yet. */
 export type Op =
@@ -92,6 +97,40 @@ export class RoadmapBoard {
 		this.undoStack.push(entry);
 		await this.commit({ kind: "move", id: entry.id, ...entry.after });
 		return true;
+	}
+
+	/** Cards being created, by temporary id: the real one once it returns, null if it failed. */
+	private creations = new SvelteMap<string, Promise<string | null>>();
+	private realIds = new SvelteMap<string, string>();
+
+	/** The card by its id, or by the temporary one it had before its create returned. */
+	card(id: string): Card | undefined {
+		const real = this.realIds.get(id);
+		return this.cards.find((c) => c._id === id || c._id === real);
+	}
+
+	/** Typed values whose save failed, by card. The drawer shows them over the stored ones. */
+	private unsaved = new SvelteMap<string, CardPatch>();
+
+	unsavedText(id: string): CardPatch {
+		return this.unsaved.get(id) ?? {};
+	}
+
+	/** A newer value of the field exists (typed or being saved), so the failed one is dropped. */
+	dropUnsaved(id: string, field: TextField) {
+		delete this.unsaved.get(id)?.[field];
+	}
+
+	/** `boardId` is the card as the board holds it, which may still be the temporary id. */
+	private keepUnsaved(id: string, boardId: string, patch: CardPatch) {
+		const card = this.cards.find((c) => c._id === boardId);
+		if (!card) return;
+		// A field the card no longer holds was changed again meanwhile: that save speaks for it.
+		const lost = TEXT_FIELDS.filter(
+			(field) => field in patch && (card[field] ?? null) === patch[field]
+		);
+		const values = Object.fromEntries(lost.map((field) => [field, patch[field]]));
+		this.unsaved.set(id, { ...this.unsaved.get(id), ...values });
 	}
 
 	/** Saves still on their way; a reload that lands meanwhile would undo them on screen. */
@@ -226,13 +265,43 @@ export class RoadmapBoard {
 		await saving;
 	}
 
+	private async sendCreation(op: Extract<Op, { kind: "create" | "group" }>) {
+		let settle!: (id: string | null) => void;
+		this.creations.set(op.tempId, new Promise((resolve) => (settle = resolve)));
+		let realId: string | null = null;
+		try {
+			// A create answers with `id`, a group with the `feature` the card ended up in.
+			const answer = (await send(op)) as { id?: string; feature?: string } | undefined;
+			realId = answer?.id ?? answer?.feature ?? null;
+			if (realId) this.realIds.set(op.tempId, realId);
+		} finally {
+			settle(realId);
+		}
+	}
+
+	private async sendUpdate(op: Extract<Op, { kind: "update" }>) {
+		const creation = this.creations.get(op.id);
+		const id = creation ? await creation : op.id;
+		// The create failed and has said why; the reload takes the card away.
+		if (id === null) return;
+		for (const field of TEXT_FIELDS) if (field in op.patch) this.dropUnsaved(id, field);
+		try {
+			await send({ ...op, id });
+		} catch (e) {
+			this.keepUnsaved(id, op.id, op.patch);
+			throw e;
+		}
+	}
+
 	private async commit(op: Op) {
 		this.apply(op);
 		this.pending++;
 		// Created cards need their real ids, and a failure needs the stored board back.
 		let reload = op.kind === "create" || op.kind === "group";
 		try {
-			await send(op);
+			if (op.kind === "update") await this.sendUpdate(op);
+			else if (op.kind === "create" || op.kind === "group") await this.sendCreation(op);
+			else await send(op);
 		} catch (e) {
 			toast.error((e as Error).message);
 			reload = true;
