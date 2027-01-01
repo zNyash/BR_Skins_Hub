@@ -12,6 +12,7 @@ export type SectionId =
 	| "roadmap"
 	| "translations"
 	| "theme"
+	| "activity"
 	| "team"
 	| "deleted"
 	| "docs";
@@ -98,6 +99,13 @@ export const SECTIONS: readonly Section[] = [
 		permission: "theme.use"
 	},
 	{
+		id: "activity",
+		path: "/dashboard/activity",
+		label: "dashboard.section.activity",
+		icon: "history",
+		permission: "activity.view"
+	},
+	{
 		id: "team",
 		path: "/dashboard/team",
 		label: "dashboard.section.team",
@@ -165,7 +173,12 @@ export const GROUPS: readonly Group[] = [
 		icon: "kanban",
 		sections: ["roadmap", "translations", "theme"]
 	},
-	{ id: "manage", label: "dashboard.group.manage", icon: "shield", sections: ["team", "deleted"] }
+	{
+		id: "manage",
+		label: "dashboard.group.manage",
+		icon: "shield",
+		sections: ["activity", "team", "deleted"]
+	}
 ];
 
 export type NavEntry =
