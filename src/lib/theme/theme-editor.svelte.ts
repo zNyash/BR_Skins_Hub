@@ -1,3 +1,4 @@
+import type { Look } from "$lib/look";
 import { lookPreview } from "$lib/look-preview.svelte";
 import { siteDefaultPlayerTheme } from "$lib/theme/default-theme";
 import { createHistory, type History } from "$lib/theme/history";
@@ -65,6 +66,25 @@ export function openThemeEditor(
 	history = createHistory<Step>({ draft, chroma });
 	Object.assign(themeEditor, { open: true, minimized: false, target, saved });
 	show(history.current);
+}
+
+/** Opens the editor on a profile, or brings it back if it's already open. */
+export function editPageTheme(
+	player: { _id: string; osu_id: number },
+	look: Look,
+	opts: { staff: boolean; fresh?: boolean }
+) {
+	// Already open (e.g. shrunk to the pill): bring it back without dropping the draft.
+	if (themeEditor.open) {
+		themeEditor.minimized = false;
+		return;
+	}
+	const startsFromSaved = !opts.fresh && look.theme;
+	openThemeEditor(
+		{ player_id: player._id, osu_id: player.osu_id, hue: look.hue, staff: opts.staff },
+		startsFromSaved ? { theme: look.theme!, hue: look.hue } : null,
+		look.chroma
+	);
 }
 
 /** Records a change; changes with the same group, until `settleThemeEditor`, are one undo step. */

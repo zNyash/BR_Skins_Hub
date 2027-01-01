@@ -35,7 +35,11 @@ export default {
 	"profile.settings.sessions.confirm_title": "Sair de todos os lugares?",
 	"profile.settings.sessions.confirm_body": "Você vai precisar entrar de novo aqui também.",
 	"profile.settings.sessions.load_failed": "Não deu para carregar suas sessões",
-	"profile.settings.sessions.retry": "Tentar de novo",
+	"profile.settings.retry": "Tentar de novo",
+	"profile.settings.load_failed": "Não deu pra carregar suas configurações",
+	"profile.settings.colors.away":
+		"As cores são editadas na sua página, pra você ver a mudança na hora.",
+	"profile.settings.colors.go": "Editar na minha página",
 	"profile.settings.title": "Configurações",
 	"profile.settings.close": "Fechar configurações",
 	"profile.settings.saved": "Configurações salvas",

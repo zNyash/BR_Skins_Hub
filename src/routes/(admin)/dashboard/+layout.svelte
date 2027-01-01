@@ -18,13 +18,15 @@
 	import { linkGroups } from "./setup-link-groups";
 	import { can } from "$convex/lib/roles";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
-	import { provideGuard } from "$lib/unsaved/context.svelte";
+	import { providePageGuard } from "$lib/unsaved/context.svelte";
+	import { settingsShown } from "$lib/settings/current-section.svelte";
+	import { cn } from "@brskins/ui/utils";
 	import { t } from "$lib/i18n/t.svelte";
 
 	let { data, children } = $props();
 
 	// Editor tabs share one draft, so switching them keeps the edits.
-	provideGuard({
+	providePageGuard({
 		tabSwitchKeepsDrafts: true,
 		get failedMessage() {
 			return t("dashboard.save_failed");
@@ -139,7 +141,8 @@
 			{:else}
 				<NoAccess />
 			{/if}
-			<UnsavedBar class="absolute" />
+			<!-- Settings has its own save bar. -->
+			<UnsavedBar class={cn("absolute", settingsShown() && "hidden")} />
 		</div>
 		{#if !mounted || !desktop.current}
 			<div class="shrink-0 min-[900px]:hidden">

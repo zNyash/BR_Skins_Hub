@@ -9,17 +9,17 @@
 	import { intensityEffect } from "$lib/theme/player-theme";
 	import { SITE_HUE } from "$lib/theme-color";
 	import { MAX_INTENSITY } from "$convex/lib/intensity";
-	import type { AppearanceDraft } from "./drafts.svelte";
+	import type { ColorsDraft } from "./drafts.svelte";
 
 	let {
-		appearance,
+		colors,
 		onEditTheme
 	}: {
-		appearance: AppearanceDraft;
+		colors: ColorsDraft;
 		onEditTheme: (opts: { fresh: boolean }) => void;
 	} = $props();
 
-	const draft = $derived(appearance.draft);
+	const draft = $derived(colors.draft);
 	const themeInfo = $derived(page.data.page_theme);
 	// With a removal pending, the page already previews without the theme, and the sheet would
 	// start from the site default.

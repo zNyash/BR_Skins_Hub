@@ -130,9 +130,21 @@ export default {
 		text: "Couldn't load your sessions",
 		note: "Sessions section: shown when the list couldn't load."
 	},
-	"profile.settings.sessions.retry": {
+	"profile.settings.retry": {
 		text: "Try again",
-		note: "Sessions section: button that loads the list again after it failed."
+		note: "Settings window: button that loads a section's data again after it failed."
+	},
+	"profile.settings.load_failed": {
+		text: "Couldn't load your settings",
+		note: "Settings window: shown when a section's data, or the window itself, couldn't load."
+	},
+	"profile.settings.colors.away": {
+		text: "Colors are edited on your page, so you can see them change.",
+		note: "Settings window, Colors section, opened anywhere other than your own profile."
+	},
+	"profile.settings.colors.go": {
+		text: "Edit on my page",
+		note: "Button under that line: opens your profile with Settings on Colors."
 	},
 	"profile.settings.title": {
 		text: "Settings",

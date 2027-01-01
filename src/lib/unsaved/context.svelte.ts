@@ -1,4 +1,4 @@
-import { getContext, setContext, untrack } from "svelte";
+import { getContext, onMount, setContext, untrack } from "svelte";
 import { afterNavigate, beforeNavigate } from "$app/navigation";
 import {
 	createUnsavedGuard,
@@ -23,6 +23,25 @@ export function provideGuard(options: GuardOptions): UnsavedGuard {
 	);
 	afterNavigate(() => guard.stopShake());
 	return guard;
+}
+
+let mountedPageGuard: UnsavedGuard | null = null;
+
+/** provideGuard for a page: Settings, which sits over it, can also ask it before leaving. */
+export function providePageGuard(options: GuardOptions): UnsavedGuard {
+	const guard = provideGuard(options);
+	// onMount never runs on the server, so one request's guard can't reach another's.
+	onMount(() => {
+		mountedPageGuard = guard;
+		return () => {
+			if (mountedPageGuard === guard) mountedPageGuard = null;
+		};
+	});
+	return guard;
+}
+
+export function pageGuard(): UnsavedGuard | null {
+	return mountedPageGuard;
 }
 
 export function useGuard(): UnsavedGuard {

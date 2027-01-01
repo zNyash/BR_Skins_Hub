@@ -23,18 +23,19 @@
 	import { askConfirm } from "@brskins/ui/confirm-dialog";
 	import { Button } from "@brskins/ui/primitives/button";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
-	import { provideGuard } from "$lib/unsaved/context.svelte";
+	import { providePageGuard } from "$lib/unsaved/context.svelte";
 	import { rememberEditMode } from "./edit-mode";
 	import ThemeEditorShell from "./components/theme-editor-shell.svelte";
-	import { openThemeEditor, themeEditor } from "$lib/theme/theme-editor.svelte";
-	import SettingsWindow, { openSettings } from "$lib/settings/settings-window.svelte";
-	import { legacySettingsRedirect, openSection } from "$lib/settings/settings-url";
+	import { editPageTheme } from "$lib/theme/theme-editor.svelte";
+	import { settingsShown } from "$lib/settings/current-section.svelte";
+	import { openSettings } from "$lib/settings/open-settings";
+	import { legacySettingsRedirect } from "$lib/settings/settings-url";
 	import { cn } from "@brskins/ui/utils";
 
 	let { data } = $props();
 
 	// Switching tabs unmounts the tab's editors, so with unsaved edits it's blocked like a link.
-	provideGuard({
+	providePageGuard({
 		tabSwitchKeepsDrafts: false,
 		reload: () => invalidate(`app:player:${data.player.osu_id}`),
 		get savedMessage() {
@@ -130,23 +131,8 @@
 		if (next) setTimeout(() => replaceState(next, { settings: "links" }));
 	});
 
-	// The window has its own save bar; the page's would show dimmed under it.
-	const settingsShown = $derived(
-		isOwner && !themeEditor.open && openSection(page.state, page.url, true) !== null
-	);
-
-	function editTheme({ fresh = false }: { fresh?: boolean } = {}) {
-		// Already open (e.g. shrunk to the pill): bring it back without dropping the draft.
-		if (themeEditor.open) {
-			themeEditor.minimized = false;
-			return;
-		}
-		const look = data.page_look;
-		openThemeEditor(
-			{ player_id: player._id, osu_id: player.osu_id, hue: look.hue, staff: !isOwner },
-			!fresh && look.theme ? { theme: look.theme, hue: look.hue } : null,
-			look.chroma
-		);
+	function editTheme() {
+		editPageTheme(player, data.page_look, { staff: !isOwner });
 	}
 
 	// Re-runs when navigating to another player (same component, new data). The owner check
@@ -319,8 +305,6 @@
 		</p>
 	{/if}
 </main>
-<UnsavedBar class={cn("fixed", settingsShown && "hidden")} reserve />
-{#if isOwner}
-	<SettingsWindow {player} onEditTheme={editTheme} />
-{/if}
+<!-- Settings has its own save bar; the page's would show dimmed under it. -->
+<UnsavedBar class={cn("fixed", settingsShown() && "hidden")} reserve />
 <ThemeEditorShell />

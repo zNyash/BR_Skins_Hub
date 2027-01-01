@@ -21,22 +21,26 @@ export function createOwnPage() {
 
 	const value = $derived(onOwnProfile(page.data) ? settingsOf(page.data.player) : fetched);
 
-	async function load() {
-		if (onOwnProfile(page.data)) return;
+	/** False when the request failed. */
+	async function load(): Promise<boolean> {
+		if (onOwnProfile(page.data)) return true;
 		const thisLoad = ++latestLoad;
 		fetchFailed = false;
 		try {
 			const next = await request<OwnPageSettings>("/api/me/page");
 			// An older request that answers late must not overwrite a newer one.
 			if (thisLoad === latestLoad) fetched = next;
+			return true;
 		} catch {
 			if (thisLoad === latestLoad) fetchFailed = true;
+			return false;
 		}
 	}
 
-	async function reload() {
+	async function reload(): Promise<boolean> {
 		const loadedBefore = latestLoad > 0;
-		if (loadedBefore) await load();
+		if (!loadedBefore) return true;
+		return load();
 	}
 
 	return {
