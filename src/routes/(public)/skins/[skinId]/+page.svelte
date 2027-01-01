@@ -5,7 +5,7 @@
 	import { can } from "$convex/lib/roles";
 	import { resolve } from "$app/paths";
 	import { formatDay } from "@brskins/ui/dates";
-	import { useCopyLink } from "./copy-link.svelte";
+	import { useCopyLink } from "$lib/copy-link.svelte";
 	import { RelativeTime } from "@brskins/ui/relative-time";
 	import { Icon } from "@brskins/ui/icon";
 	import ImageViewer from "$comp/skin/image-viewer.svelte";

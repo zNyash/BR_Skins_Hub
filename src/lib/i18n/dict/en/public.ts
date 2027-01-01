@@ -921,6 +921,26 @@ export default {
 		text: "Privacy",
 		note: "Browser-tab title of the privacy policy page."
 	},
+	"public.changelog.title": {
+		text: "Changelog",
+		note: "Heading and browser-tab title of the public updates page."
+	},
+	"public.changelog.subtitle": {
+		text: "What's new on BR Skins Hub.",
+		note: "Short description below the changelog page heading."
+	},
+	"public.changelog.under_the_hood": {
+		text: "Under the hood",
+		note: "Disclosure label for implementation details in a changelog update."
+	},
+	"public.changelog.copy_link": {
+		text: "Copy link to {title}",
+		note: "Accessible name of the button that copies a changelog update link; {title} is its localized title."
+	},
+	"public.changelog.new": {
+		text: "New updates",
+		note: "Screen-reader text next to the footer dot when the changelog has unread updates."
+	},
 
 	// --- Sort options (a list's sort; the Skins tab's drag hint names "Custom") ---
 	"public.sort.name": { text: "Name", note: "A list sort option: by name." },
