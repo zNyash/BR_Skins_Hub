@@ -406,6 +406,7 @@ describe("every staff write", () => {
 		"roadmap.ungroup",
 		"roadmap.update",
 		"siteSettings.setSignups",
+		"translations.markSent",
 		"translations.reset",
 		"translations.restore",
 		"translations.save"

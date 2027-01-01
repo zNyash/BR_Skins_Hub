@@ -45,7 +45,7 @@ export function pickLocale(input: {
 }
 
 /** Repo English, English fixes, then (pt only) repo Portuguese and Portuguese fixes. Unknown keys are dropped. */
-export function mergeDictionary(locale: Locale, overrides: Override[]): Record<string, string> {
+function buildDictionary(locale: Locale, overrides: Override[]): Record<string, string> {
 	const dict: Record<string, string> = {};
 	for (const [key, entry] of Object.entries(en)) dict[key] = entry.text;
 	const fix = (l: Locale) => {
@@ -59,14 +59,38 @@ export function mergeDictionary(locale: Locale, overrides: Override[]): Record<s
 	return dict;
 }
 
+const repoDictionaries = new Map<Locale, Record<string, string>>();
+
+/** The repo's wording, built once per language and shared by every request, so it's read-only. */
+function repoDictionary(locale: Locale): Record<string, string> {
+	let dict = repoDictionaries.get(locale);
+	if (!dict) {
+		dict = Object.freeze(buildDictionary(locale, []));
+		repoDictionaries.set(locale, dict);
+	}
+	return dict;
+}
+
+/** The dictionary for a language, with `overrides` shown instead of the repo's wording. */
+export function mergeDictionary(locale: Locale, overrides: Override[]): Record<string, string> {
+	return overrides.length ? buildDictionary(locale, overrides) : repoDictionary(locale);
+}
+
 /** Lines only the dashboard and the translation editor show, about half the dictionary. */
 const STAFF_GROUPS = ["dashboard.", "translations."];
 
+const publicDictionaries = new WeakMap<Record<string, string>, Record<string, string>>();
+
 /** The dictionary every page gets: without the staff lines, which the (admin) layout adds back. */
 export function publicDictionary(dict: Record<string, string>): Record<string, string> {
-	return Object.fromEntries(
-		Object.entries(dict).filter(([key]) => !STAFF_GROUPS.some((g) => key.startsWith(g)))
-	);
+	let lines = publicDictionaries.get(dict);
+	if (!lines) {
+		lines = Object.fromEntries(
+			Object.entries(dict).filter(([key]) => !STAFF_GROUPS.some((g) => key.startsWith(g)))
+		);
+		publicDictionaries.set(dict, lines);
+	}
+	return lines;
 }
 
 export function formatNumber(n: number, l: Locale): string {

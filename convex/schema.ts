@@ -191,7 +191,7 @@ export default defineSchema({
 	/* ------------ */
 	/* Translations */
 	/* ------------ */
-	/** Fixes made on the Translations page; the dictionaries in src/lib/i18n hold everything else. */
+	/** Fixes made on the Translations page. They go live by being published to src/lib/i18n/dict. */
 	translations: defineTable({
 		key: v.string(),
 		locale,
@@ -199,6 +199,8 @@ export default defineSchema({
 		/** The dictionary lines when the fix was made, to spot a line that changed since. */
 		base_en: v.string(),
 		base_pt: v.string(),
+		/** The text last put in the publish pull request. */
+		sent_text: v.optional(v.string()),
 		updated_by: v.number(),
 		updated_at: v.number(),
 		/** The last 10 earlier versions, newest first. */

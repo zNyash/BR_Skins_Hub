@@ -22,7 +22,8 @@ export const PERMISSIONS = {
 	"roadmap.edit": "owner",
 	"theme.use": "owner",
 	"team.manage": "owner",
-	"translations.edit": "owner"
+	"translations.edit": "owner",
+	"translations.publish": "owner"
 } as const satisfies Record<string, Role>;
 
 export type Permission = keyof typeof PERMISSIONS;

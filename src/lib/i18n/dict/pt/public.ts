@@ -3,9 +3,9 @@ import type enPublic from "../en/public";
 export default {
 	// --- Navbar, footer, account menu ---
 	"public.nav.home_label": "BR Skins Hub, início",
-	"public.nav.players": "Jogadores",
+	"public.nav.players": "Players",
 	"public.nav.skins": "Skins",
-	"public.nav.dashboard": "Painel",
+	"public.nav.dashboard": "Dashboard",
 	"public.footer.made_by": "Feito por",
 	"public.motion.label": "Animações",
 	"public.motion.menu": "Animações: {choice}",
@@ -14,7 +14,7 @@ export default {
 	"public.motion.full": "Completas",
 	"public.user.skin_page": "Minha página",
 	"public.user.settings": "Configurações",
-	"public.user.osu_profile": "Perfil no osu!",
+	"public.user.osu_profile": "Perfil do osu!",
 	"public.user.logout": "Sair",
 	"public.user.login": "Entrar",
 
@@ -33,7 +33,7 @@ export default {
 		"Os logins estão pausados por enquanto. Tente de novo mais tarde.",
 
 	// --- Error page ---
-	"public.error.not_found_title": "Não encontrada",
+	"public.error.not_found_title": "Não encontrado",
 	"public.error.title": "Erro",
 	"public.error.not_found_heading": "Essa página não existe",
 	"public.error.heading": "Algo deu errado",
@@ -44,7 +44,7 @@ export default {
 	"public.error.back_players": "Voltar para os jogadores",
 
 	// --- Players list ---
-	"public.players.recently_active": "Ativos recentemente",
+	"public.players.recently_active": "Recentemente ativos",
 	"public.players.search_placeholder": "Buscar jogadores",
 	"public.players.skin_count.one": "{count} skin",
 	"public.players.skin_count.other": "{count} skins",
@@ -60,7 +60,7 @@ export default {
 	"public.skins.search_placeholder": "Buscar skins",
 	"public.load_more": "Carregar mais",
 	"public.load_more_left": "(faltam {count})",
-	"public.skin.hidden_by_player": "Escondida pelo jogador",
+	"public.skin.hidden_by_player": "Escondido pelo player",
 	"public.skin.used_by_prefix": "Usada por",
 	"public.skin.downloads_suffix": "downloads",
 	"public.skin.downloads.one": "{count} download",
@@ -132,7 +132,7 @@ export default {
 	"public.search.field.tag": "Tem essa tag",
 	"public.search.field.downloads": "Quantas vezes foi baixada",
 	"public.search.field.author": "Quem fez a skin",
-	"public.search.field.badge": "Tem esse badge",
+	"public.search.field.badge": "Tem essa badge",
 	"public.search.field.device_type": "Tipo de dispositivo",
 	"public.search.field.device_has": "Tem foto",
 	"public.search.field.player_has": "Tem setup, links ou bio",
@@ -150,7 +150,7 @@ export default {
 
 	// --- Badges ---
 	"public.badge.maintainer.label": "Mantenedor",
-	"public.badge.maintainer.description": "Escreve código pro site e segue ajudando nele",
+	"public.badge.maintainer.description": "Escreve código pro site e segue ajudando com isso",
 	"public.badge.contributor.label": "Contribuidor",
 	"public.badge.contributor.description": "Deu uma ideia que virou recurso",
 	"public.badge.bug_hunter.label": "Caçador de Bugs",
@@ -178,7 +178,7 @@ export default {
 	"public.profile.also_known_as": "Também conhecido como",
 	"public.profile.badges": "Badges",
 	"public.profile.views.one": "{count} visualização do perfil",
-	"public.profile.views.other": "{count} visualizações do perfil",
+	"public.profile.views.other": "{count} visualizações",
 	"public.profile.content": "Conteúdo do perfil",
 	"public.profile.sections": "Seções do perfil",
 	"public.profile.tab.skins": "Skins",
@@ -216,15 +216,15 @@ export default {
 	"public.setup.device.added_by": "Adicionado em {date} por {name}",
 	"public.setup.device.updated_by": "Atualizado {time} por {name}",
 	"public.setup.device.otd_sync": "sincronização do OpenTabletDriver",
-	"public.setup.device.report": "Denunciar",
-	"public.setup.device.sign_in_to_report": "Entre para denunciar",
+	"public.setup.device.report": "Reportar",
+	"public.setup.device.sign_in_to_report": "Entre para reportar",
 	"public.setup.on": "Ligado",
 	"public.setup.off": "Desligado",
 	"public.setup.rt_enabled": "Rapid trigger ligado",
 	"public.setup.rt_unsupported": "Sem rapid trigger",
 	"public.setup.osu_keys": "Teclas do osu!",
 	"public.setup.switch": "Switch",
-	"public.setup.actuation": "Ponto de acionamento",
+	"public.setup.actuation": "Ponto de atuação",
 	"public.setup.rapid_trigger": "Rapid trigger",
 	"public.setup.rt_press": "RT ao apertar",
 	"public.setup.rt_release": "RT ao soltar",

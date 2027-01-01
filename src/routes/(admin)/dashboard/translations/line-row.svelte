@@ -13,7 +13,7 @@
 	}: { line: Line; editEnglish: boolean; nameOf: (osuId: number) => string } = $props();
 
 	const BADGE = {
-		fixed: { variant: "soft", key: "translations.filter.fixed" },
+		waiting: { variant: "soft", key: "translations.filter.waiting" },
 		out_of_date: { variant: "warning", key: "translations.filter.out_of_date" },
 		untranslated: { variant: "accent", key: "translations.filter.untranslated" }
 	} as const;

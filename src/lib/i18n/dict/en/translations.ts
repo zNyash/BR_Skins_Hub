@@ -7,8 +7,48 @@ export default {
 		note: "Heading of the dashboard's Translations page."
 	},
 	"translations.intro": {
-		text: "Fix any line of the site. A fix goes live on the next page load, no deploy needed.",
+		text: "Fix any line of the site. You see fixes right away, everyone else once they're published.",
 		note: "Short explanation under the Translations page heading."
+	},
+	"translations.publish": {
+		text: "Publish",
+		note: "Button on the Translations page that opens a GitHub pull request with every fix not published yet."
+	},
+	"translations.publish_update": {
+		text: "Update pull request",
+		note: "The Publish button's text while a pull request with fixes is already open on GitHub."
+	},
+	"translations.publishing": {
+		text: "Publishing...",
+		note: "The Publish button's text while it works."
+	},
+	"translations.publish_unavailable": {
+		text: "Only works on the live site",
+		note: "Under the disabled Publish button where it isn't set up, like a dev copy of the site."
+	},
+	"translations.pull_request": {
+		text: "See the pull request",
+		note: "Link under the Publish button to the open pull request on GitHub."
+	},
+	"translations.published.one": {
+		text: "{count} fix is in the pull request",
+		note: "Success toast after publishing one fix. It goes live when the pull request is merged."
+	},
+	"translations.published.other": {
+		text: "{count} fixes are in the pull request",
+		note: "Success toast after publishing several fixes. They go live when the pull request is merged."
+	},
+	"translations.publish_nothing": {
+		text: "Nothing left to publish",
+		note: "Toast after pressing Publish when the repo already has every fix."
+	},
+	"translations.publish_skipped.one": {
+		text: "{count} was left out because its original changed",
+		note: "Second line of the toast after publishing, when one fix wasn't sent."
+	},
+	"translations.publish_skipped.other": {
+		text: "{count} were left out because their originals changed",
+		note: "Second line of the toast after publishing, when several fixes weren't sent."
 	},
 	"translations.search": {
 		text: "Search keys, English, Portuguese or notes",
@@ -22,9 +62,9 @@ export default {
 		text: "Not translated",
 		note: "Translations page filter: lines with no Portuguese yet."
 	},
-	"translations.filter.fixed": {
-		text: "Fixed",
-		note: "Translations page filter: lines someone fixed on this page."
+	"translations.filter.waiting": {
+		text: "Not published",
+		note: "Translations page filter and badge: lines with a fix that isn't on the live site yet."
 	},
 	"translations.filter.out_of_date": {
 		text: "Out of date",
@@ -47,7 +87,7 @@ export default {
 		note: "Label of the Portuguese column on the Translations page."
 	},
 	"translations.out_of_date_hint": {
-		text: "The original changed since this fix. Check it still fits, then save it again.",
+		text: "The original changed since this fix. Check it still fits, then save it again so it can be published.",
 		note: "Shown on a Translations page line marked out of date."
 	},
 	"translations.fixed_by": {
@@ -92,10 +132,10 @@ export default {
 	},
 	"translations.restore": {
 		text: "Restore",
-		note: "Button next to an earlier version of a line, which puts it back on the site."
+		note: "Button next to an earlier version of a line, which saves it again as a fix."
 	},
 	"translations.saved": {
-		text: "Saved, it's live",
+		text: "Saved",
 		note: "Success toast after saving a fix on the Translations page."
 	},
 	"translations.reset_done": {

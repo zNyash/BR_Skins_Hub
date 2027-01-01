@@ -25,8 +25,7 @@ export default {
 	"profile.settings.danger.title": "Zona de perigo",
 	"profile.settings.danger.text": "Acontece na hora, depois que você confirma.",
 	"profile.settings.color.title": "Cor da página",
-	"profile.settings.color.text":
-		"O que os visitantes veem na sua página. A prévia aparece na página enquanto você muda.",
+	"profile.settings.color.text": "Como visitantes enxergam sua página.",
 	"profile.settings.intensity_text": "Quanta cor os fundos e o texto recebem. 0% tira a cor deles.",
 	"profile.settings.intensity_manual": "Cores exatas do seu tema ficam como foram escolhidas.",
 	"profile.settings.intensity_none":
