@@ -40,7 +40,7 @@ The privacy page (both languages, new date) says all of this, and also that we k
 
 ### Login and logout
 
-- The cookie's token holds only the session's ID. A token without one reads as logged out.
+- The cookie's token holds only the session's ID.
 - `auth.login` adds the row in its own transaction and returns `session_id`. It also takes the ID of the session this browser already had, if any, and deletes that row, so logging in again doesn't leave duplicates.
 - `/auth/logout` deletes the row, then the cookie. If the row can't be deleted, it answers with an error and keeps the cookie, and the button shows a toast. Both Log out buttons (site menu and dashboard) share one helper.
 
@@ -48,7 +48,7 @@ The privacy page (both languages, new date) says all of this, and also that we k
 
 - `hooks.server.ts` checks the signature, then calls `roles.viewer` with the session's ID. That same query reads the row, finds the person from it, and returns `null` when there's no row. It's still one Convex call per request.
 - `roles.viewer` takes either a `session_id` or an `osu_id`. `osu_id` is for `bun run dev`, which has no session.
-- No row: the hook deletes the cookie (with `COOKIE_OPTIONS`) and sets a `session_ended` login notice. A Convex failure is not "no row": it fails the request like today and never logs anyone out.
+- No row, or a token that doesn't check out: the hook deletes the cookie (with `COOKIE_OPTIONS`) and sets a `session_ended` login notice. A Convex failure is not "no row": it fails the request like today and never logs anyone out.
 - `locals.user` gets `session_id` (`null` in dev). It's never sent to the browser with the page data.
 - The query never reads the clock, so Convex can keep caching it. The hook compares `last_used_at` with the current time. When it's over 24 hours old, the hook starts `sessions.touch` next to the page's own work and waits for both. The mutation checks the 24 hours again, so parallel requests write once. If it fails, it's logged and the page still loads.
 - UploadThing's two checks use `roles.viewer` too, through one shared helper.
