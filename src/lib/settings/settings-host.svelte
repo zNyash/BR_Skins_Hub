@@ -1,34 +1,26 @@
 <script lang="ts">
 	import type { Component } from "svelte";
-	import { toast } from "svelte-sonner";
 	import { page } from "$app/state";
-	import { t } from "$lib/i18n/t.svelte";
-	import { currentSection } from "./current-section.svelte";
-	import { closeSettings, loadSettingsWindow } from "./open-settings";
-	import type { SettingsSection } from "./settings-url";
+	import { giveUpOpening, loadSettings, settingsOpen } from "./launcher";
 
-	let SettingsWindow = $state.raw<Component<{ section: SettingsSection | null }> | null>(null);
+	let SettingsWindow = $state.raw<Component | null>(null);
 
-	const section = $derived(currentSection());
-	const wanted = $derived(section !== null);
-
-	async function showWindow() {
+	async function loadWindow() {
 		try {
-			SettingsWindow = (await loadSettingsWindow()).default;
+			SettingsWindow = (await loadSettings()).SettingsWindow;
 		} catch {
-			toast.error(t("profile.settings.load_failed"), { id: "settings-load" });
-			if (section !== null) closeSettings();
+			giveUpOpening();
 		}
 	}
 
 	$effect(() => {
-		if (wanted && !SettingsWindow) void showWindow();
+		if (settingsOpen() && !SettingsWindow) void loadWindow();
 	});
 </script>
 
 {#if SettingsWindow && page.data.user}
 	<!-- A new window on each page, so drafts never carry from one page to another. -->
 	{#key page.url.pathname}
-		<SettingsWindow {section} />
+		<SettingsWindow />
 	{/key}
 {/if}

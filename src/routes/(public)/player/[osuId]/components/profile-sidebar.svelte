@@ -9,7 +9,7 @@
 	import { hasDescription } from "../profile-tabs";
 	import LinkButton from "./link-button.svelte";
 	import BioField from "./bio-field.svelte";
-	import { openSettingsAt } from "$lib/settings/open-settings";
+	import { openSettingsAt } from "$lib/settings/launcher";
 
 	let {
 		player,

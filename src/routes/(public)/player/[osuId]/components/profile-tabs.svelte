@@ -30,7 +30,7 @@
 	import ProfileSkinCard from "./profile-skin-card.svelte";
 	import { canDragSkins } from "../skin-drag";
 	import { sendProfile } from "../save-profile";
-	import { openSettings, preloadSettingsWindow } from "$lib/settings/open-settings";
+	import { openSettings, preloadSettings } from "$lib/settings/launcher";
 	import SetupPanel from "./setup-panel.svelte";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import { useEntrance } from "$lib/entrance.svelte";
@@ -225,8 +225,8 @@
 								title={t("profile.settings.open_title")}
 								class="h-11 gap-2 px-3 text-body-strong text-text-muted hover:bg-layer-1 hover:text-text min-[900px]:h-8"
 								onclick={openSettings}
-								onpointerenter={preloadSettingsWindow}
-								onfocus={preloadSettingsWindow}
+								onpointerenter={preloadSettings}
+								onfocus={preloadSettings}
 							>
 								<Icon name="settings" />
 								{t("profile.tab.settings")}

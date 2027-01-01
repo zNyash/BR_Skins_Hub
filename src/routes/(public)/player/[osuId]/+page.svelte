@@ -26,9 +26,8 @@
 	import { providePageGuard } from "$lib/unsaved/context.svelte";
 	import { rememberEditMode } from "./edit-mode";
 	import ThemeEditorShell from "./components/theme-editor-shell.svelte";
-	import { editPageTheme } from "$lib/theme/theme-editor.svelte";
-	import { settingsShown } from "$lib/settings/current-section.svelte";
-	import { openSettings } from "$lib/settings/open-settings";
+	import { editPageTheme, themeEditor } from "$lib/theme/theme-editor.svelte";
+	import { openSettings, settingsOpen } from "$lib/settings/launcher";
 	import { legacySettingsRedirect } from "$lib/settings/settings-url";
 	import { cn } from "@brskins/ui/utils";
 
@@ -306,5 +305,5 @@
 	{/if}
 </main>
 <!-- Settings has its own save bar; the page's would show dimmed under it. -->
-<UnsavedBar class={cn("fixed", settingsShown() && "hidden")} reserve />
+<UnsavedBar class={cn("fixed", settingsOpen() && !themeEditor.open && "hidden")} reserve />
 <ThemeEditorShell />

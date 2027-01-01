@@ -3,7 +3,7 @@
 	import { page } from "$app/state";
 	import { t } from "$lib/i18n/t.svelte";
 	import { logout } from "$lib/logout";
-	import { preloadSettingsWindow } from "$lib/settings/open-settings";
+	import { preloadSettings } from "$lib/settings/launcher";
 	import type { AuthUser } from "$lib/types";
 	import Avatar from "$comp/avatar.svelte";
 	import InboxBell from "$comp/inbox-bell.svelte";
@@ -43,7 +43,7 @@
 
 	// Settings is one click away once either menu is open, so its code is fetched ahead.
 	$effect(() => {
-		if (menuOpen) preloadSettingsWindow();
+		if (menuOpen) preloadSettings();
 	});
 
 	// The drawer closes first: Settings opens over the page, not over the drawer.

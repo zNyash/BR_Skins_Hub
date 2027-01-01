@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
 	import type { ReportTarget } from "$lib/reports";
-	import { preloadSettingsWindow } from "$lib/settings/open-settings";
+	import { preloadSettings } from "$lib/settings/launcher";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import * as DropdownMenu from "@brskins/ui/primitives/dropdown-menu";
@@ -40,7 +40,7 @@
 	const phoneOnly = $derived(!canReport && !dashboardHref && !onEditTheme);
 
 	function onOpenChange(open: boolean) {
-		if (open && onOpenSettings) preloadSettingsWindow();
+		if (open && onOpenSettings) preloadSettings();
 	}
 </script>
 

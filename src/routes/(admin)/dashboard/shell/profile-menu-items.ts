@@ -1,6 +1,6 @@
 import type { TKey } from "$lib/i18n/dict";
 import { playerPath } from "$lib/paths";
-import { openSettings } from "$lib/settings/open-settings";
+import { openSettings } from "$lib/settings/launcher";
 import type { AuthUser } from "$lib/types";
 
 export type MenuItem = {
@@ -15,10 +15,20 @@ export function profileMenuItems(user: AuthUser): MenuItem[] {
 	const items: MenuItem[] = [];
 	if (user.player_id) {
 		const page = playerPath(user.osu_id);
-		items.push({ id: "page", href: page, label: "public.user.skin_page", icon: "user-round" });
+		items.push({
+			id: "page",
+			href: page,
+			label: "public.user.skin_page",
+			icon: "user-round"
+		});
 	}
 	items.push(
-		{ id: "settings", onSelect: openSettings, label: "public.user.settings", icon: "settings" },
+		{
+			id: "settings",
+			onSelect: openSettings,
+			label: "public.user.settings",
+			icon: "settings"
+		},
 		{
 			id: "osu",
 			href: `https://osu.ppy.sh/users/${user.osu_id}`,

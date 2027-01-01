@@ -19,7 +19,7 @@
 	import { can } from "$convex/lib/roles";
 	import UnsavedBar from "$comp/unsaved-bar.svelte";
 	import { providePageGuard } from "$lib/unsaved/context.svelte";
-	import { settingsShown } from "$lib/settings/current-section.svelte";
+	import { settingsOpen } from "$lib/settings/launcher";
 	import { cn } from "@brskins/ui/utils";
 	import { t } from "$lib/i18n/t.svelte";
 
@@ -142,7 +142,7 @@
 				<NoAccess />
 			{/if}
 			<!-- Settings has its own save bar. -->
-			<UnsavedBar class={cn("absolute", settingsShown() && "hidden")} />
+			<UnsavedBar class={cn("absolute", settingsOpen() && "hidden")} />
 		</div>
 		{#if !mounted || !desktop.current}
 			<div class="shrink-0 min-[900px]:hidden">

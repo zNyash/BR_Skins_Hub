@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { openSettings } from "$lib/settings/open-settings";
+import { openSettings } from "$lib/settings/launcher";
 import type { AuthUser } from "$lib/types";
 import { profileMenuItems, roleLabel } from "./profile-menu-items";
 
@@ -21,7 +21,10 @@ describe("profileMenuItems", () => {
 		const items = profileMenuItems(user());
 		expect(items.map((i) => i.id)).toEqual(["page", "settings", "osu"]);
 		expect(items[1]).toMatchObject({ onSelect: openSettings });
-		expect(items[2]).toMatchObject({ href: "https://osu.ppy.sh/users/7", external: true });
+		expect(items[2]).toMatchObject({
+			href: "https://osu.ppy.sh/users/7",
+			external: true
+		});
 	});
 
 	it("leaves out the page link for someone with no player page", () => {

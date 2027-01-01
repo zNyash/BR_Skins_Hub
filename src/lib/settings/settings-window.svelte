@@ -13,6 +13,7 @@
 	import { cn } from "@brskins/ui/utils";
 	import ColorsAway from "./colors-away.svelte";
 	import ColorsSection from "./colors-section.svelte";
+	import { currentSection } from "./current-section.svelte";
 	import { createSettingsDrafts } from "./drafts.svelte";
 	import { createLeaveCheck } from "./leave-check";
 	import LinksSection from "./links-section.svelte";
@@ -25,7 +26,7 @@
 	import { settingsGroups, settingsUrl, type SettingsSection } from "./settings-url";
 	import VisibilitySection from "./visibility-section.svelte";
 
-	let { section }: { section: SettingsSection | null } = $props();
+	const section = $derived(currentSection());
 
 	const ownPage = createOwnPage();
 	// Read once: the host makes a new window for each page.
@@ -142,7 +143,11 @@
 			// beforeNavigate, so the guard can't cancel it. Undo it instead: the same section comes
 			// back and the bar shakes.
 			if (last !== null && (guard.dirty || guard.saving) && !themeEditor.open) {
-				pushState(settingsUrl(currentUrl(), last), { settings: last, settingsOpened: true });
+				pushState(settingsUrl(currentUrl(), last), {
+					...page.state,
+					settings: last,
+					settingsOpened: true
+				});
 				guard.shake();
 				return;
 			}
@@ -160,6 +165,7 @@
 			sheetWasOpen = sheetOpen;
 			if (closed && section === null && (guard.dirty || guard.saving)) {
 				pushState(settingsUrl(currentUrl(), "colors"), {
+					...page.state,
 					settings: "colors",
 					settingsOpened: true
 				});
