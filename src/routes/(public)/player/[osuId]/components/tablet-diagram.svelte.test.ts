@@ -85,8 +85,8 @@ describe("TabletDiagram", () => {
 		// Much wider than the tablet's shape, so there is empty slot on both sides.
 		const { container } = mount(full, "h-[200px] w-[600px]");
 		const box = await tabletBox(container);
-		const slot = box.parentElement!;
 		const svg = container.querySelector("svg")!;
+		const slot = svg.parentElement!;
 
 		await page.elementLocator(slot).hover({ position: { x: 4, y: slot.clientHeight / 2 } });
 		// The pointer may still be there from the last test, so the fade is waited out.

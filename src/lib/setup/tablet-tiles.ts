@@ -6,7 +6,7 @@ import { tabletGraph } from "./tablet-graph";
 
 type Monitor = Setup["monitor"];
 
-const ratio = (n: number) => `${n.toFixed(2)} : 1`;
+export const ratioText = (n: number) => `${n.toFixed(2)} : 1`;
 
 export function tabletUsedTile(tablet: Tablet, t: Translate) {
 	const percent = tabletUsedPercent(tablet);
@@ -35,7 +35,7 @@ export function shapeTile(tablet: Tablet, monitor: Monitor, t: Translate) {
 	if (!shapes) return null;
 	let caption = t("public.setup.shape_same");
 	if (!shapes.same) {
-		caption = t("public.setup.shape_screen", { ratio: ratio(shapes.screen) });
+		caption = t("public.setup.shape_screen", { ratio: ratioText(shapes.screen) });
 	}
-	return { value: ratio(shapes.area), caption };
+	return { value: ratioText(shapes.area), caption };
 }

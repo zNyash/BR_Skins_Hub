@@ -144,3 +144,17 @@ describe("areaLabelSpot", () => {
 		expect(spot.y).toBeCloseTo((45 + 50) * 1.6 + 6, 5);
 	});
 });
+
+describe("a label longer than the size alone", () => {
+	const limits = { top: -20, bottom: 200 };
+	const area = { x: 41, y: 27.5, w: 70, h: 40, cx: 76, cy: 47.5, rotation: 0 };
+	it("goes inside only when the area has room for it", () => {
+		expect(areaLabelSpot(area, 2, limits, 140)).toEqual({ x: 88, y: 61, centred: false });
+		expect(areaLabelSpot(area, 2, limits, 141).y).toBeGreaterThan((47.5 + 20) * 2);
+	});
+	it("goes below a tilted area, whose edges would cross it", () => {
+		const spot = areaLabelSpot({ ...area, rotation: 25 }, 2, limits, 100);
+		expect(spot.centred).toBe(true);
+		expect(spot.y).toBeGreaterThan((47.5 + 20) * 2);
+	});
+});

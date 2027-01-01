@@ -1,3 +1,20 @@
+<script module lang="ts">
+	import type { Size } from "$lib/setup/setup";
+	import type { AreaBox } from "$lib/setup/tablet-graph";
+
+	/** What a layer over the drawing gets. It's placed from the tablet's top-left, in px. */
+	export type DiagramLayer = {
+		area: AreaBox;
+		tablet: Size;
+		/** Pixels per mm. */
+		scale: number;
+		/** The area is bigger than the tablet and drawn as a warning. */
+		pastEdge: boolean;
+		/** Keeps the drawing at its current scale, so a drag never moves it under the pointer. */
+		holdScale: (on: boolean) => void;
+	};
+</script>
+
 <script lang="ts">
 	import { centreCaption, type Setup } from "$lib/setup/setup";
 	import {
@@ -7,16 +24,30 @@
 		readoutPlacement,
 		tabletGraph
 	} from "$lib/setup/tablet-graph";
+	import { ratioText } from "$lib/setup/tablet-tiles";
 	import { t } from "$lib/i18n/t.svelte";
 	import { cn } from "@brskins/ui/utils";
-	import { onDestroy } from "svelte";
+	import { onDestroy, type Snippet } from "svelte";
 
 	/** Fills whatever slot it's given and never decides the card's height. */
-	let { tablet, class: className = "" }: { tablet: NonNullable<Setup["tablet"]>; class?: string } =
-		$props();
+	let {
+		tablet,
+		showRatio = false,
+		layer,
+		class: className = ""
+	}: {
+		tablet: NonNullable<Setup["tablet"]>;
+		/** Adds the area's width-to-height ratio to its size. */
+		showRatio?: boolean;
+		/** Goes over the tablet, once its full size and an area are known. */
+		layer?: Snippet<[DiagramLayer]>;
+		class?: string;
+	} = $props();
 
 	/** Room kept above the drawing for the tablet's full size, in px. */
 	const LABEL_SPACE = 22;
+	/** Room around the area's label, in px, before it counts as fitting inside the area. */
+	const LABEL_MARGIN = 12;
 	const id = $props.id();
 
 	let slotWidth = $state(0);
@@ -30,7 +61,7 @@
 	);
 
 	/** Pixels per mm, and where the drawing sits in the slot; null until the slot is measured. */
-	const layout = $derived.by(() => {
+	const fittedLayout = $derived.by(() => {
 		if (graph.kind === "none") return null;
 		const { bounds } = graph;
 		const scale = Math.min(slotWidth / bounds.w, (slotHeight - LABEL_SPACE) / bounds.h);
@@ -42,12 +73,27 @@
 		// Where the tablet's (or the lone area's) 0,0 is, in slot px.
 		const originX = left - bounds.x * scale;
 		const originY = top - bounds.y * scale;
-		return { scale, left, top, width, height, originX, originY };
+		return { scale, bounds, left, top, width, height, originX, originY };
 	});
+	let heldLayout = $state.raw<typeof fittedLayout>(null);
+	const layout = $derived(heldLayout ?? fittedLayout);
+
+	function holdScale(on: boolean) {
+		heldLayout = on ? fittedLayout : null;
+	}
 
 	/** Keeps a label of this width inside the slot. */
 	function insideSlot(x: number, width: number) {
 		return Math.max(0, Math.min(x, slotWidth - width));
+	}
+
+	/** Keeps a label on the tablet when it's narrower than it, so the edge never runs through it. */
+	function insideTablet(x: number, width: number) {
+		if (!layout || graph.kind !== "full") return x;
+		const left = layout.originX + LABEL_MARGIN / 2;
+		const right = layout.originX + graph.tablet.w * layout.scale - LABEL_MARGIN / 2;
+		if (width > right - left) return x;
+		return Math.max(left, Math.min(x, right - width));
 	}
 
 	let readout = $state<HTMLElement>();
@@ -121,7 +167,7 @@
 					style:top="{layout.top}px"
 					width={layout.width}
 					height={layout.height}
-					viewBox="{graph.bounds.x} {graph.bounds.y} {graph.bounds.w} {graph.bounds.h}"
+					viewBox="{layout.bounds.x} {layout.bounds.y} {layout.bounds.w} {layout.bounds.h}"
 					role="img"
 					aria-label={graph.kind === "full" ? `${areaName}. ${centreCaption(tablet, t)}` : areaName}
 				>
@@ -192,10 +238,12 @@
 						/>
 						<!-- As OpenTabletDriver does: a corner square that turns with the area. -->
 						{#if area.rotation}
+							<!-- Further in under a layer, whose corner handle would cover it. -->
+							{@const markerInset = (layer ? 6 : 1) / scale}
 							<rect
 								data-rotation-marker
-								x={area.x + 1 / scale}
-								y={area.y + 1 / scale}
+								x={area.x + markerInset}
+								y={area.y + markerInset}
 								width={4 / scale}
 								height={4 / scale}
 								class={pastEdge ? "fill-warning" : "fill-accent-color"}
@@ -266,11 +314,11 @@
 					{/if}
 				</div>
 
-				{@const spot = areaLabelSpot(area, scale, {
-					top: LABEL_SPACE - originY,
-					bottom: slotHeight - originY
-				})}
-				{@const spotX = originX + spot.x - (spot.centred ? areaLabelWidth / 2 : 0)}
+				{@const limits = { top: LABEL_SPACE - originY, bottom: slotHeight - originY }}
+				{@const labelRoom = showRatio ? areaLabelWidth + LABEL_MARGIN : undefined}
+				{@const spot = areaLabelSpot(area, scale, limits, labelRoom)}
+				{@const wantedX = originX + spot.x - (spot.centred ? areaLabelWidth / 2 : 0)}
+				{@const spotX = showRatio ? insideTablet(wantedX, areaLabelWidth) : wantedX}
 				<div
 					class={cn(
 						"absolute text-caption trim whitespace-nowrap tabular-nums",
@@ -281,16 +329,13 @@
 					bind:clientWidth={areaLabelWidth}
 				>
 					<span>{tablet.area_w} × {tablet.area_h}</span><span>&nbsp;mm</span>
+					{#if showRatio}<span data-ratio>· {ratioText(area.w / area.h)}</span>{/if}
 				</div>
 
 				{#if graph.kind === "full"}
 					<div
-						data-crosshair
-						aria-hidden="true"
-						class={cn(
-							"absolute transition-opacity duration-base ease-[ease]",
-							hovering ? "opacity-100" : "opacity-0"
-						)}
+						role="presentation"
+						class="absolute"
 						style:left="{originX}px"
 						style:top="{originY}px"
 						style:width="{graph.tablet.w * scale}px"
@@ -300,18 +345,28 @@
 						onpointerleave={stopTracking}
 					>
 						<div
-							bind:this={acrossLine}
-							class="pointer-events-none absolute top-0 left-0 h-px w-full bg-text-muted/50"
-						></div>
-						<div
-							bind:this={downLine}
-							class="pointer-events-none absolute top-0 left-0 h-full w-px bg-text-muted/50"
-						></div>
-						<span
-							bind:this={readout}
-							data-readout
-							class="pointer-events-none absolute top-0 left-0 text-caption whitespace-nowrap text-text tabular-nums [text-shadow:0_0_4px_var(--layer-1),0_0_2px_var(--layer-1)]"
-						></span>
+							data-crosshair
+							aria-hidden="true"
+							class={cn(
+								"absolute inset-0 transition-opacity duration-base ease-[ease]",
+								hovering && !heldLayout ? "opacity-100" : "opacity-0"
+							)}
+						>
+							<div
+								bind:this={acrossLine}
+								class="pointer-events-none absolute top-0 left-0 h-px w-full bg-text-muted/50"
+							></div>
+							<div
+								bind:this={downLine}
+								class="pointer-events-none absolute top-0 left-0 h-full w-px bg-text-muted/50"
+							></div>
+							<span
+								bind:this={readout}
+								data-readout
+								class="pointer-events-none absolute top-0 left-0 text-caption whitespace-nowrap text-text tabular-nums [text-shadow:0_0_4px_var(--layer-1),0_0_2px_var(--layer-1)]"
+							></span>
+						</div>
+						{@render layer?.({ area, tablet: graph.tablet, scale, pastEdge, holdScale })}
 					</div>
 				{/if}
 			{/if}

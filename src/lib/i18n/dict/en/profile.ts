@@ -447,6 +447,26 @@ export default {
 		text: "Size",
 		note: "Tablet editor: row with the area's width × height."
 	},
+	"profile.tablet.keep_proportions": {
+		text: "Keep proportions",
+		note: "Tablet editor: switch under Size. While on, changing the width or the height changes the other too."
+	},
+	"profile.tablet.area_keys": {
+		text: "Use the arrow keys to move it.",
+		note: "Screen readers: said after the area's size and centre, on the area you can drag in the drawing."
+	},
+	"profile.tablet.tap_area": {
+		text: "Tap the area to move or resize it",
+		note: "Tablet editor, under the drawing on phones, until the area is tapped."
+	},
+	"profile.tablet.undo": {
+		text: "Undo",
+		note: "Tablet editor: icon button that takes back the last change on the card."
+	},
+	"profile.tablet.redo": {
+		text: "Redo",
+		note: "Tablet editor: icon button that puts an undone change back."
+	},
 	"profile.tablet.centre": {
 		text: "Centre",
 		note: "Tablet editor: row with the area centre's X, Y."
