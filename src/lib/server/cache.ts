@@ -7,7 +7,7 @@ import {
 import { convex } from "$lib/server/convex";
 
 // Public reads kept by each server instance for a while, so most visits don't reach Convex at
-// all. Any write through an API route clears it (see hooks.server.ts), so the instance that took
+// all. An API write that changes them clears it (see cache-clearing.ts), so the instance that took
 // the write shows it at once; other instances catch up when the entry runs out.
 
 /** How long things are kept, in seconds: lists and counts for an hour, single pages for 5 min. */
