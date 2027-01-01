@@ -1,5 +1,5 @@
 import { env as privateEnv } from "$env/dynamic/private";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
 import { createSessionToken } from "$lib/server/auth";
 import { clearCache } from "$lib/server/cache";
@@ -9,10 +9,8 @@ const env = vi.hoisted(() => ({ dev: false }));
 vi.mock("$app/environment", () => env);
 // The role comes from Convex; here every signed-in person is a moderator.
 const convex = vi.hoisted(() => ({ query: vi.fn(async (): Promise<unknown> => []) }));
-vi.mock("$lib/server/convex", () => ({
-	queryAsServer: vi.fn(async () => ({ role: "moderator", translator: false, locale: null })),
-	convex
-}));
+const server = vi.hoisted(() => ({ queryAsServer: vi.fn(), mutateAsServer: vi.fn() }));
+vi.mock("$lib/server/convex", () => ({ ...server, convex }));
 vi.mock("$lib/server/cache", () => ({ clearCache: vi.fn() }));
 
 const event = { request: { method: "GET" }, url: new URL("http://localhost/nope") } as RequestEvent;
@@ -47,25 +45,120 @@ describe("handleError", () => {
 });
 
 describe("handle", () => {
-	async function userFor(cookies: Record<string, string>, url = "http://localhost:5173/") {
-		const locals = {} as App.Locals;
+	const DAY = 24 * 60 * 60 * 1000;
+	const viewer = (args: { session_id?: string; osu_id?: number }, last_used_at = Date.now()) => ({
+		osu_id: args.osu_id ?? 7,
+		role: "moderator",
+		translator: false,
+		locale: null,
+		last_used_at: args.session_id ? last_used_at : null
+	});
+	beforeEach(() => {
+		server.queryAsServer.mockReset().mockImplementation(async (_, args) => viewer(args));
+		server.mutateAsServer.mockReset().mockResolvedValue(null);
+	});
+
+	function fakeEvent(cookies: Record<string, string>, url = "http://localhost:5173/") {
+		const set = vi.fn();
+		const remove = vi.fn();
 		const event = {
-			cookies: { get: (name: string) => cookies[name] },
-			request: { headers: new Headers() },
+			cookies: { get: (name: string) => cookies[name], set, delete: remove },
+			request: { headers: new Headers({ "x-vercel-ip-country": "BR" }) },
 			url: new URL(url),
 			route: { id: "/" },
-			locals
+			locals: {}
 		} as unknown as RequestEvent;
-		await handle({ event, resolve: async () => new Response() });
-		return locals.user;
+		return { event, set, remove };
 	}
+	async function run(cookies: Record<string, string>, url?: string) {
+		const fake = fakeEvent(cookies, url);
+		await handle({ event: fake.event, resolve: async () => new Response() });
+		return fake;
+	}
+	async function userFor(cookies: Record<string, string>, url?: string) {
+		return (await run(cookies, url)).event.locals.user;
+	}
+	const signedIn = async () => ({ "__Host-session": await createSessionToken("s1") });
 
 	it("signs in from the session cookie", async () => {
-		const token = await createSessionToken({ osu_id: 7 });
-		expect(await userFor({ "__Host-session": token })).toEqual({
+		expect(await userFor(await signedIn())).toEqual({
 			osu_id: 7,
 			role: "moderator",
-			translator: false
+			translator: false,
+			session_id: "s1"
+		});
+		expect(server.queryAsServer).toHaveBeenCalledWith(expect.anything(), { session_id: "s1" });
+	});
+
+	describe("a session that ended", () => {
+		function expectLoggedOut({ event, set, remove }: ReturnType<typeof fakeEvent>) {
+			expect(event.locals.user).toBeNull();
+			expect(remove).toHaveBeenCalledWith(
+				"__Host-session",
+				expect.objectContaining({ secure: true })
+			);
+			expect(set).toHaveBeenCalledWith(
+				"__Host-login_notice",
+				expect.stringContaining("session_ended"),
+				expect.objectContaining({ secure: true })
+			);
+		}
+
+		it("deletes the cookie and leaves a notice", async () => {
+			server.queryAsServer.mockResolvedValue(null);
+			expectLoggedOut(await run(await signedIn()));
+		});
+
+		it("does the same with a token that doesn't check out, without asking Convex", async () => {
+			expectLoggedOut(await run({ "__Host-session": "garbage" }));
+			expect(server.queryAsServer).not.toHaveBeenCalled();
+		});
+
+		it("does nothing for a visitor with no cookie", async () => {
+			const { set, remove } = await run({});
+			expect(set).not.toHaveBeenCalled();
+			expect(remove).not.toHaveBeenCalled();
+		});
+
+		it("keeps the cookie when Convex is down, and fails the request", async () => {
+			server.queryAsServer.mockRejectedValue(new Error("convex down"));
+			const { event, set, remove } = fakeEvent(await signedIn());
+			await expect(handle({ event, resolve: async () => new Response() })).rejects.toThrow(
+				"convex down"
+			);
+			expect(set).not.toHaveBeenCalled();
+			expect(remove).not.toHaveBeenCalled();
+		});
+	});
+
+	describe("saving the last use", () => {
+		const usedAt = (last_used_at: number) =>
+			server.queryAsServer.mockImplementation(async (_, args) => viewer(args, last_used_at));
+
+		it("saves it once it's a day old", async () => {
+			usedAt(Date.now() - DAY);
+			await run(await signedIn());
+			expect(server.mutateAsServer).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+				session_id: "s1",
+				client: { country: "BR" }
+			});
+		});
+
+		it("leaves a recent one alone", async () => {
+			usedAt(Date.now() - DAY + 60_000);
+			await run(await signedIn());
+			expect(server.mutateAsServer).not.toHaveBeenCalled();
+		});
+
+		it("still serves the page when saving fails", async () => {
+			const log = vi.spyOn(console, "error").mockImplementation(() => {});
+			usedAt(Date.now() - DAY);
+			server.mutateAsServer.mockRejectedValue(new Error("convex down"));
+			const { event } = fakeEvent(await signedIn());
+			const response = await handle({ event, resolve: async () => new Response("page") });
+			expect(await response.text()).toBe("page");
+			expect(log).toHaveBeenCalledOnce();
+			log.mockRestore();
 		});
 	});
 
@@ -88,7 +181,7 @@ describe("handle", () => {
 	});
 
 	it("treats a cookie under the old name as logged out", async () => {
-		const token = await createSessionToken({ osu_id: 7 });
+		const token = await createSessionToken("s1");
 		expect(await userFor({ session: token })).toBeNull();
 	});
 
@@ -160,8 +253,10 @@ describe("handle", () => {
 			expect(await userFor({})).toEqual({
 				osu_id: expect.any(Number),
 				role: "moderator",
-				translator: false
+				translator: false,
+				session_id: null
 			});
+			expect(server.mutateAsServer).not.toHaveBeenCalled();
 		});
 
 		it("not for a visitor on the network, unless DEV_LOGIN_ON_LAN is on", async () => {
@@ -176,11 +271,11 @@ describe("handle", () => {
 
 		it("still prefers a real session", async () => {
 			env.dev = true;
-			const token = await createSessionToken({ osu_id: 7 });
-			expect(await userFor({ "__Host-session": token })).toEqual({
+			expect(await userFor(await signedIn())).toEqual({
 				osu_id: 7,
 				role: "moderator",
-				translator: false
+				translator: false,
+				session_id: "s1"
 			});
 		});
 	});

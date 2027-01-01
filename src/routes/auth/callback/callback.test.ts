@@ -2,9 +2,10 @@ import { isRedirect, type RequestEvent } from "@sveltejs/kit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./+server";
 
-const { authorize, mutateAsServer } = vi.hoisted(() => ({
+const { authorize, mutateAsServer, createSessionToken } = vi.hoisted(() => ({
 	authorize: vi.fn(),
-	mutateAsServer: vi.fn()
+	mutateAsServer: vi.fn(),
+	createSessionToken: vi.fn(async () => "token")
 }));
 
 vi.mock("$env/static/private", () => ({
@@ -15,7 +16,7 @@ vi.mock("$env/static/private", () => ({
 vi.mock("osu-api-extended", () => ({ auth: { authorize } }));
 vi.mock("$lib/server/convex", () => ({ mutateAsServer }));
 vi.mock("$lib/server/auth", () => ({
-	createSessionToken: async () => "token",
+	createSessionToken,
 	SESSION_COOKIE: "__Host-session",
 	OAUTH_STATE_COOKIE: "__Host-oauth_state",
 	POST_LOGIN_REDIRECT_COOKIE: "__Host-post_login_redirect",
@@ -25,12 +26,20 @@ vi.mock("$lib/server/auth", () => ({
 
 let nextIp = 0;
 
-function callback(query: string, cookies: Record<string, string>, ip = `10.0.0.${nextIp++}`) {
+function callback(
+	query: string,
+	cookies: Record<string, string>,
+	ip = `10.0.0.${nextIp++}`,
+	user: { session_id: string } | null = null
+) {
 	const jar = new Map(Object.entries(cookies));
 	const deleted = new Map<string, { secure?: boolean }>();
 	const event = {
 		url: new URL(`https://brskins.com/auth/callback?${query}`),
-		locals: { locale: "en" },
+		locals: { locale: "en", user },
+		request: {
+			headers: new Headers({ "user-agent": "Firefox/133.0", "x-vercel-ip-country": "BR" })
+		},
 		getClientAddress: () => ip,
 		cookies: {
 			get: (name: string) => jar.get(name),
@@ -56,7 +65,10 @@ async function location(event: RequestEvent) {
 
 beforeEach(() => {
 	authorize.mockReset().mockResolvedValue({ id: 1, username: "Tester", cover_url: "" });
-	mutateAsServer.mockReset().mockResolvedValue({ session: true, outcome: "existing_player" });
+	mutateAsServer
+		.mockReset()
+		.mockResolvedValue({ session: true, outcome: "existing_player", session_id: "s1" });
+	createSessionToken.mockClear();
 });
 
 describe("GET /auth/callback", () => {
@@ -100,7 +112,12 @@ describe("GET /auth/callback", () => {
 	});
 
 	it("sends a new player to their new page", async () => {
-		mutateAsServer.mockResolvedValue({ session: true, outcome: "created", player_osu_id: 1 });
+		mutateAsServer.mockResolvedValue({
+			session: true,
+			outcome: "created",
+			player_osu_id: 1,
+			session_id: "s1"
+		});
 		const { event, jar } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" });
 		expect(await location(event)).toBe("/player/1");
 		expect(jar.get("__Host-session")).toBe("token");
@@ -118,7 +135,8 @@ describe("GET /auth/callback", () => {
 		mutateAsServer.mockResolvedValue({
 			session: true,
 			outcome: "no_page_checks",
-			problem: "too_new"
+			problem: "too_new",
+			session_id: "s1"
 		});
 		const { event, jar } = callback("code=c&state=abc", {
 			"__Host-oauth_state": "abc",
@@ -151,6 +169,39 @@ describe("GET /auth/callback", () => {
 			play_time: 90_000,
 			monthly_playcounts: [{ start_date: "2025-01-01", count: 3 }]
 		});
+	});
+
+	it("signs the session Convex made, for this browser and place", async () => {
+		const { event } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" });
+		await location(event);
+		expect(createSessionToken).toHaveBeenCalledWith("s1");
+		expect(mutateAsServer.mock.calls[0][1].client).toEqual({ browser: "Firefox", country: "BR" });
+		expect(mutateAsServer.mock.calls[0][1].replaces_session).toBeUndefined();
+	});
+
+	it("replaces the session this browser already had", async () => {
+		const { event } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" }, undefined, {
+			session_id: "old"
+		});
+		await location(event);
+		expect(mutateAsServer.mock.calls[0][1].replaces_session).toBe("old");
+	});
+
+	it("drops a leftover notice on a normal login", async () => {
+		const { event, jar, deleted } = callback("code=c&state=abc", {
+			"__Host-oauth_state": "abc",
+			"__Host-login_notice": JSON.stringify({ kind: "session_ended" })
+		});
+		await location(event);
+		expect(jar.has("__Host-login_notice")).toBe(false);
+		expect(deleted.get("__Host-login_notice")?.secure).toBe(true);
+	});
+
+	it("fails rather than make a cookie with no session", async () => {
+		mutateAsServer.mockResolvedValue({ session: true, outcome: "existing_player" });
+		const { event, jar } = callback("code=c&state=abc", { "__Host-oauth_state": "abc" });
+		await expect(GET(event)).rejects.toThrow("no session");
+		expect(jar.has("__Host-session")).toBe(false);
 	});
 
 	it("sends an IP past 10 callbacks a minute home with a notice, without asking osu!", async () => {

@@ -94,6 +94,11 @@ export default {
 		note: "Toast when the Owner paused new logins and the visitor tried to sign in."
 	},
 
+	"public.login_notice.session_ended": {
+		text: "Your session ended. Log in again.",
+		note: "Toast when the visitor's login was ended, from Settings or by the site owner."
+	},
+
 	// --- Error page ---
 	"public.error.not_found_title": {
 		text: "Not found",
