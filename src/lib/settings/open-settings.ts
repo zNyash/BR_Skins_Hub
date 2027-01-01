@@ -2,7 +2,7 @@
 import { pushState, replaceState } from "$app/navigation";
 import { page } from "$app/state";
 import { currentUrl } from "$lib/page-url.svelte";
-import { themeEditor } from "$lib/theme/theme-editor.svelte";
+import { themeEditor } from "$lib/theme/theme-editor-state.svelte";
 import { availableSection, settingsUrl, type SettingsSection } from "./settings-url";
 
 const LAST_SECTION_KEY = "brskins:settings-section";

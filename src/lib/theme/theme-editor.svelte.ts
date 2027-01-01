@@ -3,41 +3,11 @@ import { lookPreview } from "$lib/look-preview.svelte";
 import { siteDefaultPlayerTheme } from "$lib/theme/default-theme";
 import { createHistory, type History } from "$lib/theme/history";
 import type { ThemeFile } from "$lib/theme/player-theme";
+import { themeEditor, type ThemeEditorTarget } from "./theme-editor-state.svelte";
 
-// `staff` is an admin editing someone else's page; it saves through the staff route.
-export type ThemeEditorTarget = {
-	player_id: string;
-	osu_id: number;
-	hue: number | null;
-	staff: boolean;
-};
+export { themeEditor, type ThemeEditorTarget };
 
 type Step = { draft: ThemeFile; chroma: number };
-
-// Lives at module level so the editor stays open while the profile's tabs switch.
-export const themeEditor = $state<{
-	open: boolean;
-	minimized: boolean;
-	target: ThemeEditorTarget | null;
-	draft: ThemeFile | null;
-	saved: ThemeFile | null;
-	// Intensity (0-2) of the page being edited; saved with the theme on the own page.
-	chroma: number;
-	// Bumped after every successful save, so a window that handed off to the sheet can react.
-	saves: number;
-	canUndo: boolean;
-	canRedo: boolean;
-}>({
-	open: false,
-	minimized: false,
-	target: null,
-	draft: null,
-	saved: null,
-	chroma: 1,
-	saves: 0,
-	canUndo: false,
-	canRedo: false
-});
 
 // The editing session's undo history; Save, Cancel and leaving the page drop it.
 let history: History<Step> | null = null;
