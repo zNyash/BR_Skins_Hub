@@ -8,6 +8,7 @@ import { decodeNotice } from "$lib/login-notice";
 import { COOKIE_OPTIONS, LOGIN_NOTICE_COOKIE } from "$lib/server/auth";
 import { lookFromStored } from "$lib/look";
 import { publicDictionary } from "$lib/i18n/core";
+import { newestUpdateDate } from "$lib/changelog";
 
 export async function load({ locals, depends, cookies }) {
 	depends("app:locale");
@@ -22,7 +23,16 @@ export async function load({ locals, depends, cookies }) {
 	const notice = decodeNotice(raw);
 	const login_notice = notice && { ...notice, owner_osu_id: ownerOsuId(env.OWNER_OSU_ID) };
 
-	if (!locals.user) return { user: null, inbox: null, locale, dict, login_notice };
+	if (!locals.user) {
+		return {
+			user: null,
+			inbox: null,
+			locale,
+			dict,
+			login_notice,
+			newest_update: newestUpdateDate
+		};
+	}
 
 	// Everyone signed in gets messages: a report's answer needs no player page.
 	depends("app:inbox");
@@ -46,6 +56,7 @@ export async function load({ locals, depends, cookies }) {
 		inbox,
 		locale,
 		dict,
-		login_notice
+		login_notice,
+		newest_update: newestUpdateDate
 	};
 }

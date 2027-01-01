@@ -27,6 +27,7 @@ declare global {
 				unread: number;
 				messages: import("$convex/_generated/dataModel").Doc<"inbox">[];
 			} | null;
+			newest_update: string;
 			locale: import("$lib/i18n/core").Locale;
 			dict: Record<string, string>;
 		}

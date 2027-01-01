@@ -268,6 +268,11 @@ export default {
 
 	// --- Privacy page ---
 	"public.privacy.title": "Privacidade",
+	"public.changelog.title": "Novidades",
+	"public.changelog.subtitle": "O que mudou no BR Skins Hub.",
+	"public.changelog.under_the_hood": "Por baixo dos panos",
+	"public.changelog.copy_link": "Copiar link de {title}",
+	"public.changelog.new": "Tem novidade",
 
 	// --- Sort options ---
 	"public.sort.name": "Nome",
