@@ -1,17 +1,22 @@
 <script lang="ts">
+	import { onDestroy } from "svelte";
 	import { toast } from "svelte-sonner";
 	import { t } from "$lib/i18n/t.svelte";
 	import type { TKey } from "$lib/i18n/dict";
 	import DevicePicker from "$comp/device-picker.svelte";
 	import { loadDevices, type PickerDevice } from "$lib/setup/device-catalog";
-	import { flipHandedness, type Setup } from "$lib/setup/setup";
+	import { heightForWidth, widthForHeight, type AreaChange } from "$lib/setup/area-drag";
+	import { centreCaption, flipHandedness, type Setup } from "$lib/setup/setup";
 	import type { PlayerWithSkins } from "$lib/types";
 	import { registerEditor, useGuard } from "$lib/unsaved/context.svelte";
 	import { createDraft } from "$lib/unsaved/draft.svelte";
+	import { createDraftHistory } from "$lib/unsaved/draft-history.svelte";
 	import { FadeText } from "@brskins/ui/fade-text";
 	import { Icon } from "@brskins/ui/icon";
 	import { Popover } from "@brskins/ui/popover";
 	import { Button } from "@brskins/ui/primitives/button";
+	import { Switch } from "@brskins/ui/primitives/switch";
+	import { cn } from "@brskins/ui/utils";
 	import type { MainInputDraft } from "../main-input.svelte";
 	import { otdSettingsHint, parseOtdSettings, type OtdProfile } from "../otd";
 	import { sendSetup } from "../save-setup";
@@ -27,6 +32,7 @@
 		typeModel,
 		type TabletDraft
 	} from "../tablet-draft";
+	import AreaHandles from "./area-handles.svelte";
 	import FilterList from "./filter-list.svelte";
 	import SwitchField from "./switch-field.svelte";
 	import TabletDiagram from "./tablet-diagram.svelte";
@@ -41,9 +47,19 @@
 		isChanged: tabletChanged,
 		send: (d) => sendSetup(player._id, tabletPatch(d))
 	});
+	const history = createDraftHistory<TabletDraft>({
+		draft: () => tablet.draft,
+		replace: (next) => {
+			tablet.draft = next;
+			changing = false;
+		},
+		isDirty: tablet.isDirty,
+		loaded: () => player.setup?.tablet,
+		onreplaced: takeRatio
+	});
 	registerEditor({
 		isDirty: tablet.isDirty,
-		reset: tablet.reset,
+		reset: () => asOneStep(tablet.reset),
 		save: tablet.save,
 		status: tablet.status
 	});
@@ -77,7 +93,102 @@
 		return lockedSize ? { ...clean, full_w: lockedSize.w, full_h: lockedSize.h } : clean;
 	});
 	const hasArea = $derived(Boolean(draft.area_w && draft.area_h));
+	/** Without the tablet's size there is nothing to measure a drag against. */
+	const canDrag = $derived(hasArea && Boolean(preview.full_w && preview.full_h));
+	const areaName = $derived(
+		[
+			t("public.setup.area_label", { w: draft.area_w ?? "", h: draft.area_h ?? "" }),
+			centreCaption(preview, t),
+			t("profile.tablet.area_keys")
+		].join(". ")
+	);
 	const filterCount = $derived(draft.filters?.length ?? 0);
+
+	/** A change that undo takes back on its own, whatever came right before or after it. */
+	function asOneStep<Result>(change: () => Result): Result {
+		history.settle();
+		const result = change();
+		history.settle();
+		takeRatio();
+		return result;
+	}
+
+	let keepProportions = $state(false);
+	/** Width / height while proportions are kept. Taken once, so rounding never makes it drift. */
+	let keptRatio = $state<number | null>(null);
+
+	function takeRatio() {
+		const { area_w, area_h } = tablet.draft.card;
+		keptRatio = keepProportions && area_w && area_h ? area_w / area_h : null;
+	}
+
+	function typeWidth(width: number | null | undefined) {
+		draft.area_w = width;
+		if (!width) return;
+		if (keptRatio) draft.area_h = heightForWidth(width, keptRatio);
+		else takeRatio();
+	}
+
+	function typeHeight(height: number | null | undefined) {
+		draft.area_h = height;
+		if (!height) return;
+		if (keptRatio) draft.area_w = widthForHeight(height, keptRatio);
+		else takeRatio();
+	}
+
+	/** On touch: the area was tapped, so it can be dragged. */
+	let areaSelected = $state(false);
+	let beforeDrag: TabletDraft | null = null;
+
+	function startDrag() {
+		history.hold();
+		beforeDrag = $state.snapshot(tablet.draft) as TabletDraft;
+	}
+
+	function changeArea({ w, h, cx, cy }: AreaChange) {
+		Object.assign(draft, { area_w: w, area_h: h, center_x: cx, center_y: cy });
+	}
+
+	function endDrag(cancelled: boolean) {
+		if (cancelled && beforeDrag) tablet.draft = beforeDrag;
+		beforeDrag = null;
+		history.release();
+	}
+
+	/** Arrow presses closer together than this are one undo step, read out once. */
+	const NUDGE_PAUSE_MS = 600;
+	let nudgeTimer: ReturnType<typeof setTimeout> | undefined;
+	let nudgedTo = $state("");
+
+	function nudge(change: AreaChange) {
+		changeArea(change);
+		clearTimeout(nudgeTimer);
+		nudgeTimer = setTimeout(() => {
+			history.settle();
+			nudgedTo = centreCaption(preview, t);
+		}, NUDGE_PAUSE_MS);
+	}
+	onDestroy(() => clearTimeout(nudgeTimer));
+
+	let root = $state<HTMLDivElement>();
+
+	/** Another text field, or a window over the page, keeps its own Ctrl+Z. */
+	function hasItsOwnUndo(target: EventTarget | null): boolean {
+		if (!(target instanceof Element) || root?.contains(target)) return false;
+		const typing = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
+		return target.closest(`${typing}, [role=dialog]`) !== null;
+	}
+
+	function onUndoKeys(event: KeyboardEvent) {
+		if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) return;
+		const key = event.key.toLowerCase();
+		const isRedo = key === "y" || (key === "z" && event.shiftKey);
+		if (key !== "z" && !isRedo) return;
+		if (hasItsOwnUndo(event.target)) return;
+		event.preventDefault();
+		if (isRedo) history.redo();
+		else history.undo();
+	}
 
 	function flipArea() {
 		Object.assign(draft, flipHandedness(preview));
@@ -108,13 +219,16 @@
 		const before = $state.snapshot(tablet.draft) as TabletDraft;
 		// Without the catalog (offline, failed load) the name goes in as typed, linked on save.
 		const devices = await loadDevices("tablet").catch(() => [] as PickerDevice[]);
-		const device = applyImport(tablet.draft, profile, devices);
+		const device = asOneStep(() => applyImport(tablet.draft, profile, devices));
 		profiles = [];
 		const n = profile.filters.length;
 		const summary = t("profile.import.summary", { count: n });
 		toast.success(t("profile.import.filled", { name: device?.name ?? profile.tablet }), {
 			description: device ? `${t("profile.import.linked")} ${summary}` : summary,
-			action: { label: t("profile.import.undo"), onClick: () => (tablet.draft = before) }
+			action: {
+				label: t("profile.import.undo"),
+				onClick: () => asOneStep(() => (tablet.draft = before))
+			}
 		});
 	}
 
@@ -125,13 +239,21 @@
 
 	const num = (key: keyof Draft) => ({
 		get: () => draft[key] as number | null | undefined,
-		set: (v: number | null | undefined) => ((draft as Record<string, unknown>)[key] = v)
+		set: (v: number | null | undefined) => {
+			(draft as Record<string, unknown>)[key] = v;
+		}
 	});
 </script>
 
-{#snippet pairRow(a: keyof Draft, b: keyof Draft, sep: string, label: TKey, labels: [TKey, TKey])}
-	{@const x = num(a)}
-	{@const y = num(b)}
+{#snippet pairRow(
+	a: keyof Draft,
+	b: keyof Draft,
+	sep: string,
+	label: TKey,
+	labels: [TKey, TKey],
+	x = num(a),
+	y = num(b)
+)}
 	<div class="flex min-w-0 flex-col gap-2">
 		<span class="text-label" id="te-{a}-label">{t(label)}</span>
 		<div class="flex items-center gap-2" role="group" aria-labelledby="te-{a}-label">
@@ -178,9 +300,16 @@
 	</div>
 {/snippet}
 
+<svelte:window onkeydown={onUndoKeys} />
+
+<!-- Moving to another field or pressing something closes the undo step of what came before. -->
 <div
+	bind:this={root}
 	role="region"
 	aria-labelledby="te-title"
+	onpointerdowncapture={history.settle}
+	onfocusincapture={history.settle}
+	onclickcapture={history.settle}
 	class="tablet-editor @container relative flex flex-col gap-4 rounded-lg bg-layer-1 p-4 ring-1 ring-layer-3"
 	ondragover={(e) => {
 		if (!e.dataTransfer?.types.includes("Files")) return;
@@ -363,10 +492,69 @@
 		</section>
 
 		<section class="area-section flex flex-col gap-3" aria-labelledby="te-area">
-			<h3 id="te-area" class="text-body-strong">{t("public.setup.area")}</h3>
+			<div class="flex items-center justify-between gap-3">
+				<h3 id="te-area" class="text-body-strong">{t("public.setup.area")}</h3>
+				<div class="flex gap-1">
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						aria-label={t("profile.tablet.undo")}
+						title={t("profile.tablet.undo")}
+						disabled={!history.canUndo}
+						onclick={history.undo}
+					>
+						<Icon name="undo-2" class="size-4" />
+					</Button>
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						aria-label={t("profile.tablet.redo")}
+						title={t("profile.tablet.redo")}
+						disabled={!history.canRedo}
+						onclick={history.redo}
+					>
+						<Icon name="redo-2" class="size-4" />
+					</Button>
+				</div>
+			</div>
 			<div class="grid grid-cols-1 items-stretch gap-4 @xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)]">
 				{#if hasArea}
-					<TabletDiagram tablet={preview} class="h-full min-h-40" />
+					<div class="flex min-h-40 flex-col gap-2">
+						<TabletDiagram tablet={preview} showRatio class="flex-1">
+							{#snippet layer({ area, tablet: fullSize, scale, holdScale })}
+								<AreaHandles
+									{area}
+									tablet={fullSize}
+									{scale}
+									ratio={keptRatio}
+									name={areaName}
+									position={nudgedTo}
+									bind:selected={areaSelected}
+									onstart={() => {
+										holdScale(true);
+										startDrag();
+									}}
+									onchange={changeArea}
+									onend={(cancelled) => {
+										holdScale(false);
+										endDrag(cancelled);
+									}}
+									onnudge={nudge}
+								/>
+							{/snippet}
+						</TabletDiagram>
+						{#if canDrag}
+							<!-- Keeps its place once the area is tapped, so nothing moves under the finger. -->
+							<p
+								class={cn(
+									"hidden text-center text-caption text-text-muted pointer-coarse:block",
+									areaSelected && "invisible"
+								)}
+							>
+								{t("profile.tablet.tap_area")}
+							</p>
+						{/if}
+					</div>
 				{:else}
 					<div
 						class="flex h-full min-h-40 flex-col items-center justify-center gap-2 rounded-md border border-dashed border-layer-4 p-3 text-center text-caption text-text-muted"
@@ -376,10 +564,28 @@
 					</div>
 				{/if}
 				<div class="flex flex-col justify-center gap-3">
-					{@render pairRow("area_w", "area_h", "×", "profile.tablet.size", [
-						"profile.field.area_w",
-						"profile.field.area_h"
-					])}
+					{@render pairRow(
+						"area_w",
+						"area_h",
+						"×",
+						"profile.tablet.size",
+						["profile.field.area_w", "profile.field.area_h"],
+						{ ...num("area_w"), set: typeWidth },
+						{ ...num("area_h"), set: typeHeight }
+					)}
+					<div class="flex items-center justify-between gap-3">
+						<label for="te-keep" class="text-label">{t("profile.tablet.keep_proportions")}</label>
+						<Switch
+							id="te-keep"
+							bind:checked={
+								() => keepProportions,
+								(on) => {
+									keepProportions = on;
+									takeRatio();
+								}
+							}
+						/>
+					</div>
 					{@render pairRow("center_x", "center_y", ",", "profile.tablet.centre", [
 						"profile.field.center_x",
 						"profile.field.center_y"
