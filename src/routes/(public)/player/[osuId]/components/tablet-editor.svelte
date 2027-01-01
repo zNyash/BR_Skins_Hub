@@ -233,7 +233,12 @@
 	}
 
 	async function copyPath() {
-		await navigator.clipboard.writeText(hint.path);
+		try {
+			await navigator.clipboard.writeText(hint.path);
+		} catch {
+			toast.error(t("public.link.copy_failed_detail"));
+			return;
+		}
 		toast.success(t("profile.import.path_copied"));
 	}
 
