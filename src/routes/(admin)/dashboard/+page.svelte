@@ -57,7 +57,9 @@
 
 	// Typed devices waiting for a catalog link; the list itself is on the Setups to link page.
 	const devicesToLink = $derived(
-		linkGroups(data.players, data.devices, data.ignored_models).filter((g) => !g.ignored).length
+		linkGroups(data.lists.players, data.lists.devices, data.lists.ignored_models).filter(
+			(g) => !g.ignored
+		).length
 	);
 
 	// Work waiting on staff, each row linking to its section; the counts are the sidebar's pills.
@@ -86,21 +88,21 @@
 			.map((r) => ({ ...r, label: t(r.key, { count: r.count }) }))
 	);
 
-	const recent = $derived(recentlyEdited(data.players, data.skins, 6));
+	const recent = $derived(recentlyEdited(data.lists.players, data.lists.skins, 6));
 
 	const attention = $derived.by(() => {
-		const skinCounts = skinCountByPlayer(data.skins);
+		const skinCounts = skinCountByPlayer(data.lists.skins);
 		const ctx = { skinCounts };
 		const rows = [
 			...PLAYER_CHIPS.filter((c) => c.id in PLAYER_LABELS).map((c) => ({
 				label: t(PLAYER_LABELS[c.id]),
 				href: `${resolve("/dashboard/players")}?q=${encodeURIComponent(c.token)}`,
-				count: countMatches(data.players, c.token, DASHBOARD_PLAYER_LIST, ctx)
+				count: countMatches(data.lists.players, c.token, DASHBOARD_PLAYER_LIST, ctx)
 			})),
 			...SKIN_CHIPS.filter((c) => c.id in SKIN_LABELS).map((c) => ({
 				label: t(SKIN_LABELS[c.id]),
 				href: `${resolve("/dashboard/skins")}?q=${encodeURIComponent(c.token)}`,
-				count: countMatches(data.skins, c.token, DASHBOARD_SKIN_LIST, undefined)
+				count: countMatches(data.lists.skins, c.token, DASHBOARD_SKIN_LIST, undefined)
 			}))
 		];
 		return rows.filter((r) => r.count > 0);

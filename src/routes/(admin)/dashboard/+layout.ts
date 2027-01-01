@@ -1,20 +1,19 @@
 import { error } from "@sveltejs/kit";
-import type { Doc } from "$convex/_generated/dataModel";
 import { translate } from "$lib/i18n/core";
+import { CatalogFailed, dashboardLists, NO_LISTS, openDashboardLists } from "./kept-lists.svelte";
 
-// Devices load on their own, apart from +layout.server.ts, so saving a device (invalidating
-// "app:devices") reloads only the catalog, not the players and skins with it.
-export async function load({ data, fetch, depends, parent }) {
-	depends("app:devices");
-	if (!data.staff) return { ...data, devices: [] as Doc<"devices">[], device_sync: null };
-	const res = await fetch("/api/devices/catalog");
-	if (!res.ok) {
+// The lists are kept in the browser, which the server can't read: a reload opens from them too.
+export const ssr = false;
+
+export async function load({ data, fetch, parent }) {
+	// A Translator with no role only uses Translations: no staff data for them.
+	if (!data.staff) return { ...data, lists: NO_LISTS };
+	try {
+		await openDashboardLists(data.viewer, fetch);
+	} catch (e) {
+		if (!(e instanceof CatalogFailed)) throw e;
 		const { dict, locale } = await parent();
-		error(res.status, translate(dict, locale, "dashboard.catalog_failed"));
+		error(e.status, translate(dict, locale, "dashboard.catalog_failed"));
 	}
-	const catalog = (await res.json()) as {
-		devices: Doc<"devices">[];
-		device_sync: Doc<"deviceSync"> | null;
-	};
-	return { ...data, ...catalog };
+	return { ...data, lists: dashboardLists };
 }

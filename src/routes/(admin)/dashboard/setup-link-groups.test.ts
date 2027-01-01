@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Doc } from "$convex/_generated/dataModel";
-import type { Device } from "$lib/types";
+import type { DashboardPlayer, Device } from "$lib/types";
 import { groupPlayers, linkGroups } from "./setup-link-groups";
 
 const player = (id: string, setup: Doc<"players">["setup"]) =>
-	({ _id: id, _creationTime: 0, name: id, osu_id: 1, setup }) as Doc<"players">;
+	({ _id: id, _creationTime: 0, name: id, osu_id: 1, setup }) as DashboardPlayer;
 
 const device = (id: string, name: string, type: Device["type"] = "tablet") =>
 	({ _id: id, _creationTime: 0, name, type }) as Device;

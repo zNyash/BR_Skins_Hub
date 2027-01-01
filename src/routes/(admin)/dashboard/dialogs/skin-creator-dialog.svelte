@@ -2,7 +2,6 @@
 	import { t } from "$lib/i18n/t.svelte";
 	import { untrack } from "svelte";
 	import { toast } from "svelte-sonner";
-	import { invalidate } from "$app/navigation";
 	import type { Id } from "$convex/_generated/dataModel";
 	import { request } from "$lib/api";
 	import { uploadOsk, type OskStatus } from "$lib/osk/drive-upload";
@@ -13,6 +12,7 @@
 	import { Input } from "@brskins/ui/primitives/input";
 	import OskDropzone from "../components/osk-dropzone.svelte";
 	import DialogCancel from "$comp/dialog-cancel.svelte";
+	import { reloadLists } from "../kept-lists.svelte";
 
 	type Props = {
 		open: boolean;
@@ -79,7 +79,7 @@
 			toast.success(t("dashboard.new_skin.created"));
 
 			// Reload the skin list first, so the editor can find the new skin.
-			await invalidate("app:skins");
+			await reloadLists();
 
 			open = false;
 			onCreated(id);

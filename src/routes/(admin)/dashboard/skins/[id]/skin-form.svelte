@@ -1,18 +1,19 @@
 <script lang="ts">
 	import { t } from "$lib/i18n/t.svelte";
 	import { toast } from "svelte-sonner";
-	import { goto, invalidate } from "$app/navigation";
-	import type { Doc, Id } from "$convex/_generated/dataModel";
+	import { goto } from "$app/navigation";
+	import type { Id } from "$convex/_generated/dataModel";
 	import { resolve } from "$app/paths";
 	import { request } from "$lib/api";
 	import { readOsk } from "$lib/osk/osk";
-	import type { SkinWithPlayers } from "$lib/types";
+	import type { DashboardPlayer, DashboardSkin } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
 	import { Button } from "@brskins/ui/primitives/button";
 	import { Input } from "@brskins/ui/primitives/input";
 	import SourcesField from "./sources-field.svelte";
 	import { getSkinsList } from "../../context";
 	import EmptyState from "../../components/empty-state.svelte";
+	import { reloadLists } from "../../kept-lists.svelte";
 	import TagChip from "../../components/tag-chip.svelte";
 	import AssignPlayersDialog from "../../dialogs/assign-players-dialog.svelte";
 	import DeleteDialog from "../../dialogs/delete-dialog.svelte";
@@ -28,7 +29,12 @@
 		skin,
 		players,
 		skins
-	}: { skin: SkinWithPlayers; players: Doc<"players">[]; skins: SkinWithPlayers[] } = $props();
+	}: {
+		/** Fetched fresh. The lists only fill suggestions and the dialog. */
+		skin: DashboardSkin;
+		players: DashboardPlayer[];
+		skins: DashboardSkin[];
+	} = $props();
 
 	const ctx = getSkinsList();
 
@@ -47,8 +53,9 @@
 		[...new Set([...players, ...skins].flatMap((doc) => doc.tags ?? []))].sort()
 	);
 
+	// The skin knows its own players, which the kept list may not have yet.
 	const assigned = $derived(
-		draft.player_ids.flatMap((id) => players.find((p) => p._id === id) ?? [])
+		draft.player_ids.flatMap((id) => [...players, ...skin.players].find((p) => p._id === id) ?? [])
 	);
 
 	async function fillFromOsk(file: File) {
@@ -80,7 +87,7 @@
 		// listHref is built with resolve() in the list layout.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(ctx.listHref());
-		await Promise.all([invalidate("app:skins"), invalidate("app:players")]);
+		await reloadLists();
 	}
 </script>
 

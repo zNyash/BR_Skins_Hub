@@ -35,7 +35,8 @@ describe("dashboard access for a Translator with no role", () => {
 	it("passes the admin and dashboard gates, with no staff data", async () => {
 		expect(await redirectOf(() => adminLayout(event(translator)))).toBeNull();
 		const data = await dashboardLayout(event(translator));
-		expect(data).toMatchObject({ staff: false, players: [], skins: [], ignored_models: [] });
+		// staff: false is what makes +layout.ts give empty lists (kept-lists.svelte.test.ts).
+		expect(data).toEqual({ staff: false, viewer: 7, layout: expect.anything() });
 		expect(mocks.query).not.toHaveBeenCalled();
 	});
 

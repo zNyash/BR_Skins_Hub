@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { locale, t } from "$lib/i18n/t.svelte";
-	import type { SkinWithPlayers } from "$lib/types";
+	import type { DashboardSkin } from "$lib/types";
 	import { ListRow } from "@brskins/ui/list-row";
 	import { timeAgo } from "../format";
 
-	let { skin, href, current }: { skin: SkinWithPlayers; href: string; current: boolean } = $props();
+	let { skin, href, current }: { skin: DashboardSkin; href: string; current: boolean } = $props();
 
 	const players = $derived(skin.players.length);
 	const images = $derived(skin.preview_images.length);

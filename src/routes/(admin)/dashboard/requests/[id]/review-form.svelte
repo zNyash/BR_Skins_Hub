@@ -12,7 +12,7 @@
 	import { isHttpUrl } from "$lib/links";
 	import { normalizeTags } from "$lib/tags";
 	import { hashImage } from "$lib/thumbhash";
-	import type { SkinWithPlayers } from "$lib/types";
+	import type { DashboardSkin } from "$lib/types";
 	import Avatar from "$comp/avatar.svelte";
 	import ImageViewer from "$comp/skin/image-viewer.svelte";
 	import { SORTABLE_GHOST_CLASS, moveItem, sortable } from "@brskins/ui/sortable";
@@ -41,7 +41,7 @@
 		done
 	}: {
 		request: PendingRequest;
-		skins: SkinWithPlayers[];
+		skins: DashboardSkin[];
 		done: (handledId: string, skinsChanged: boolean) => Promise<void>;
 	} = $props();
 

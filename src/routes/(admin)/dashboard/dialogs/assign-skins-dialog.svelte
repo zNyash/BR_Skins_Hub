@@ -5,7 +5,7 @@
 	import type { Id } from "$convex/_generated/dataModel";
 	import { SKIN_LIST, useListQuery } from "$lib/hooks/list-query.svelte";
 	import { cn, formatDate } from "@brskins/ui/utils";
-	import type { SkinWithPlayers } from "$lib/types";
+	import type { DashboardSkin } from "$lib/types";
 	import { Icon } from "@brskins/ui/icon";
 	import SearchToolbar from "$comp/search/search-toolbar.svelte";
 	import { Button } from "@brskins/ui/primitives/button";
@@ -15,7 +15,7 @@
 	import DialogCancel from "$comp/dialog-cancel.svelte";
 
 	type Props = {
-		allSkins: SkinWithPlayers[];
+		allSkins: DashboardSkin[];
 		assignedIds: Id<"skins">[];
 		playerName: string;
 		onAssign: (skinIds: Id<"skins">[]) => void;

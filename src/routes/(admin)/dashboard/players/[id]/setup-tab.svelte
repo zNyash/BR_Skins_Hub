@@ -8,7 +8,7 @@
 
 	let { player }: { player: Doc<"players"> } = $props();
 
-	const devices = $derived(linkedDevices(player.setup, page.data.devices as LinkedDevice[]));
+	const devices = $derived(linkedDevices(player.setup, page.data.lists.devices as LinkedDevice[]));
 
 	const profileSetup = $derived(playerPath(player.osu_id) + "?tab=setup");
 </script>

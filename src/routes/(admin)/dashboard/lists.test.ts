@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { Doc, Id } from "$convex/_generated/dataModel";
-import type { SkinWithPlayers } from "$lib/types";
+import type { DashboardPlayer, DashboardSkin } from "$lib/types";
 import { applyQuery } from "$lib/search/apply";
 import { parseQuery } from "$lib/search/parse";
 import { DASHBOARD_SKIN_LIST, setupFilled, skinCountByPlayer } from "./lists";
 
-const player = (over: Omit<Partial<Doc<"players">>, "_id"> & { _id: string }) =>
-	({ _creationTime: 0, name: over._id, osu_id: 1, ...over }) as Doc<"players">;
+const player = (over: Omit<Partial<DashboardPlayer>, "_id"> & { _id: string }) =>
+	({ _creationTime: 0, name: over._id, osu_id: 1, ...over }) as DashboardPlayer;
 
 const skin = (
-	over: Omit<Partial<SkinWithPlayers>, "_id" | "players"> & {
+	over: Omit<Partial<DashboardSkin>, "_id" | "players"> & {
 		_id: string;
-		players?: Doc<"players">[];
+		players?: DashboardPlayer[];
 	}
-): SkinWithPlayers =>
+): DashboardSkin =>
 	({
 		_creationTime: 0,
 		name: over._id,
@@ -22,7 +22,7 @@ const skin = (
 		preview_images: [],
 		players: [],
 		...over
-	}) as unknown as SkinWithPlayers;
+	}) as unknown as DashboardSkin;
 
 describe("skinCountByPlayer", () => {
 	it("counts skins per player and leaves out players without skins", () => {

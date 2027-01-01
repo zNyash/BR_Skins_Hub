@@ -25,7 +25,7 @@
 
 	const q = useUrlQuery();
 	const listQuery = useListQuery(
-		() => data.skins,
+		() => data.lists.skins,
 		{
 			...DASHBOARD_SKIN_LIST,
 			href: (s) => skinHref(s._id)
@@ -39,7 +39,7 @@
 			chips: SKIN_CHIPS.map((c) => ({
 				...c,
 				label: t(c.label),
-				count: countMatches(data.skins, c.token, DASHBOARD_SKIN_LIST, undefined)
+				count: countMatches(data.lists.skins, c.token, DASHBOARD_SKIN_LIST, undefined)
 			}))
 		}
 	]);
@@ -62,12 +62,12 @@
 
 <ListPane
 	hasItem={page.params.id !== undefined}
-	empty={data.skins.length === 0}
+	empty={data.lists.skins.length === 0}
 	onClose={() => goto(q.hrefWith(resolve("/dashboard/skins")))}
 >
 	{#snippet list()}
 		{@render header()}
-		{#if data.skins.length === 0}
+		{#if data.lists.skins.length === 0}
 			<div class="flex min-h-0 flex-1 items-center justify-center rounded-xl bg-layer-1">
 				<EmptyState icon="palette" title={t("dashboard.skins.empty")} />
 			</div>
@@ -102,7 +102,7 @@
 		<SearchToolbar
 			list={listQuery}
 			placeholder={t("dashboard.skins.search")}
-			total={data.skins.length}
+			total={data.lists.skins.length}
 		>
 			<QueryChips
 				label={t("dashboard.skins.filter")}

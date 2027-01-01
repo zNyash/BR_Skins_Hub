@@ -11,6 +11,7 @@
 import type * as activity from "../activity.js";
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
+import type * as dashboard from "../dashboard.js";
 import type * as deleted from "../deleted.js";
 import type * as devices from "../devices.js";
 import type * as importSkins from "../importSkins.js";
@@ -75,6 +76,7 @@ declare const fullApi: ApiFromModules<{
   activity: typeof activity;
   auth: typeof auth;
   crons: typeof crons;
+  dashboard: typeof dashboard;
   deleted: typeof deleted;
   devices: typeof devices;
   importSkins: typeof importSkins;

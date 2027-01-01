@@ -94,8 +94,9 @@
 	// moves as soon as a link or an ignore re-runs them.
 	const pending = $derived({
 		...data.pending,
-		setups: linkGroups(data.players, data.devices, data.ignored_models).filter((g) => !g.ignored)
-			.length
+		setups: linkGroups(data.lists.players, data.lists.devices, data.lists.ignored_models).filter(
+			(g) => !g.ignored
+		).length
 	});
 
 	// A direct link to a section this role can't use shows "no access" instead of the page.
@@ -108,7 +109,7 @@
 </script>
 
 <svelte:head>
-	<title>{dashboardTitle(page.url.pathname, data, t)}</title>
+	<title>{dashboardTitle(page.url.pathname, data.lists, t)}</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
@@ -125,9 +126,9 @@
 				width={layout.rail}
 				min={RAIL.min}
 				max={RAIL.max}
-				playerCount={data.players.length}
-				skinCount={data.skins.length}
-				deviceCount={data.devices.length}
+				playerCount={data.lists.players.length}
+				skinCount={data.lists.skins.length}
+				deviceCount={data.lists.devices.length}
 				{pending}
 				onResize={(px) => (layout.rail = px)}
 				onCommit={setRail}
