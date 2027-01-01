@@ -73,7 +73,7 @@ Nyash wants a Markdown renderer later. When it exists, all entries are converted
 
 **Module.** It lists the updates newest first and gives the newest date. Dates are read as plain calendar days, so no time zone shifts them.
 
-**Dot.** The public layout's server load sends only the newest date. The browser compares it with the last one it saved under `brskins:changelog-seen`.
+**Dot.** The root layout's server load, which already runs, sends only the newest date. The browser compares it with the last one it saved under `brskins:changelog-seen`.
 
 **Speed.** The entries' text loads only on `/changelog`. Every other page gets one date. Pictures are WebP with their size set, and the ones off screen load late. No database calls. Measure the home page's JavaScript before and after, and report it in the PR.
 
