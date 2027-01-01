@@ -52,7 +52,7 @@ describe("draftChanged", () => {
 });
 
 describe("playerPatch", () => {
-	it("sends only the changed fields, and always the skins", () => {
+	it("sends only what changed, the skin list included", () => {
 		const base = draftOf(player({ tags: ["x"] }), [skin("a", 1, [rel(0)])]);
 		const draft = structuredClone(base);
 		draft.player.name = "Bia";
@@ -63,5 +63,12 @@ describe("playerPatch", () => {
 			tags: ["x", "y"],
 			skins: [{ id: "a", hidden: true }]
 		});
+	});
+
+	it("leaves the skins out of a bio-only edit, so links made meanwhile stay", () => {
+		const base = draftOf(player(), [skin("a", 1, [rel(0)])]);
+		const draft = structuredClone(base);
+		draft.player.bio = "hi";
+		expect(playerPatch(draft, base)).toEqual({ bio: "hi" });
 	});
 });

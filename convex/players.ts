@@ -366,12 +366,13 @@ export const update = staffMutation("content.edit")({
 	args: {
 		id: v.string(),
 		...playerFields,
-		skins: v.array(v.object({ id: v.id("skins"), hidden: v.boolean() }))
+		/** Left out when the editor didn't touch the list: the stored links stay as they are. */
+		skins: v.optional(v.array(v.object({ id: v.id("skins"), hidden: v.boolean() })))
 	},
 	handler: async (ctx, { id, skins, hue, description, ...fields }) => {
 		const current = await livePlayer(ctx, id);
 		const playerId = current._id;
-		const skinDocs = await Promise.all(skins.map((s) => ctx.db.get(s.id)));
+		const skinDocs = await Promise.all((skins ?? []).map((s) => ctx.db.get(s.id)));
 		if (!skinDocs.every(isLive)) fail(404, "errors.skin.not_found");
 		// Giving or taking badges is the Owner's call, even for Admins who may edit the rest.
 		if (fields.badges !== undefined && !sameValue(fields.badges, current.badges ?? [])) {
@@ -393,7 +394,7 @@ export const update = staffMutation("content.edit")({
 			updated_at: Date.now()
 		});
 		if (description !== undefined) await setDescription(ctx, current, description);
-		await setPlayerSkins(ctx.db, playerId, skins);
+		if (skins) await setPlayerSkins(ctx.db, playerId, skins);
 		await logPlayerEdit(ctx, ctx.actorOsuId, current, "edited", changed);
 	}
 });

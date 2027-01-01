@@ -46,8 +46,8 @@ export function draftChanged(draft: PlayerDraft, base: PlayerDraft): boolean {
 }
 
 /**
- * The PATCH body: only the fields that changed, plus the whole skin list (the API always takes it,
- * so assignments, order and visibility are saved together with the fields, in one transaction).
+ * The PATCH body: only what changed, so a save never writes back what was loaded. The skin list goes
+ * whole, and only when it changed (assignments, order and visibility, in the fields' transaction).
  */
 export function playerPatch(draft: PlayerDraft, base: PlayerDraft) {
 	const changed = fieldKeys(draft).filter((key) => !same(draft.player[key], base.player[key]));
@@ -55,6 +55,8 @@ export function playerPatch(draft: PlayerDraft, base: PlayerDraft) {
 		...(Object.fromEntries(
 			changed.map((key) => [key, draft.player[key]])
 		) as Partial<PlayerSnapshot>),
-		skins: draft.skins.map(({ id, hidden }) => ({ id, hidden }))
+		...(skinsChanged(draft.skins, base.skins) && {
+			skins: draft.skins.map(({ id, hidden }) => ({ id, hidden }))
+		})
 	};
 }

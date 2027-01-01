@@ -31,7 +31,7 @@ const PlayerBody = v.object({
 	links: v.optional(playerLinks),
 	tags: v.optional(tags),
 	badges: v.optional(badges),
-	skins: playerSkins
+	skins: v.optional(playerSkins)
 });
 
 export const PATCH: RequestHandler = async (event) => {
@@ -42,7 +42,7 @@ export const PATCH: RequestHandler = async (event) => {
 
 	await mutateAsServer(api.players.update, {
 		...fields,
-		skins: skins.map((s) => ({ ...s, id: s.id as Id<"skins"> })),
+		skins: skins?.map((s) => ({ ...s, id: s.id as Id<"skins"> })),
 		actor_osu_id: admin.osu_id,
 		id: event.params.id
 	});

@@ -44,7 +44,7 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 		loaded: () => snapshotFromSkin(skin()),
 		isChanged: draftChanged,
 		problem: (draft) => draftError(draft, t),
-		send: async (draft, _base, report) => {
+		send: async (draft, base, report) => {
 			await uploadPendingOsk(draft, report);
 			const preview_images = await uploadPending(draft.images, upload, {
 				onProgress: (percent) => report({ label: "dashboard.upload.images", percent }),
@@ -54,7 +54,7 @@ export function createSkinDraft(skin: () => SkinWithPlayers) {
 			report({ label: "profile.unsaved.saving", percent: null });
 			await request(`/api/skins/${skin()._id}`, {
 				method: "PATCH",
-				body: skinBody($state.snapshot(draft) as SkinDraft, preview_images)
+				body: skinBody($state.snapshot(draft) as SkinDraft, base, preview_images)
 			});
 		},
 		reload: () => Promise.all([invalidate("app:skins"), invalidate("app:players")]),
