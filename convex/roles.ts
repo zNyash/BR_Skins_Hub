@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { query } from "./_generated/server";
+import { logActivity, personTarget } from "./lib/activity";
 import { fail, serverQuery, staffMutation, staffQuery } from "./lib/functions";
 import { findSession } from "./lib/sessions";
 import { isTranslator } from "./lib/translator";
@@ -79,8 +80,15 @@ export const setRole = staffMutation("team.manage")({
 			.query("roles")
 			.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
 			.unique();
+		if (row?.role === role) return;
 		if (row) await ctx.db.patch(row._id, { role });
 		else await ctx.db.insert("roles", { osu_id, role, added_by: ctx.actorOsuId });
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "team",
+			action: row ? "role_changed" : "role_given",
+			...(await personTarget(ctx, osu_id)),
+			role
+		});
 	}
 });
 
@@ -91,6 +99,13 @@ export const removeRole = staffMutation("team.manage")({
 			.query("roles")
 			.withIndex("by_osu_id", (q) => q.eq("osu_id", osu_id))
 			.unique();
-		if (row) await ctx.db.delete(row._id);
+		if (!row) return;
+		await ctx.db.delete(row._id);
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "team",
+			action: "role_removed",
+			...(await personTarget(ctx, osu_id)),
+			role: row.role
+		});
 	}
 });

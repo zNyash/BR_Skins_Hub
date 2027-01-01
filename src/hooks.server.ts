@@ -1,28 +1,38 @@
 import type { Handle, HandleServerError, RequestEvent } from "@sveltejs/kit";
 import { api } from "$convex/_generated/api";
-import { COOKIE_OPTIONS, LOGIN_NOTICE_COOKIE, SESSION_COOKIE, viewerArgs } from "$lib/server/auth";
+import {
+	COOKIE_OPTIONS,
+	LOGIN_NOTICE_COOKIE,
+	SESSION_COOKIE,
+	hasPermission,
+	viewerArgs
+} from "$lib/server/auth";
 import { readClient } from "$lib/server/client-info";
-import { convex, mutateAsServer, queryAsServer } from "$lib/server/convex";
+import { mutateAsServer, queryAsServer } from "$lib/server/convex";
 import { clearCache } from "$lib/server/cache";
 import { writeClearsCache } from "$lib/server/cache-clearing";
 import { htmlLang, mergeDictionary, pickLocale, type Override } from "$lib/i18n/core";
+import { fixState } from "$lib/i18n/fix-state";
 import { english } from "$lib/i18n/english";
 import { tFor } from "$lib/i18n/server";
 import { encodeNotice } from "$lib/login-notice";
 import { lastUseIsOld } from "$convex/lib/sessions";
 
 // Logged when the fixes stop loading, not on every request while they're down.
-let overridesFailing = false;
+let previewFailing = false;
 
-/** The dictionary fixes; without them the site still works in the repo's wording. */
-async function loadOverrides(): Promise<Override[]> {
+/**
+ * The fixes still to be published, which the people who make them see on the whole site. Without
+ * them the site still works in the repo's wording.
+ */
+async function loadPreview(osuId: number): Promise<Override[]> {
 	try {
-		const overrides = await convex.query(api.translations.overrides, {});
-		overridesFailing = false;
-		return overrides;
+		const fixes = await queryAsServer(api.translations.fixes, { actor_osu_id: osuId });
+		previewFailing = false;
+		return fixes.filter((fix) => fixState(fix) === "waiting");
 	} catch (e) {
-		if (!overridesFailing) console.error("[i18n] couldn't load the translation fixes", e);
-		overridesFailing = true;
+		if (!previewFailing) console.error("[i18n] couldn't load the translation fixes", e);
+		previewFailing = true;
 		return [];
 	}
 }
@@ -52,11 +62,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const args = await viewerArgs(token, event.url);
 	// Looked up once per request (person, role, Translator badge, saved language); every Convex
-	// write checks the role again on its own. The dictionary fixes are fetched alongside.
-	const [viewer, overrides] = await Promise.all([
-		args ? queryAsServer(api.roles.viewer, args) : null,
-		loadOverrides()
-	]);
+	// write checks the role again on its own.
+	const viewer = args ? await queryAsServer(api.roles.viewer, args) : null;
 	const session_id = args && "session_id" in args ? args.session_id : null;
 	if (viewer) {
 		event.locals.user = {
@@ -75,7 +82,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 		acceptLanguage: event.request.headers.get("accept-language")
 	});
 	event.locals.locale = locale;
-	event.locals.dict = mergeDictionary(locale, overrides);
+	const isPage = !event.url.pathname.startsWith("/api/");
+	const previewsFixes = isPage && hasPermission(event.locals, "translations.edit");
+	const preview = previewsFixes ? await loadPreview(event.locals.user!.osu_id) : [];
+	event.locals.dict = mergeDictionary(locale, preview);
 
 	const lastUse = viewer?.last_used_at;
 	const dueSave = session_id && lastUse && lastUseIsOld(lastUse, Date.now());

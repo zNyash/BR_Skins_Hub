@@ -13,6 +13,8 @@ export const PERMISSIONS = {
 	"content.edit": "admin",
 	"content.delete": "admin",
 	"themes.edit": "admin",
+	"activity.credits": "moderator",
+	"activity.view": "admin",
 	"roadmap.view": "admin",
 	"deleted.manage": "owner",
 	"signups.manage": "owner",
@@ -21,7 +23,8 @@ export const PERMISSIONS = {
 	"theme.use": "owner",
 	"team.manage": "owner",
 	"sessions.end": "owner",
-	"translations.edit": "owner"
+	"translations.edit": "owner",
+	"translations.publish": "owner"
 } as const satisfies Record<string, Role>;
 
 export type Permission = keyof typeof PERMISSIONS;

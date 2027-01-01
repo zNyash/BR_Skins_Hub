@@ -2,6 +2,7 @@ import { MAX_INTENSITY } from "./lib/intensity";
 import { v } from "convex/values";
 import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
+import { changedFields, logPlayerEdit } from "./lib/activity";
 import { fail, serverMutation, staffMutation } from "./lib/functions";
 import { isLive, isPublic } from "./lib/live";
 import { ownPlayer } from "./lib/ownPlayer";
@@ -61,7 +62,8 @@ async function saveTheme(
 
 /** A deleted player is gone for staff edits too. */
 async function liveTarget(ctx: MutationCtx, playerId: Id<"players">) {
-	if (!isLive(await ctx.db.get(playerId))) fail(404, "errors.player.not_found");
+	const player = await ctx.db.get(playerId);
+	return isLive(player) ? player : fail(404, "errors.player.not_found");
 }
 
 export const saveOwn = serverMutation({
@@ -115,15 +117,20 @@ export const saveFor = staffMutation("themes.edit")({
 		copyable: v.boolean()
 	},
 	handler: async (ctx, { player_id, ...theme }) => {
-		await liveTarget(ctx, player_id);
+		const player = await liveTarget(ctx, player_id);
+		const before = { ...(await themeRow(ctx, player_id)), hue: player.hue };
+		if (changedFields(before, theme).length === 0) return;
 		await saveTheme(ctx, player_id, ctx.actorOsuId, theme);
+		await logPlayerEdit(ctx, ctx.actorOsuId, player, "theme_edited");
 	}
 });
 
 export const removeFor = staffMutation("themes.edit")({
 	args: { player_id: v.id("players") },
 	handler: async (ctx, { player_id }) => {
-		await liveTarget(ctx, player_id);
+		const player = await liveTarget(ctx, player_id);
+		if (!(await themeRow(ctx, player_id))) return;
 		await removeTheme(ctx, player_id);
+		await logPlayerEdit(ctx, ctx.actorOsuId, player, "theme_removed");
 	}
 });

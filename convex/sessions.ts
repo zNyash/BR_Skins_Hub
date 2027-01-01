@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
+import { logActivity, personTarget } from "./lib/activity";
 import { fail, serverMutation, serverQuery, staffMutation } from "./lib/functions";
 import {
 	endSessionsOf,
@@ -40,7 +41,9 @@ export const endOwn = serverMutation({
 
 export const endAllOwn = serverMutation({
 	args: { actor_osu_id: v.number() },
-	handler: (ctx, { actor_osu_id }) => endSessionsOf(ctx, actor_osu_id)
+	handler: async (ctx, { actor_osu_id }) => {
+		await endSessionsOf(ctx, actor_osu_id);
+	}
 });
 
 /** Log out: a session that already ended is fine. */
@@ -72,7 +75,15 @@ export const touch = serverMutation({
 
 export const endAllOf = staffMutation("sessions.end")({
 	args: { osu_id: v.number() },
-	handler: (ctx, { osu_id }) => endSessionsOf(ctx, osu_id)
+	handler: async (ctx, { osu_id }) => {
+		const ended = await endSessionsOf(ctx, osu_id);
+		if (ended === 0 || osu_id === ctx.actorOsuId) return;
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "players",
+			action: "sessions_ended",
+			...(await personTarget(ctx, osu_id))
+		});
+	}
 });
 
 /** Daily: sessions older than a login lasts. Reads only the expired ones. */

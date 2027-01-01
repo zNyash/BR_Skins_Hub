@@ -1,8 +1,10 @@
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
+import { logActivity } from "./lib/activity";
 import { normalizeModel } from "./lib/deviceMatch";
 import { fail, serverQuery, staffMutation } from "./lib/functions";
 import { NOT_A_KEY, relinkSetup, type LinkableCard } from "./lib/setupLinks";
+import { sameValue } from "./lib/setup";
 import { isLive, live } from "./lib/live";
 import { deviceType } from "./validators";
 import type { MutationCtx } from "./_generated/server";
@@ -36,6 +38,7 @@ export const link = staffMutation("requests.handle")({
 		const found = device && (await ctx.db.get(device));
 		if (!isLive(found)) fail(404, "errors.device.not_found");
 
+		let count = 0;
 		for (const { player_id, card } of cards) {
 			if (found.type !== card) fail(400, NOT_A_KEY[card]);
 			const id = ctx.db.normalizeId("players", player_id) ?? fail(404, "errors.player.not_found");
@@ -50,38 +53,74 @@ export const link = staffMutation("requests.handle")({
 			};
 			delete next.link;
 			delete next.ignored;
+			if (sameValue(next, current)) continue;
 			await ctx.db.patch(id, { setup: { ...player.setup, [card]: next } });
+			count++;
 		}
+		if (count === 0) return;
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "setups",
+			action: "linked",
+			target_type: "device",
+			target_id: found._id,
+			target_name: found.name,
+			count
+		});
 	}
 });
 
+/** Returns how many cards changed and the model typed on the first one, for the log. */
 async function setIgnored(
 	ctx: MutationCtx,
 	cards: { player_id: string; card: LinkableCard }[],
 	ignored: boolean
-) {
+): Promise<{ count: number; model: string | undefined }> {
+	let count = 0;
+	let model: string | undefined;
 	for (const { player_id, card } of cards) {
 		const id = ctx.db.normalizeId("players", player_id) ?? fail(404, "errors.player.not_found");
 		const player = await ctx.db.get(id);
 		if (!isLive(player)) fail(404, "errors.player.not_found");
 		const current = player.setup?.[card];
 		if (!current) continue;
+		if (Boolean((current as { ignored?: true }).ignored) === ignored) continue;
 
 		const next = { ...current } as typeof current & { ignored?: true };
 		if (ignored) next.ignored = true;
 		else delete next.ignored;
 		await ctx.db.patch(id, { setup: { ...player.setup, [card]: next } });
+		count++;
+		model ??= current.model;
 	}
+	return { count, model };
 }
 
 export const ignoreCards = staffMutation("requests.handle")({
 	args: { cards: cardRefs },
-	handler: (ctx, { cards }) => setIgnored(ctx, cards, true)
+	handler: async (ctx, { cards }) => {
+		const { count, model } = await setIgnored(ctx, cards, true);
+		if (count === 0) return;
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "setups",
+			action: "ignored",
+			target_name: model,
+			count
+		});
+	}
 });
 
 export const unignoreCards = staffMutation("requests.handle")({
 	args: { cards: cardRefs },
-	handler: (ctx, { cards }) => setIgnored(ctx, cards, false)
+	handler: async (ctx, { cards }) => {
+		const { count, model } = await setIgnored(ctx, cards, false);
+		if (count === 0) return;
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "setups",
+			action: "unignored",
+			target_name: model,
+			count
+		});
+	}
 });
 
 export const ignoredModels = serverQuery({
@@ -99,11 +138,12 @@ export const ignoreModel = staffMutation("requests.handle")({
 			.withIndex("by_type_key", (q) => q.eq("type", type).eq("key", key))
 			.unique();
 		if (existing) return;
-		await ctx.db.insert("ignoredModels", {
-			type,
-			key,
-			label: model.trim().toUpperCase(),
-			ignored_at: Date.now()
+		const label = model.trim().toUpperCase();
+		await ctx.db.insert("ignoredModels", { type, key, label, ignored_at: Date.now() });
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "setups",
+			action: "ignored",
+			target_name: label
 		});
 	}
 });
@@ -115,6 +155,12 @@ export const unignoreModel = staffMutation("requests.handle")({
 			.query("ignoredModels")
 			.withIndex("by_type_key", (q) => q.eq("type", type).eq("key", key))
 			.unique();
-		if (existing) await ctx.db.delete(existing._id);
+		if (!existing) return;
+		await ctx.db.delete(existing._id);
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "setups",
+			action: "unignored",
+			target_name: existing.label
+		});
 	}
 });

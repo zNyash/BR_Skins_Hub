@@ -7,9 +7,17 @@ import {
 	query,
 	type QueryCtx
 } from "./_generated/server";
-import { cleanDevice, deleteError, deviceEditError, relinkNeeded } from "./lib/devices";
+import { changedFields, logActivity } from "./lib/activity";
+import {
+	cleanDevice,
+	deleteError,
+	deviceEditError,
+	relinkNeeded,
+	type DeviceInput
+} from "./lib/devices";
 import { fail, staffMutation } from "./lib/functions";
 import { can } from "./lib/roles";
+import { sameValue } from "./lib/setup";
 import { isLive, live } from "./lib/live";
 import { clearDeviceLinks } from "./lib/setupLinks";
 import {
@@ -69,7 +77,12 @@ export const upsert = staffMutation("requests.handle")({
 		const problem = deviceEditError(input, current, all);
 		if (problem) fail(problem.status, problem.key, problem.params);
 
-		const device = { ...cleanDevice(input), updated_at: Date.now() };
+		const cleaned = cleanDevice(input);
+		// A save that changes nothing leaves the "updated" date alone.
+		const fields = current ? changedDeviceFields(current, cleaned) : [];
+		if (current && fields.length === 0) return current._id;
+
+		const device = { ...cleaned, updated_at: Date.now() };
 		let deviceId: Id<"devices">;
 		if (!current) {
 			deviceId = await ctx.db.insert("devices", device);
@@ -85,9 +98,37 @@ export const upsert = staffMutation("requests.handle")({
 		}
 		if (relinkNeeded(input, current))
 			await ctx.scheduler.runAfter(0, internal.setupLinks.relinkAll, {});
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "devices",
+			...(current ? { action: "edited", fields } : { action: "added" }),
+			...deviceTarget(deviceId, cleaned.name)
+		});
 		return deviceId;
 	}
 });
+
+const deviceTarget = (id: Id<"devices">, name: string) => ({
+	target_type: "device" as const,
+	target_id: id as string,
+	target_name: name
+});
+
+/** What a save changes. A device with colors shows its first color's photo as its own, so there
+ * only the colors count. */
+function changedDeviceFields(current: DeviceInput, next: DeviceInput): string[] {
+	const { image_url, ...rest } = next;
+	const shown = {
+		name: rest.name,
+		type: rest.type,
+		// null, not undefined: a save drops what it doesn't send.
+		full_w: rest.full_w ?? null,
+		full_h: rest.full_h ?? null,
+		colors: rest.colors ?? null
+	};
+	const fields = changedFields({ ...current }, shown);
+	const photoChanged = !sameValue(current.image_url || null, image_url || null);
+	return photoChanged && !fields.includes("colors") ? [...fields, "image_url"] : fields;
+}
 
 export const remove = staffMutation("content.delete")({
 	args: { id: v.string() },
@@ -98,6 +139,11 @@ export const remove = staffMutation("content.delete")({
 		if (problem) fail(problem.status, problem.key, problem.params);
 		// Soft: setups keep their link (shown unlinked) and get it back on restore.
 		await ctx.db.patch(device._id, { deleted_at: Date.now(), deleted_by: ctx.actorOsuId });
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: "devices",
+			action: "deleted",
+			...deviceTarget(device._id, device.name)
+		});
 	}
 });
 

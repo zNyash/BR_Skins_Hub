@@ -33,5 +33,6 @@ describe("translations.edit", () => {
 
 	it("gives a Translator nothing else", () => {
 		expect(can(null, "content.edit", true)).toBe(false);
+		expect(can("admin", "translations.publish", true)).toBe(false);
 	});
 });

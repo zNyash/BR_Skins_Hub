@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { activityFields } from "./lib/activity";
 import { accountProblemValidator, loginOutcomeValidator } from "./lib/autoProfile";
 import { modValidator } from "./lib/playerSkins";
 import { sourceValidator } from "./lib/sources";
@@ -190,7 +191,7 @@ export default defineSchema({
 	/* ------------ */
 	/* Translations */
 	/* ------------ */
-	/** Fixes made on the Translations page; the dictionaries in src/lib/i18n hold everything else. */
+	/** Fixes made on the Translations page. They go live by being published to src/lib/i18n/dict. */
 	translations: defineTable({
 		key: v.string(),
 		locale,
@@ -198,6 +199,8 @@ export default defineSchema({
 		/** The dictionary lines when the fix was made, to spot a line that changed since. */
 		base_en: v.string(),
 		base_pt: v.string(),
+		/** The text last put in the publish pull request. */
+		sent_text: v.optional(v.string()),
 		updated_by: v.number(),
 		updated_at: v.number(),
 		/** The last 10 earlier versions, newest first. */
@@ -222,6 +225,18 @@ export default defineSchema({
 		.index("by_status", ["status"])
 		.index("by_reporter_status", ["reporter_osu_id", "status"])
 		.index("by_handled", ["handled_at"]),
+
+	/* -------------- */
+	/* Staff activity */
+	/* -------------- */
+	/** One line per staff action, never deleted; the time is _creationTime. Only staff queries may
+	 * read it (convex/activity.ts). */
+	staffActivity: defineTable(activityFields)
+		.index("by_actor", ["actor_osu_id"])
+		.index("by_area", ["area"])
+		.index("by_actor_area", ["actor_osu_id", "area"])
+		.index("by_target", ["target_id", "action"])
+		.index("by_player", ["player_id"]),
 
 	/* ----- */
 	/* Roles */

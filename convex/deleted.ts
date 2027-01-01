@@ -3,6 +3,7 @@ import { linksOf } from "./lib/sources";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx } from "./_generated/server";
+import { forgetPlayer, logActivity } from "./lib/activity";
 import { DAY_MS, SELF_DELETE_PURGE_DAYS } from "./lib/autoProfile";
 import { fail, serverMutation, staffMutation, staffQuery } from "./lib/functions";
 import { deleteRelations } from "./lib/relations";
@@ -17,6 +18,17 @@ import { imageUrls } from "./lib/skinRequests";
 
 const table = v.union(v.literal("players"), v.literal("skins"), v.literal("devices"));
 type Table = "players" | "skins" | "devices";
+const TARGET_TYPE = { players: "player", skins: "skin", devices: "device" } as const;
+
+/** The details of a line about a restore or a delete for good. */
+function deletedTarget(t: Table, doc: { _id: Id<Table>; name: string }) {
+	return {
+		target_type: TARGET_TYPE[t],
+		target_id: doc._id as string,
+		target_name: doc.name,
+		...(t === "players" && { player_id: doc._id as Id<"players"> })
+	};
+}
 
 export const list = staffQuery("deleted.manage")({
 	args: {},
@@ -64,6 +76,11 @@ export const restore = staffMutation("deleted.manage")({
 		});
 		// Setup cards that typed this device's model can link to it again.
 		if (t === "devices") await ctx.scheduler.runAfter(0, internal.setupLinks.relinkAll, {});
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: t,
+			action: "restored",
+			...deletedTarget(t, doc)
+		});
 	}
 });
 
@@ -86,6 +103,7 @@ async function purgePlayer(ctx: MutationCtx, player: Doc<"players">) {
 		.withIndex("by_player", (q) => q.eq("player_id", player._id))
 		.collect();
 	for (const row of [...requests, ...inbox, ...themes]) await ctx.db.delete(row._id);
+	await forgetPlayer(ctx, player._id);
 	await ctx.db.delete(player._id);
 	return { images: requests.flatMap((r) => imageUrls(r.images)) };
 }
@@ -110,6 +128,12 @@ export const purge = staffMutation("deleted.manage")({
 	args: { table, id: v.string() },
 	handler: async (ctx, { table: t, id }) => {
 		const doc = await deletedDoc(ctx, t, id);
+		// Before the delete, so a purged player's name comes off this line too.
+		await logActivity(ctx, ctx.actorOsuId, {
+			area: t,
+			action: "purged",
+			...deletedTarget(t, doc)
+		});
 		if (t === "skins") {
 			await deleteRelations(ctx.db, { skin: doc._id as Id<"skins"> });
 			await deleteCounter(ctx, { skin: doc._id as Id<"skins"> });

@@ -1,16 +1,27 @@
 import { env as privateEnv } from "$env/dynamic/private";
+import { getFunctionName, type FunctionReference } from "convex/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
 import { createSessionToken } from "$lib/server/auth";
+import { en } from "$lib/i18n/dict";
 import { clearCache } from "$lib/server/cache";
 import { handle, handleError } from "./hooks.server";
 
 const env = vi.hoisted(() => ({ dev: false }));
 vi.mock("$app/environment", () => env);
 // The role comes from Convex; here every signed-in person is a moderator.
-const convex = vi.hoisted(() => ({ query: vi.fn(async (): Promise<unknown> => []) }));
-const server = vi.hoisted(() => ({ queryAsServer: vi.fn(), mutateAsServer: vi.fn() }));
-vi.mock("$lib/server/convex", () => ({ ...server, convex }));
+const mocks = vi.hoisted(() => ({
+	viewer: vi.fn(),
+	fixes: vi.fn(),
+	mutateAsServer: vi.fn(),
+	anonymousQuery: vi.fn()
+}));
+vi.mock("$lib/server/convex", () => ({
+	queryAsServer: (fn: FunctionReference<"query">, args: unknown) =>
+		getFunctionName(fn) === "translations:fixes" ? mocks.fixes() : mocks.viewer(args),
+	mutateAsServer: mocks.mutateAsServer,
+	convex: { query: mocks.anonymousQuery }
+}));
 vi.mock("$lib/server/cache", () => ({ clearCache: vi.fn() }));
 
 const event = { request: { method: "GET" }, url: new URL("http://localhost/nope") } as RequestEvent;
@@ -46,7 +57,10 @@ describe("handleError", () => {
 
 describe("handle", () => {
 	const DAY = 24 * 60 * 60 * 1000;
-	const viewer = (args: { session_id?: string; osu_id?: number }, last_used_at = Date.now()) => ({
+	const moderator = (
+		args: { session_id?: string; osu_id?: number },
+		last_used_at = Date.now()
+	) => ({
 		osu_id: args.osu_id ?? 7,
 		role: "moderator",
 		translator: false,
@@ -54,8 +68,10 @@ describe("handle", () => {
 		last_used_at: args.session_id ? last_used_at : null
 	});
 	beforeEach(() => {
-		server.queryAsServer.mockReset().mockImplementation(async (_, args) => viewer(args));
-		server.mutateAsServer.mockReset().mockResolvedValue(null);
+		mocks.viewer.mockReset().mockImplementation(async (args) => moderator(args));
+		mocks.fixes.mockReset().mockResolvedValue([]);
+		mocks.mutateAsServer.mockReset().mockResolvedValue(null);
+		mocks.anonymousQuery.mockReset();
 	});
 
 	function fakeEvent(cookies: Record<string, string>, url = "http://localhost:5173/") {
@@ -87,7 +103,7 @@ describe("handle", () => {
 			translator: false,
 			session_id: "s1"
 		});
-		expect(server.queryAsServer).toHaveBeenCalledWith(expect.anything(), { session_id: "s1" });
+		expect(mocks.viewer).toHaveBeenCalledWith({ session_id: "s1" });
 	});
 
 	describe("a session that ended", () => {
@@ -105,13 +121,13 @@ describe("handle", () => {
 		}
 
 		it("deletes the cookie and leaves a notice", async () => {
-			server.queryAsServer.mockResolvedValue(null);
+			mocks.viewer.mockResolvedValue(null);
 			expectLoggedOut(await run(await signedIn()));
 		});
 
 		it("does the same with a token that doesn't check out, without asking Convex", async () => {
 			expectLoggedOut(await run({ "__Host-session": "garbage" }));
-			expect(server.queryAsServer).not.toHaveBeenCalled();
+			expect(mocks.viewer).not.toHaveBeenCalled();
 		});
 
 		it("does nothing for a visitor with no cookie", async () => {
@@ -121,7 +137,7 @@ describe("handle", () => {
 		});
 
 		it("keeps the cookie when Convex is down, and fails the request", async () => {
-			server.queryAsServer.mockRejectedValue(new Error("convex down"));
+			mocks.viewer.mockRejectedValue(new Error("convex down"));
 			const { event, set, remove } = fakeEvent(await signedIn());
 			await expect(handle({ event, resolve: async () => new Response() })).rejects.toThrow(
 				"convex down"
@@ -133,12 +149,12 @@ describe("handle", () => {
 
 	describe("saving the last use", () => {
 		const usedAt = (last_used_at: number) =>
-			server.queryAsServer.mockImplementation(async (_, args) => viewer(args, last_used_at));
+			mocks.viewer.mockImplementation(async (args) => moderator(args, last_used_at));
 
 		it("saves it once it's a day old", async () => {
 			usedAt(Date.now() - DAY);
 			await run(await signedIn());
-			expect(server.mutateAsServer).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
+			expect(mocks.mutateAsServer).toHaveBeenCalledExactlyOnceWith(expect.anything(), {
 				session_id: "s1",
 				client: { country: "BR" }
 			});
@@ -147,13 +163,13 @@ describe("handle", () => {
 		it("leaves a recent one alone", async () => {
 			usedAt(Date.now() - DAY + 60_000);
 			await run(await signedIn());
-			expect(server.mutateAsServer).not.toHaveBeenCalled();
+			expect(mocks.mutateAsServer).not.toHaveBeenCalled();
 		});
 
 		it("still serves the page when saving fails", async () => {
 			const log = vi.spyOn(console, "error").mockImplementation(() => {});
 			usedAt(Date.now() - DAY);
-			server.mutateAsServer.mockRejectedValue(new Error("convex down"));
+			mocks.mutateAsServer.mockRejectedValue(new Error("convex down"));
 			const { event } = fakeEvent(await signedIn());
 			const response = await handle({ event, resolve: async () => new Response("page") });
 			expect(await response.text()).toBe("page");
@@ -162,22 +178,72 @@ describe("handle", () => {
 		});
 	});
 
-	it("still picks the language when the translation fixes can't load", async () => {
-		const log = vi.spyOn(console, "error").mockImplementation(() => {});
-		convex.query.mockRejectedValueOnce(new Error("convex down"));
-		const locals = {} as App.Locals;
-		const event = {
-			cookies: { get: (name: string) => (name === "lang" ? "pt" : undefined) },
-			request: { headers: new Headers() },
-			url: new URL("http://localhost:5173/"),
-			route: { id: "/" },
-			locals
-		} as unknown as RequestEvent;
-		await handle({ event, resolve: async () => new Response() });
-		expect(locals.locale).toBe("pt");
-		expect(locals.dict["errors.skin.not_found"]).toBe("Skin não encontrada");
-		expect(log).toHaveBeenCalledOnce();
-		log.mockRestore();
+	describe("translation fixes", () => {
+		const key = "errors.skin.not_found";
+		const repoText = "Skin não encontrada";
+		const fix = {
+			key,
+			locale: "pt",
+			text: "Cadê a skin?",
+			base_en: en[key].text,
+			base_pt: repoText
+		};
+
+		async function localsFor({ signedIn = true, path = "/" } = {}) {
+			const token = await createSessionToken("s1");
+			const cookies: Record<string, string> = {
+				lang: "pt",
+				...(signedIn && { "__Host-session": token })
+			};
+			const locals = {} as App.Locals;
+			const event = {
+				cookies: { get: (name: string) => cookies[name] },
+				request: { headers: new Headers() },
+				url: new URL(path, "http://localhost:5173"),
+				route: { id: path },
+				locals
+			} as unknown as RequestEvent;
+			await handle({ event, resolve: async () => new Response() });
+			return locals;
+		}
+
+		beforeEach(() => {
+			mocks.viewer.mockResolvedValue({
+				...moderator({ session_id: "s1" }),
+				role: null,
+				translator: true
+			});
+			mocks.fixes.mockResolvedValue([fix]);
+		});
+
+		it("show to a Translator before they're published", async () => {
+			expect((await localsFor()).dict[key]).toBe("Cadê a skin?");
+		});
+
+		it("don't show while out of date, since they won't be published", async () => {
+			mocks.fixes.mockResolvedValue([{ ...fix, base_pt: "Antigo" }]);
+			expect((await localsFor()).dict[key]).toBe(repoText);
+		});
+
+		it("cost visitors, other staff and API calls no query", async () => {
+			expect((await localsFor({ signedIn: false })).dict[key]).toBe(repoText);
+			expect(mocks.viewer).not.toHaveBeenCalled();
+			await localsFor({ path: "/api/translations" });
+			mocks.viewer.mockResolvedValue(moderator({ session_id: "s1" }));
+			expect((await localsFor()).dict[key]).toBe(repoText);
+			expect(mocks.fixes).not.toHaveBeenCalled();
+			expect(mocks.anonymousQuery).not.toHaveBeenCalled();
+		});
+
+		it("fall back to the repo's text when they can't load", async () => {
+			const log = vi.spyOn(console, "error").mockImplementation(() => {});
+			mocks.fixes.mockRejectedValueOnce(new Error("convex down"));
+			const locals = await localsFor();
+			expect(locals.locale).toBe("pt");
+			expect(locals.dict[key]).toBe(repoText);
+			expect(log).toHaveBeenCalledOnce();
+			log.mockRestore();
+		});
 	});
 
 	it("treats a cookie under the old name as logged out", async () => {
@@ -259,7 +325,7 @@ describe("handle", () => {
 				translator: false,
 				session_id: null
 			});
-			expect(server.mutateAsServer).not.toHaveBeenCalled();
+			expect(mocks.mutateAsServer).not.toHaveBeenCalled();
 		});
 
 		it("not for a visitor on the network, unless DEV_LOGIN_ON_LAN is on", async () => {

@@ -31,6 +31,9 @@ export function sessionsOf(ctx: QueryCtx, osuId: number) {
 		.collect();
 }
 
-export async function endSessionsOf(ctx: MutationCtx, osuId: number): Promise<void> {
-	for (const session of await sessionsOf(ctx, osuId)) await ctx.db.delete(session._id);
+/** Returns how many it ended. */
+export async function endSessionsOf(ctx: MutationCtx, osuId: number): Promise<number> {
+	const sessions = await sessionsOf(ctx, osuId);
+	for (const session of sessions) await ctx.db.delete(session._id);
+	return sessions.length;
 }

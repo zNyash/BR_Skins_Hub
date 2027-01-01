@@ -31,6 +31,10 @@ export default {
 		text: "Account menu",
 		note: "Screen-reader name of the profile row at the bottom of the dashboard sidebar, which opens a menu."
 	},
+	"dashboard.last_edited": {
+		text: "Last edited by {name}, {time}",
+		note: "Last line of the skin and device editors: {name} is the staff member, {time} is e.g. '2 hours ago'."
+	},
 	"dashboard.role.owner": {
 		text: "Owner",
 		note: "Role shown under the user's name in the dashboard sidebar."
@@ -77,6 +81,10 @@ export default {
 	"dashboard.section.theme": {
 		text: "Theme",
 		note: "Dashboard section: the Owner's color and motion theme generator."
+	},
+	"dashboard.section.activity": {
+		text: "Activity",
+		note: "Dashboard section: the log of what staff did, newest first. Sits in the Manage group."
 	},
 	"dashboard.section.team": {
 		text: "Team",
@@ -447,6 +455,279 @@ export default {
 	},
 
 	// --- Reports (Home) ---
+	// --- Activity: what staff did ---
+	"dashboard.activity.everyone": {
+		text: "Everyone",
+		note: "Activity page: the person filter when it isn't filtering."
+	},
+	"dashboard.activity.everything": {
+		text: "Everything",
+		note: "Activity page: the filter by part of the site when it isn't filtering."
+	},
+	"dashboard.activity.person": {
+		text: "Person",
+		note: "Screen-reader name of the Activity page's first filter, read before its value."
+	},
+	"dashboard.activity.area": {
+		text: "Part of the site",
+		note: "Screen-reader name of the Activity page's second filter, read before its value."
+	},
+	"dashboard.activity.area.setups": {
+		text: "Setups",
+		note: "Activity page filter: linking and ignoring the devices players typed."
+	},
+	"dashboard.activity.empty": {
+		text: "Nothing here yet",
+		note: "The Activity page before any staff action was logged."
+	},
+	"dashboard.activity.empty_text": {
+		text: "What staff do on the site shows up here.",
+		note: "Under dashboard.activity.empty."
+	},
+	"dashboard.activity.no_matches": {
+		text: "Nothing matches these filters",
+		note: "The Activity page when its filters leave nothing."
+	},
+	"dashboard.activity.clear_filters": {
+		text: "Clear filters",
+		note: "Button under dashboard.activity.no_matches."
+	},
+	"dashboard.activity.load_more": {
+		text: "Load more",
+		note: "Button at the end of the Activity page: shows older lines."
+	},
+	"dashboard.activity.loading": {
+		text: "Loading…",
+		note: "The same button while older lines load."
+	},
+	"dashboard.activity.gone.player": {
+		text: "a deleted player",
+		note: "Stands in for a name inside a sentence, e.g. 'edited a deleted player's page'."
+	},
+	"dashboard.activity.gone.skin": {
+		text: "a deleted skin",
+		note: "Stands in for a name inside a sentence, e.g. 'resolved the report about a deleted skin'."
+	},
+	"dashboard.activity.gone.device": {
+		text: "a deleted device",
+		note: "Stands in for a name inside a sentence, e.g. 'resolved the report about a deleted device'."
+	},
+	"dashboard.activity.requests.approved": {
+		text: "approved the request {item} from {player}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the skin, {player} who asked for it."
+	},
+	"dashboard.activity.requests.declined": {
+		text: "declined the request {item} from {player}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the skin, {player} who asked for it."
+	},
+	"dashboard.activity.reports.resolved": {
+		text: "resolved the report about {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the reported player, skin or device."
+	},
+	"dashboard.activity.reports.dismissed": {
+		text: "dismissed the report about {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the reported player, skin or device."
+	},
+	"dashboard.activity.setups.linked.one": {
+		text: "linked {count} setup to {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the catalog device. Singular."
+	},
+	"dashboard.activity.setups.linked.other": {
+		text: "linked {count} setups to {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the catalog device. Plural."
+	},
+	"dashboard.activity.setups.ignored.one": {
+		text: "ignored {count} setup with {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the device as the player typed it. Singular."
+	},
+	"dashboard.activity.setups.ignored.other": {
+		text: "ignored {count} setups with {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the device as the players typed it. Plural."
+	},
+	"dashboard.activity.setups.unignored.one": {
+		text: "stopped ignoring {count} setup with {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the device as the player typed it. Singular."
+	},
+	"dashboard.activity.setups.unignored.other": {
+		text: "stopped ignoring {count} setups with {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the device as the players typed it. Plural."
+	},
+	"dashboard.activity.setups.ignored_model": {
+		text: "ignored the model {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). Every setup with that typed model is ignored."
+	},
+	"dashboard.activity.setups.unignored_model": {
+		text: "stopped ignoring the model {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the typed model."
+	},
+	"dashboard.activity.skins.added": {
+		text: "added the skin {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the skin's name."
+	},
+	"dashboard.activity.skins.edited": {
+		text: "edited the skin {item}: {fields}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the skin's name. {fields} lists what changed, e.g. 'name and images'."
+	},
+	"dashboard.activity.skins.deleted": {
+		text: "deleted the skin {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the skin's name."
+	},
+	"dashboard.activity.skins.restored": {
+		text: "restored the skin {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the skin's name."
+	},
+	"dashboard.activity.skins.purged": {
+		text: "deleted the skin {item} for good",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the skin's name."
+	},
+	"dashboard.activity.devices.added": {
+		text: "added the device {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the device's name."
+	},
+	"dashboard.activity.devices.edited": {
+		text: "edited the device {item}: {fields}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the device's name. {fields} lists what changed, e.g. 'name and images'."
+	},
+	"dashboard.activity.devices.deleted": {
+		text: "deleted the device {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the device's name."
+	},
+	"dashboard.activity.devices.restored": {
+		text: "restored the device {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the device's name."
+	},
+	"dashboard.activity.devices.purged": {
+		text: "deleted the device {item} for good",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the device's name."
+	},
+	"dashboard.activity.players.added": {
+		text: "added the player {item}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the player's name, or dashboard.activity.gone.player."
+	},
+	"dashboard.activity.players.edited": {
+		text: "edited {item}'s page: {fields}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the player's name, or dashboard.activity.gone.player. {fields} lists what changed, e.g. 'name and links'."
+	},
+	"dashboard.activity.players.deleted": {
+		text: "deleted {item}'s page",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the player's name, or dashboard.activity.gone.player."
+	},
+	"dashboard.activity.players.restored": {
+		text: "restored {item}'s page",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the player's name, or dashboard.activity.gone.player."
+	},
+	"dashboard.activity.players.purged": {
+		text: "deleted {item}'s page for good",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the player's name, or dashboard.activity.gone.player."
+	},
+	"dashboard.activity.players.purged_unnamed": {
+		text: "deleted a player's page for good",
+		note: "Activity page, after the staff member's name ('Ana …'). The player's name was deleted with the page."
+	},
+	"dashboard.activity.players.theme_edited": {
+		text: "edited {item}'s theme",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the player's name, or dashboard.activity.gone.player."
+	},
+	"dashboard.activity.players.theme_removed": {
+		text: "removed {item}'s theme",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the player's name, or dashboard.activity.gone.player."
+	},
+	"dashboard.activity.players.sessions_ended": {
+		text: "logged {item} out everywhere",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the person whose sessions all ended."
+	},
+	"dashboard.activity.team.role_given": {
+		text: "gave {item} the {role} role",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the person, {role} is Admin or Moderator."
+	},
+	"dashboard.activity.team.role_changed": {
+		text: "changed {item}'s role to {role}",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the person, {role} is Admin or Moderator."
+	},
+	"dashboard.activity.team.role_removed": {
+		text: "removed {item}'s {role} role",
+		note: "Activity page, after the staff member's name ('Ana …'). {item} is the person, {role} is Admin or Moderator."
+	},
+	"dashboard.activity.field.name": {
+		text: "name",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.author": {
+		text: "author",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.sources": {
+		text: "download links",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.extras": {
+		text: "extras",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.images": {
+		text: "images",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.tags": {
+		text: "tags",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.players": {
+		text: "players",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.type": {
+		text: "type",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.size": {
+		text: "size",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.colors": {
+		text: "colors",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.photo": {
+		text: "photo",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.cover": {
+		text: "cover",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.hue": {
+		text: "color",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.description": {
+		text: "description",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.bio": {
+		text: "bio",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.previous_usernames": {
+		text: "old usernames",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.links": {
+		text: "links",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.badges": {
+		text: "badges",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.skins": {
+		text: "skins",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
+	"dashboard.activity.field.setup": {
+		text: "setup",
+		note: "Activity page: something an edit changed, in a list inside a sentence ('edited the skin X: name and images')."
+	},
 	"dashboard.reports.title": {
 		text: "Reports",
 		note: "Home card title linking to the Reports page."

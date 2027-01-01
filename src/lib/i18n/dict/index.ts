@@ -14,15 +14,33 @@ import ptTranslations from "./pt/translations";
 import enDashboard from "./en/dashboard";
 import ptDashboard from "./pt/dashboard";
 
-// One import line per area, then add it to the two spreads below.
+// One import line per area, then add it here and to the Portuguese spread below.
+const enAreas = {
+	common: enCommon,
+	public: enPublic,
+	profile: enProfile,
+	theme: enTheme,
+	errors: enErrors,
+	translations: enTranslations,
+	dashboard: enDashboard
+};
+
+/** A dictionary file's name, the same under en/ and pt/. */
+export type Area = keyof typeof enAreas;
+export const AREAS = Object.keys(enAreas) as Area[];
+
+export function areaOf(key: string): Area | undefined {
+	return AREAS.find((area) => Object.hasOwn(enAreas[area], key));
+}
+
 export const en = {
-	...enCommon,
-	...enPublic,
-	...enProfile,
-	...enTheme,
-	...enErrors,
-	...enTranslations,
-	...enDashboard
+	...enAreas.common,
+	...enAreas.public,
+	...enAreas.profile,
+	...enAreas.theme,
+	...enAreas.errors,
+	...enAreas.translations,
+	...enAreas.dashboard
 } satisfies Record<string, Entry>;
 
 export type Key = keyof typeof en;

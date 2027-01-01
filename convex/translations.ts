@@ -4,12 +4,28 @@ import { fail, staffMutation, staffQuery } from "./lib/functions";
 import { checkFix, pushHistory } from "./lib/translations";
 import { locale } from "./validators";
 
-/** The live fixes, for the site to merge over the dictionaries. Only what the site needs. */
+/** For the site version before publishing existed, still up while a deploy runs. Remove next. */
 export const overrides = query({
 	args: {},
 	handler: async (ctx) => {
 		const rows = await ctx.db.query("translations").collect();
 		return rows.map(({ key, locale, text }) => ({ key, locale, text }));
+	}
+});
+
+/** Every fix, to preview on the site and to publish. Without the history, which neither needs. */
+export const fixes = staffQuery("translations.edit")({
+	args: {},
+	handler: async (ctx) => {
+		const rows = await ctx.db.query("translations").collect();
+		return rows.map(({ key, locale, text, base_en, base_pt, sent_text }) => ({
+			key,
+			locale,
+			text,
+			base_en,
+			base_pt,
+			sent_text
+		}));
 	}
 });
 
@@ -34,6 +50,7 @@ export const list = staffQuery("translations.edit")({
 				text: r.text,
 				base_en: r.base_en,
 				base_pt: r.base_pt,
+				sent_text: r.sent_text,
 				updated_by: r.updated_by,
 				updated_at: r.updated_at,
 				history: r.history
@@ -120,5 +137,16 @@ export const restore = staffMutation("translations.edit")({
 		const version = row?.history[index];
 		if (!version) fail(404, "errors.translation_no_version");
 		await saveFix(ctx, ctx.actorOsuId, { ...args, text: version.text });
+	}
+});
+
+/** Remembers what a publish sent. A line edited or reset meanwhile keeps waiting. */
+export const markSent = staffMutation("translations.publish")({
+	args: { sent: v.array(v.object({ key: v.string(), locale, text: v.string() })) },
+	handler: async (ctx, { sent }) => {
+		for (const { key, locale, text } of sent) {
+			const row = await findRow(ctx, key, locale);
+			if (row?.text === text) await ctx.db.patch(row._id, { sent_text: text });
+		}
 	}
 });
