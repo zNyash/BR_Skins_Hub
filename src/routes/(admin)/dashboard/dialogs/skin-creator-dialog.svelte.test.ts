@@ -63,4 +63,24 @@ describe("SkinCreatorDialog", () => {
 		expect(uploadOsk).toHaveBeenCalledTimes(3);
 		expect(sentLinks()[1]).toBe("https://drive/b.osk");
 	});
+
+	it("uploads again when the optimize switch or the name changed", async () => {
+		render(Dialog, { open: true, onCreated: () => {} });
+		await pick("a.osk");
+		await create();
+		await expect.poll(() => request.mock.calls.length).toBe(1);
+		await page.getByRole("switch").click();
+		await create();
+		await expect.poll(() => request.mock.calls.length).toBe(2);
+		await page.getByLabelText("Name").fill("b");
+		await create();
+		await expect.poll(() => request.mock.calls.length).toBe(3);
+
+		const sent = uploadOsk.mock.calls.map(([, name, { optimize }]) => [name, optimize]);
+		expect(sent).toEqual([
+			["a.osk", true],
+			["a.osk", false],
+			["b", false]
+		]);
+	});
 });

@@ -28,7 +28,7 @@
 	let optimize = $state(true);
 	let oskStatus = $state<OskStatus | null>(null);
 	// The last .osk uploaded, so trying again after a failed create doesn't upload it twice.
-	let uploaded: { file: File; url: string } | null = null;
+	let uploaded: { file: File; name: string; optimize: boolean; url: string } | null = null;
 
 	const nameValid = $derived(form.name.trim().length > 0);
 	const urlValid = $derived(URL.canParse(form.download_url.trim()));
@@ -45,12 +45,17 @@
 	}
 
 	async function uploadOnce(file: File) {
-		if (uploaded?.file === file) return uploaded.url;
-		const url = await uploadOsk(file, form.name.trim(), {
+		const name = form.name.trim();
+		const unchanged =
+			uploaded?.file === file && uploaded.name === name && uploaded.optimize === optimize;
+		if (uploaded && unchanged) return uploaded.url;
+
+		const sent = { file, name, optimize };
+		const url = await uploadOsk(file, name, {
 			optimize,
 			onStatus: (status) => (oskStatus = status)
 		});
-		uploaded = { file, url };
+		uploaded = { ...sent, url };
 		return url;
 	}
 
