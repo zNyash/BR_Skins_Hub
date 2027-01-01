@@ -94,7 +94,7 @@ On phones the fields go under the drawing, as today.
 - `src/lib/setup/area-drag.ts`: plain functions from a starting area and a distance in mm to a new area. Move, resize, limits, rounding and ratio. Reuses the geometry in `tablet-graph.ts`.
 - `components/area-handles.svelte`: pointer, touch and keyboard, calling those functions.
 - `TabletDiagram` takes an optional snippet for the layer and an optional ratio in its label.
-- Undo reuses `src/lib/theme/history.ts`, which moves to `src/lib/history.ts` since it's no longer only for themes. A small `.svelte.ts` helper connects it to the card's draft.
+- Undo reuses `src/lib/theme/history.ts`. A small `.svelte.ts` helper connects it to the card's draft.
 - No Convex, schema or API change.
 
 ## References
