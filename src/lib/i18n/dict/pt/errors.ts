@@ -103,6 +103,9 @@ export default {
 	"errors.translation_placeholders":
 		"Mantenha as mesmas palavras entre {braces} da linha em inglês",
 	"errors.translation_unknown_key": "Essa linha não existe mais",
+	"errors.translation_publish_unavailable": "Só dá para publicar pelo site no ar",
+	"errors.translation_publish_failed":
+		"O GitHub não aceitou as correções. Nada foi perdido, então tente de novo daqui a pouco.",
 	"errors.translation_no_version": "Essa versão não está mais no histórico",
 
 	// --- Request validation ---

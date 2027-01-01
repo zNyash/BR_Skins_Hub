@@ -1,17 +1,30 @@
 import { env as privateEnv } from "$env/dynamic/private";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { getFunctionName, type FunctionReference } from "convex/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
 import { createSessionToken } from "$lib/server/auth";
+import { en } from "$lib/i18n/dict";
 import { handle, handleError } from "./hooks.server";
 
 const env = vi.hoisted(() => ({ dev: false }));
 vi.mock("$app/environment", () => env);
 // The role comes from Convex; here every signed-in person is a moderator.
-const convex = vi.hoisted(() => ({ query: vi.fn(async (): Promise<unknown> => []) }));
-vi.mock("$lib/server/convex", () => ({
-	queryAsServer: vi.fn(async () => ({ role: "moderator", translator: false, locale: null })),
-	convex
+const moderator = { role: "moderator", translator: false, locale: null };
+const mocks = vi.hoisted(() => ({
+	viewer: vi.fn(async (): Promise<unknown> => null),
+	fixes: vi.fn(async (): Promise<unknown> => []),
+	anonymousQuery: vi.fn()
 }));
+vi.mock("$lib/server/convex", () => ({
+	queryAsServer: (fn: FunctionReference<"query">) =>
+		getFunctionName(fn) === "translations:fixes" ? mocks.fixes() : mocks.viewer(),
+	convex: { query: mocks.anonymousQuery }
+}));
+beforeEach(() => {
+	vi.clearAllMocks();
+	mocks.viewer.mockResolvedValue(moderator);
+	mocks.fixes.mockResolvedValue([]);
+});
 
 const event = { request: { method: "GET" }, url: new URL("http://localhost/nope") } as RequestEvent;
 
@@ -66,21 +79,67 @@ describe("handle", () => {
 		});
 	});
 
-	it("still picks the language when the translation fixes can't load", async () => {
-		const log = vi.spyOn(console, "error").mockImplementation(() => {});
-		convex.query.mockRejectedValueOnce(new Error("convex down"));
-		const locals = {} as App.Locals;
-		const event = {
-			cookies: { get: (name: string) => (name === "lang" ? "pt" : undefined) },
-			request: { headers: new Headers() },
-			url: new URL("http://localhost:5173/"),
-			locals
-		} as unknown as RequestEvent;
-		await handle({ event, resolve: async () => new Response() });
-		expect(locals.locale).toBe("pt");
-		expect(locals.dict["errors.skin.not_found"]).toBe("Skin não encontrada");
-		expect(log).toHaveBeenCalledOnce();
-		log.mockRestore();
+	describe("translation fixes", () => {
+		const key = "errors.skin.not_found";
+		const repoText = "Skin não encontrada";
+		const fix = {
+			key,
+			locale: "pt",
+			text: "Cadê a skin?",
+			base_en: en[key].text,
+			base_pt: repoText
+		};
+
+		async function localsFor({ signedIn = true, path = "/" } = {}) {
+			const token = await createSessionToken({ osu_id: 7 });
+			const cookies: Record<string, string> = {
+				lang: "pt",
+				...(signedIn && { "__Host-session": token })
+			};
+			const locals = {} as App.Locals;
+			const event = {
+				cookies: { get: (name: string) => cookies[name] },
+				request: { headers: new Headers() },
+				url: new URL(path, "http://localhost:5173"),
+				locals
+			} as unknown as RequestEvent;
+			await handle({ event, resolve: async () => new Response() });
+			return locals;
+		}
+
+		beforeEach(() => {
+			mocks.viewer.mockResolvedValue({ role: null, translator: true, locale: null });
+			mocks.fixes.mockResolvedValue([fix]);
+		});
+
+		it("show to a Translator before they're published", async () => {
+			expect((await localsFor()).dict[key]).toBe("Cadê a skin?");
+		});
+
+		it("don't show while out of date, since they won't be published", async () => {
+			mocks.fixes.mockResolvedValue([{ ...fix, base_pt: "Antigo" }]);
+			expect((await localsFor()).dict[key]).toBe(repoText);
+		});
+
+		it("cost visitors, other staff and API calls no query", async () => {
+			expect((await localsFor({ signedIn: false })).dict[key]).toBe(repoText);
+			expect(mocks.viewer).not.toHaveBeenCalled();
+			await localsFor({ path: "/api/translations" });
+			mocks.viewer.mockResolvedValue(moderator);
+			expect((await localsFor()).dict[key]).toBe(repoText);
+			expect(mocks.fixes).not.toHaveBeenCalled();
+			expect(mocks.anonymousQuery).not.toHaveBeenCalled();
+		});
+
+		it("fall back to the repo's text when they can't load", async () => {
+			const log = vi.spyOn(console, "error").mockImplementation(() => {});
+			mocks.fixes.mockRejectedValueOnce(new Error("convex down"));
+			const locals = await localsFor();
+			expect(locals.locale).toBe("pt");
+			expect(locals.dict[key]).toBe(repoText);
+			expect(log).toHaveBeenCalledOnce();
+			log.mockRestore();
+		});
 	});
 
 	it("treats a cookie under the old name as logged out", async () => {

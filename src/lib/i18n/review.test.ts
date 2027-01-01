@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { en, pt } from "./dict";
-import { buildLines, lineStatus, searchLines } from "./review";
+import { buildLines, searchLines, type FixRow } from "./review";
 
 const key = "errors.not_found";
-const row = (over: Partial<{ base_en: string; base_pt: string }> = {}) => ({
+const row = (over: Partial<FixRow> = {}): FixRow => ({
 	key,
-	locale: "pt" as const,
+	locale: "pt",
 	text: "Sumiu",
 	base_en: en[key].text,
 	base_pt: pt[key] ?? "",
@@ -15,14 +15,18 @@ const row = (over: Partial<{ base_en: string; base_pt: string }> = {}) => ({
 	...over
 });
 
-describe("lineStatus", () => {
-	it("is fixed when the fix's bases match the repo", () => {
-		expect(lineStatus(key, row())).toBe("fixed");
+describe("buildLines", () => {
+	const line = (rows: FixRow[]) => buildLines(rows).find((l) => l.key === key)!;
+
+	it("shows a waiting fix over the repo text", () => {
+		expect(line([row()])).toMatchObject({ status: "waiting", fixedPt: "Sumiu", by: 1 });
 	});
 
-	it("is out of date when the English or the Portuguese changed since the fix", () => {
-		expect(lineStatus(key, row({ base_en: "Old English" }))).toBe("out_of_date");
-		expect(lineStatus(key, row({ base_pt: "Antigo" }))).toBe("out_of_date");
+	it("shows a live fix as a plain line that keeps its history", () => {
+		const history = [{ text: "Antes", by: 1, at: 0 }];
+		const live = line([row({ text: pt[key], history })]);
+		expect(live).toMatchObject({ status: "plain", fixedPt: undefined, by: undefined });
+		expect(live.history.pt).toEqual(history);
 	});
 });
 

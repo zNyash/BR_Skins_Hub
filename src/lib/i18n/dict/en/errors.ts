@@ -336,6 +336,14 @@ export default {
 		text: "That line no longer exists",
 		note: "Error toast on the Translations page when saving a line the site doesn't use anymore."
 	},
+	"errors.translation_publish_unavailable": {
+		text: "You can only publish from the live site",
+		note: "Error toast on the Translations page when Publish is used where it isn't set up, like a dev copy of the site."
+	},
+	"errors.translation_publish_failed": {
+		text: "GitHub didn't take the fixes. Nothing was lost, so try again in a bit.",
+		note: "Error toast on the Translations page when opening the pull request fails."
+	},
 	"errors.translation_no_version": {
 		text: "That version is no longer in the history",
 		note: "Error toast on the Translations page when restoring an old version that was dropped meanwhile."
