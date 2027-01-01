@@ -56,9 +56,6 @@
 
 	// Empty cards whose editor was opened from their "Add …" prompt; forgotten when Edit goes off.
 	const added = new SvelteSet<CardId>();
-	$effect(() => {
-		if (!editing) added.clear();
-	});
 	const isOpen = (id: CardId) => editing && (Boolean(setup[id]) || added.has(id));
 
 	// Main input spans the tablet and mouse cards, so both editors share this one draft.
@@ -121,6 +118,10 @@
 	] as const;
 	const onOff = (on?: boolean) =>
 		on === undefined ? undefined : t(on ? "public.setup.on" : "public.setup.off");
+
+	$effect(() => {
+		if (!editing) added.clear();
+	});
 </script>
 
 <!-- A value the player didn't set isn't shown at all. Every value is one size, so a row reads evenly;

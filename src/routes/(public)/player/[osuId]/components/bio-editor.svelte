@@ -66,105 +66,10 @@
 
 	// The preview catches up once typing pauses, so a long page stays smooth to type in.
 	let previewText = $state(value);
-	$effect(() => {
-		const text = value;
-		const id = setTimeout(() => (previewText = text), 150);
-		return () => clearTimeout(id);
-	});
 	const html = $derived(
 		renderBio(previewText, { icon: (name) => lucide.icons[name], t, sourceMap: true })
 	);
 	const iconData = (name: string) => lucide.icons[name] ?? OSU_ICONS[name];
-
-	onMount(() => {
-		loadLucide();
-		view = new EditorView({
-			parent: host,
-			state: EditorState.create({
-				doc: value,
-				extensions: [
-					vimMode.of([]),
-					drawSelection(),
-					history(),
-					indentUnit.of("    "),
-					keymap.of([
-						{ key: "Shift-Alt-f", run: () => (format(), true) },
-						enterBetweenTags,
-						...completionKeymap,
-						...defaultKeymap,
-						...historyKeymap,
-						indentWithTab
-					]),
-					bbcode,
-					bbcodeHighlight,
-					autocompletion({
-						override: [bioCompletions({ lucide: () => lucide.names, icon: iconData, t })],
-						addToOptions: [iconOption(iconData)],
-						icons: false
-					}),
-					EditorView.lineWrapping,
-					EditorView.contentAttributes.of({ "aria-label": label }),
-					bioEditorTheme,
-					EditorView.updateListener.of((update) => {
-						// Lines drawn for the first time (after a far jump) replace estimated heights, which
-						// moves where every tag sits: line the preview up again.
-						if (update.heightChanged && leader === update.view.scrollDOM) {
-							requestAnimationFrame(() => view && sync(view.scrollDOM, previewEl, true));
-						}
-						if (!update.docChanged) return;
-						fromEditor = update.state.doc.toString();
-						value = fromEditor;
-						if (
-							autoFormat.current &&
-							update.transactions.some((tr) => tr.isUserEvent("input.paste"))
-						) {
-							queueMicrotask(format);
-						}
-					})
-				]
-			})
-		});
-		const scroller = view.scrollDOM;
-		const onEditorScroll = () => sync(scroller, previewEl);
-		const onPreviewScroll = () => sync(previewEl, scroller);
-		scroller.addEventListener("scroll", onEditorScroll, { passive: true });
-		previewEl.addEventListener("scroll", onPreviewScroll, { passive: true });
-		return () => {
-			scroller.removeEventListener("scroll", onEditorScroll);
-			previewEl.removeEventListener("scroll", onPreviewScroll);
-			view?.destroy();
-			view = undefined;
-		};
-	});
-
-	// The bar's Reset (or anything else) changed the text: put it in the editor.
-	$effect(() => {
-		const text = value;
-		if (!view || text === fromEditor) return;
-		fromEditor = text;
-		view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
-	});
-
-	$effect(() => {
-		const on = vimOn.current;
-		const v = view;
-		if (!v) return;
-		if (!on) {
-			v.dispatch({ effects: vimMode.reconfigure([]) });
-			return;
-		}
-		let stop: (() => void) | undefined;
-		let cancelled = false;
-		import("@replit/codemirror-vim").then(({ vim, Vim }) => {
-			if (cancelled || !vimOn.current || view !== v) return;
-			v.dispatch({ effects: vimMode.reconfigure(vim()) });
-			stop = useVimCommands(Vim, (action) => (action === "save" ? onSave?.() : onDiscard?.()));
-		});
-		return () => {
-			cancelled = true;
-			stop?.();
-		};
-	});
 
 	/** Tidies the text (block tags on their own lines, indented), changing only the part that moved so
 	 *  the cursor stays put. One undo step. */
@@ -342,6 +247,102 @@
 			importing = false;
 		}
 	}
+
+	$effect(() => {
+		const text = value;
+		const id = setTimeout(() => (previewText = text), 150);
+		return () => clearTimeout(id);
+	});
+
+	onMount(() => {
+		loadLucide();
+		view = new EditorView({
+			parent: host,
+			state: EditorState.create({
+				doc: value,
+				extensions: [
+					vimMode.of([]),
+					drawSelection(),
+					history(),
+					indentUnit.of("    "),
+					keymap.of([
+						{ key: "Shift-Alt-f", run: () => (format(), true) },
+						enterBetweenTags,
+						...completionKeymap,
+						...defaultKeymap,
+						...historyKeymap,
+						indentWithTab
+					]),
+					bbcode,
+					bbcodeHighlight,
+					autocompletion({
+						override: [bioCompletions({ lucide: () => lucide.names, icon: iconData, t })],
+						addToOptions: [iconOption(iconData)],
+						icons: false
+					}),
+					EditorView.lineWrapping,
+					EditorView.contentAttributes.of({ "aria-label": label }),
+					bioEditorTheme,
+					EditorView.updateListener.of((update) => {
+						// Lines drawn for the first time (after a far jump) replace estimated heights, which
+						// moves where every tag sits: line the preview up again.
+						if (update.heightChanged && leader === update.view.scrollDOM) {
+							requestAnimationFrame(() => view && sync(view.scrollDOM, previewEl, true));
+						}
+						if (!update.docChanged) return;
+						fromEditor = update.state.doc.toString();
+						value = fromEditor;
+						if (
+							autoFormat.current &&
+							update.transactions.some((tr) => tr.isUserEvent("input.paste"))
+						) {
+							queueMicrotask(format);
+						}
+					})
+				]
+			})
+		});
+		const scroller = view.scrollDOM;
+		const onEditorScroll = () => sync(scroller, previewEl);
+		const onPreviewScroll = () => sync(previewEl, scroller);
+		scroller.addEventListener("scroll", onEditorScroll, { passive: true });
+		previewEl.addEventListener("scroll", onPreviewScroll, { passive: true });
+		return () => {
+			scroller.removeEventListener("scroll", onEditorScroll);
+			previewEl.removeEventListener("scroll", onPreviewScroll);
+			view?.destroy();
+			view = undefined;
+		};
+	});
+
+	// The bar's Reset (or anything else) changed the text: put it in the editor.
+	$effect(() => {
+		const text = value;
+		if (!view || text === fromEditor) return;
+		fromEditor = text;
+		view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+	});
+
+	$effect(() => {
+		const on = vimOn.current;
+		const v = view;
+		if (!v) return;
+		if (!on) {
+			v.dispatch({ effects: vimMode.reconfigure([]) });
+			return;
+		}
+		let stop: (() => void) | undefined;
+		let cancelled = false;
+		import("@replit/codemirror-vim").then(({ vim, Vim }) => {
+			if (cancelled || !vimOn.current || view !== v) return;
+			v.dispatch({ effects: vimMode.reconfigure(vim()) });
+			stop = useVimCommands(Vim, (action) => (action === "save" ? onSave?.() : onDiscard?.()));
+		});
+		return () => {
+			cancelled = true;
+			stop?.();
+		};
+	});
 </script>
 
 <div class="flex flex-col gap-3">

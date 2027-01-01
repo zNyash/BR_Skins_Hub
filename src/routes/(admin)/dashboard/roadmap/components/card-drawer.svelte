@@ -45,7 +45,6 @@
 	const layout = getDashboardLayout();
 	// A sheet that's already open when the page loads (a ?card= link) never slides in.
 	let mounted = $state(false);
-	onMount(() => (mounted = true));
 	const card = $derived(board.cards.find((c) => c._id === id) ?? null);
 	const isOpen = $derived(mounted && !!card);
 	const parent = $derived(
@@ -151,6 +150,8 @@
 		const need = board.cards.find((c) => c._id === needId);
 		return need ? topOf(board.cards, needId).stage === "shipped" : true;
 	};
+
+	onMount(() => (mounted = true));
 </script>
 
 {#snippet body(c: Card)}
